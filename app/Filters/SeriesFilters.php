@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Builder;
 
 class SeriesFilters extends QueryFilter
 {
+    /** The visibility filter's value for "every visibility" */
+    public const SHOW_ALL = 'all';
+
     public function name(?string $value = null): Builder
     {
         if (isset($value)) {
@@ -203,15 +206,18 @@ class SeriesFilters extends QueryFilter
         return $this->builder;
     }
 
+    /**
+     * A visibility id. Anything else (SHOW_ALL, from the list's "All" option)
+     * filters nothing: the series lists default to public, and a value that
+     * isn't an id is how that default gets switched off.
+     */
     public function visibility(?string $value = null): Builder
     {
-        if (isset($value)) {
-            return $this->builder->whereHas('visibility', function ($q) use ($value) {
-                $q->where('id', '=', $value);
-            });
-        } else {
-            return $this->builder;
+        if (isset($value) && ctype_digit($value)) {
+            return $this->builder->where('series.visibility_id', '=', (int) $value);
         }
+
+        return $this->builder;
     }
 
     public function is_benefit(?string $value = null): Builder

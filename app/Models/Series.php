@@ -264,6 +264,24 @@ class Series extends Eloquent implements HasPhotos
     }
 
     /**
+     * What $user may see in a series list that can show cancelled series: the
+     * shared rule (visible()) keeps cancelled records out of every list, but a
+     * cancelled series is open to everyone and the series lists offer it, on
+     * the Cancelled page and through the visibility filter.
+     *
+     * @param Builder<Series> $query
+     *
+     * @return Builder<Series>
+     */
+    public function scopeVisibleOrCancelled(Builder $query, ?User $user): Builder
+    {
+        return $query->where(function ($group) use ($user) {
+            $group->where(static::visibleTo($user))
+                ->orWhere('series.visibility_id', '=', Visibility::VISIBILITY_CANCELLED);
+        });
+    }
+
+    /**
      * @param Builder<Event> $query 
      */
     public function scopeActive(Builder $query): Builder

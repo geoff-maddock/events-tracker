@@ -86,4 +86,62 @@ class SeriesListControlsTest extends TestCase
 
         $this->get('/series/filter')->assertOk()->assertSee('Beta Listed Series')->assertDontSee('Alpha Listed Series');
     }
+
+    private function cancelledSeries(): void
+    {
+        Series::factory()->create(['name' => 'Gamma Ended Series', 'visibility_id' => Visibility::VISIBILITY_CANCELLED, 'cancelled_at' => now()]);
+    }
+
+    public function test_the_list_shows_public_series_until_the_visibility_filter_is_changed(): void
+    {
+        $this->cancelledSeries();
+
+        $this->get('/series')->assertOk()
+            ->assertSee('Alpha Listed Series')
+            ->assertDontSee('Gamma Ended Series')
+            ->assertSee('<option value="'.Visibility::VISIBILITY_PUBLIC.'" selected', false);
+        $this->get('/series/filter')->assertOk()->assertDontSee('Gamma Ended Series');
+    }
+
+    public function test_another_filter_keeps_the_public_default(): void
+    {
+        $this->cancelledSeries();
+
+        // no visibility in the request at all, as an old shared link has
+        $this->post('/series/filter', ['filters' => ['name' => 'Series']])->assertOk()
+            ->assertSee('Alpha Listed Series')
+            ->assertDontSee('Gamma Ended Series');
+        $this->get('/series/apply-filter?filters[name]=Series');
+        $this->get('/series/filter')->assertOk()->assertDontSee('Gamma Ended Series');
+    }
+
+    public function test_the_visibility_filter_picks_one_visibility(): void
+    {
+        $this->cancelledSeries();
+
+        $this->post('/series/filter', ['filters' => ['visibility' => (string) Visibility::VISIBILITY_CANCELLED]])->assertOk()
+            ->assertSee('Gamma Ended Series')
+            ->assertDontSee('Alpha Listed Series')
+            ->assertSee('Visibility: Cancelled');
+    }
+
+    public function test_all_switches_the_public_default_off_and_is_remembered(): void
+    {
+        $this->cancelledSeries();
+
+        $this->post('/series/filter', ['filters' => ['name' => '', 'visibility' => 'all']])->assertOk()
+            ->assertSee('Alpha Listed Series')
+            ->assertSee('Gamma Ended Series');
+        $this->get('/series')->assertOk()->assertSee('Gamma Ended Series');
+
+        $this->get('/series/reset');
+        $this->get('/series')->assertOk()->assertDontSee('Gamma Ended Series');
+    }
+
+    public function test_the_cancelled_list_is_not_narrowed_to_public(): void
+    {
+        $this->cancelledSeries();
+
+        $this->get('/series/cancelled')->assertOk()->assertSee('Gamma Ended Series');
+    }
 }
