@@ -96,8 +96,7 @@ class SeriesController extends Controller
     }
 
     /**
-     * The series list as the filter form submits it. Unlike index() it has no
-     * default visibility filter.
+     * The series list as the filter form submits it.
      *
      * @throws \Throwable
      */
@@ -115,7 +114,10 @@ class SeriesController extends Controller
      * Start a series list page (#2406): every series list shares one session
      * base index, the series filters and the default sort.
      *
-     * @param array<string, mixed> $defaultFilters
+     * A list shows public series until its visibility filter says otherwise,
+     * whatever other filters are set. $publicByDefault is off only for a list
+     * whose own query picks the series (the cancelled list).
+     *
      * @param array<string, mixed> $parentFilter
      */
     private function startSeriesList(
@@ -123,9 +125,11 @@ class SeriesController extends Controller
         ListEntityResultBuilder $listEntityResultBuilder,
         string $keyPrefix,
         Builder $baseQuery,
-        array $defaultFilters = [],
         array $parentFilter = [],
+        bool $publicByDefault = true,
     ): ListResultSet {
+        $defaultFilters = $publicByDefault ? ['visibility' => Visibility::VISIBILITY_PUBLIC] : [];
+
         return $this->startList(
             $listParamSessionStore,
             $listEntityResultBuilder,
@@ -137,6 +141,7 @@ class SeriesController extends Controller
             $this->defaultSortCriteria,
             $defaultFilters,
             $parentFilter,
+            fieldDefaults: $defaultFilters,
         );
     }
 
@@ -176,7 +181,7 @@ class SeriesController extends Controller
             ->orderBy('occurrence_week_id', 'ASC')
             ->orderBy('occurrence_day_id', 'ASC')
             // only series the viewer may see; the default "public" filter can be overridden
-            ->visible($this->user)
+            ->visibleOrCancelled($this->user)
             ->select('series.*');
     }
 
@@ -260,7 +265,6 @@ class SeriesController extends Controller
             $listEntityResultBuilder,
             'internal_series_index',
             $this->baseQuery(),
-            defaultFilters: ['visibility' => Visibility::VISIBILITY_PUBLIC],
         );
 
         return $this->seriesListPage($listParamSessionStore, $listResultSet);
@@ -278,7 +282,7 @@ class SeriesController extends Controller
             ->where('follows.object_type', '=', 'series')
             ->where('follows.user_id', '=', $this->user->id)
             // a followed series may since have been made private
-            ->visible($this->user)
+            ->visibleOrCancelled($this->user)
             ->orderBy('follows.created_at', 'desc')
             ->select('series.*');
 
@@ -287,7 +291,6 @@ class SeriesController extends Controller
             $listEntityResultBuilder,
             'internal_series_index',
             $baseQuery,
-            defaultFilters: ['visibility' => Visibility::VISIBILITY_PUBLIC],
         );
 
         return $this->seriesListPage($listParamSessionStore, $listResultSet, ['type' => 'Following']);
@@ -312,7 +315,7 @@ class SeriesController extends Controller
             'occurrenceTypeOptions' => ['' => ''] + OccurrenceType::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
             'occurrenceWeekOptions' => ['' => ''] + OccurrenceWeek::orderBy('id', 'ASC')->pluck('name', 'name')->all(),
             'occurrenceDayOptions' => ['' => ''] + OccurrenceDay::orderBy('id', 'ASC')->pluck('name', 'name')->all(),
-            'visibilityOptions' => ['' => ''] + OptionLists::visibilities(),
+            'visibilityOptions' => [SeriesFilters::SHOW_ALL => 'All'] + OptionLists::visibilities(),
         ];
     }
 
@@ -329,6 +332,7 @@ class SeriesController extends Controller
             $listEntityResultBuilder,
             'internal_series_cancelled',
             $this->baseQuery()->whereNotNull('cancelled_at'),
+            publicByDefault: false,
         );
 
         return $this->seriesListPage($listParamSessionStore, $listResultSet, ['slug' => 'Cancelled']);
@@ -351,6 +355,7 @@ class SeriesController extends Controller
             'internal_series_cancelled',
             // @phpstan-ignore-next-line
             $this->baseQuery()->future(),
+            publicByDefault: false,
         );
 
         return $this->seriesListPage($listParamSessionStore, $listResultSet, ['slug' => 'Week']);

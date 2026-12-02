@@ -5,6 +5,7 @@ namespace Tests\Feature\Web;
 use App\Models\Event;
 use App\Models\EventType;
 use App\Models\Follow;
+use App\Models\OccurrenceType;
 use App\Models\Series;
 use App\Models\Tag;
 use App\Models\User;
@@ -224,18 +225,23 @@ class CalendarControllerTest extends TestCase
         $end = urlencode(now()->addDays(10)->toIso8601String());
         $url = "/api/tag-calendar-events?start={$start}&end={$end}";
 
-        Series::factory()->count(2)->create(['visibility_id' => Visibility::VISIBILITY_PUBLIC]);
+        // biweekly: a two-period schedule looks up the series' latest event, once
+        // for the list and not once per series (the factory's random schedule made this flaky)
+        $biweekly = ['visibility_id' => Visibility::VISIBILITY_PUBLIC, 'occurrence_type_id' => OccurrenceType::where('name', 'Biweekly')->value('id')];
+        $this->assertNotNull($biweekly['occurrence_type_id']);
+
+        Series::factory()->count(2)->create($biweekly);
         DB::flushQueryLog();
         DB::enableQueryLog();
         $this->getJson($url)->assertOk();
         $few = count(DB::getQueryLog());
 
-        Series::factory()->count(8)->create(['visibility_id' => Visibility::VISIBILITY_PUBLIC]);
+        Series::factory()->count(8)->create($biweekly);
         DB::flushQueryLog();
         $this->getJson($url)->assertOk();
         $many = count(DB::getQueryLog());
         DB::disableQueryLog();
 
-        $this->assertLessThanOrEqual($few + 2, $many, "queries: 2 series = {$few}, 10 series = {$many}");
+        $this->assertSame($few, $many, "queries: 2 series = {$few}, 10 series = {$many}");
     }
 }

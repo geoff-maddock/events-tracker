@@ -30,6 +30,9 @@ class ListEntityResultBuilder implements ListResultBuilderInterface
 
     private array $fixedFilters = [];
 
+    /** @var array<string, mixed> defaults that each hold until the user's filters name that field */
+    private array $fieldDefaults = [];
+
     private array $parentFilter = [];
 
     private array $defaultSort;
@@ -86,6 +89,21 @@ class ListEntityResultBuilder implements ListResultBuilderInterface
     public function setDefaultFilters(array $defaultFilters): ListEntityResultBuilder
     {
         $this->defaultFilters = $defaultFilters;
+
+        return $this;
+    }
+
+    /**
+     * Defaults applied field by field. setDefaultFilters() is all or nothing:
+     * any filter from the user replaces the whole set. These stay, each one
+     * until the user's filters carry a value for that field (a filter class
+     * can give its field a "show all" value to switch one off).
+     *
+     * @param array<string, mixed> $fieldDefaults
+     */
+    public function setFieldDefaults(array $fieldDefaults): ListEntityResultBuilder
+    {
+        $this->fieldDefaults = $fieldDefaults;
 
         return $this;
     }
@@ -164,6 +182,10 @@ class ListEntityResultBuilder implements ListResultBuilderInterface
         // Apply user form filters
         $this->userFilters = $this->filter->normalizeFilters($this->listQueryParameters->getFilters());
         $this->isEmptyFilter = $this->listQueryParameters->getIsEmptyFilter();
+
+        if (!$this->isEmptyFilter) {
+            $this->userFilters += $this->fieldDefaults;
+        }
 
         // Apply fixed filters - should display in filters and can be overridden
         if (!empty($this->fixedFilters)) {

@@ -1150,6 +1150,9 @@ class EventsController extends Controller
             return (('Public' == $e->visibility->name) || ($this->user && $e->created_by === $this->user->id)) and 'No Schedule' != $e->occurrenceType->name;
         });
 
+        // one query for the latest event of every two-period series, not one each
+        Series::loadLatestEventDays($series->filter(fn (Series $s) => null === $s->nextEvent()));
+
         // adds events to event list
         foreach ($events as $event) {
             foreach ($event->occurrencesBetween($start, $end) as $showing) {

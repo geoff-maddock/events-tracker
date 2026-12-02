@@ -40,6 +40,7 @@ trait BuildsListPages
      * @param string $indexUrl where the model's "index" tab points
      * @param array<string, string> $defaultSort
      * @param array<string, mixed> $defaultFilters
+     * @param array<string, mixed> $fieldDefaults defaults kept field by field: each applies until the user's filters name that field
      * @param array<string, mixed> $parentFilter filters the page itself imposes (e.g. its tag)
      * @param null|array<int, string> $allowedSortFields when given, any other sort falls back to the default
      * @param array<string, string> $sortAliases sort names the request may use => the column sorted on
@@ -60,6 +61,7 @@ trait BuildsListPages
         ?int $defaultLimit = null,
         array $sortAliases = [],
         array $computedSorts = [],
+        array $fieldDefaults = [],
     ): ListResultSet {
         $this->useList($listParamSessionStore, $baseIndex, $keyPrefix);
         $listParamSessionStore->setIndexTab($indexUrl);
@@ -68,6 +70,7 @@ trait BuildsListPages
             ->setFilter($filter)
             ->setQueryBuilder($baseQuery)
             ->setDefaultFilters($defaultFilters)
+            ->setFieldDefaults($fieldDefaults)
             ->setParentFilter($parentFilter)
             ->setDefaultSort($defaultSort);
         if ($allowedSortFields !== null) {

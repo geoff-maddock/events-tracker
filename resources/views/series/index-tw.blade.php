@@ -57,9 +57,12 @@
 		@if(!empty($filters['related']))
 		<x-filter-badge>Entity: {{ $relatedOptions[$filters['related']] ?? 'Unknown' }}</x-filter-badge>
 		@endif
+		@if(!empty($filters['visibility']))
+		<x-filter-badge>Visibility: {{ $visibilityOptions[$filters['visibility']] ?? 'All' }}</x-filter-badge>
+		@endif
 	</x-slot:badges>
 
-	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
 		<!-- Name Filter -->
 		<div class="min-w-0">
 			<label for="filter_name" class="block text-sm font-medium text-muted-foreground mb-1">Name</label>
@@ -97,6 +100,13 @@
 			<label for="filter_related" class="block text-sm font-medium text-muted-foreground mb-1">Related Entity</label>
 			<x-ui.select-field name="filters[related]" :options="$relatedOptions" :selected="$filters['related'] ?? null"
 				data-theme="tailwind" class="form-select-tw select2" data-placeholder="Select an entity" id="filter_related" />
+		</div>
+
+		<!-- Visibility Filter: "All" is a value, so choosing it switches the public default off -->
+		<div class="min-w-0">
+			<label for="filter_visibility" class="block text-sm font-medium text-muted-foreground mb-1">Visibility</label>
+			<x-ui.select-field name="filters[visibility]" :options="$visibilityOptions" :selected="$filters['visibility'] ?? \App\Filters\SeriesFilters::SHOW_ALL"
+				data-theme="tailwind" class="form-select-tw select2" id="filter_visibility" />
 		</div>
 	</div>
 
