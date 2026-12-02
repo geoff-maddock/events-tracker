@@ -692,6 +692,8 @@ class Series extends Eloquent implements HasPhotos
                 ])
                 ->get();
 
+            static::loadLatestEventDays($series);
+
             foreach ($series as $s) {
                 if ('Public' === $s->visibility?->name && 'No Schedule' !== $s->occurrenceType?->name) {
                     $rows[] = ['series' => $s, 'date' => $s->nextOccurrenceDate()?->format('Y-m-d')];
@@ -815,6 +817,42 @@ class Series extends Eloquent implements HasPhotos
         }
 
         return $this->latestEventDay[2]?->copy();
+    }
+
+    /**
+     * latestEventDay() for a whole list in one query, so a list that asks each
+     * series for its next date doesn't run a query per two-period series.
+     * Expects occurrenceType to be loaded.
+     *
+     * @param iterable<Series> $series
+     */
+    public static function loadLatestEventDays(iterable $series): void
+    {
+        $twoPeriod = collect($series)->filter(
+            fn (Series $s) => $s->exists && in_array($s->occurrenceType?->name, self::TWO_PERIOD_TYPES, true)
+        );
+
+        if ($twoPeriod->isEmpty()) {
+            return;
+        }
+
+        $today = Carbon::now('America/New_York')->startOfDay();
+
+        // the same conditions as latestEventDay()
+        $latest = Event::query()
+            ->whereIn('series_id', $twoPeriod->pluck('id')->unique()->all())
+            ->where('start_at', '<', $today->format('Y-m-d').' 00:00:00')
+            ->whereNull('cancelled_at')
+            ->where(fn ($status) => $status->whereNull('event_status_id')->orWhere('event_status_id', '<>', EventStatus::CANCELLED))
+            ->groupBy('series_id')
+            ->selectRaw('series_id, max(start_at) as latest_start_at')
+            ->toBase()
+            ->pluck('latest_start_at', 'series_id');
+
+        foreach ($twoPeriod as $s) {
+            $day = $latest[$s->id] ?? null;
+            $s->latestEventDay = [$today->getTimestamp(), $s->id, null === $day ? null : Carbon::parse($day)->startOfDay()];
+        }
     }
 
     /**

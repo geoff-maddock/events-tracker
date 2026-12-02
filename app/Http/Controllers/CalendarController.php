@@ -159,6 +159,9 @@ class CalendarController extends Controller
     private function seriesItems(iterable $series, Carbon $from, Carbon $to): array
     {
         $items = [];
+        $series = \Illuminate\Database\Eloquent\Collection::make($series)->loadMissing('occurrenceType');
+        // only the series asked for a next date below
+        Series::loadLatestEventDays($series->filter(fn (Series $s) => null === $s->nextEvent()));
         foreach ($series as $s) {
             if (null !== $s->nextEvent()) {
                 continue;
