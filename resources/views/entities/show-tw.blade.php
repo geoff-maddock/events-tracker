@@ -43,23 +43,6 @@
 					@if ($entity->hasAudioLinks())
 						@include('player.launch-tw', ['query' => ['source' => 'entity', 'slug' => $entity->slug], 'mode' => 'enqueue', 'label' => 'Add to player', 'variant' => 'icon'])
 					@endif
-					@if ($signedIn)
-						@if ($follow = $entity->followedBy($user))
-						<a data-method="post" href="{!! route('entities.unfollow', ['id' => $entity->id]) !!}"
-							class="p-2 rounded-md hover:bg-accent"
-							title="Following - click to unfollow"
-							aria-label="Unfollow {{ $entity->name }}">
-							<i class="bi bi-star-fill text-warning text-xl" aria-hidden="true"></i>
-						</a>
-						@else
-						<a data-method="post" href="{!! route('entities.follow', ['id' => $entity->id]) !!}"
-							class="p-2 rounded-md hover:bg-accent"
-							title="Click to follow"
-							aria-label="Follow {{ $entity->name }}">
-							<i class="bi bi-star text-muted-foreground text-xl" aria-hidden="true"></i>
-						</a>
-						@endif
-					@endif
 					
 					<div class="relative inline-block text-left">
 						<button type="button"
@@ -141,33 +124,53 @@
 			@if ($entity->short)
 			<p class="text-xl text-muted-foreground">{{ $entity->short }}</p>
 			@endif
+
+			{{-- What it is and how many follow it, then what to do about it (#2510). --}}
+			@php
+				$followerCount = count($entity->follows);
+				$following = $signedIn ? $entity->followedBy($user) : null;
+				$website = $entity->primaryLink();
+			@endphp
+			<div class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-base" data-entity-facts>
+				@foreach ($entity->roles as $role)
+				<a href="/entities/role/{{ $role->name }}" class="font-semibold underline-offset-2 hover:underline">{{ $role->name }}</a>@if (!$loop->last)<span class="text-muted-foreground">/</span>@endif
+				@endforeach
+				@if ($entity->entityType)
+				@unless ($entity->roles->isEmpty())<span class="text-muted-foreground">•</span>@endunless
+				<span class="text-muted-foreground">{{ $entity->entityType->name }}</span>
+				@endif
+				@if (!$entity->roles->isEmpty() || $entity->entityType)
+				<span class="text-muted-foreground">•</span>
+				@endif
+				<span class="text-muted-foreground">{{ $followerCount }} {{ Str::plural('follower', $followerCount) }}</span>
+			</div>
+
+			@if ($signedIn || $website)
+			<div class="mt-5 flex flex-wrap items-center gap-2" data-entity-actions>
+				@if ($signedIn)
+					@if ($following)
+					<x-ui.button variant="outline" :href="route('entities.unfollow', ['id' => $entity->id])" data-method="post" title="You're following. Click to stop.">
+						<i class="bi bi-star-fill text-warning" aria-hidden="true"></i> Following
+					</x-ui.button>
+					@else
+					<x-ui.button variant="primary" :href="route('entities.follow', ['id' => $entity->id])" data-method="post">
+						<i class="bi bi-star" aria-hidden="true"></i> Follow
+					</x-ui.button>
+					@endif
+				@endif
+				@if ($website)
+				<x-ui.button variant="outline" :href="$website->url" target="_blank" rel="noopener noreferrer">
+					<i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Website
+				</x-ui.button>
+				@endif
+			</div>
+			@endif
 		</div>
 
-		<!-- Entity Image -->
+		{{-- The photo at its own shape, with no bars beside it (#2510). The description
+		     stays below Upcoming Events, which lead this page on purpose. --}}
 		@if ($photo = $entity->getPrimaryPhoto())
-		{{-- Full width at the photo's own shape, capped to 70% of the screen height on phones and
-		     600px on larger screens, like the event page (#2158). The old fixed 2:1 box shrank the
-		     square and portrait images most entities have to half the width on a phone.
-		     width/height are a 1:1 hint (the commonest entity image shape) so the browser
-		     reserves about the right space before the image loads. --}}
-		<div class="relative overflow-hidden rounded-lg border border-border bg-card shadow flex items-center justify-center">
-			<a href="{{ Storage::disk('external')->url($photo->getStoragePath()) }}"
-				data-lightbox="entity-main"
-				class="block w-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-				{{-- the 1200px variant, with the full image for wide high-density screens (#1932);
-				     sizes follows the grid: full width, then half, then two of three columns --}}
-				<img src="{{ Storage::disk('external')->url($photo->getStorageLarge()) }}"
-					 @if ($photo->hasLargeVariant())
-					 srcset="{{ Storage::disk('external')->url($photo->getStorageLarge()) }} 1200w, {{ Storage::disk('external')->url($photo->getStoragePath()) }} 2000w"
-					 sizes="(min-width: 1280px) 66vw, (min-width: 1024px) 50vw, 100vw"
-					 @endif
-					 alt="{{ $entity->name }}"
-					 class="block object-contain w-full h-auto max-h-[70svh] lg:max-h-[600px] cursor-pointer hover:opacity-90 transition-opacity"
-					 width="1200"
-					 height="1200"
-					 fetchpriority="high">
-			</a>
-		</div>
+		<x-show-photo :photo="$photo" :alt="$entity->name" group="entity-main" />
 		@endif
 
 		<!-- Upcoming Events - Full Width -->
@@ -195,14 +198,14 @@
 					@endforeach
 				</div>
 			@else
-				<p class="text-muted-foreground mb-4">No upcoming related events found.</p>
+				<x-empty-state icon="bi-calendar-x" compact>No upcoming events listed.</x-empty-state>
 			@endif
 		</div>
 
 		<!-- Description -->
 		@if ($entity->description)
 		<div class="rounded-lg border border-border bg-card shadow">
-			<div class="prose max-w-none p-8">
+			<div class="prose max-w-none p-6 break-words">
 				{!! nl2br(e($entity->description)) !!}
 			</div>
 		</div>
@@ -286,19 +289,16 @@
 		@include('entities.venue-facts-tw', ['entity' => $entity])
 		@endif
 
-		<!-- Entity Details Card -->
+		<!-- Entity Details Card: skipped when it would be an empty box. Roles, type and
+		     followers are in the header. -->
+		@php
+			$hasSocial = $entity->facebook_username || $entity->twitter_username || $entity->instagram_username;
+		@endphp
+		@if (!$entity->aliases->isEmpty() || !$entity->series->isEmpty() || !$entity->tags->isEmpty() || $hasSocial)
 		<div class="rounded-lg border border-border bg-card shadow">
-			<div class="p-4 pt-2 space-y-4">
+			<div class="p-6 space-y-4">
 
-				<!-- Entity Type & Aliases -->
-				<div class="space-y-2">
-					@if ($entity->entityType)
-					<div class="text-sm">
-						<i class="bi bi-building mr-2"></i>
-						<span class="font-bold text-muted-foreground">{{ $entity->entityType->name }}</span>
-					</div>
-					@endif
-
+				<!-- Aliases -->
 					@unless ($entity->aliases->isEmpty())
 					<div class="text-sm">
 						<span class="text-muted-foreground font-medium">Aliases:</span>
@@ -311,27 +311,6 @@
 						</div>
 					</div>
 					@endunless
-
-					<!-- Followers -->
-					<div class="text-sm text-muted-foreground">
-						<i class="bi bi-people mr-2"></i>
-						<span>{{ count($entity->follows) }} Followers</span>
-					</div>
-				</div>
-
-				<!-- Roles -->
-				@unless ($entity->roles->isEmpty())
-				<div class="space-y-2">
-					<div class="text-sm font-medium text-muted-foreground">Roles</div>
-					<div class="flex flex-wrap gap-1.5">
-						@foreach ($entity->roles as $role)
-						<a href="/entities/role/{{ $role->name }}" class="badge-tw badge-primary-tw text-xs hover:bg-primary/30">
-							{{ $role->name }}
-						</a>
-						@endforeach
-					</div>
-				</div>
-				@endunless
 
 				<!-- Series -->
 				@unless ($entity->series->isEmpty())
@@ -360,44 +339,22 @@
 				</div>
 				@endunless
 
-				<!-- Social Links -->
-				@if ($entity->facebook_username || $entity->twitter_username || $entity->instagram_username)
-				<div class="pt-3 border-t border-border">
-					<div class="flex items-center gap-3">
-						@if ($entity->facebook_username)
-						<a href="https://facebook.com/{{ $entity->facebook_username }}"
-							target="_blank"
-							title="Facebook"
-							aria-label="Facebook page for {{ $entity->name }}"
-							class="p-2 rounded text-muted-foreground hover:text-primary transition-colors">
-							<i class="bi bi-facebook text-lg" aria-hidden="true"></i>
+				<!-- Social links, each with its name: an icon alone doesn't say where it goes -->
+				@if ($hasSocial)
+				<div @class(['flex flex-wrap items-center gap-x-4 gap-y-2 text-sm', 'pt-4 border-t border-border' => !$entity->aliases->isEmpty() || !$entity->series->isEmpty() || !$entity->tags->isEmpty()])>
+					@foreach (['facebook' => 'Facebook', 'twitter' => 'Twitter / X', 'instagram' => 'Instagram'] as $network => $label)
+						@if ($handle = $entity->{$network.'_username'})
+						<a href="https://{{ $network }}.com/{{ $handle }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors">
+							<i class="bi bi-{{ $network }}" aria-hidden="true"></i>
+							<span>{{ $label }}</span>
 						</a>
 						@endif
-
-						@if ($entity->twitter_username)
-						<a href="https://twitter.com/{{ $entity->twitter_username }}"
-							target="_blank"
-							title="Twitter / X"
-							aria-label="Twitter / X profile for {{ $entity->name }}"
-							class="p-2 rounded text-muted-foreground hover:text-primary transition-colors">
-							<i class="bi bi-twitter text-lg" aria-hidden="true"></i>
-						</a>
-						@endif
-
-						@if ($entity->instagram_username)
-						<a href="https://instagram.com/{{ $entity->instagram_username }}"
-							target="_blank"
-							title="Instagram"
-							aria-label="Instagram profile for {{ $entity->name }}"
-							class="p-2 rounded text-muted-foreground hover:text-primary transition-colors">
-							<i class="bi bi-instagram text-lg" aria-hidden="true"></i>
-						</a>
-						@endif
-					</div>
+					@endforeach
 				</div>
 				@endif
 			</div>
 		</div>
+		@endif
 
 		@php
 			$canEditEntity = $user && $user->can('update', $entity);
