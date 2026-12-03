@@ -51,6 +51,15 @@ class UserWrappedService
     }
 
     /**
+     * Whether $year could have a Wrapped at all: a year the site has shows
+     * for, up to this one. Routes take any digits, so they check this first.
+     */
+    public function isYear(int $year): bool
+    {
+        return $year >= 1970 && $year <= $this->now()->year;
+    }
+
+    /**
      * Whether $year's Wrapped can be opened yet: from December 1 of that year.
      */
     public function isOpen(int $year): bool

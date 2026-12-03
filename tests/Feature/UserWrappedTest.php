@@ -236,6 +236,9 @@ class UserWrappedTest extends TestCase
         $this->assertSame(2026, $service->promptFor($user)['year']);
         $this->actingAs($user)->get('/about')->assertOk()->assertSee('Watch your Arcane City');
 
+        // a year that can't be one stores nothing
+        $this->actingAs($user)->post(route('users.wrapped.dismiss', ['user' => $user->id, 'year' => 99999]))->assertNotFound();
+
         // someone else can't dismiss it for them, not even an admin
         $admin = User::factory()->create();
         $admin->assignGroup('admin');

@@ -78,6 +78,8 @@ class WrappedAdminController extends Controller
      */
     public function regenerate(User $user, int $year): RedirectResponse
     {
+        abort_unless($this->wrapped->isYear($year), 404);
+
         if ($this->wrapped->generate($user, $year)) {
             flash()->success('Regenerated', sprintf('%s\'s %d Wrapped has been rebuilt.', $user->name, $year));
         } else {

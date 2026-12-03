@@ -32,6 +32,7 @@ class WrappedController extends Controller
         $year ??= $this->wrapped->seasonYear()
             ?? ($this->wrapped->availableYears($user)[0] ?? $this->wrapped->now()->year - 1);
 
+        abort_unless($this->wrapped->isYear($year), 404);
         $this->authorize('view', $this->wrapped->row($user, $year));
 
         $viewer = $this->user;
@@ -75,6 +76,7 @@ class WrappedController extends Controller
     {
         // the owner's choice alone: an admin passes every gate, so compare the ids
         abort_unless($this->user->id === $user->id, 403);
+        abort_unless($this->wrapped->isYear($year), 404);
 
         $this->wrapped->dismiss($user, $year);
 
