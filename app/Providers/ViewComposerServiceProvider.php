@@ -50,15 +50,16 @@ class ViewComposerServiceProvider extends ServiceProvider
 
             $view->with('feedbackPrompt', $invitation ? $service->payload($invitation) : null);
 
-            // The seasonal "Watch your Wrapped?" prompt (#2507), December 1 to
-            // January 31. A view composer rather than a flash on login:
-            // sessions slide for weeks, so a regular visitor may never log in
-            // during the season. Outside it this is a date check and no query;
-            // in it, one indexed lookup once the user has watched or dismissed.
-            // 'wrappedYear' also puts the Wrapped link in the user menu.
-            $wrapped = app(UserWrappedService::class);
-            $view->with('wrappedYear', $user ? $wrapped->seasonYear() : null);
-            $view->with('wrappedPrompt', $request->isMethod('GET') ? $wrapped->promptFor($user) : null);
+            // The seasonal Wrapped offer (#2507), December 1 to January 31: the
+            // "Watch your Wrapped?" prompt and the link in the user menu, both
+            // only until the user has watched it or dismissed the prompt. A
+            // view composer rather than a flash on login: sessions slide for
+            // weeks, so a regular visitor may never log in during the season.
+            // Outside it this is a date check and no query; in it, one indexed
+            // lookup once the user has watched or dismissed.
+            $offer = $request->isMethod('GET') ? app(UserWrappedService::class)->promptFor($user) : null;
+            $view->with('wrappedPrompt', $offer);
+            $view->with('wrappedYear', $offer['year'] ?? null);
         });
     }
 }

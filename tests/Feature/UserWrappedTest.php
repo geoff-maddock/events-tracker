@@ -234,7 +234,9 @@ class UserWrappedTest extends TestCase
 
         $this->assertNull($service->promptFor($bystander), 'no shows, no prompt');
         $this->assertSame(2026, $service->promptFor($user)['year']);
-        $this->actingAs($user)->get('/about')->assertOk()->assertSee('Watch your Arcane City');
+        // the prompt, and the link in the user menu
+        $this->actingAs($user)->get('/about')->assertOk()->assertSee('Watch your Arcane City')->assertSee('Your 2026 Wrapped');
+        $this->actingAs($bystander)->get('/about')->assertOk()->assertDontSee('Your 2026 Wrapped');
 
         // a year that can't be one stores nothing
         $this->actingAs($user)->post(route('users.wrapped.dismiss', ['user' => $user->id, 'year' => 99999]))->assertNotFound();
@@ -248,7 +250,10 @@ class UserWrappedTest extends TestCase
 
         $this->actingAs($user)->post($dismiss)->assertOk();
         $this->assertNull($service->promptFor($user));
-        $this->get('/about')->assertOk()->assertDontSee('Watch your Arcane City');
+        // neither comes back, but the profile keeps its banner
+        $this->get('/about')->assertOk()->assertDontSee('Watch your Arcane City')->assertDontSee('Your 2026 Wrapped');
+        $this->get(route('users.show', ['user' => $user->id]))->assertOk()
+            ->assertSee(route('users.wrapped', ['user' => $user->id, 'year' => 2026]), false);
         // dismissing builds nothing
         $this->assertNull(UserWrapped::query()->where('user_id', $user->id)->firstOrFail()->payload);
     }
@@ -263,6 +268,7 @@ class UserWrappedTest extends TestCase
 
         $this->actingAs($watcher)->get(route('users.wrapped', ['user' => $watcher->id, 'year' => 2026]))->assertOk();
         $this->assertNull($service->promptFor($watcher));
+        $this->get('/about')->assertOk()->assertDontSee('Your 2026 Wrapped');
 
         Carbon::setTestNow(Carbon::parse('2027-01-31 23:00:00', 'America/New_York'));
         $this->assertSame(2026, $service->promptFor($other)['year']);
