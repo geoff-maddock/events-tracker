@@ -116,8 +116,8 @@ class SubjectWrappedController extends Controller
 
         return response($body, 200, [
             'Content-Type' => $mime,
-            // a public Wrapped's photos are public ones; a private one's stay in the browser that asked
-            'Cache-Control' => ($wrapped->isPublic() ? 'public' : 'private').', max-age=86400',
+            // the route runs in a session, so nothing between here and the browser should keep it
+            'Cache-Control' => 'private, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
@@ -158,7 +158,9 @@ class SubjectWrappedController extends Controller
             'images' => route('wrapped.image', ['wrapped' => $wrapped->id]),
             'back' => $back,
             // the make-public switch, for whoever may flip it
+            // not for an unlisted entity, whose year stays with admins
             'publish' => $this->user?->can('publish', $wrapped) && !$wrapped->isAlwaysPublic()
+                && !($subject instanceof Entity && EntityStatus::UNLISTED === (int) $subject->entity_status_id)
                 ? ['url' => route('wrapped.publish', ['wrapped' => $wrapped->id]), 'public' => $wrapped->isPublic()]
                 : null,
             'description' => sprintf('%s on Arcane City in %d: the shows, the rooms and who played.', $name, $year),

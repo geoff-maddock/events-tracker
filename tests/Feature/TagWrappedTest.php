@@ -194,6 +194,18 @@ class TagWrappedTest extends TestCase
         $this->get($page)->assertOk()->assertDontSee('data-wrapped-banner', false);
     }
 
+    public function test_a_percent_sign_in_a_tags_name_is_only_a_character(): void
+    {
+        $tag = $this->busyTag();
+        $tag->update(['name' => '100% vinyl']);
+        $other = Tag::factory()->create();
+        $tag->events()->get()->each(fn ($event) => $event->tags()->attach($other->id));
+
+        $payload = $this->build($tag->fresh());
+
+        $this->assertStringContainsString('shared a bill with 100% vinyl', (string) json_encode($payload));
+    }
+
     public function test_the_tag_page_offers_it_in_season_only(): void
     {
         $tag = $this->busyTag();

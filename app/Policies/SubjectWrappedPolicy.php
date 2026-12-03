@@ -17,6 +17,17 @@ class SubjectWrappedPolicy
 {
     public function view(?User $viewer, SubjectWrapped $wrapped): bool
     {
+        if ($wrapped->isAlwaysPublic()) {
+            return true;
+        }
+
+        // a public one is only as public as its subject still is: an entity
+        // since made unlisted doesn't resolve here, a series may have gone private
+        $subject = $wrapped->subject();
+        if (null === $subject || ($subject instanceof Series && !$subject->isVisibleTo($viewer))) {
+            return false;
+        }
+
         return $wrapped->isPublic() || $this->publish($viewer, $wrapped);
     }
 

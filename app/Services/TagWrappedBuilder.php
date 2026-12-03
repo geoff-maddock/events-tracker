@@ -65,7 +65,7 @@ class TagWrappedBuilder extends SubjectWrappedBuilder
             $this->genresCard(
                 'Travels with',
                 '%s other tags',
-                sprintf('%%s shared a bill with %s %%s times.', $name),
+                sprintf('%%s shared a bill with %s %%s times.', str_replace('%', '%%', $name)),
                 $this->tagCounts([(int) $tag->id])
             ),
             $this->weekCard('When it happens'),

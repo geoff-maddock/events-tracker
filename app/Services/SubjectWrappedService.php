@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Entity;
+use App\Models\EntityStatus;
 use App\Models\Series;
 use App\Models\SubjectWrapped;
 use App\Models\Tag;
@@ -52,7 +53,25 @@ class SubjectWrappedService
     {
         $wrapped = $this->row($subject, $year);
 
-        return $this->isStale($wrapped) ? $this->generate($subject, $year, $wrapped) : $wrapped;
+        if (!$this->isStale($wrapped)) {
+            return $wrapped;
+        }
+
+        if (!$wrapped->exists || null === $wrapped->payload) {
+            return $this->generate($subject, $year, $wrapped);
+        }
+
+        // one request rebuilds a stale one; the others get what is stored meanwhile
+        $lock = Cache::lock('subject-wrapped-build:'.$wrapped->id, 120);
+        if (!$lock->get()) {
+            return $wrapped;
+        }
+
+        try {
+            return $this->generate($subject, $year, $wrapped);
+        } finally {
+            $lock->release();
+        }
     }
 
     /**
@@ -125,6 +144,7 @@ class SubjectWrappedService
             'name' => (string) $subject->name,
             'note' => match (true) {
                 !$mine => 'The year in shows, as a story you can save as a video.',
+                $subject instanceof Entity && EntityStatus::UNLISTED === (int) $subject->entity_status_id => 'Only admins can see it: an unlisted entity\'s Wrapped can\'t be made public.',
                 $public => 'Public: anyone can watch it. You can make it private again on its last card.',
                 default => 'Only the people who can edit this page can see it. You can make it public on its last card.',
             },

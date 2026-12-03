@@ -166,7 +166,7 @@ class SubjectWrappedTest extends TestCase
 
         $this->actingAs(User::factory()->create())->get($url)->assertNotFound();
 
-        $this->actingAs($admin)->get($url)->assertOk();
+        $this->actingAs($admin)->get($url)->assertOk()->assertDontSee('data-publish', false);
         $wrapped = $this->stored('entity', $venue->id);
         $this->actingAs($admin)->postJson(route('wrapped.publish', ['wrapped' => $wrapped->id]), ['public' => true])->assertStatus(422);
         $this->assertFalse($wrapped->fresh()->isPublic());
@@ -207,6 +207,10 @@ class SubjectWrappedTest extends TestCase
         $this->actingAs($stranger)->postJson($switch, ['public' => true])->assertForbidden();
         $this->actingAs($owner)->postJson($switch, ['public' => true])->assertOk();
         $this->actingAs($stranger)->get($url)->assertOk();
+
+        // public only while the series itself is
+        $series->update(['visibility_id' => Visibility::VISIBILITY_PRIVATE]);
+        $this->actingAs($stranger)->get(route('wrapped.image', ['wrapped' => $this->stored('series', $series->id)->id, 'src' => 'https://example.com/x.png']))->assertForbidden();
     }
 
     public function test_a_series_needs_four_editions(): void
