@@ -40,17 +40,6 @@
 					@if ($playerAvailable ?? false)
 						@include('player.launch-tw', ['query' => ['source' => 'series', 'id' => $series->id], 'mode' => 'enqueue', 'label' => 'Add to player', 'variant' => 'icon'])
 					@endif
-					@if ($signedIn)
-						@if ($follow = $series->followedBy($user))
-							<a data-method="post" href="{{ route('series.unfollow', ['id' => $series->id]) }}" class="p-2 rounded-md hover:bg-accent" title="You're following">
-								<i class="bi bi-star-fill text-primary text-xl"></i>
-							</a>
-						@else
-							<a data-method="post" href="{{ route('series.follow', ['id' => $series->id]) }}" class="p-2 rounded-md hover:bg-accent" title="Click to follow">
-								<i class="bi bi-star text-muted-foreground text-xl"></i>
-							</a>
-						@endif
-					@endif
 
 					<div class="relative inline-block text-left">
 						<button type="button"
@@ -90,32 +79,114 @@
 			@endif
 
 			@if ($series->short)
-			<p class="text-xl text-gray-600 dark:text-gray-400">{{ $series->short }}</p>
+			<p class="text-xl text-muted-foreground">{{ $series->short }}</p>
+			@endif
+
+			{{-- How often, when next and where, then what to do about it (#2510). --}}
+			@php $hasSchedule = $series->occurrenceType->name != 'No Schedule'; @endphp
+			<div class="mt-4 space-y-2 text-base" data-series-facts>
+				<div class="flex items-start gap-3">
+					<i class="bi bi-arrow-repeat mt-1 text-muted-foreground" aria-hidden="true"></i>
+					<div>
+						<span class="font-semibold">{{ $series->occurrenceType->name }}</span>
+						@if ($series->occurrence_repeat)
+						<span>{{ $series->occurrence_repeat }}</span>
+						@endif
+						@if ($hasSchedule && $series->start_at)
+						<span class="text-muted-foreground">
+							<span class="mx-1">•</span>{{ $series->start_at->format('g:i A') }}@if ($series->end_at) – {{ $series->end_at->format('g:i A') }}@endif
+						</span>
+						@endif
+					</div>
+				</div>
+
+				@if ($hasSchedule)
+					@if ($nextEvent = $series->nextPublicEvent())
+					<div class="flex items-start gap-3">
+						<i class="bi bi-calendar-event mt-1 text-muted-foreground" aria-hidden="true"></i>
+						<div>
+							Next:
+							<a href="{{ route('events.show', ['event' => $nextEvent->id]) }}" class="font-semibold underline-offset-2 hover:underline">{{ $nextEvent->start_at->format('l, F jS Y') }}</a>
+						</div>
+					</div>
+					@elseif ($series->cancelled_at == NULL && ($nextDate = $series->cycleFromFoundedAt()))
+					<div class="flex items-start gap-3">
+						<i class="bi bi-calendar-event mt-1 text-muted-foreground" aria-hidden="true"></i>
+						<div>
+							Next: <span class="font-semibold">{{ $nextDate->format('l, F jS Y') }}</span>
+							<span class="text-sm text-muted-foreground">(not listed yet)</span>
+						</div>
+					</div>
+					@endif
+				@endif
+
+				@if ($series->venue)
+				<div class="flex items-start gap-3">
+					<i class="bi bi-geo-alt mt-1 text-muted-foreground" aria-hidden="true"></i>
+					<div>
+						<a href="/entities/{{ $series->venue->slug }}" class="font-semibold underline-offset-2 hover:underline">{{ $series->venue->name }}</a>
+						@if ($series->venue->getPrimaryLocationAddress() != "")
+						<span class="ml-2 text-sm text-muted-foreground">{{ $series->venue->getPrimaryLocationAddress() }}</span>
+						@endif
+					</div>
+				</div>
+				@elseif ($series->venueLabel())
+				<div class="flex items-start gap-3">
+					<i class="bi bi-geo-alt mt-1 text-muted-foreground" aria-hidden="true"></i>
+					<span class="font-semibold">{{ $series->venueLabel() }}</span>
+				</div>
+				@endif
+			</div>
+
+			@php
+				$following = $signedIn ? $series->followedBy($user) : null;
+				$ticket = $series->ticket_link ? $series->getTicketTrackingLink() : null;
+			@endphp
+			{{-- One filled button: Follow until it is answered, then tickets. Guests get neither
+			     filled when there is no ticket link. --}}
+			@if ($signedIn || $ticket || $series->primary_link)
+			<div class="mt-5 flex flex-wrap items-center gap-2" data-series-actions>
+				@if ($signedIn)
+					@if ($following)
+					<x-ui.button variant="outline" :href="route('series.unfollow', ['id' => $series->id])" data-method="post" title="You're following. Click to stop.">
+						<i class="bi bi-star-fill text-primary" aria-hidden="true"></i> Following
+					</x-ui.button>
+					@else
+					<x-ui.button variant="primary" :href="route('series.follow', ['id' => $series->id])" data-method="post">
+						<i class="bi bi-star" aria-hidden="true"></i> Follow
+					</x-ui.button>
+					@endif
+				@endif
+				@if ($ticket)
+				<x-ui.button :variant="($signedIn && !$following) ? 'outline' : 'primary'" :href="$ticket" target="_blank" rel="noopener noreferrer">
+					<i class="bi bi-ticket-perforated" aria-hidden="true"></i> Tickets
+				</x-ui.button>
+				@endif
+				@if ($link = $series->primary_link)
+				<x-ui.button variant="ghost" :href="$link" target="_blank" rel="noopener noreferrer">
+					<i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Series link
+				</x-ui.button>
+				@endif
+			</div>
 			@endif
 		</div>
 
-		<!-- Series Image -->
-		@if ($photo = $series->getPrimaryPhoto())
-		@php $primaryPhotoUrl = Storage::disk('external')->url($photo->getStoragePath()); @endphp
-		{{-- object-contain in a height-capped box, matching events/show-tw: series
-		     images are flyers and usually portrait, so the previous aspect-video
-		     + object-cover cropped the top and bottom off them. --}}
-		<div class="relative overflow-hidden rounded-lg border border-border bg-card shadow max-h-[600px] flex items-center justify-center">
-			<a href="{{ $primaryPhotoUrl }}" data-lightbox="series-main" class="block w-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-				<img src="{{ $primaryPhotoUrl }}"
-					 class="object-contain w-full max-h-[600px] cursor-pointer hover:opacity-90 transition-opacity"
-					 alt="{{ $series->name }}"
-					 loading="lazy">
-			</a>
-		</div>
-		@endif
+		{{-- The image at its own shape, with the description beside it where there is
+		     room; under it for a wide photo or on a phone (#2510). --}}
+		@php $photo = $series->getPrimaryPhoto(); @endphp
+		@if ($photo || $series->description)
+		<div class="flex flex-wrap items-start gap-6">
+			@if ($photo)
+			<x-show-photo :photo="$photo" :alt="$series->name" group="series-main" class="shrink-0" />
+			@endif
 
-		<!-- Description -->
-		@if ($series->description)
-		<div class="rounded-lg border bg-card shadow">
-			<div class="prose dark:prose-invert max-w-none p-6 space-y-4">
-				{!! nl2br(e($series->description)) !!}
+			@if ($series->description)
+			<div class="flex-1 min-w-[min(100%,20rem)] rounded-lg border border-border bg-card shadow">
+				<div class="prose dark:prose-invert max-w-none p-6 space-y-4 break-words">
+					{!! nl2br(e($series->description)) !!}
+				</div>
 			</div>
+			@endif
 		</div>
 		@endif
 
@@ -178,42 +249,14 @@
 	<div class="lg:col-span-1 space-y-6">
 
 		<!-- Series Details Card -->
-		<div class="rounded-lg border border-dark-border bg-card shadow">
-			<div class="p-4 pt-2 space-y-4">
+		<div class="rounded-lg border border-border bg-card shadow">
+			<div class="p-6 space-y-4">
 
-				<!-- Schedule Information -->
+				<!-- Founded, type, promoter -->
 				<div class="space-y-2">
-					<div class="text-sm">
-						<span class="text-gray-600 dark:text-gray-400 font-bold">
-							{{ $series->occurrenceType->name }}
-						</span>
-						<span class="mx-1 text-muted-foreground">{{ $series->occurrence_repeat }}</span>
-					</div>
-
-					<div class="text-sm text-muted-foreground space-y-1">
-						<p>Founded {{ $series->founded_at ? $series->founded_at->format('l F jS Y') : 'unknown' }}</p>
-
-						@if ($series->occurrenceType->name != 'No Schedule')
-							<p>
-								Starts {{ $series->start_at ? $series->start_at->format('g:i A') : 'unknown' }} -
-								Ends {{ $series->end_at ? $series->end_at->format('h:i A') : 'unknown' }}
-								({{ $series->length() }} hours)
-							</p>
-							@if ($nextEvent = $series->nextPublicEvent())
-								<p>
-									Next: <a href="{{ route('events.show', ['event' => $nextEvent->id]) }}"
-											 class="text-primary hover:underline">
-										{{ $nextEvent->start_at->format('l F jS Y') }}
-									</a>
-								</p>
-							@elseif ($series->cancelled_at == NULL)
-								<p class="text-muted-foreground">
-									Next: {{ $series->cycleFromFoundedAt()->format('l F jS Y') }}
-									(not yet created)
-								</p>
-							@endif
-						@endif
-					</div>
+					@if ($series->founded_at)
+					<p class="text-sm text-muted-foreground">Founded {{ $series->founded_at->format('l F jS Y') }}</p>
+					@endif
 
 					<!-- Event Type -->
 					@if ($series->eventType)
@@ -240,58 +283,19 @@
 						</div>
 					@endif
 
-					<!-- Venue -->
-					@if ($series->venue)
-						<div class="flex items-center text-sm text-muted-foreground">
-							<i class="bi bi-geo-alt mr-2 h-4 w-4"></i>
-							<a href="/entities/{{ $series->venue->slug }}" class="hover:text-gray-900 dark:hover:text-gray-100 transition-colors underline-offset-2 hover:underline">
-								{{ $series->venue->name }}
-							</a>
-							@if ($series->venue->getPrimaryLocationAddress() != "")
-								<span class="text-xs ml-2">{{ $series->venue->getPrimaryLocationAddress() }}</span>
-							@endif
-						</div>
-					@elseif ($series->venueLabel())
-						<div class="flex items-center text-sm text-muted-foreground">
-							<i class="bi bi-geo-alt mr-2 h-4 w-4"></i>
-							<span>{{ $series->venueLabel() }}</span>
-						</div>
-					@endif
 				</div>
 
-				@if ($series->primary_link || $series->ticket_link || $series->facebook_username || $series->twitter_username || $series->instagram_username)
-				<!-- Social Links -->
-				<div class="flex items-center gap-3 text-sm border-t border-border pt-4">
-					@if ($link = $series->primary_link)
-						<a href="{{ $link }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" title="Primary link">
-							<i class="bi bi-link-45deg text-gray-600 dark:text-gray-400"></i>
+				@if ($series->facebook_username || $series->twitter_username || $series->instagram_username)
+				<!-- Social links, each with its name: an icon alone doesn't say where it goes -->
+				<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm border-t border-border pt-4">
+					@foreach (['facebook' => 'Facebook', 'twitter' => 'Twitter', 'instagram' => 'Instagram'] as $network => $label)
+						@if ($handle = $series->{$network.'_username'})
+						<a href="https://{{ $network }}.com/{{ $handle }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors">
+							<i class="bi bi-{{ $network }}" aria-hidden="true"></i>
+							<span>{{ $label }}</span>
 						</a>
-					@endif
-
-					@if ($ticket = $series->ticket_link)
-						<a href="{{ $series->getTicketTrackingLink() }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-gray-600 dark:text-gray-400" title="Buy tickets">
-							<i class="bi bi-ticket-perforated"></i>
-							<span class="text-sm">Buy Tickets</span>
-						</a>
-					@endif
-
-					@if ($series->facebook_username)
-						<a href="https://facebook.com/{{ $series->facebook_username }}" target="_blank" class="inline-flex items-center gap-1 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" title="Facebook">
-							<i class="bi bi-facebook text-gray-600 dark:text-gray-400"></i>
-						</a>
-					@endif
-
-					@if ($series->twitter_username)
-						<a href="https://twitter.com/{{ $series->twitter_username }}" target="_blank" class="inline-flex items-center gap-1 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" title="Twitter">
-							<i class="bi bi-twitter text-gray-600 dark:text-gray-400"></i>
-						</a>
-					@endif
-
-					@if ($series->instagram_username)
-						<a href="https://instagram.com/{{ $series->instagram_username }}" target="_blank" class="inline-flex items-center gap-1 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" title="Instagram">
-							<i class="bi bi-instagram text-gray-600 dark:text-gray-400"></i>
-						</a>
-					@endif
+						@endif
+					@endforeach
 				</div>
 				@endif
 
@@ -322,9 +326,11 @@
 				@endunless
 
 				<!-- Creator -->
+				@if ($series->user?->name)
 				<div class="text-xs text-muted-foreground pt-4 border-t border-border">
-					Added by {{ $series?->user?->name ?? '' }}
+					Added by {{ $series->user->name }}
 				</div>
+				@endif
 			</div>
 		</div>
 
