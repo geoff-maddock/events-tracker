@@ -256,6 +256,18 @@ class ActionsTableSeeder extends Seeder
                 'created_at' => null,
                 'updated_at' => null,
             ],
+            20 => [
+                'id' => 21,
+                'name' => 'View',
+                'object_table' => null,
+                'child_object_table' => null,
+                'description' => 'Private record viewed by an admin',
+                'changes' => null,
+                'order' => 0,
+                'is_active' => 1,
+                'created_at' => null,
+                'updated_at' => null,
+            ],
         ]);
     }
 }

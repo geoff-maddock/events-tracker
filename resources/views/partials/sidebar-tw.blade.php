@@ -50,6 +50,12 @@
                         <i class="bi bi-person"></i>
                         Your Profile
                     </a>
+                    @if (!empty($wrappedYear))
+                    <a href="{{ route('users.wrapped', ['user' => Auth::id(), 'year' => $wrappedYear]) }}" class="flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-accent transition-colors">
+                        <i class="bi bi-stars" aria-hidden="true"></i>
+                        Your {{ $wrappedYear }} Wrapped
+                    </a>
+                    @endif
                     @can('admin')
                     <a href="{{ route('pages.allModules') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-accent transition-colors">
                         <i class="bi bi-grid-3x3-gap"></i>
@@ -112,6 +118,12 @@
             <i class="bi bi-person-circle text-lg shrink-0"></i>
             <a href="{{ url('/users/'.Auth::user()->id) }}" class="hover:text-foreground truncate">{{ Auth::user()->name }}</a>
         </div>
+        @if (!empty($wrappedYear))
+        <a href="{{ route('users.wrapped', ['user' => Auth::id(), 'year' => $wrappedYear]) }}" class="nav-item-tw mt-1">
+            <i class="bi bi-stars text-lg" aria-hidden="true"></i>
+            <span>Your {{ $wrappedYear }} Wrapped</span>
+        </a>
+        @endif
         @can('admin')
         <a href="{{ route('pages.allModules') }}" class="nav-item-tw mt-1 {{ Request::is('all-modules') ? 'nav-item-active-tw' : '' }}">
             <i class="bi bi-grid-3x3-gap text-lg"></i>
