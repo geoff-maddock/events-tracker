@@ -244,6 +244,8 @@ Route::get('users/{user}', [\App\Http\Controllers\UsersController::class, 'show'
 // Wrapped: a user's year in review, private to them and admins (#2507)
 Route::get('users/{user}/wrapped/{year?}', [\App\Http\Controllers\WrappedController::class, 'show'])
     ->name('users.wrapped')->where(['user' => '[0-9]+', 'year' => '[0-9]+'])->middleware('auth');
+Route::get('users/{user}/wrapped/{year}/image', [\App\Http\Controllers\WrappedController::class, 'image'])
+    ->name('users.wrapped.image')->where(['user' => '[0-9]+', 'year' => '[0-9]+'])->middleware('auth');
 Route::post('users/{user}/wrapped/{year}/dismiss', [\App\Http\Controllers\WrappedController::class, 'dismiss'])
     ->name('users.wrapped.dismiss')->where(['user' => '[0-9]+', 'year' => '[0-9]+'])->middleware('auth');
 Route::get('admin/wrapped', [\App\Http\Controllers\WrappedAdminController::class, 'index'])

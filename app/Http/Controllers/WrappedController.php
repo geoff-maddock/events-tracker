@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\RemoteImageException;
 use App\Models\Action;
 use App\Models\Activity;
 use App\Models\User;
+use App\Services\RemoteImageFetcher;
 use App\Services\UserWrappedService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
 use Illuminate\View\View;
 
 /**
@@ -67,6 +72,35 @@ class WrappedController extends Controller
             'wrapped' => $wrapped,
             'isOwner' => $isOwner,
             'back' => $back,
+        ]);
+    }
+
+    /**
+     * One photo of the owner's Wrapped, served from the site. The share video
+     * is recorded from a canvas, and a canvas that has drawn a photo from
+     * another origin can't be recorded: the photo storage sends no CORS
+     * headers. Only a URL that is in the stored Wrapped is fetched.
+     */
+    public function image(Request $request, RemoteImageFetcher $fetcher, User $user, int $year): Response
+    {
+        // the video is the owner's to make: an admin passes every gate, so compare the ids
+        abort_unless($this->user->id === $user->id, 403);
+        abort_unless($this->wrapped->isYear($year), 404);
+
+        $src = $request->query('src');
+        $wrapped = $this->wrapped->row($user, $year);
+        abort_unless(is_string($src) && $wrapped->exists && in_array($src, $this->wrapped->imageUrls($wrapped), true), 404);
+
+        try {
+            [$body, $mime] = $fetcher->fetch($src, fn (UploadedFile $file) => [(string) file_get_contents($file->getPathname()), $file->getClientMimeType()]);
+        } catch (RemoteImageException) {
+            abort(404);
+        }
+
+        return response($body, 200, [
+            'Content-Type' => $mime,
+            'Cache-Control' => 'private, max-age=86400',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

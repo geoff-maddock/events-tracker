@@ -8,7 +8,12 @@
  *
  * The soundtrack is synthesised with the Web Audio API, so there are no audio
  * files, and it only ever starts from a click.
+ *
+ * The owner can save the story as a video to share: wrapped-video.js draws a
+ * shorter cut of it on a canvas and records that, with this soundtrack.
  */
+
+import { canRecord, drawable, loadImages, record } from './wrapped-video';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
@@ -70,7 +75,7 @@ const atLeast = (list, n) => {
     return out;
 };
 
-function render(data) {
+function render(data, video = false) {
     const year = String(data.year);
     const flyers = data.flyers || [];
 
@@ -313,7 +318,9 @@ function render(data) {
                     .map(([n, l]) => `<div><div class="n${String(n).length > 8 ? ' long' : ''}">${esc(n)}</div><div class="l">${esc(l)}</div></div>`)
                     .join('')}</div></div></div>` +
                 `<p class="foot r quietfoot" style="--d:1">${esc(card.foot)}</p>` +
-                '<div class="endrow r" style="--d:1.1"><button type="button" class="btn" id="again">Play it again</button><button type="button" class="btn alt" id="snd2">Sound off</button></div>'
+                '<div class="endrow r" style="--d:1.1"><button type="button" class="btn" id="again">Play it again</button><button type="button" class="btn alt" id="snd2">Sound off</button>' +
+                (video ? '<button type="button" class="btn alt" id="vid">Save as video</button>' : '') +
+                '</div>'
             );
         },
     };
@@ -330,7 +337,7 @@ function render(data) {
 // ---------------------------------------------------------------- sound
 // A synthesised techno loop that fills out as the story goes on, plus cues
 // timed to each card's animation.
-const A = { ctx: null, on: false, lv: 0, step: 0, next: 0, timer: null, bus: null, arr: null };
+const A = { ctx: null, on: false, lv: 0, step: 0, next: 0, timer: null, bus: null, arr: null, comp: null, tap: null };
 const BPM = 122;
 const S16 = 60 / BPM / 4;
 const PROG = [
@@ -355,6 +362,7 @@ function audioInit() {
         comp.ratio.value = 4;
         A.out.connect(comp);
         comp.connect(c.destination);
+        A.comp = comp;
         A.an = c.createAnalyser();
         A.an.fftSize = 64;
         comp.connect(A.an);
@@ -378,6 +386,16 @@ function audioInit() {
         A.ctx = null;
         return false;
     }
+}
+
+/** The soundtrack as a stream, for the video recorder. Null when there is no sound to be had. */
+function audioStream() {
+    if (!audioInit() || !A.ctx.createMediaStreamDestination) return null;
+    if (!A.tap) {
+        A.tap = A.ctx.createMediaStreamDestination();
+        A.comp.connect(A.tap);
+    }
+    return A.tap.stream;
 }
 
 const env = (g, t, a, peak, dec) => {
@@ -588,7 +606,11 @@ function start() {
     if (!source || !stage) return;
 
     const data = JSON.parse(source.textContent);
-    $('slides').outerHTML = render(data);
+    // the owner's own Wrapped can be saved as a video, where the browser can record one
+    const imageBase = stage.dataset.images;
+    const cards = data.cards.filter((card) => drawable(card.type) && META[card.type]);
+    const canExport = Boolean(imageBase) && canRecord() && cards.length > 0;
+    $('slides').outerHTML = render(data, canExport);
 
     const smos = $('smos');
     if (smos) smos.innerHTML = atLeast(data.flyers || [], 28).slice(0, 28).map((s) => `<img src="${esc(s)}" alt="">`).join('');
@@ -630,6 +652,8 @@ function start() {
     let elapsed = 0;
     let started = false;
     let prevTimer;
+    // set while a video is being recorded: the story is driven by the recorder then
+    let recording = null;
 
     function tween(el, from, to, dur, delay, format) {
         const begin = performance.now() + delay;
@@ -726,7 +750,7 @@ function start() {
         if (started && cur >= 0) {
             const d = +slides[cur].dataset.t * 1000;
             // with reduced motion nothing moves on by itself
-            if (!paused && d && !reduce) {
+            if (!paused && d && !reduce && !recording) {
                 const e = elapsed + (now - t0);
                 bars[cur].firstChild.style.width = Math.min(100, (e / d) * 100) + '%';
                 if (e >= d) go(cur + 1);
@@ -802,20 +826,161 @@ function start() {
             setSound(!A.on);
         })
     );
+    const restart = () => {
+        setPause(false);
+        // go() only clears the card it is leaving, and this starts from none
+        slides.forEach((s) => s.classList.remove('on', 'back', 'prev'));
+        cur = -1;
+        go(0);
+    };
     const again = $('again');
     if (again) {
         again.addEventListener('click', (e) => {
             e.stopPropagation();
-            setPause(false);
-            // go() only clears the card it is leaving, and this starts from none
-            slides.forEach((s) => s.classList.remove('on', 'back', 'prev'));
-            cur = -1;
-            go(0);
+            restart();
         });
     }
 
+    // ------------------------------------------------------- save as video
+    const panel = $('rec');
+    const vid = $('vid');
+    if (vid && panel) {
+        const canvas = $('rec-canvas');
+        const preview = $('rec-video');
+        const status = $('rec-status');
+        const share = $('rec-share');
+        const save = $('rec-save');
+        const close = $('rec-close');
+        const scenes = cards.map((card) => ({ card, cls: META[card.type].cls }));
+        let file = null;
+        let url = null;
+        // whether the story's sound was on before the video took it over
+        let soundWas = false;
+
+        const shut = () => {
+            if (recording) {
+                recording.abort(new DOMException('Cancelled', 'AbortError'));
+                return;
+            }
+            panel.hidden = true;
+            preview.pause();
+            preview.removeAttribute('src');
+            preview.load();
+            preview.hidden = true;
+            canvas.hidden = false;
+            share.hidden = true;
+            save.hidden = true;
+            if (url) URL.revokeObjectURL(url);
+            url = null;
+            file = null;
+            if (A.on !== soundWas) setSound(soundWas);
+            vid.focus({ preventScroll: true });
+        };
+
+        const make = async () => {
+            if (recording) return;
+            const ctl = new AbortController();
+            recording = ctl;
+            soundWas = A.on;
+            // inside the click, so the browser lets the sound start
+            const audio = audioStream();
+            if (audio) A.ctx.resume();
+            setPause(false);
+            panel.hidden = false;
+            close.textContent = 'Cancel';
+            close.focus({ preventScroll: true });
+            status.textContent = 'Getting the flyers…';
+            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+            const hidden = () => {
+                if (document.hidden) ctl.abort(new Error('The recording stopped because this page went to the background. Keep it open while it records.'));
+            };
+            document.addEventListener('visibilitychange', hidden);
+            try {
+                const [imgs] = await Promise.all([
+                    loadImages(data, imageBase, (done, all) => {
+                        status.textContent = `Getting the flyers… ${done} of ${all}`;
+                    }),
+                    ...['900 50px "Big Shoulders Display"', '400 14px Archivo', '500 14px Archivo', '700 14px Archivo', '800 14px Archivo'].map((font) =>
+                        document.fonts.load(font).catch(() => {})
+                    ),
+                ]);
+                ctl.signal.throwIfAborted();
+                if (audio) {
+                    // the tune from its first bar
+                    A.step = 0;
+                    A.next = A.ctx.currentTime + 0.05;
+                    setSound(true);
+                }
+                const result = await record({
+                    canvas,
+                    scenes,
+                    data,
+                    imgs,
+                    audio: A.on ? audio : null,
+                    signal: ctl.signal,
+                    onCard: (i) => {
+                        // the story follows underneath, for each card's sound
+                        if (i === 0) restart();
+                        else go(i);
+                    },
+                    onProgress: (left) => {
+                        status.textContent = `Recording… ${left}s left. Keep this page open.`;
+                    },
+                });
+                const name = `arcane-city-wrapped-${data.year}.${result.ext}`;
+                file = new File([result.blob], name, { type: result.blob.type });
+                url = URL.createObjectURL(result.blob);
+                preview.src = url;
+                preview.hidden = false;
+                canvas.hidden = true;
+                save.href = url;
+                save.download = name;
+                save.hidden = false;
+                share.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+                status.textContent =
+                    result.ext === 'mp4'
+                        ? `Your video is ready: ${Math.round(result.seconds)} seconds, ${(result.blob.size / 1048576).toFixed(1)} MB.`
+                        : 'Your video is ready, but this browser saved it as WebM, which Instagram does not take. Chrome, Edge and Safari save an MP4.';
+                close.textContent = 'Done';
+                (share.hidden ? save : share).focus({ preventScroll: true });
+            } catch (error) {
+                if (error && error.name === 'AbortError') {
+                    recording = null;
+                    shut();
+                } else {
+                    status.textContent = (error && error.message) || 'The video could not be made in this browser.';
+                    close.textContent = 'Close';
+                }
+            } finally {
+                recording = null;
+                document.removeEventListener('visibilitychange', hidden);
+                // quiet while the finished video is open, so it can be played; shut() puts the sound back
+                if (!panel.hidden && A.on) setSound(false);
+            }
+        };
+
+        vid.addEventListener('click', (e) => {
+            e.stopPropagation();
+            make();
+        });
+        close.addEventListener('click', shut);
+        share.addEventListener('click', async () => {
+            try {
+                await navigator.share({ files: [file], title: `My ${data.year} on Arcane City` });
+            } catch (error) {
+                // closing the share sheet is not a failure
+                if (error && error.name !== 'AbortError') status.textContent = 'Sharing did not work here. Download the video and add it from your photos.';
+            }
+        });
+    }
+    const videoOpen = () => panel && !panel.hidden;
+
     addEventListener('keydown', (e) => {
         if (e.target.closest('a, button:not(.nav button)') && (e.key === 'Enter' || e.key === ' ')) return;
+        if (videoOpen()) {
+            if (e.key === 'Escape') $('rec-close').click();
+            return;
+        }
         if (!started) {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
@@ -833,7 +998,7 @@ function start() {
     });
 
     stage.addEventListener('pointerdown', (e) => {
-        if (!started || e.target.closest('a, button:not(.nav button)')) return;
+        if (!started || e.target.closest('a, button:not(.nav button), .rec')) return;
         held = false;
         hold = setTimeout(() => {
             held = true;
