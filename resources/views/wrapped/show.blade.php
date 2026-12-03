@@ -13,6 +13,9 @@
     $images  where the video reads its photos from; null when this viewer
              can't save it as a video (resources/assets/js/wrapped-video.js)
     $back    where Close leads
+    $publish the make-public switch of an entity's or series' Wrapped, for
+             whoever may flip it: ['url' => ..., 'public' => bool]; optional
+    $more    a link on the last card: ['url' => ..., 'label' => ...]; optional
     $description, $preview  for link previews of a public one; optional
 --}}
 <!DOCTYPE html>
@@ -40,7 +43,9 @@
 </head>
 <body>
 	<main class="stage" id="stage" aria-label="{{ $name }}: {{ $wrapped->year }} Wrapped"
-		@if ($images) data-images="{{ $images }}" @endif>
+		@if ($images) data-images="{{ $images }}" @endif
+		@if (!empty($publish)) data-publish="{{ $publish['url'] }}" data-public="{{ $publish['public'] ? 1 : 0 }}" data-token="{{ csrf_token() }}" @endif
+		@if (!empty($more)) data-more="{{ $more['url'] }}" data-more-label="{{ $more['label'] }}" @endif>
 		<div class="chrome">
 			<div class="ticks" id="ticks" aria-hidden="true"></div>
 			<div class="bar">

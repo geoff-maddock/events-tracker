@@ -6,6 +6,7 @@ use App\Models\Entity;
 use App\Models\EntityStatus;
 use App\Models\Event;
 use App\Models\ResponseType;
+use App\Models\Series;
 use App\Services\Concerns\FormatsWrapped;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -387,7 +388,7 @@ abstract class SubjectWrappedBuilder
      *
      * @return array<string, mixed>
      */
-    protected function showsCard(string $label, string $firstYear = 'Its first year on the list.'): array
+    protected function showsCard(string $label, string $firstYear = 'Its first year on the list.', string $one = 'show this year', string $many = 'shows this year'): array
     {
         $count = $this->events->count();
         $years = $this->perYear();
@@ -420,7 +421,7 @@ abstract class SubjectWrappedBuilder
             'type' => 'shows',
             'label' => $label,
             'count' => $count,
-            'title' => 1 === $count ? 'show this year' : 'shows this year',
+            'title' => 1 === $count ? $one : $many,
             'lede' => implode(' ', $lede),
             'years' => $filled,
             'record' => $earlier->isNotEmpty() && $count > $earlier->max(),
@@ -534,7 +535,7 @@ abstract class SubjectWrappedBuilder
      * Ranked bars with a photo each: the top five of $counts, which holds an
      * entity id and how many.
      *
-     * @param Collection<int, int> $counts by entity id; unlisted ones must already be gone
+     * @param Collection<int, covariant int> $counts by entity id; unlisted ones must already be gone
      * @param array<int, bool>     $new    entity ids that get the "new" sticker
      * @param array{before: string, hl: string, after: string}|null $foot
      *
@@ -608,6 +609,77 @@ abstract class SubjectWrappedBuilder
 
             return $counts->filter(fn (int $n, int $id) => $known->has($id))->sortDesc();
         });
+    }
+
+    /**
+     * Of the year's venues, the ones that never held one of the subject's
+     * public events before this year. Empty when the subject has no earlier
+     * year.
+     *
+     * @return array<int, bool> by entity id
+     */
+    protected function newVenues(): array
+    {
+        $venues = $this->venueCounts()->keys();
+        if ($venues->isEmpty() || !$this->hasHistory()) {
+            return [];
+        }
+
+        $before = $this->publicEvents()
+            ->where('events.start_at', '<', $this->year.'-01-01 00:00:00')
+            ->whereIn('events.venue_id', $venues->all())
+            ->distinct()
+            ->pluck('events.venue_id')
+            ->map(fn ($id) => (int) $id)
+            ->flip();
+
+        return $venues
+            ->reject(fn (int $id) => $before->has($id))
+            ->mapWithKeys(fn (int $id) => [$id => true])
+            ->all();
+    }
+
+    /**
+     * A ruled list of a number and a name per line, with no pictures.
+     *
+     * @param Collection<string, covariant (int|string)> $rows name => what stands before it
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function listCard(string $label, string $title, string $lede, Collection $rows, string $tone = 'p'): ?array
+    {
+        if ($rows->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'type' => 'ahead',
+            'tone' => $tone,
+            'label' => $label,
+            'title' => $title,
+            'lede' => $lede,
+            'events' => $rows->take(7)->map(fn (int|string $n, string $name) => ['date' => (string) $n, 'name' => $name, 'img' => null])->values()->all(),
+        ];
+    }
+
+    /**
+     * The public series the year's events belong to, with how many of the
+     * events each has.
+     *
+     * @return Collection<string, int> series name => events, most first
+     */
+    protected function seriesCounts(): Collection
+    {
+        $counts = $this->events->pluck('series_id')->filter()->countBy()->sortDesc();
+        if ($counts->isEmpty()) {
+            return collect();
+        }
+
+        $names = Series::query()->public()->whereKey($counts->keys()->all())->pluck('name', 'id');
+
+        return $counts
+            ->filter(fn (int $n, int $id) => $names->has($id))
+            ->mapWithKeys(fn (int $n, int $id) => [(string) $names->get($id) => $n]);
     }
 
     /**
@@ -727,11 +799,11 @@ abstract class SubjectWrappedBuilder
     /**
      * Names scrolling past: who or what was new this year.
      *
-     * @param Collection<int, non-empty-list<int>> $bills as bills(), the ones to name
+     * @param Collection<int, mixed> $bills keyed by entity id, in the order to name them
      *
      * @return array<string, mixed>|null
      */
-    protected function rollCard(string $label, string $title, string $lede, Collection $bills): ?array
+    protected function rollCard(string $label, string $title, string $lede, Collection $bills, ?string $tone = null): ?array
     {
         if ($bills->count() < 3) {
             return null;
@@ -742,14 +814,15 @@ abstract class SubjectWrappedBuilder
             ->map(fn (Entity $entity) => (string) $entity->name)
             ->values();
 
-        return [
+        return array_filter([
             'type' => 'roll',
+            'tone' => $tone,
             'label' => $label,
             'count' => $bills->count(),
             'title' => sprintf($title, number_format($bills->count())),
             'lede' => $lede,
             'names' => $names->all(),
-        ];
+        ], fn ($value) => null !== $value);
     }
 
     /**

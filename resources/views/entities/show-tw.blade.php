@@ -143,6 +143,15 @@
 			@endif
 		</div>
 
+		@if (!empty($wrappedOffer))
+			@include('wrapped.subject-link-tw', [
+				'wrappedUrl' => $wrappedOffer['url'],
+				'wrappedYear' => $wrappedOffer['year'],
+				'wrappedName' => $wrappedOffer['name'],
+				'wrappedNote' => $wrappedOffer['note'],
+			])
+		@endif
+
 		<!-- Entity Image -->
 		@if ($photo = $entity->getPrimaryPhoto())
 		{{-- Full width at the photo's own shape, capped to 70% of the screen height on phones and

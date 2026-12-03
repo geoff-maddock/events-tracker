@@ -94,6 +94,15 @@
 			@endif
 		</div>
 
+		@if (!empty($wrappedOffer))
+			@include('wrapped.subject-link-tw', [
+				'wrappedUrl' => $wrappedOffer['url'],
+				'wrappedYear' => $wrappedOffer['year'],
+				'wrappedName' => $wrappedOffer['name'],
+				'wrappedNote' => $wrappedOffer['note'],
+			])
+		@endif
+
 		<!-- Series Image -->
 		@if ($photo = $series->getPrimaryPhoto())
 		@php $primaryPhotoUrl = Storage::disk('external')->url($photo->getStoragePath()); @endphp

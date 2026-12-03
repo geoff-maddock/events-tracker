@@ -6,6 +6,7 @@ use App\Models\Entity;
 use App\Models\Series;
 use App\Models\SubjectWrapped;
 use App\Models\Tag;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Cache;
@@ -24,6 +25,9 @@ class SubjectWrappedService
     public function __construct(
         private UserWrappedService $season,
         private TagWrappedBuilder $tags,
+        private EntityWrappedBuilder $entities,
+        private SeriesWrappedBuilder $series,
+        private SiteWrappedBuilder $site,
     ) {
     }
 
@@ -60,7 +64,7 @@ class SubjectWrappedService
         $wrapped ??= $this->row($subject, $year);
         $payload = $this->build($subject, $year);
 
-        if ($payload['shows'] < SubjectWrappedBuilder::MIN_EVENTS) {
+        if ($payload['shows'] < $this->minimum($subject)) {
             return null;
         }
 
@@ -68,8 +72,8 @@ class SubjectWrappedService
     }
 
     /**
-     * The year whose Wrapped the subject's page should offer right now, or
-     * null: in season, and the subject has enough public events. Asked on
+     * The year whose Wrapped the subject's page (the home page, for the site)
+     * should offer right now, or null: in season, and enough public events. Asked on
      * page views, so the answer is kept for a few hours.
      */
     public function offeredYear(Entity|Tag|Series|null $subject): ?int
@@ -80,7 +84,7 @@ class SubjectWrappedService
         }
 
         $key = sprintf('subject-wrapped-offered:%s:%d:%d', $this->typeOf($subject), $subject ? $subject->getKey() : 0, $year);
-        $enough = Cache::remember($key, now()->addHours(6), fn () => $this->count($subject, $year) >= SubjectWrappedBuilder::MIN_EVENTS);
+        $enough = Cache::remember($key, now()->addHours(6), fn () => $this->count($subject, $year) >= $this->minimum($subject));
 
         return $enough ? $year : null;
     }
@@ -94,6 +98,40 @@ class SubjectWrappedService
     }
 
     /**
+     * What an entity's or a series' own page shows the viewer about its
+     * Wrapped, or null for nothing: in season, enough public events, and
+     * either the viewer can edit the subject or its Wrapped is public.
+     *
+     * @return array{year: int, url: string, name: string, note: string}|null
+     */
+    public function offerFor(Entity|Series $subject, ?User $viewer): ?array
+    {
+        $year = $this->offeredYear($subject);
+        if (null === $year) {
+            return null;
+        }
+
+        $public = $this->row($subject, $year)->isPublic();
+        $mine = $viewer && $viewer->can('update', $subject);
+        if (!$public && !$mine) {
+            return null;
+        }
+
+        return [
+            'year' => $year,
+            'url' => $subject instanceof Entity
+                ? route('entities.wrapped', ['entity' => $subject->slug, 'year' => $year])
+                : route('series.wrapped', ['series' => $subject->slug, 'year' => $year]),
+            'name' => (string) $subject->name,
+            'note' => match (true) {
+                !$mine => 'The year in shows, as a story you can save as a video.',
+                $public => 'Public: anyone can watch it. You can make it private again on its last card.',
+                default => 'Only the people who can edit this page can see it. You can make it public on its last card.',
+            },
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function build(Entity|Tag|Series|null $subject, int $year): array
@@ -102,7 +140,9 @@ class SubjectWrappedService
 
         return match (true) {
             $subject instanceof Tag => $this->tags->build($subject, $year, $now),
-            default => throw new \LogicException('No Wrapped is built for this yet.'),
+            $subject instanceof Entity => $this->entities->build($subject, $year, $now),
+            $subject instanceof Series => $this->series->build($subject, $year, $now),
+            default => $this->site->build($year, $now),
         };
     }
 
@@ -110,15 +150,24 @@ class SubjectWrappedService
     {
         return match (true) {
             $subject instanceof Tag => $this->tags->count($subject, $year),
-            default => 0,
+            $subject instanceof Entity => $this->entities->count($subject, $year),
+            $subject instanceof Series => $this->series->count($subject, $year),
+            default => $this->site->count($year),
         };
+    }
+
+    private function minimum(Entity|Tag|Series|null $subject): int
+    {
+        return $subject instanceof Series ? SeriesWrappedBuilder::MIN_EVENTS : SubjectWrappedBuilder::MIN_EVENTS;
     }
 
     private function version(SubjectWrapped $wrapped): int
     {
         return match ($wrapped->subject_type) {
             SubjectWrapped::TAG => TagWrappedBuilder::VERSION,
-            default => 0,
+            SubjectWrapped::ENTITY => EntityWrappedBuilder::VERSION,
+            SubjectWrapped::SERIES => SeriesWrappedBuilder::VERSION,
+            default => SiteWrappedBuilder::VERSION,
         };
     }
 

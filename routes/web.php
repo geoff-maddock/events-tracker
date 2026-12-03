@@ -248,9 +248,20 @@ Route::get('users/{user}/wrapped/{year}/image', [\App\Http\Controllers\WrappedCo
     ->name('users.wrapped.image')->where(['user' => '[0-9]+', 'year' => '[0-9]+'])->middleware('auth');
 Route::post('users/{user}/wrapped/{year}/dismiss', [\App\Http\Controllers\WrappedController::class, 'dismiss'])
     ->name('users.wrapped.dismiss')->where(['user' => '[0-9]+', 'year' => '[0-9]+'])->middleware('auth');
-// Wrapped of a tag, for anyone (#2521, #2523). Opening one can build it and its photos are fetched through the site, so both are throttled
+// Wrapped of things that aren't users (#2521). Opening one can build it and its photos are fetched through the site, so both are throttled.
+// A tag's is for anyone (#2523)...
 Route::get('tags/{tag}/wrapped/{year?}', [\App\Http\Controllers\SubjectWrappedController::class, 'tag'])
     ->name('tags.wrapped')->where(['year' => '[0-9]+'])->middleware('throttle:30,1');
+// ...of an entity or a series, for whoever can edit it until one of them makes it public (#2522, #2524)
+Route::get('entities/{entity}/wrapped/{year?}', [\App\Http\Controllers\SubjectWrappedController::class, 'entity'])
+    ->name('entities.wrapped')->where(['year' => '[0-9]+'])->middleware('throttle:30,1');
+Route::get('series/{series}/wrapped/{year?}', [\App\Http\Controllers\SubjectWrappedController::class, 'series'])
+    ->name('series.wrapped')->where(['year' => '[0-9]+'])->middleware('throttle:30,1');
+Route::post('wrapped/{wrapped}/public', [\App\Http\Controllers\SubjectWrappedController::class, 'publish'])
+    ->name('wrapped.publish')->where(['wrapped' => '[0-9]+'])->middleware('auth');
+// ...and of the whole site, for anyone (#2525)
+Route::get('wrapped/{year?}', [\App\Http\Controllers\SubjectWrappedController::class, 'site'])
+    ->name('wrapped.site')->where(['year' => '[0-9]+'])->middleware('throttle:30,1');
 Route::get('wrapped/{wrapped}/image', [\App\Http\Controllers\SubjectWrappedController::class, 'image'])
     ->name('wrapped.image')->where(['wrapped' => '[0-9]+'])->middleware('throttle:300,1');
 Route::get('admin/wrapped', [\App\Http\Controllers\WrappedAdminController::class, 'index'])

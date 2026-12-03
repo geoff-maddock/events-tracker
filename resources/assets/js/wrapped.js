@@ -79,6 +79,10 @@ const tone = (card) => (TONES.includes(card.tone) ? card.tone : META[card.type].
 const SIGIL =
     '<div class="sig" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" style="stroke:var(--pink)" stroke-width="1.6"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="36" style="stroke:#1f5cff"/><path d="M50 8 L86 71 H14 Z"/><path d="M50 92 L14 29 H86 Z" style="stroke:#ffe14d"/><circle cx="50" cy="50" r="8" style="fill:var(--pink)"/></svg></div>';
 
+// the switch on an entity's or series' last card, for whoever can edit it
+const PUBLIC_OFF = 'Make it public';
+const PUBLIC_ON = 'Public: make it private';
+
 /** Repeat a short list of flyers until it can fill a background. */
 const atLeast = (list, n) => {
     if (!list.length) return [];
@@ -87,7 +91,7 @@ const atLeast = (list, n) => {
     return out;
 };
 
-function render(data, video = false) {
+function render(data, video = false, extras = {}) {
     const year = String(data.year);
     const flyers = data.flyers || [];
 
@@ -358,6 +362,8 @@ function render(data, video = false) {
                 `<p class="foot r quietfoot" style="--d:1">${esc(card.foot)}</p>` +
                 '<div class="endrow r" style="--d:1.1"><button type="button" class="btn" id="again">Play it again</button><button type="button" class="btn alt" id="snd2">Sound off</button>' +
                 (video ? '<button type="button" class="btn alt" id="vid">Save as video</button>' : '') +
+                (extras.publish ? `<button type="button" class="btn alt" id="pub" aria-pressed="${extras.publish.on ? 'true' : 'false'}">${extras.publish.on ? PUBLIC_ON : PUBLIC_OFF}</button>` : '') +
+                (extras.more ? `<a class="btn alt" id="more" href="${esc(extras.more.url)}">${esc(extras.more.label)}</a>` : '') +
                 '</div>'
             );
         },
@@ -666,7 +672,9 @@ function start() {
     const imageBase = stage.dataset.images;
     const cards = data.cards.filter((card) => drawable(card.type) && META[card.type]);
     const canExport = Boolean(imageBase) && canRecord() && cards.length > 0;
-    $('slides').outerHTML = render(data, canExport);
+    const publish = stage.dataset.publish ? { url: stage.dataset.publish, on: stage.dataset.public === '1' } : null;
+    const more = /^(https?:)?\//.test(stage.dataset.more || '') ? { url: stage.dataset.more, label: stage.dataset.moreLabel || 'More' } : null;
+    $('slides').outerHTML = render(data, canExport, { publish, more });
 
     const smos = $('smos');
     if (smos) smos.innerHTML = atLeast(data.flyers || [], 28).slice(0, 28).map((s) => `<img src="${esc(s)}" alt="">`).join('');
@@ -896,6 +904,38 @@ function start() {
             restart();
         });
     }
+
+    // --------------------------------------------- public or private (#2522)
+    const pub = $('pub');
+    if (pub && publish) {
+        pub.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (pub.disabled) return;
+            pub.disabled = true;
+            const on = !publish.on;
+            try {
+                const response = await fetch(publish.url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': stage.dataset.token || '' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ public: on }),
+                });
+                if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || 'That did not work. Try again.');
+                publish.on = on;
+                pub.textContent = on ? PUBLIC_ON : PUBLIC_OFF;
+                pub.setAttribute('aria-pressed', on ? 'true' : 'false');
+                $('live').textContent = on ? 'Public now: anyone with the link can watch it.' : 'Private again: only the people who can edit this page can watch it.';
+            } catch (error) {
+                $('live').textContent = error.message;
+                pub.textContent = error.message;
+                setTimeout(() => (pub.textContent = publish.on ? PUBLIC_ON : PUBLIC_OFF), 4000);
+            } finally {
+                pub.disabled = false;
+            }
+        });
+    }
+    const moreLink = $('more');
+    if (moreLink) moreLink.addEventListener('click', (e) => e.stopPropagation());
 
     // ------------------------------------------------------- save as video
     const panel = $('rec');

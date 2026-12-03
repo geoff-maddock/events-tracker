@@ -32,7 +32,7 @@ class TagWrappedBuilder extends SubjectWrappedBuilder
         $bills = $this->bills();
         $venues = $this->venueCounts();
         $promoters = $this->promoterCounts();
-        $newVenues = $this->hasHistory() ? $this->newVenues() : [];
+        $newVenues = $this->newVenues();
 
         $shows = $this->showsCard('Filed under '.$name);
         $rank = $this->rank();
@@ -100,28 +100,6 @@ class TagWrappedBuilder extends SubjectWrappedBuilder
     protected function eventQuery(): Builder
     {
         return Event::query()->whereIn('events.id', DB::table('event_tag')->select('event_id')->where('tag_id', $this->tag->id));
-    }
-
-    /**
-     * The venues that held a show under the tag for the first time this year.
-     *
-     * @return array<int, bool> by entity id
-     */
-    private function newVenues(): array
-    {
-        $before = $this->publicEvents()
-            ->where('events.start_at', '<', $this->year.'-01-01 00:00:00')
-            ->whereIn('events.venue_id', $this->venueCounts()->keys()->all() ?: [0])
-            ->distinct()
-            ->pluck('events.venue_id')
-            ->map(fn ($id) => (int) $id)
-            ->flip();
-
-        return $this->venueCounts()
-            ->keys()
-            ->reject(fn (int $id) => $before->has($id))
-            ->mapWithKeys(fn (int $id) => [$id => true])
-            ->all();
     }
 
     /**

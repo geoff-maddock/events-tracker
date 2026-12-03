@@ -45,7 +45,15 @@ class SubjectWrapped extends Model
      */
     public function isPublic(): bool
     {
-        return in_array($this->subject_type, [self::TAG, self::SITE], true) || null !== $this->public_at;
+        return $this->isAlwaysPublic() || null !== $this->public_at;
+    }
+
+    /**
+     * A tag's and the site's are nobody's to keep private.
+     */
+    public function isAlwaysPublic(): bool
+    {
+        return in_array($this->subject_type, [self::TAG, self::SITE], true);
     }
 
     /**

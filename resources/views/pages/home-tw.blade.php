@@ -10,6 +10,15 @@
 
 @section('content')
 
+@if (!empty($siteWrappedYear))
+	@include('wrapped.subject-link-tw', [
+		'wrappedUrl' => route('wrapped.site', ['year' => $siteWrappedYear]),
+		'wrappedYear' => $siteWrappedYear,
+		'wrappedName' => config('app.app_name'),
+		'wrappedNote' => 'The whole scene\'s year in shows, as a story you can save as a video.',
+	])
+@endif
+
 <!-- Hero Section -->
 <div class="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-accent/5 rounded-xl border border-border shadow-sm mb-8">
 	<div class="relative p-6 md:p-8">
