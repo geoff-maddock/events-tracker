@@ -139,7 +139,9 @@
 				@unless ($entity->roles->isEmpty())<span class="text-muted-foreground">•</span>@endunless
 				<span class="text-muted-foreground">{{ $entity->entityType->name }}</span>
 				@endif
+				@if (!$entity->roles->isEmpty() || $entity->entityType)
 				<span class="text-muted-foreground">•</span>
+				@endif
 				<span class="text-muted-foreground">{{ $followerCount }} {{ Str::plural('follower', $followerCount) }}</span>
 			</div>
 

@@ -232,11 +232,11 @@
 			@if ($photo || $event->description)
 			<div class="flex flex-wrap items-start gap-6">
 				@if ($photo)
-				<x-show-photo :photo="$photo" :alt="$event->name.' @ '.($event->venueLabel() ?? '')" group="event-main" class="shrink-0" />
+				<x-show-photo :photo="$photo" :alt="$event->name.($event->venueLabel() ? ' @ '.$event->venueLabel() : '')" group="event-main" class="shrink-0" />
 				@endif
 
 				@if ($event->description)
-				<div class="flex-1 min-w-[min(100%,20rem)] rounded-lg border border-border bg-card shadow">
+				<div class="flex-1 min-w-[min(100%,16rem)] rounded-lg border border-border bg-card shadow">
 					<div class="prose max-w-none p-6 space-y-4 break-words">
 						{!! nl2br(e($event->description)) !!}
 					</div>
