@@ -7,6 +7,7 @@ use App\Models\Action;
 use App\Models\Activity;
 use App\Models\User;
 use App\Services\RemoteImageFetcher;
+use App\Services\SubjectWrappedService;
 use App\Services\UserWrappedService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -23,8 +24,10 @@ use Illuminate\View\View;
  */
 class WrappedController extends Controller
 {
-    public function __construct(private readonly UserWrappedService $wrapped)
-    {
+    public function __construct(
+        private readonly UserWrappedService $wrapped,
+        private readonly SubjectWrappedService $subjects,
+    ) {
         parent::__construct();
     }
 
@@ -68,10 +71,17 @@ class WrappedController extends Controller
         }
 
         return view('wrapped.show', [
-            'owner' => $user,
+            'name' => (string) $user->name,
             'wrapped' => $wrapped,
-            'isOwner' => $isOwner,
+            'label' => $user->name.', it\'s here',
+            'heading' => $isOwner ? 'Your' : 'Their',
+            // the video is the owner's to make
+            'images' => $isOwner ? route('users.wrapped.image', ['user' => $user->id, 'year' => $year]) : null,
             'back' => $back,
+            // on to the whole site's year (#2525), when there is one
+            'more' => $this->subjects->offeredYear(null) === $year
+                ? ['url' => route('wrapped.site', ['year' => $year]), 'label' => 'The whole city\'s year']
+                : null,
         ]);
     }
 

@@ -112,6 +112,14 @@ Tags
 			@endif
 		</div>
 
+		@if (!empty($wrappedYear) && isset($tagObject))
+			@include('wrapped.subject-link-tw', [
+				'wrappedUrl' => route('tags.wrapped', ['tag' => $tagObject->slug, 'year' => $wrappedYear]),
+				'wrappedYear' => $wrappedYear,
+				'wrappedName' => $tagObject->name,
+			])
+		@endif
+
 		<!-- Section Jump Links -->
 		@if(count($upcomingEvents) > 0 || count($pastEvents) > 0 || count($entities) > 0 || count($series) > 0 || !empty($tagObject))
 		<div class="flex flex-wrap gap-2">

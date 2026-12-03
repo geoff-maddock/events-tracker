@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Entity;
+use App\Models\Series;
 use App\Services\FeedbackPromptService;
+use App\Services\SubjectWrappedService;
 use App\Services\UserWrappedService;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +20,29 @@ class ViewComposerServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->composeFeedbackPrompt();
+        $this->composeSubjectWrapped();
+    }
+
+    /**
+     * The Wrapped banners of entity and series pages and of the home page
+     * (#2521), December 1 to January 7. Composers on those three views, so
+     * every way into a page gets its banner; outside the season each is a
+     * date check and no query.
+     */
+    private function composeSubjectWrapped(): void
+    {
+        view()->composer(['entities.show-tw', 'series.show-tw'], function ($view) {
+            $data = $view->getData();
+            $subject = $data['entity'] ?? $data['series'] ?? null;
+
+            $view->with('wrappedOffer', $subject instanceof Entity || $subject instanceof Series
+                ? app(SubjectWrappedService::class)->offerFor($subject, Auth::user())
+                : null);
+        });
+
+        view()->composer('pages.home-tw', function ($view) {
+            $view->with('siteWrappedYear', app(SubjectWrappedService::class)->offeredYear(null));
+        });
     }
 
     /**
@@ -50,7 +76,7 @@ class ViewComposerServiceProvider extends ServiceProvider
 
             $view->with('feedbackPrompt', $invitation ? $service->payload($invitation) : null);
 
-            // The seasonal Wrapped offer (#2507), December 1 to January 31: the
+            // The seasonal Wrapped offer (#2507), December 1 to January 7: the
             // "Watch your Wrapped?" prompt and the link in the user menu, both
             // only until the user has watched it or dismissed the prompt. A
             // view composer rather than a flash on login: sessions slide for

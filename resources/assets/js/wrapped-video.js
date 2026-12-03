@@ -30,11 +30,12 @@ const CARD_SECONDS = 4.2;
 const END_SECONDS = 4.6;
 
 const INK = '#0f0c14';
-const PINK = '#ff3ea5';
+// the accent: a payload can name its own (see paint())
+let PINK = '#ff3ea5';
 const BLUE = '#1f5cff';
 const YEL = '#ffe14d';
 const PAPER = '#f2ede1';
-const THEME = { k: [INK, PAPER], p: [PINK, INK], b: [BLUE, PAPER], y: [YEL, INK], w: [PAPER, INK] };
+const theme = (cls) => ({ k: [INK, PAPER], p: [PINK, INK], b: [BLUE, PAPER], y: [YEL, INK], w: [PAPER, INK] })[cls];
 
 const disp = (px) => `900 ${px}px "Big Shoulders Display", Impact, "Arial Narrow", sans-serif`;
 const txt = (weight, px) => `${weight} ${px}px Archivo, system-ui, sans-serif`;
@@ -519,6 +520,7 @@ const CARDS = {
         const r = Math.min(7.5, (rowH - 2) / 2);
         let i = 0;
         let many = false;
+        const keys = card.keys || ['Out', 'Two or more', 'The streak'];
         'JFMAMJJASOND'.split('').forEach((m, mi) => {
             const cx = PAD + mi * (colW + 4) + colW / 2;
             text(ctx, m, cx, top, { font: txt(800, 12), color: env.fg, align: 'center' });
@@ -550,7 +552,7 @@ const CARDS = {
         });
         rise(ctx, t, 1.8, () => {
             let x = PAD;
-            [['Out', INK, true], ['Two or more', PINK, many], ['The streak', BLUE, streak.size > 0]].forEach(([label, color, show]) => {
+            [[keys[0], INK, true], [keys[1], PINK, many], [keys[2], BLUE, streak.size > 0]].forEach(([label, color, show]) => {
                 if (!show) return;
                 ctx.fillStyle = color;
                 ctx.beginPath();
@@ -829,12 +831,13 @@ const CARDS = {
     week(ctx, card, t, env) {
         const top = head(ctx, card, t, env) + 18;
         const days = card.days || [];
+        const stub = card.stub || 'Usual start';
         const stubTop = BOT - 50;
         rise(ctx, t, 1.9, () => {
             ctx.font = disp(30);
             const vw = ctx.measureText(String(card.usual ?? '')).width;
             ctx.font = txt(800, 16);
-            const lw = ctx.measureText('Usual start').width;
+            const lw = ctx.measureText(stub).width;
             ctx.fillStyle = YEL;
             rrect(ctx, PAD, stubTop, lw + vw + 50, 50, 6);
             ctx.fill();
@@ -846,7 +849,7 @@ const CARDS = {
             ctx.lineTo(PAD + 1.5, stubTop + 50);
             ctx.stroke();
             ctx.setLineDash([]);
-            text(ctx, 'Usual start', PAD + 18, stubTop + 17, { font: txt(800, 16), color: INK });
+            text(ctx, stub, PAD + 18, stubTop + 17, { font: txt(800, 16), color: INK });
             text(ctx, card.usual, PAD + 32 + lw, stubTop + 10, { font: disp(30), color: INK });
         });
         if (!days.length) return;
@@ -1022,6 +1025,78 @@ const CARDS = {
         ctx.restore();
     },
 
+    months(ctx, card, t, env) {
+        let y = TOP;
+        rise(ctx, t, 0.1, () => text(ctx, card.label, PAD, y, { font: txt(800, 14), color: env.fg, width: CW }));
+        y += 26;
+        if (card.count) {
+            const at = y;
+            rise(ctx, t, 0.2, () => text(ctx, counted(card.count, t), PAD, at, { font: disp(128), color: env.fg, width: CW }));
+            y += 116;
+        }
+        ctx.font = disp(50);
+        const title = wrap(ctx, up(card.title), CW, 2);
+        const titleTop = y;
+        rise(ctx, t, 0.3, () => title.forEach((line, k) => text(ctx, line, PAD, titleTop + k * 44, { font: disp(50), color: env.fg })));
+        y += title.length * 44 + 14;
+        if (card.lede) y = lede(ctx, card.lede, t, 0.5, y, env);
+
+        const months = card.months || [];
+        const top = y + 40;
+        const base = BOT - 24;
+        if (!months.length || base - top < 40) return;
+        const max = Math.max(1, ...months.map(([, n]) => n));
+        const colW = (CW - (months.length - 1) * 5) / months.length;
+        months.forEach(([m, n], i) => {
+            const hi = i === card.top;
+            const x = PAD + i * (colW + 5);
+            const h = Math.max(2, (n / max) * (base - top)) * out3(prog(t, 0.5 + i * 0.07, 0.7));
+            ctx.save();
+            ctx.globalAlpha *= hi ? 1 : 0.45;
+            ctx.fillStyle = hi ? (env.bg === PINK ? YEL : PINK) : env.fg;
+            rrect(ctx, x, base - h, colW, h, Math.min(4, h / 2));
+            ctx.fill();
+            ctx.restore();
+            if (hi && h > 2) {
+                ctx.strokeStyle = INK;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x - 1, base - h - 1, colW + 2, h + 1);
+            }
+            if (n) text(ctx, fmt(n), x + colW / 2, base - h - 20, { font: disp(15), color: env.fg, align: 'center' });
+            text(ctx, m, x + colW / 2, base + 8, { font: txt(800, 12), color: env.fg, align: 'center' });
+        });
+    },
+
+    roll(ctx, card, t, env) {
+        const top = head(ctx, card, t, env) + 18;
+        const names = card.names || [];
+        const step = 38;
+        const line = (name, k, y) => {
+            ctx.save();
+            if (k % 3 === 1) ctx.globalAlpha *= 0.62;
+            text(ctx, up(name), PAD, y, { font: disp(31), color: env.fg, width: CW });
+            ctx.restore();
+        };
+        if (names.length <= 9) {
+            names.forEach((name, k) => rise(ctx, t, 0.5 + k * 0.08, () => line(name, k, top + k * step)));
+            return;
+        }
+        // a long list scrolls up through the space under the heading
+        const room = BOT - top;
+        const span = names.length * step;
+        const shift = ((env.at + t) * 34) % span;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, top, LW, room);
+        ctx.clip();
+        ctx.globalAlpha *= out3(prog(t, 0.4, 0.6));
+        for (let k = 0; k * step - shift < room; k++) {
+            const y = top + k * step - shift;
+            if (y > top - step) line(names[k % names.length], k % names.length, y);
+        }
+        ctx.restore();
+    },
+
     summary(ctx, card, t, env) {
         const mosaic = atLeast(loaded(env.data.flyers, env), 60).slice(0, 60);
         if (mosaic.length) {
@@ -1044,11 +1119,17 @@ const CARDS = {
         text(ctx, 'WRAPPED', PAD + brand, BOT - 34, { font: disp(38), color: PAPER });
         ctx.font = txt(500, 13);
         const note = wrap(ctx, card.foot, CW, 3);
-        const noteTop = BOT - 34 - 14 - note.length * 18;
+        let noteTop = BOT - 34 - 14 - note.length * 18;
         rise(ctx, t, 1, () => {
             ctx.globalAlpha *= 0.85;
             note.forEach((line, k) => text(ctx, line, PAD, noteTop + k * 18, { font: txt(500, 13), color: PAPER }));
         });
+        if (card.url) {
+            // where the subject lives, so a shared video leads back somewhere
+            noteTop -= 36;
+            const where = noteTop;
+            rise(ctx, t, 0.9, () => text(ctx, up(card.url), PAD, where, { font: disp(26), color: YEL, width: CW }));
+        }
 
         const stats = (card.stats || []).slice(0, 8);
         const inner = CW - 40;
@@ -1067,8 +1148,9 @@ const CARDS = {
             ctx.fillStyle = PAPER;
             rrect(ctx, PAD, y, CW, height, 12);
             ctx.fill();
-            text(ctx, 'ADMIT ONE', PAD + 20, y + 18, { font: disp(24), color: INK });
-            const aw = ctx.measureText('ADMIT ONE').width;
+            const ticket = up(card.ticket || 'Admit one');
+            text(ctx, ticket, PAD + 20, y + 18, { font: disp(24), color: INK });
+            const aw = ctx.measureText(ticket).width;
             text(ctx, card.who, PAD + 20 + inner, y + 26, { font: txt(700, 12), color: INK, align: 'right', width: inner - aw - 12 });
             ctx.strokeStyle = INK;
             ctx.lineWidth = 2;
@@ -1115,7 +1197,7 @@ function texture(ctx, color) {
 }
 
 function paintCard(ctx, scene, t, env) {
-    const [bg, fg] = THEME[scene.cls] || THEME.k;
+    const [bg, fg] = theme(scene.cls) || theme('k');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, LW, LH);
     ctx.save();
@@ -1155,6 +1237,7 @@ export function timeline(scenes) {
 export function paint(ctx, scenes, time, env) {
     const last = scenes[scenes.length - 1];
     time = clamp(time, 0, last.start + last.seconds);
+    PINK = /^#[0-9a-f]{6}$/i.test(env.data.accent || '') ? env.data.accent : '#ff3ea5';
     let i = scenes.findIndex((s) => time < s.start + s.seconds);
     if (i < 0) i = scenes.length - 1;
     const scene = scenes[i];

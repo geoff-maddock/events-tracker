@@ -1,10 +1,15 @@
 /**
  * Arcane City Wrapped (#2507): the story viewer.
  *
- * Reads the payload App\Services\UserWrappedBuilder stored for the user (the
- * JSON in #wrapped-data), draws one slide per card in it and plays them like a
- * story: auto-advance, tap or arrow keys to move, hold to pause. The cards a
- * user has nothing for are simply not in the payload.
+ * Reads the payload a builder stored (the JSON in #wrapped-data): a user's
+ * year from App\Services\UserWrappedBuilder, or that of a tag, entity, series
+ * or the site from a SubjectWrappedBuilder (#2521). Draws one slide per card
+ * in it and plays them like a story: auto-advance, tap or arrow keys to move,
+ * hold to pause. Cards there is nothing for are simply not in the payload.
+ *
+ * A card's `type` names its picture and every word on it comes from the
+ * payload, so one picture serves many cards: `venues` is any ranked list with
+ * photos. `tone` overrides the picture's colour.
  *
  * The soundtrack is synthesised with the Web Audio API, so there are no audio
  * files, and it only ever starts from a click.
@@ -61,11 +66,22 @@ const META = {
     spike: { cls: 'k', t: 9, lv: 3, sweep: true },
     clock: { cls: 'w', t: 8, lv: 2 },
     ahead: { cls: 'p', t: 8, lv: 2 },
+    months: { cls: 'b', t: 8, lv: 2 },
+    roll: { cls: 'w', t: 8, lv: 3 },
     summary: { cls: 'k', t: 0, lv: 0, end: true },
 };
 
+const TONES = ['k', 'p', 'b', 'y', 'w'];
+/** The colour class of a card: its own `tone` when it names one, else its picture's. */
+const tone = (card) => (TONES.includes(card.tone) ? card.tone : META[card.type].cls);
+
+// drawn in the accent, which is the page's --pink
 const SIGIL =
-    '<div class="sig" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke="#ff3ea5" stroke-width="1.6"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="36" stroke="#1f5cff"/><path d="M50 8 L86 71 H14 Z"/><path d="M50 92 L14 29 H86 Z" stroke="#ffe14d"/><circle cx="50" cy="50" r="8" fill="#ff3ea5"/></svg></div>';
+    '<div class="sig" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" style="stroke:var(--pink)" stroke-width="1.6"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="36" style="stroke:#1f5cff"/><path d="M50 8 L86 71 H14 Z"/><path d="M50 92 L14 29 H86 Z" style="stroke:#ffe14d"/><circle cx="50" cy="50" r="8" style="fill:var(--pink)"/></svg></div>';
+
+// the switch on an entity's or series' last card, for whoever can edit it
+const PUBLIC_OFF = 'Make it public';
+const PUBLIC_ON = 'Public: make it private';
 
 /** Repeat a short list of flyers until it can fill a background. */
 const atLeast = (list, n) => {
@@ -75,7 +91,7 @@ const atLeast = (list, n) => {
     return out;
 };
 
-function render(data, video = false) {
+function render(data, video = false, extras = {}) {
     const year = String(data.year);
     const flyers = data.flyers || [];
 
@@ -117,6 +133,7 @@ function render(data, video = false) {
             const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
             const dim = [31, card.leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
             const streak = new Set(card.streak || []);
+            const keys = card.keys || ['Out', 'Two or more', 'The streak'];
             let i = 0;
             let cal = '';
             let many = false;
@@ -136,9 +153,9 @@ function render(data, video = false) {
             return (
                 head(card) +
                 `<div class="fill"><div class="cal">${cal}</div></div>` +
-                '<div class="key r" style="--d:1.8"><span><b style="background:var(--ink)"></b>Out</span>' +
-                (many ? '<span><b style="background:var(--pink)"></b>Two or more</span>' : '') +
-                (streak.size ? '<span><b style="background:var(--blue)"></b>The streak</span>' : '') +
+                `<div class="key r" style="--d:1.8"><span><b style="background:var(--ink)"></b>${esc(keys[0])}</span>` +
+                (many ? `<span><b style="background:var(--pink)"></b>${esc(keys[1])}</span>` : '') +
+                (streak.size ? `<span><b style="background:var(--blue)"></b>${esc(keys[2])}</span>` : '') +
                 '</div>'
             );
         },
@@ -221,7 +238,7 @@ function render(data, video = false) {
                 `<div class="fill"><div class="week">${card.days
                     .map(([d, n], i) => `<div class="${i === card.top ? 'hi' : ''}"><em>${fmt(n)}</em><i style="--i:${i};height:${(n / max) * 78}%"></i><span>${d}</span></div>`)
                     .join('')}</div></div>` +
-                `<div class="stub r" style="--d:1.9"><span>Usual start</span><b>${esc(card.usual)}</b></div>`
+                `<div class="stub r" style="--d:1.9"><span>${esc(card.stub || 'Usual start')}</span><b>${esc(card.usual)}</b></div>`
             );
         },
 
@@ -277,8 +294,8 @@ function render(data, video = false) {
                 const a0 = (h / 24) * 2 * Math.PI - Math.PI / 2 + 0.02;
                 const a1 = ((h + 1) / 24) * 2 * Math.PI - Math.PI / 2 - 0.02;
                 const r = r0 + (r1 - r0) * Math.sqrt(v / hm);
-                const c = h === card.peak ? '#ff3ea5' : h < 5 ? '#1f5cff' : '#0f0c14';
-                svg += `<path style="--i:${h}" fill="${c}" d="M${P(a0, r0)} L${P(a0, r)} A${r} ${r} 0 0 1 ${P(a1, r)} L${P(a1, r0)} A${r0} ${r0} 0 0 0 ${P(a0, r0)}Z"/>`;
+                const c = h === card.peak ? 'var(--pink)' : h < 5 ? '#1f5cff' : '#0f0c14';
+                svg += `<path style="--i:${h};fill:${c}" d="M${P(a0, r0)} L${P(a0, r)} A${r} ${r} 0 0 1 ${P(a1, r)} L${P(a1, r0)} A${r0} ${r0} 0 0 0 ${P(a0, r0)}Z"/>`;
             });
             svg += `<circle cx="150" cy="150" r="${r1 + 4}" fill="none" stroke="#0f0c14" stroke-opacity=".15" stroke-dasharray="2 6"/>`;
             [
@@ -295,7 +312,7 @@ function render(data, video = false) {
             svg +=
                 `<g class="hand" style="--turn:${turn}deg"><line x1="150" y1="150" x2="150" y2="${150 - r1 - 6}" stroke="#ffe14d" stroke-width="8" stroke-linecap="round"/><line x1="150" y1="150" x2="150" y2="${150 - r1 - 6}" stroke="#0f0c14" stroke-width="2.5" stroke-linecap="round"/></g>` +
                 `<circle cx="150" cy="150" r="31" fill="#f2ede1" stroke="#0f0c14" stroke-width="2"/><text x="150" y="146" text-anchor="middle" font-size="12" fill="#0f0c14" ${F}>peak</text>` +
-                `<text x="150" y="163" text-anchor="middle" font-size="${card.peak_label.length > 5 ? 12 : 16}" font-weight="800" fill="#ff3ea5" ${F}>${esc(card.peak_label)}</text>`;
+                `<text x="150" y="163" text-anchor="middle" font-size="${card.peak_label.length > 5 ? 12 : 16}" font-weight="800" style="fill:var(--pink)" ${F}>${esc(card.peak_label)}</text>`;
             return head(card) + `<div class="fill mid"><svg class="clock" viewBox="-10 -10 320 320" role="img" aria-label="Your edits by hour of the day">${svg}</svg></div>` + foot(card.foot, 2.4);
         },
 
@@ -310,26 +327,53 @@ function render(data, video = false) {
             );
         },
 
+        months(card) {
+            const max = Math.max(1, ...card.months.map(([, n]) => n));
+            return (
+                `<p class="label r" style="--d:.1">${esc(card.label)}</p>` +
+                (card.count ? `<div class="big mid r" style="--d:.2"><span data-count="${card.count}">0</span></div>` : '') +
+                `<h2 class="r" style="--d:.3">${esc(card.title)}</h2>` +
+                (card.lede ? `<p class="lede r" style="--d:.5">${esc(card.lede)}</p>` : '') +
+                `<div class="fill"><div class="months">${card.months
+                    .map(([m, n], i) => `<div class="${i === card.top ? 'hi' : ''}"><em>${n ? fmt(n) : ''}</em><i style="--i:${i};height:${(n / max) * 82}%"></i><span>${esc(m)}</span></div>`)
+                    .join('')}</div></div>`
+            );
+        },
+
+        roll(card) {
+            const names = card.names || [];
+            // a long list scrolls past; a short one just stands there
+            const scroll = names.length > 9;
+            const line = (n, i) => `<span${scroll ? '' : ` class="r" style="--d:${(0.5 + i * 0.08).toFixed(2)}"`}>${esc(n)}</span>`;
+            return (
+                head(card) +
+                `<div class="fill"><div class="roll${scroll ? ' scrolling' : ''}" style="--n:${names.length}"><div>${names.map(line).join('')}${scroll ? names.map(line).join('') : ''}</div></div></div>`
+            );
+        },
+
         summary(card) {
             const mosaic = atLeast(flyers, 48).slice(0, 48);
             return (
                 (mosaic.length ? `<div class="mosaic" aria-hidden="true">${mosaic.map((s) => `<img src="${esc(s)}" alt="">`).join('')}</div>` : '') +
-                `<div class="fill mid"><div class="ticket"><div class="top"><span>Admit one</span><small>${esc(card.who)}</small></div><div class="grid2">${card.stats
+                `<div class="fill mid"><div class="ticket"><div class="top"><span>${esc(card.ticket || 'Admit one')}</span><small>${esc(card.who)}</small></div><div class="grid2">${card.stats
                     .map(([n, l]) => `<div><div class="n${String(n).length > 8 ? ' long' : ''}">${esc(n)}</div><div class="l">${esc(l)}</div></div>`)
                     .join('')}</div></div></div>` +
+                (card.url ? `<p class="where r" style="--d:.9">${esc(card.url)}</p>` : '') +
                 `<p class="foot r quietfoot" style="--d:1">${esc(card.foot)}</p>` +
                 '<div class="endrow r" style="--d:1.1"><button type="button" class="btn" id="again">Play it again</button><button type="button" class="btn alt" id="snd2">Sound off</button>' +
                 (video ? '<button type="button" class="btn alt" id="vid">Save as video</button>' : '') +
+                (extras.publish ? `<button type="button" class="btn alt" id="pub" aria-pressed="${extras.publish.on ? 'true' : 'false'}">${extras.publish.on ? PUBLIC_ON : PUBLIC_OFF}</button>` : '') +
+                (extras.more ? `<a class="btn alt" id="more" href="${esc(extras.more.url)}">${esc(extras.more.label)}</a>` : '') +
                 '</div>'
             );
         },
     };
 
     return data.cards
-        .filter((card) => draw[card.type])
+        .filter((card) => draw[card.type] && META[card.type])
         .map((card) => {
             const meta = META[card.type];
-            return `<section class="slide ${meta.cls}" data-type="${card.type}" data-t="${meta.t}" data-lv="${meta.lv}"${meta.sweep ? ' data-sweep="1"' : ''}${meta.end ? ' data-end="1"' : ''}>${draw[card.type](card)}</section>`;
+            return `<section class="slide ${tone(card)}" data-type="${card.type}" data-t="${meta.t}" data-lv="${meta.lv}"${meta.sweep ? ' data-sweep="1"' : ''}${meta.end ? ' data-end="1"' : ''}>${draw[card.type](card)}</section>`;
         })
         .join('');
 }
@@ -338,8 +382,15 @@ function render(data, video = false) {
 // A synthesised techno loop that fills out as the story goes on, plus cues
 // timed to each card's animation.
 const A = { ctx: null, on: false, lv: 0, step: 0, next: 0, timer: null, bus: null, arr: null, comp: null, tap: null };
-const BPM = 122;
-const S16 = 60 / BPM / 4;
+// the tempo and key shift a little with the payload's `seed`, so two subjects' videos don't sound the same
+let S16 = 60 / 122 / 4;
+let KEY = 1;
+function tune(seed) {
+    const n = Math.abs(Math.trunc(Number(seed) || 0));
+    if (!n) return;
+    S16 = 60 / (116 + (n % 7) * 2) / 4;
+    KEY = 2 ** ((((n >> 3) % 7) - 3) / 12);
+}
 const PROG = [
     [220, 261.63, 329.63],
     [174.61, 220, 261.63],
@@ -492,13 +543,15 @@ function play(step, t) {
     const s = step % 16;
     const bar = Math.floor(step / 16) % 4;
     const L = A.lv;
-    if (s === 0) pad(t, PROG[bar], S16 * 16, L === 0 ? 0.09 : 0.06);
+    const chord = PROG[bar].map((f) => f * KEY);
+    const root = ROOT[bar] * KEY;
+    if (s === 0) pad(t, chord, S16 * 16, L === 0 ? 0.09 : 0.06);
     if (L >= 1 && s % 4 === 0) kick(t);
     if (s % 4 === 2) hat(t, L === 0 ? 0.06 : 0.13, L >= 2);
     if (L >= 3 && s % 2 === 1) hat(t, 0.05);
-    if (L >= 2 && (s % 4 === 2 || s === 15)) bass(t, ROOT[bar] * (s === 15 ? 2 : 1));
+    if (L >= 2 && (s % 4 === 2 || s === 15)) bass(t, root * (s === 15 ? 2 : 1));
     if (L >= 3 && (s === 4 || s === 12)) clap(t);
-    if (L >= 2 && s === 7 && bar % 2 === 1) stab(t, PROG[bar], A.lp, 0.05);
+    if (L >= 2 && s === 7 && bar % 2 === 1) stab(t, chord, A.lp, 0.05);
 }
 
 function sched() {
@@ -591,6 +644,13 @@ function cues(slide) {
         case 'ahead':
             for (let k = 0; k < Math.max(1, count('.rail .flyer')); k++) add(0.4 + k * 0.12, 'swish');
             break;
+        case 'months':
+            for (let k = 0; k < 12; k++) add(0.5 + k * 0.07, 'blip', NOTES[k]);
+            add(1.7, 'hit', 440);
+            break;
+        case 'roll':
+            for (let k = 0; k < Math.min(14, count('.roll span')); k++) add(0.5 + k * 0.16, 'tick', 1500 + (k % 4) * 180);
+            break;
         case 'summary':
             add(0.2, 'slap');
             add(0.1, 'swell');
@@ -606,11 +666,15 @@ function start() {
     if (!source || !stage) return;
 
     const data = JSON.parse(source.textContent);
-    // the owner's own Wrapped can be saved as a video, where the browser can record one
+    if (/^#[0-9a-f]{6}$/i.test(data.accent || '')) stage.style.setProperty('--pink', data.accent);
+    tune(data.seed);
+    // whoever is given a place to read the photos from can save it as a video, where the browser can record one
     const imageBase = stage.dataset.images;
     const cards = data.cards.filter((card) => drawable(card.type) && META[card.type]);
     const canExport = Boolean(imageBase) && canRecord() && cards.length > 0;
-    $('slides').outerHTML = render(data, canExport);
+    const publish = stage.dataset.publish ? { url: stage.dataset.publish, on: stage.dataset.public === '1' } : null;
+    const more = /^(https?:)?\//.test(stage.dataset.more || '') ? { url: stage.dataset.more, label: stage.dataset.moreLabel || 'More' } : null;
+    $('slides').outerHTML = render(data, canExport, { publish, more });
 
     const smos = $('smos');
     if (smos) smos.innerHTML = atLeast(data.flyers || [], 28).slice(0, 28).map((s) => `<img src="${esc(s)}" alt="">`).join('');
@@ -841,6 +905,38 @@ function start() {
         });
     }
 
+    // --------------------------------------------- public or private (#2522)
+    const pub = $('pub');
+    if (pub && publish) {
+        pub.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (pub.disabled) return;
+            pub.disabled = true;
+            const on = !publish.on;
+            try {
+                const response = await fetch(publish.url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': stage.dataset.token || '' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ public: on }),
+                });
+                if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || 'That did not work. Try again.');
+                publish.on = on;
+                pub.textContent = on ? PUBLIC_ON : PUBLIC_OFF;
+                pub.setAttribute('aria-pressed', on ? 'true' : 'false');
+                $('live').textContent = on ? 'Public now: anyone with the link can watch it.' : 'Private again: only the people who can edit this page can watch it.';
+            } catch (error) {
+                $('live').textContent = error.message;
+                pub.textContent = error.message;
+                setTimeout(() => (pub.textContent = publish.on ? PUBLIC_ON : PUBLIC_OFF), 4000);
+            } finally {
+                pub.disabled = false;
+            }
+        });
+    }
+    const moreLink = $('more');
+    if (moreLink) moreLink.addEventListener('click', (e) => e.stopPropagation());
+
     // ------------------------------------------------------- save as video
     const panel = $('rec');
     const vid = $('vid');
@@ -851,7 +947,7 @@ function start() {
         const share = $('rec-share');
         const save = $('rec-save');
         const close = $('rec-close');
-        const scenes = cards.map((card) => ({ card, cls: META[card.type].cls }));
+        const scenes = cards.map((card) => ({ card, cls: tone(card) }));
         let file = null;
         let url = null;
         // whether the story's sound was on before the video took it over
@@ -927,7 +1023,12 @@ function start() {
                         status.textContent = `Recording… ${left}s left. Keep this page open.`;
                     },
                 });
-                const name = `arcane-city-wrapped-${data.year}.${result.ext}`;
+                const slug = String(data.subject?.name || '')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '')
+                    .slice(0, 40);
+                const name = `arcane-city-wrapped-${slug ? `${slug}-` : ''}${data.year}.${result.ext}`;
                 file = new File([result.blob], name, { type: result.blob.type });
                 url = URL.createObjectURL(result.blob);
                 preview.src = url;
@@ -966,7 +1067,7 @@ function start() {
         close.addEventListener('click', shut);
         share.addEventListener('click', async () => {
             try {
-                await navigator.share({ files: [file], title: `My ${data.year} on Arcane City` });
+                await navigator.share({ files: [file], title: data.subject ? `${data.subject.name}: ${data.year} on Arcane City` : `My ${data.year} on Arcane City` });
             } catch (error) {
                 // closing the share sheet is not a failure
                 if (error && error.name !== 'AbortError') status.textContent = 'Sharing did not work here. Download the video and add it from your photos.';

@@ -12,6 +12,7 @@ class EncryptCookies extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
+        // which year's Wrapped banners this browser closed: written by the page's script
+        \App\Services\UserWrappedService::CLOSED_COOKIE,
     ];
 }

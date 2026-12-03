@@ -275,10 +275,10 @@ class UserWrappedTest extends TestCase
         $this->assertNull($service->promptFor($watcher));
         $this->get('/about')->assertOk()->assertDontSee('Your 2026 Wrapped');
 
-        Carbon::setTestNow(Carbon::parse('2027-01-31 23:00:00', 'America/New_York'));
+        Carbon::setTestNow(Carbon::parse('2027-01-07 23:00:00', 'America/New_York'));
         $this->assertSame(2026, $service->promptFor($other)['year']);
 
-        Carbon::setTestNow(Carbon::parse('2027-02-01 00:30:00', 'America/New_York'));
+        Carbon::setTestNow(Carbon::parse('2027-01-08 00:30:00', 'America/New_York'));
         $this->assertNull($service->promptFor($other));
     }
 
