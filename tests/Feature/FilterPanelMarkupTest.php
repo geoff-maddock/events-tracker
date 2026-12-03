@@ -103,7 +103,8 @@ class FilterPanelMarkupTest extends TestCase
                 ->assertSee('id="filter-panel"', false);
         }
 
-        $this->get(route('calendar'))->assertOk()->assertSee('data-has-filter="0" aria-expanded="true"', false);
+        // closed like the other lists, so the calendar is the first thing on the page (#2508)
+        $this->get(route('calendar'))->assertOk()->assertSee('data-has-filter="0" aria-expanded="false"', false);
         $this->get(route('calendar', ['filters' => ['name' => 'Zzfiltered']]))->assertOk()
             ->assertSee('data-has-filter="1"', false)->assertSee('Name: Zzfiltered');
         $this->get(route('users.attending', $admin->id))->assertOk()->assertSee('id="filter-panel"', false);

@@ -63,7 +63,16 @@
                     value="{{ $value }}">
             </div>
         @else
-            <div class="relative w-full">
+            @if($variant === 'tw-mobile')
+            {{-- on a phone the field has no room in the top bar; the button opens the same full-screen search --}}
+            <button type="button"
+                    x-on:click="openOverlay()"
+                    class="sm:hidden ml-auto inline-flex items-center justify-center w-10 h-10 rounded-md text-foreground hover:bg-accent transition-colors focus:outline-none focus:ring-2 focus:ring-ring"
+                    aria-label="Search" aria-haspopup="dialog" x-bind:aria-expanded="overlay">
+                <i class="bi bi-search text-lg" aria-hidden="true"></i>
+            </button>
+            @endif
+            <div class="relative w-full {{ $variant === 'tw-mobile' ? 'hidden sm:block' : '' }}">
                 <input type="text"
                     id="{{ $inputId }}"
                     x-ref="input"

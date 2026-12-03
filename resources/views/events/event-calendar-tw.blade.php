@@ -100,7 +100,7 @@
     </div>
 
     <!-- Filters -->
-    <x-filter-panel :action="route('calendar')" method="GET" :reset-url="route('calendar')" :has-filter="!empty($hasFilter)" :open="true">
+    <x-filter-panel :action="route('calendar')" method="GET" :reset-url="route('calendar')" :has-filter="!empty($hasFilter)" :open="!empty($hasFilter)">
         <x-slot:badges>
             @if(!empty($filters['name']))
             <x-filter-badge>Name: {{ $filters['name'] }}</x-filter-badge>

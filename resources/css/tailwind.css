@@ -474,3 +474,28 @@
   0%, 100% { opacity: 0.35; }
   50% { opacity: 0.7; }
 }
+
+/* Touch screens (#2508): chips and the list selects get a 40px hit area.
+   Unlayered on purpose, so it wins over the utilities on the elements. */
+@media (pointer: coarse) {
+  .badge-tw { padding-block: 0; }
+  .badge-tw > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+  /* the icon-only link at the end of a chip (filter, details) */
+  .badge-tw > a:has(> i:only-child) {
+    justify-content: center;
+    min-width: 2rem;
+  }
+  .form-select-tw { min-height: 2.5rem; }
+}
+
+/* The calendar's title, view switch and arrows don't fit one row on a phone */
+@media (max-width: 639px) {
+  .fc .fc-header-toolbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}

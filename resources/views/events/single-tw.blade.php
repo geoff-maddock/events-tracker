@@ -57,7 +57,7 @@
                 @endif
             @else
                 <a href="{!! route('login') !!}"
-                    class="p-2 bg-background/80 rounded-full hover:bg-background transition-colors"
+                    class="p-2 pointer-coarse:p-3 bg-background/80 rounded-full hover:bg-background transition-colors"
                     title="Sign in to mark as attending">
                     <i class="bi bi-star text-muted-foreground hover:text-primary text-lg"></i>
                 </a>

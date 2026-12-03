@@ -7,7 +7,7 @@
 @section('content')
 <div class="min-h-[70vh] flex items-center justify-center px-4 py-12">
     <div class="w-full max-w-md">
-        <div class="bg-card rounded-lg border border-border shadow-sm p-8">
+        <div class="bg-card rounded-lg border border-border shadow-sm p-5 sm:p-8">
             <div class="text-center mb-8">
                 <h1 class="text-2xl font-bold text-foreground">Create Account</h1>
                 <p class="text-muted-foreground mt-2">Join our community today</p>
@@ -71,7 +71,8 @@
                         required />
                 </x-ui.form-group>
 
-                <div class="flex justify-center">
+                {{-- the widget is a fixed 304px: scaled down where the card is narrower than that --}}
+                <div class="flex justify-center max-[375px]:scale-[0.85]">
                     {!! NoCaptcha::display() !!}
                 </div>
 
