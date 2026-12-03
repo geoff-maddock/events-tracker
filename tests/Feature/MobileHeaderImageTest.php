@@ -28,7 +28,7 @@ class MobileHeaderImageTest extends TestCase
         $this->withExceptionHandling();
     }
 
-    public function test_the_entity_header_image_keeps_its_own_shape_at_full_width(): void
+    public function test_the_entity_header_image_keeps_its_own_shape(): void
     {
         $entity = Entity::factory()->create(['entity_status_id' => EntityStatus::ACTIVE]);
         $photo = Photo::factory()->create(['is_primary' => 1]);
@@ -37,7 +37,10 @@ class MobileHeaderImageTest extends TestCase
         $html = $this->get(route('entities.show', $entity))->assertOk()->getContent();
 
         $this->assertStringNotContainsString('aspect-[2/1]', $html);
-        $this->assertMatchesRegularExpression('/data-lightbox="entity-main".*?<img[^>]*class="[^"]*w-full h-auto max-h-\[70svh\] lg:max-h-\[600px\]/s', $html);
+        // the frame hugs the image (#2510): up to the full width and 70% of the screen
+        // height on a phone, with no fixed box to leave bars beside it
+        $this->assertMatchesRegularExpression('/data-lightbox="entity-main"[^>]*class="[^"]*w-fit max-w-full.*?<img[^>]*class="[^"]*w-auto h-auto max-w-full max-h-\[70svh\] md:max-h-\[420px\]/s', $html);
+        $this->assertStringNotContainsString('object-contain w-full', $html);
     }
 
     public function test_the_profile_photo_is_a_bigger_centred_square_on_phones(): void

@@ -62,6 +62,10 @@ var App = (function () {
                         }).join('');
                         $container.html(html);
                         $container.removeClass('playlist-id hidden');
+                    } else if (endpoint === 'embeds') {
+                        // the page reserved an Audio card for players that turned out
+                        // not to exist: no card is better than a bare heading (#2510)
+                        $container.remove();
                     }
                 },
                 onError: function () {
