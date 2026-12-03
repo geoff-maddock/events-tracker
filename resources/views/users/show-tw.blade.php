@@ -387,6 +387,9 @@
         </div>
     </div>
 
+    {{-- the Wrapped banner sits below the main profile, above the lists (#2507) --}}
+    @include('wrapped.profile-card-tw')
+
     <!-- Events and Following Cards -->
     @if ($canViewFullProfile)
         <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 gap-6">

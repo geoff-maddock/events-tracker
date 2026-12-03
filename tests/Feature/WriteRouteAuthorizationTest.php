@@ -233,6 +233,8 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST threads/{id}/unlock',
             'POST users/{id}/export-data',
             'POST users/{id}/photos',
+            // "Not now" on the Wrapped prompt (#2507): the owner alone, not even an admin
+            'POST users/{user}/wrapped/{year}/dismiss',
             'PUT api/blogs/{blog}',
             'PUT api/entities/{entity}',
             'PUT api/entities/{id}/contacts/{contactId}',
@@ -290,6 +292,7 @@ class WriteRouteAuthorizationTest extends TestCase
             'PATCH api/roles/{role}',
             'PATCH feedback/responses/{surveyResponse}',
             'POST activity/filter',
+            'POST admin/wrapped/{user}/{year}/regenerate',
             'POST api/activities/filter',
             'POST api/entity-statuses',
             'POST api/entity-types',

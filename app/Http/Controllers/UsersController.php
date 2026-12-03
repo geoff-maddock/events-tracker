@@ -17,6 +17,7 @@ use App\Models\Profile;
 use App\Models\User;
 use App\Models\UserStatus;
 use App\Models\Visibility;
+use App\Services\UserWrappedService;
 use App\Services\Signup\SignupRiskScorer;
 use App\Services\DigestSender;
 use App\Services\DigestSendResult;
@@ -289,7 +290,12 @@ class UsersController extends Controller
         // an account's bio and social handles stay private until it is trusted (#2312)
         $showProfileContent = $user->showsProfileContentTo($this->user);
 
-        return view('users.show-tw', compact('user', 'tabs', 'canViewFullProfile', 'showProfileContent', 'profileEvents', 'createdEntities', 'createdEntitiesCount'));
+        // the Wrapped is its owner's and admins' only, whatever the profile's public setting (#2507)
+        $wrappedYears = $this->user && ($this->user->id === $user->id || $this->user->isAdmin())
+            ? app(UserWrappedService::class)->availableYears($user)
+            : [];
+
+        return view('users.show-tw', compact('user', 'tabs', 'canViewFullProfile', 'showProfileContent', 'profileEvents', 'createdEntities', 'createdEntitiesCount', 'wrappedYears'));
     }
 
     public function profile(Request $request): RedirectResponse

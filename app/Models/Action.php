@@ -35,6 +35,9 @@ class Action extends Eloquent
     const PASSWORD_RESET_REQUEST = 17;
     const PASSWORD_RESET = 18;
     const EXPORT = 19;
+    const DISCORD_POST = 20;
+    // an admin opened a private record, such as another user's Wrapped (#2507)
+    const VIEW = 21;
 
     /**
      * The storage format of the model's date columns.

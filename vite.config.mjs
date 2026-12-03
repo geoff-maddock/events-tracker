@@ -7,6 +7,9 @@ export default defineConfig({
             input: [
                 'resources/css/tailwind.css',
                 'resources/assets/js/app.js',
+                // the Wrapped story viewer, a page of its own (#2507)
+                'resources/css/wrapped.css',
+                'resources/assets/js/wrapped.js',
             ],
             refresh: true,
         }),
