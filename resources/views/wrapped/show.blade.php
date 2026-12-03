@@ -8,6 +8,9 @@
     $owner   the user whose year this is ($user is the signed-in viewer)
     $wrapped the stored App\Models\UserWrapped
     $back    where Close leads
+
+    The owner can save it as a video (resources/assets/js/wrapped-video.js),
+    which reads the photos through users.wrapped.image.
 --}}
 <!DOCTYPE html>
 <html lang="en">
@@ -23,7 +26,8 @@
 	@vite(['resources/css/wrapped.css', 'resources/assets/js/wrapped.js'])
 </head>
 <body>
-	<main class="stage" id="stage" aria-label="{{ $owner->name }}'s {{ $wrapped->year }} Wrapped">
+	<main class="stage" id="stage" aria-label="{{ $owner->name }}'s {{ $wrapped->year }} Wrapped"
+		@if ($isOwner) data-images="{{ route('users.wrapped.image', ['user' => $owner->id, 'year' => $wrapped->year]) }}" @endif>
 		<div class="chrome">
 			<div class="ticks" id="ticks" aria-hidden="true"></div>
 			<div class="bar">
@@ -51,6 +55,22 @@
 			<button type="button" id="next" aria-label="Next card"></button>
 		</div>
 		<p class="sr-only" id="live" aria-live="polite"></p>
+
+		@if ($isOwner)
+			{{-- Save as video: the canvas the video is drawn on while it records, then the result --}}
+			<div class="rec" id="rec" role="dialog" aria-modal="true" aria-label="Save as video" hidden>
+				<canvas id="rec-canvas" width="1080" height="1920" aria-hidden="true"></canvas>
+				<video id="rec-video" controls playsinline hidden></video>
+				<div class="recbar">
+					<p id="rec-status" role="status"></p>
+					<div class="endrow">
+						<button type="button" class="btn" id="rec-share" hidden>Share</button>
+						<a class="btn" id="rec-save" hidden>Download</a>
+						<button type="button" class="btn alt" id="rec-close">Cancel</button>
+					</div>
+				</div>
+			</div>
+		@endif
 	</main>
 
 	<noscript><p style="position:fixed;inset:auto 0 0;padding:1rem;text-align:center">The Wrapped needs JavaScript to play.</p></noscript>

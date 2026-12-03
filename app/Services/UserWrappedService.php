@@ -113,6 +113,32 @@ class UserWrappedService
     }
 
     /**
+     * Every photo URL in a stored Wrapped: the `img` and `thumb` of a card or
+     * of anything listed in it, and the `flyers` lists. The share video reads
+     * its photos through the site, and these are the only ones it may ask for.
+     * resources/assets/js/wrapped-video.js collects the same keys.
+     *
+     * @return list<string>
+     */
+    public function imageUrls(UserWrapped $wrapped): array
+    {
+        $urls = [];
+        $walk = function (mixed $value, int|string $key) use (&$walk, &$urls): void {
+            if (is_array($value)) {
+                foreach ($value as $k => $v) {
+                    // the items of a list belong to the key the list is under
+                    $walk($v, is_int($k) ? $key : $k);
+                }
+            } elseif (is_string($value) && $value !== '' && in_array($key, ['img', 'thumb', 'flyers'], true)) {
+                $urls[$value] = true;
+            }
+        };
+        $walk($wrapped->payload ?? [], '');
+
+        return array_map('strval', array_keys($urls));
+    }
+
+    /**
      * The user's Wrapped for the year, built now if it was never built or has
      * gone stale. Null when they marked no show of that year.
      */

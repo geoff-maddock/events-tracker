@@ -13,11 +13,13 @@ use App\Models\Profile;
 use App\Models\User;
 use App\Models\UserWrapped;
 use App\Models\Visibility;
+use App\Services\RemoteImageFetcher;
 use App\Services\UserWrappedBuilder;
 use App\Services\UserWrappedService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
@@ -305,6 +307,75 @@ class UserWrappedTest extends TestCase
         $this->attend($user, '2026-12-31 20:00:00');
         Carbon::setTestNow(Carbon::parse('2027-03-01 12:00:00', 'America/New_York'));
         $this->assertSame(3, $service->get($user, 2026)->payload['shows']);
+    }
+
+    public function test_saving_a_video_is_offered_to_the_owner_only(): void
+    {
+        $owner = User::factory()->create();
+        $this->attend($owner, '2026-05-01 20:00:00');
+        $admin = User::factory()->create();
+        $admin->assignGroup('admin');
+        $url = route('users.wrapped', ['user' => $owner->id, 'year' => 2026]);
+        $images = route('users.wrapped.image', ['user' => $owner->id, 'year' => 2026]);
+
+        $this->actingAs($owner)->get($url)->assertOk()->assertSee('data-images="' . $images . '"', false)->assertSee('id="rec"', false);
+        $this->actingAs($admin)->get($url)->assertOk()->assertDontSee('data-images', false)->assertDontSee('id="rec"', false);
+    }
+
+    public function test_the_video_reads_only_the_photos_of_the_owners_own_wrapped(): void
+    {
+        // no DNS in the sandbox
+        $this->app->bind(RemoteImageFetcher::class, fn () => new RemoteImageFetcher(fn (string $host) => $host === 'cdn.example.com' ? ['93.184.216.34'] : []));
+        $png = (function (): string {
+            ob_start();
+            imagepng(imagecreatetruecolor(4, 4));
+
+            return (string) ob_get_clean();
+        })();
+        Http::fake(['https://cdn.example.com/*' => Http::response($png, 200, ['Content-Type' => 'image/png'])]);
+
+        $owner = User::factory()->create();
+        $admin = User::factory()->create();
+        $admin->assignGroup('admin');
+        $wrapped = new UserWrapped(['user_id' => $owner->id, 'year' => 2026]);
+        $wrapped->payload = [
+            'year' => 2026,
+            'flyers' => ['https://cdn.example.com/flyer.png'],
+            'cards' => [
+                // a name that is a URL is not a photo
+                ['type' => 'act', 'name' => 'https://cdn.example.com/name.png', 'img' => 'https://cdn.example.com/act.png', 'thumb' => 'https://cdn.example.com/tn-act.png',
+                    'runners' => [['name' => 'Runner', 'img' => 'https://cdn.example.com/runner.png']]],
+                ['type' => 'built', 'flyers' => ['https://cdn.example.com/built.png']],
+            ],
+        ];
+        $wrapped->save();
+
+        $this->assertEqualsCanonicalizing(
+            ['flyer.png', 'act.png', 'tn-act.png', 'runner.png', 'built.png'],
+            array_map('basename', app(UserWrappedService::class)->imageUrls($wrapped))
+        );
+
+        $image = fn (string $src, int $year = 2026) => route('users.wrapped.image', ['user' => $owner->id, 'year' => $year, 'src' => $src]);
+
+        $this->get($image('https://cdn.example.com/act.png'))->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create())->get($image('https://cdn.example.com/act.png'))->assertForbidden();
+        $this->actingAs($admin)->get($image('https://cdn.example.com/act.png'))->assertForbidden();
+        Http::assertNothingSent();
+
+        $this->actingAs($owner);
+        foreach (['act.png', 'runner.png', 'flyer.png', 'built.png'] as $file) {
+            $response = $this->get($image('https://cdn.example.com/' . $file))->assertOk()->assertHeader('Content-Type', 'image/png');
+            $this->assertSame($png, $response->getContent());
+            $this->assertStringContainsString('private', (string) $response->headers->get('Cache-Control'));
+        }
+
+        // anything that isn't one of its photos is not fetched
+        $this->get($image('https://cdn.example.com/name.png'))->assertNotFound();
+        $this->get($image('https://cdn.example.com/other.png'))->assertNotFound();
+        $this->get($image('https://cdn.example.com/act.png', 2025))->assertNotFound();
+        $this->get(route('users.wrapped.image', ['user' => $owner->id, 'year' => 2026]))->assertNotFound();
+        $this->get(route('users.wrapped.image', ['user' => $owner->id, 'year' => 2026, 'src' => ['https://cdn.example.com/act.png']]))->assertNotFound();
+        Http::assertSentCount(4);
     }
 
     public function test_the_profile_offers_the_wrapped_to_its_owner_only(): void
