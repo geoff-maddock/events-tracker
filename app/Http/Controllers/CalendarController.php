@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Filters\AudienceFilter;
+use App\Filters\HasPhotoFilter;
 use App\Filters\EventFilters;
 use App\Models\Entity;
 use App\Models\Event;
@@ -190,7 +191,7 @@ class CalendarController extends Controller
     /**
      * The feed filters events and series share: name, tag, venue, related
      * entity (by name or slug), event type, free entry, minimum age, and the
-     * panel's age, price, promoter, tickets and benefit filters.
+     * panel's age, price, promoter, tickets, benefit and photo filters.
      *
      * @param \Illuminate\Database\Eloquent\Builder<Event>|\Illuminate\Database\Eloquent\Builder<Series> $query
      * @param array<string, mixed> $filters
@@ -254,6 +255,11 @@ class CalendarController extends Controller
 
         if (!empty($filters['is_benefit'])) {
             $query->where($table.'.is_benefit', 1);
+        }
+
+        // with or without a photo, as the lists read it (#2461)
+        if (isset($filters['has_photo'])) {
+            HasPhotoFilter::apply($query, $filters['has_photo']);
         }
     }
 

@@ -76,6 +76,9 @@ Entities @include('entities.title-crumbs')
 		@if(!empty($filters['entity_status']))
 		<x-filter-badge>Status: {{ $entityStatusOptions[$filters['entity_status']] ?? 'Unknown' }}</x-filter-badge>
 		@endif
+		@if(isset($filters['has_photo']) && null !== ($hasPhoto = \App\Filters\HasPhotoFilter::parse($filters['has_photo'])))
+		<x-filter-badge>{{ $hasPhoto ? 'Has a photo' : 'No photo' }}</x-filter-badge>
+		@endif
 		@if(!empty($filters['display_type']) && $filters['display_type'] !== 'all')
 		<x-filter-badge>{{ ['following' => 'Entities Followed', 'not_following' => 'Entities Not Followed', 'created' => 'Entities Created', 'not_created' => 'Entities Not Created'][$filters['display_type']] ?? $filters['display_type'] }}</x-filter-badge>
 		@endif
@@ -126,6 +129,13 @@ Entities @include('entities.title-crumbs')
 			<label for="filter_active_range" class="block text-sm font-medium text-muted-foreground mb-1">Active Range</label>
 			<x-ui.select-field name="filters[active_range]" :options="['' => 'Any', '1-day' => '1 Day', '1-week' => '1 Week', '1-month' => '1 Month', '3-months' => '3 Months', '1-year' => '1 Year', '2-years' => '2 Years', '5-years' => '5 Years']" :selected="$filters['active_range'] ?? null"
 				data-theme="tailwind" class="form-select-tw" data-placeholder="Select active range" id="filter_active_range" />
+		</div>
+
+		<!-- Photo Filter (#2461) -->
+		<div class="min-w-0">
+			<label for="filter_has_photo" class="block text-sm font-medium text-muted-foreground mb-1">Photo</label>
+			<x-ui.select-field name="filters[has_photo]" :options="['' => 'Any'] + \App\Filters\HasPhotoFilter::OPTIONS" :selected="\App\Filters\HasPhotoFilter::option($filters['has_photo'] ?? null)"
+				class="form-select-tw" id="filter_has_photo" />
 		</div>
 
 		@auth

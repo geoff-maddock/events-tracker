@@ -244,6 +244,14 @@ class EventFilters extends QueryFilter
         return $this->builder->whereNotNull('events.ticket_link')->where('events.ticket_link', '!=', '');
     }
 
+    /**
+     * With a photo (1, true, yes) or without one (0, false, no).
+     */
+    public function has_photo(?string $value = null): Builder
+    {
+        return HasPhotoFilter::apply($this->builder, $value);
+    }
+
     public function is_benefit(?string $value = null): Builder
     {
         if (isset($value)) {
