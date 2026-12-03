@@ -57,6 +57,9 @@
 		@if(!empty($filters['related']))
 		<x-filter-badge>Entity: {{ $relatedOptions[$filters['related']] ?? 'Unknown' }}</x-filter-badge>
 		@endif
+		@if(isset($filters['has_photo']) && null !== ($hasPhoto = \App\Filters\HasPhotoFilter::parse($filters['has_photo'])))
+		<x-filter-badge>{{ $hasPhoto ? 'Has a photo' : 'No photo' }}</x-filter-badge>
+		@endif
 		@if(!empty($filters['visibility']))
 		<x-filter-badge>Visibility: {{ $visibilityOptions[$filters['visibility']] ?? 'All' }}</x-filter-badge>
 		@endif
@@ -107,6 +110,13 @@
 			<label for="filter_visibility" class="block text-sm font-medium text-muted-foreground mb-1">Visibility</label>
 			<x-ui.select-field name="filters[visibility]" :options="$visibilityOptions" :selected="$filters['visibility'] ?? \App\Filters\SeriesFilters::SHOW_ALL"
 				data-theme="tailwind" class="form-select-tw select2" id="filter_visibility" />
+		</div>
+
+		<!-- Photo Filter (#2461) -->
+		<div class="min-w-0">
+			<label for="filter_has_photo" class="block text-sm font-medium text-muted-foreground mb-1">Photo</label>
+			<x-ui.select-field name="filters[has_photo]" :options="['' => 'Any'] + \App\Filters\HasPhotoFilter::OPTIONS" :selected="\App\Filters\HasPhotoFilter::option($filters['has_photo'] ?? null)"
+				class="form-select-tw" id="filter_has_photo" />
 		</div>
 	</div>
 

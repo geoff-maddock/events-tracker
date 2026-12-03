@@ -9,6 +9,9 @@
 <x-filter-badge>{{ $badgeLabel }}: {{ $badgeOptions[$filters[$field]] ?? 'Unknown' }}</x-filter-badge>
 @endif
 @endforeach
+@if(isset($filters['has_photo']) && null !== ($hasPhoto = \App\Filters\HasPhotoFilter::parse($filters['has_photo'])))
+<x-filter-badge>{{ $hasPhoto ? 'Has a photo' : 'No photo' }}</x-filter-badge>
+@endif
 @if(!empty($filters['has_tickets']))
 <x-filter-badge>Has ticket link</x-filter-badge>
 @endif

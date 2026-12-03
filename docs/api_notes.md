@@ -56,6 +56,8 @@ You can apply filters to routes using the following:
   - `GET /api/events?filters[tag]=music,art`
   - When you need events that contain *all* of the supplied tags, use `filters[tag_all]` instead.
   - `GET /api/events?filters[tag_all]=music,art`
+- To find events, entities or series that still need an image, use `filters[has_photo]=0`; `filters[has_photo]=1` lists only those with at least one photo (`false` / `true` and `no` / `yes` work too).
+  - `GET /api/entities?filters[has_photo]=0`
 
 
 ### Tags on Create and Update

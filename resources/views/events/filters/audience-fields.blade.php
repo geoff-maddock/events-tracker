@@ -1,4 +1,4 @@
-{{-- Age, price, promoter, series, tickets and benefit fields, shared by every event filter panel (#2361) --}}
+{{-- Age, price, promoter, series, photo, tickets and benefit fields, shared by every event filter panel (#2361) --}}
 <!-- Age Filter -->
 <div class="min-w-0">
 	<label for="filter_age" class="block text-sm font-medium text-muted-foreground mb-1">Ages</label>
@@ -25,6 +25,13 @@
 	<label for="filter_series" class="block text-sm font-medium text-muted-foreground mb-1">Series</label>
 	<x-ui.select-field name="filters[series]" :options="$seriesOptions ?? ['' => '']" :selected="$filters['series'] ?? null"
 		data-theme="tailwind" class="form-select-tw select2" data-placeholder="Select a series" id="filter_series" />
+</div>
+
+<!-- Photo Filter (#2461) -->
+<div class="min-w-0">
+	<label for="filter_has_photo" class="block text-sm font-medium text-muted-foreground mb-1">Photo</label>
+	<x-ui.select-field name="filters[has_photo]" :options="['' => 'Any'] + \App\Filters\HasPhotoFilter::OPTIONS" :selected="\App\Filters\HasPhotoFilter::option($filters['has_photo'] ?? null)"
+		class="form-select-tw" id="filter_has_photo" />
 </div>
 
 <!-- Ticket and Benefit Filters -->

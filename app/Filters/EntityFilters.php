@@ -228,6 +228,14 @@ class EntityFilters extends QueryFilter
         });
     }
 
+    /**
+     * With a photo (1, true, yes) or without one (0, false, no).
+     */
+    public function has_photo(?string $value = null): Builder
+    {
+        return HasPhotoFilter::apply($this->builder, $value);
+    }
+
     public function display_type(?string $value = null): Builder
     {
         if (!isset($value) || !$value || $value === 'all') {

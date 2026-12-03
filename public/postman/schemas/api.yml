@@ -3082,6 +3082,14 @@ paths:
           schema:
             type: string
             example: "electronic"
+        - name: filters[has_photo]
+          in: query
+          required: false
+          description: "0 for only events with no photo, 1 for only those with at least one. Also accepts false / true and no / yes; any other value is ignored."
+          schema:
+            type: string
+            enum: ["0", "1", "false", "true", "no", "yes"]
+            example: "0"
         - name: limit
           in: query
           required: false
@@ -3226,6 +3234,14 @@ paths:
           schema:
             type: string
             example: "electronic"
+        - name: filters[has_photo]
+          in: query
+          required: false
+          description: "0 for only events with no photo, 1 for only those with at least one. Also accepts false / true and no / yes; any other value is ignored."
+          schema:
+            type: string
+            enum: ["0", "1", "false", "true", "no", "yes"]
+            example: "0"
         - name: limit
           in: query
           required: false
@@ -3798,6 +3814,14 @@ paths:
           schema:
             type: string
             example: "Individual"
+        - name: filters[has_photo]
+          in: query
+          required: false
+          description: "0 for only entities with no photo, 1 for only those with at least one. Also accepts false / true and no / yes; any other value is ignored."
+          schema:
+            type: string
+            enum: ["0", "1", "false", "true", "no", "yes"]
+            example: "0"
         - name: limit
           in: query
           required: false
@@ -3914,6 +3938,14 @@ paths:
           schema:
             type: string
             example: "Individual"
+        - name: filters[has_photo]
+          in: query
+          required: false
+          description: "0 for only entities with no photo, 1 for only those with at least one. Also accepts false / true and no / yes; any other value is ignored."
+          schema:
+            type: string
+            enum: ["0", "1", "false", "true", "no", "yes"]
+            example: "0"
         - name: limit
           in: query
           required: false
@@ -6468,6 +6500,14 @@ paths:
           schema:
             type: integer
             example: 21
+        - name: filters[has_photo]
+          in: query
+          required: false
+          description: "0 for only series with no photo, 1 for only those with at least one. Also accepts false / true and no / yes; any other value is ignored."
+          schema:
+            type: string
+            enum: ["0", "1", "false", "true", "no", "yes"]
+            example: "0"
         - name: limit
           in: query
           required: false
