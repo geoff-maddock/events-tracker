@@ -478,7 +478,8 @@
 /* Touch screens (#2508): chips and the list selects get a 40px hit area.
    Unlayered on purpose, so it wins over the utilities on the elements. */
 @media (pointer: coarse) {
-  .badge-tw { padding-block: 0; }
+  /* only a chip made of links: a plain label badge keeps its padding */
+  .badge-tw:has(> a) { padding-block: 0; }
   .badge-tw > a {
     display: inline-flex;
     align-items: center;

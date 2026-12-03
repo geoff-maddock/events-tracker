@@ -71,8 +71,8 @@
                         required />
                 </x-ui.form-group>
 
-                {{-- the widget is a fixed 304px: scaled down where the card is narrower than that --}}
-                <div class="flex justify-center max-[375px]:scale-[0.85]">
+                {{-- the widget is a fixed 304px: scaled down where the card has less room than that (under 410px wide) --}}
+                <div class="flex justify-center max-[410px]:scale-[0.85] max-[362px]:scale-[0.7]">
                     {!! NoCaptcha::display() !!}
                 </div>
 
