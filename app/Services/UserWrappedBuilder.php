@@ -301,7 +301,7 @@ class UserWrappedBuilder
 
         $nowAt = $this->now->format('Y-m-d H:i:s');
         $toGo = $yearNights->filter(fn (array $night) => $night['at'] >= $nowAt)->pluck('event')->unique()->count();
-        $earlier = $years->except($this->year);
+        $earlier = $years->except([$this->year]);
         $first = (int) $years->keys()->first();
 
         $lede = [];

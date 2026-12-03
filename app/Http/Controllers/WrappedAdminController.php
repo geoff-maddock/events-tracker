@@ -37,7 +37,7 @@ class WrappedAdminController extends Controller
         $year = max(1990, min($thisYear, $year));
         $search = trim((string) $request->query('q', ''));
 
-        $inYear = fn (Builder $events) => $events->occurringBetween($year.'-01-01 00:00:00', $year.'-12-31 23:59:59');
+        $inYear = fn ($events) => $events->occurringBetween($year.'-01-01 00:00:00', $year.'-12-31 23:59:59');
 
         $users = User::query()
             ->whereHas('attendingEvents', $inYear)
