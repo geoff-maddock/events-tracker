@@ -181,7 +181,7 @@
 			@endif
 
 			@if ($series->description)
-			<div class="flex-1 min-w-[min(100%,20rem)] rounded-lg border border-border bg-card shadow">
+			<div class="flex-1 min-w-[min(100%,16rem)] rounded-lg border border-border bg-card shadow">
 				<div class="prose dark:prose-invert max-w-none p-6 space-y-4 break-words">
 					{!! nl2br(e($series->description)) !!}
 				</div>

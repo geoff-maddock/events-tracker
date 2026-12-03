@@ -82,6 +82,8 @@ var App = (function () {
                 if (data.Success && data.Success.trim() !== '') {
                     $container.html(data.Success);
                     $container.removeClass('playlist-id hidden');
+                } else if (endpoint === 'embeds') {
+                    $container.remove();
                 }
             }).fail(function () {
                 // an embed that doesn't load leaves the card as it was; nothing to tell the visitor
