@@ -1,14 +1,24 @@
 {{--
     The Wrapped banner on a tag, entity or series page (#2521), shown while
-    that year's Wrapped is being offered.
+    that year's Wrapped is being offered. Its × closes every such banner for
+    that year in this browser (a cookie the pages check); next year's show again.
 
     $wrappedUrl   where it plays
     $wrappedYear  the year
     $wrappedName  whose year it is
     $wrappedNote  a line under the heading; optional
 --}}
-<div data-wrapped-banner class="mb-6 rounded-lg overflow-hidden border border-border bg-[#0f0c14] text-[#f2ede1]">
-    <div class="flex flex-wrap items-center justify-between gap-4 p-5">
+@unless (app(\App\Services\UserWrappedService::class)->bannersClosed((int) $wrappedYear))
+<div data-wrapped-banner
+     x-data="{ closed: false, close() { document.cookie = @js(\App\Services\UserWrappedService::CLOSED_COOKIE.'='.$wrappedYear.'; path=/; max-age=5184000; samesite=lax'); this.closed = true; } }"
+     x-show="!closed"
+     class="relative mb-6 rounded-lg overflow-hidden border border-border bg-[#0f0c14] text-[#f2ede1]">
+    <button type="button" @click="close()" aria-label="Close: don't show Wrapped banners again this year"
+            title="Don't show again this year"
+            class="absolute top-1 right-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-[#f2ede1]/80 hover:text-[#f2ede1] hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffe14d]">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+    <div class="flex flex-wrap items-center justify-between gap-4 p-5 pr-14">
         <div class="min-w-0">
             <p class="text-xs font-bold uppercase tracking-wide text-[#ffe14d]">Arcane City Wrapped</p>
             <h2 class="text-2xl font-extrabold leading-tight">
@@ -23,3 +33,4 @@
         </a>
     </div>
 </div>
+@endunless

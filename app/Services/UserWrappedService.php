@@ -16,13 +16,23 @@ use Illuminate\Support\Facades\Cache;
  * stored one is rebuilt when it is more than a day old, so late-December shows
  * land; once the year is over it is left as it is.
  *
- * The year's Wrapped opens on December 1 and is offered (prompt, menu link)
- * until January 31. Earlier years stay open for good.
+ * The year's Wrapped opens on December 1 and is offered (prompt, menu link,
+ * banners) through January 7. It can still be opened after that, as can
+ * earlier years, and the next one is offered from the next December 1.
  */
 class UserWrappedService
 {
     /** How long a stored Wrapped of the running year is served before it is rebuilt. */
     private const FRESH_HOURS = 24;
+
+    /** The last day of January on which last year's Wrapped is still offered. */
+    public const LAST_OFFER_DAY = 7;
+
+    /**
+     * The cookie a closed banner leaves behind, holding the year it was closed
+     * for. Set by the page's script, so EncryptCookies leaves it alone.
+     */
+    public const CLOSED_COOKIE = 'wrapped_closed';
 
     public function __construct(private UserWrappedBuilder $builder)
     {
@@ -38,17 +48,26 @@ class UserWrappedService
 
     /**
      * The year being offered right now: this year from December 1, last year
-     * through January 31, otherwise none.
+     * through the first week of January, otherwise none.
      */
     public function seasonYear(): ?int
     {
         $now = $this->now();
 
-        return match ($now->month) {
-            12 => $now->year,
-            1 => $now->year - 1,
+        return match (true) {
+            12 === $now->month => $now->year,
+            1 === $now->month && $now->day <= self::LAST_OFFER_DAY => $now->year - 1,
             default => null,
         };
+    }
+
+    /**
+     * Whether this browser closed the Wrapped banners of $year with their ×.
+     * Next year's are another year's, so they show again.
+     */
+    public function bannersClosed(int $year): bool
+    {
+        return (string) $year === request()->cookie(self::CLOSED_COOKIE);
     }
 
     /**

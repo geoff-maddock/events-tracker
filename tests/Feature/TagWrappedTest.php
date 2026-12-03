@@ -202,7 +202,18 @@ class TagWrappedTest extends TestCase
 
         $this->get($page)->assertOk()->assertSee('data-wrapped-banner', false)->assertSee($url, false);
 
-        Carbon::setTestNow(Carbon::parse('2027-02-10 12:00:00', 'America/New_York'));
+        // closed with its ×: gone for that year, on every page that has one
+        $this->withUnencryptedCookie('wrapped_closed', '2026')->get($page)->assertOk()->assertDontSee('data-wrapped-banner', false);
+        $this->withUnencryptedCookie('wrapped_closed', '2026')->get('/')->assertOk()->assertDontSee('data-wrapped-banner', false);
+        // a year ago's × says nothing about this year's
+        $this->withUnencryptedCookie('wrapped_closed', '2025')->get($page)->assertOk()->assertSee('data-wrapped-banner', false);
+
+        // offered through the first week of January
+        Carbon::setTestNow(Carbon::parse('2027-01-07 22:00:00', 'America/New_York'));
+        Cache::flush();
+        $this->get($page)->assertOk()->assertSee('data-wrapped-banner', false);
+
+        Carbon::setTestNow(Carbon::parse('2027-01-08 00:30:00', 'America/New_York'));
         Cache::flush();
         $this->get($page)->assertOk()->assertDontSee('data-wrapped-banner', false);
         // still there for whoever has the link

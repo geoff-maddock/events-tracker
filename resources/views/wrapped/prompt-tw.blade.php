@@ -1,6 +1,6 @@
 {{--
     "Watch your Arcane City Wrapped?" (#2507): offered once per year, on a
-    signed-in page view between December 1 and January 31, to a user who marked
+    signed-in page view between December 1 and January 7, to a user who marked
     shows that year and has neither watched the Wrapped nor dismissed this.
 
     Looks like the Wrapped itself: a few of the user's flyers behind night ink,
@@ -48,6 +48,11 @@
             </div>
         @endif
         <div class="absolute inset-0 bg-gradient-to-b from-[#0f0c14]/30 via-[#0f0c14]/85 to-[#0f0c14]" aria-hidden="true"></div>
+
+        <button type="button" @click="dismiss()" aria-label="Close: don't ask again this year"
+                class="absolute top-2 right-2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#0f0c14]/70 text-[#f2ede1] hover:bg-[#0f0c14] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffe14d]">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
 
         <div class="relative px-6 pb-6 pt-28">
             <p class="text-sm font-extrabold text-[#ffe14d]">{{ Auth::user()->name }}, it's here</p>
