@@ -235,6 +235,8 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST users/{id}/photos',
             // "Not now" on the Wrapped prompt (#2507): the owner alone, not even an admin
             'POST users/{user}/wrapped/{year}/dismiss',
+            // the make-public switch of an entity's or series' Wrapped (#2522): whoever can edit the subject
+            'POST wrapped/{wrapped}/public',
             'PUT api/blogs/{blog}',
             'PUT api/entities/{entity}',
             'PUT api/entities/{id}/contacts/{contactId}',

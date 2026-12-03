@@ -118,10 +118,10 @@ class SubjectWrappedTest extends TestCase
 
         $this->get($url)->assertRedirect(route('login'));
         $this->actingAs($stranger)->get($url)->assertForbidden();
-        $this->actingAs($stranger)->get($page)->assertOk()->assertDontSee($url, false);
+        // the banner, not the address: the page's Back link can hold the address just visited
+        $this->actingAs($stranger)->get($page)->assertOk()->assertDontSee('data-wrapped-banner', false);
 
-        $this->actingAs($owner)->get($page)->assertOk()->assertSee($url, false);
-        $wrapped = null;
+        $this->actingAs($owner)->get($page)->assertOk()->assertSee('data-wrapped-banner', false)->assertSee($url, false);
         $this->actingAs($owner)->get($url)->assertOk()->assertSee('data-public="0"', false)->assertSee('id="rec"', false);
         $wrapped = $this->stored('entity', $venue->id);
         $switch = route('wrapped.publish', ['wrapped' => $wrapped->id]);
@@ -135,7 +135,7 @@ class SubjectWrappedTest extends TestCase
         $this->assertTrue(Activity::query()->where('object_table', 'Entity')->where('object_id', $venue->id)->where('message', 'like', '%Wrapped public%')->exists());
 
         $this->actingAs($stranger)->get($url)->assertOk()->assertDontSee('data-publish', false)->assertSee('id="rec"', false);
-        $this->actingAs($stranger)->get($page)->assertOk()->assertSee($url, false);
+        $this->actingAs($stranger)->get($page)->assertOk()->assertSee('data-wrapped-banner', false);
         $this->actingAs($stranger)->get(route('wrapped.image', ['wrapped' => $wrapped->id, 'src' => 'https://example.com/not-in-it.png']))->assertNotFound();
 
         $this->actingAs($owner)->postJson($switch, ['public' => false])->assertOk()->assertJson(['public' => false]);
@@ -154,7 +154,7 @@ class SubjectWrappedTest extends TestCase
         auth()->logout();
 
         $this->get($url)->assertOk()->assertDontSee('data-publish', false);
-        $this->get(route('entities.show', ['entity' => $venue->slug]))->assertOk()->assertSee($url, false);
+        $this->get(route('entities.show', ['entity' => $venue->slug]))->assertOk()->assertSee('data-wrapped-banner', false);
     }
 
     public function test_an_unlisted_entitys_wrapped_stays_with_admins(): void
@@ -239,7 +239,7 @@ class SubjectWrappedTest extends TestCase
 
         $url = route('wrapped.site', ['year' => 2026]);
         $this->get($url)->assertOk()->assertSee('id="rec"', false)->assertDontSee('data-publish', false);
-        $this->get('/')->assertOk()->assertSee($url, false);
+        $this->get('/')->assertOk()->assertSee('data-wrapped-banner', false)->assertSee($url, false);
     }
 
     public function test_a_users_wrapped_leads_on_to_the_sites(): void

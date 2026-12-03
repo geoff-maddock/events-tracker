@@ -191,7 +191,7 @@ class TagWrappedTest extends TestCase
 
         $this->get(route('tags.wrapped', ['tag' => $tag->slug, 'year' => 2026]))->assertRedirect($page);
         $this->assertSame(0, SubjectWrapped::query()->count());
-        $this->get($page)->assertOk()->assertDontSee(route('tags.wrapped', ['tag' => $tag->slug, 'year' => 2026]), false);
+        $this->get($page)->assertOk()->assertDontSee('data-wrapped-banner', false);
     }
 
     public function test_the_tag_page_offers_it_in_season_only(): void
@@ -200,11 +200,11 @@ class TagWrappedTest extends TestCase
         $page = route('tags.show', ['tag' => $tag->slug]);
         $url = route('tags.wrapped', ['tag' => $tag->slug, 'year' => 2026]);
 
-        $this->get($page)->assertOk()->assertSee($url, false);
+        $this->get($page)->assertOk()->assertSee('data-wrapped-banner', false)->assertSee($url, false);
 
         Carbon::setTestNow(Carbon::parse('2027-02-10 12:00:00', 'America/New_York'));
         Cache::flush();
-        $this->get($page)->assertOk()->assertDontSee($url, false);
+        $this->get($page)->assertOk()->assertDontSee('data-wrapped-banner', false);
         // still there for whoever has the link
         $this->get($url)->assertOk();
     }

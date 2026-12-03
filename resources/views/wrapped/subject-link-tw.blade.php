@@ -7,7 +7,7 @@
     $wrappedName  whose year it is
     $wrappedNote  a line under the heading; optional
 --}}
-<div class="mb-6 rounded-lg overflow-hidden border border-border bg-[#0f0c14] text-[#f2ede1]">
+<div data-wrapped-banner class="mb-6 rounded-lg overflow-hidden border border-border bg-[#0f0c14] text-[#f2ede1]">
     <div class="flex flex-wrap items-center justify-between gap-4 p-5">
         <div class="min-w-0">
             <p class="text-xs font-bold uppercase tracking-wide text-[#ffe14d]">Arcane City Wrapped</p>
