@@ -8,6 +8,7 @@ use App\Models\EntityStatus;
 use App\Models\Event;
 use App\Models\ResponseType;
 use App\Models\User;
+use App\Services\Concerns\FormatsWrapped;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,8 @@ use Illuminate\Support\Facades\DB;
  */
 class UserWrappedBuilder
 {
+    use FormatsWrapped;
+
     /** Bumped when the payload's shape changes, so stored ones are rebuilt. */
     public const VERSION = 1;
 
@@ -44,13 +47,7 @@ class UserWrappedBuilder
     /** A day of listings only counts as a spike from this many. */
     private const MIN_SPIKE = 200;
 
-    private const NUMBER_WORDS = [1 => 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-
     private User $user;
-
-    private int $year;
-
-    private CarbonImmutable $now;
 
     /** Whether unlisted entities are left out, as they are for the owner. */
     private bool $hideUnlisted;
@@ -197,38 +194,6 @@ class UserWrappedBuilder
             ->with('showings')
             ->get(['id', 'start_at', 'end_at', 'door_at', 'last_start_at', 'venue_id', 'created_by'])
             ->toBase();
-    }
-
-    /**
-     * @param Collection<int, Event> $events
-     *
-     * @return Collection<int, array{event: int, date: string, at: string}>
-     */
-    private function occurrences(Collection $events): Collection
-    {
-        // the stored strings, not Event::occurrences(): the wall-clock digits are
-        // all that is needed, and a long-time member has thousands of these
-        $nights = [];
-        foreach ($events as $event) {
-            $starts = [(string) $event->getRawOriginal('start_at')];
-            if ($event->isMultiDate()) {
-                foreach ($event->showings as $showing) {
-                    $starts[] = (string) $showing->getRawOriginal('start_at');
-                }
-            }
-            // one night per date: a matinee and an evening showing are still one show that day
-            sort($starts);
-            $dates = [];
-            foreach ($starts as $at) {
-                $date = substr($at, 0, 10);
-                if (!isset($dates[$date])) {
-                    $dates[$date] = true;
-                    $nights[] = ['event' => (int) $event->id, 'date' => $date, 'at' => substr($at, 0, 19)];
-                }
-            }
-        }
-
-        return collect($nights)->sortBy('at')->values();
     }
 
     /**
@@ -1047,70 +1012,6 @@ class UserWrappedBuilder
     {
         return null !== $entity
             && !($this->hideUnlisted && EntityStatus::UNLISTED === (int) $entity->entity_status_id);
-    }
-
-    /**
-     * A venue's neighbourhood, unless its address is withheld.
-     */
-    private function neighbourhood(Entity $venue): ?string
-    {
-        $location = $venue->getPrimaryLocation();
-        if (!$location || $location->isAddressGuarded()) {
-            return null;
-        }
-
-        return trim((string) $location->neighborhood) ?: null;
-    }
-
-    private function yearOf(string $date): int
-    {
-        return (int) substr($date, 0, 4);
-    }
-
-    /**
-     * Days of the year so far: all of it once the year is over.
-     */
-    private function daysElapsed(): int
-    {
-        $start = CarbonImmutable::create($this->year, 1, 1, 0, 0, 0, EventTime::ZONE);
-        if ($this->now->year > $this->year) {
-            return $start->daysInYear;
-        }
-
-        return max(1, $this->now->dayOfYear);
-    }
-
-    private function word(int $n): string
-    {
-        return self::NUMBER_WORDS[$n] ?? number_format($n);
-    }
-
-    private function shortDate(string $date): string
-    {
-        return CarbonImmutable::parse($date)->format('M j');
-    }
-
-    /**
-     * "Jan 13 to 18", or "Jan 30 to Feb 2" across a month end.
-     */
-    private function dateRange(string $from, string $to): string
-    {
-        $start = CarbonImmutable::parse($from);
-        $end = CarbonImmutable::parse($to);
-        if ($start->equalTo($end)) {
-            return $start->format('M j');
-        }
-
-        return $start->format('M j').' to '.$end->format($start->month === $end->month ? 'j' : 'M j');
-    }
-
-    private function hourLabel(int $hour): string
-    {
-        return match ($hour) {
-            0 => 'midnight',
-            12 => 'noon',
-            default => CarbonImmutable::createFromTime($hour)->format('g A'),
-        };
     }
 
     private function editorTitle(int $hour): string

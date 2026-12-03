@@ -248,6 +248,11 @@ Route::get('users/{user}/wrapped/{year}/image', [\App\Http\Controllers\WrappedCo
     ->name('users.wrapped.image')->where(['user' => '[0-9]+', 'year' => '[0-9]+'])->middleware('auth');
 Route::post('users/{user}/wrapped/{year}/dismiss', [\App\Http\Controllers\WrappedController::class, 'dismiss'])
     ->name('users.wrapped.dismiss')->where(['user' => '[0-9]+', 'year' => '[0-9]+'])->middleware('auth');
+// Wrapped of a tag, for anyone (#2521, #2523). Opening one can build it and its photos are fetched through the site, so both are throttled
+Route::get('tags/{tag}/wrapped/{year?}', [\App\Http\Controllers\SubjectWrappedController::class, 'tag'])
+    ->name('tags.wrapped')->where(['year' => '[0-9]+'])->middleware('throttle:30,1');
+Route::get('wrapped/{wrapped}/image', [\App\Http\Controllers\SubjectWrappedController::class, 'image'])
+    ->name('wrapped.image')->where(['wrapped' => '[0-9]+'])->middleware('throttle:300,1');
 Route::get('admin/wrapped', [\App\Http\Controllers\WrappedAdminController::class, 'index'])
     ->name('wrapped.admin.index')->middleware(['auth', 'can:admin']);
 Route::post('admin/wrapped/{user}/{year}/regenerate', [\App\Http\Controllers\WrappedAdminController::class, 'regenerate'])

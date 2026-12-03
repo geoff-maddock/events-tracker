@@ -68,9 +68,12 @@ class WrappedController extends Controller
         }
 
         return view('wrapped.show', [
-            'owner' => $user,
+            'name' => (string) $user->name,
             'wrapped' => $wrapped,
-            'isOwner' => $isOwner,
+            'label' => $user->name.', it\'s here',
+            'heading' => $isOwner ? 'Your' : 'Their',
+            // the video is the owner's to make
+            'images' => $isOwner ? route('users.wrapped.image', ['user' => $user->id, 'year' => $year]) : null,
             'back' => $back,
         ]);
     }

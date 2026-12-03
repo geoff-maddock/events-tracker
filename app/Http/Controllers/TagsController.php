@@ -13,6 +13,7 @@ use App\Models\Series;
 use App\Models\Tag;
 use App\Models\TagType;
 use App\Models\Visibility;
+use App\Services\SubjectWrappedService;
 use App\Services\StringHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -228,7 +229,10 @@ class TagsController extends Controller
         // Get related tags based on co-occurrence with events
         $relatedTags = $tagObject ? $tagObject->relatedTags() : [];
 
-        return view('tags.show-tw', compact('series', 'entities', 'upcomingEvents', 'pastEvents', 'slug', 'tag', 'tagObject', 'relatedTags'));
+        // the tag's Wrapped (#2523), while that year's is being offered
+        $wrappedYear = $tagObject ? app(SubjectWrappedService::class)->offeredYear($tagObject) : null;
+
+        return view('tags.show-tw', compact('series', 'entities', 'upcomingEvents', 'pastEvents', 'slug', 'tag', 'tagObject', 'relatedTags', 'wrappedYear'));
     }
 
     /**

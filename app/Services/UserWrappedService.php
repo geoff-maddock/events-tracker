@@ -122,20 +122,7 @@ class UserWrappedService
      */
     public function imageUrls(UserWrapped $wrapped): array
     {
-        $urls = [];
-        $walk = function (mixed $value, int|string $key) use (&$walk, &$urls): void {
-            if (is_array($value)) {
-                foreach ($value as $k => $v) {
-                    // the items of a list belong to the key the list is under
-                    $walk($v, is_int($k) ? $key : $k);
-                }
-            } elseif (is_string($value) && $value !== '' && in_array($key, ['img', 'thumb', 'flyers'], true)) {
-                $urls[$value] = true;
-            }
-        };
-        $walk($wrapped->payload ?? [], '');
-
-        return array_map('strval', array_keys($urls));
+        return UserWrappedBuilder::photoUrls($wrapped->payload);
     }
 
     /**
