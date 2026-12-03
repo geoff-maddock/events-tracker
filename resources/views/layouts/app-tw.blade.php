@@ -91,7 +91,8 @@
 		@include('partials.sidebar-tw')
 
 		<!-- Main Content -->
-		<div class="flex-1 flex flex-col bg-background lg:overflow-hidden">
+		{{-- min-w-0: without it a wide table or widget stretches the column, and the top bar with it, past a phone's screen (#2508) --}}
+		<div class="flex-1 min-w-0 flex flex-col bg-background lg:overflow-hidden">
 			<!-- Top Bar -->
 			@include('partials.topbar-tw')
 

@@ -46,7 +46,7 @@
                 @endif
             @else
                 <a href="{!! route('login') !!}"
-                    class="p-2 bg-background/80 rounded-full hover:bg-background transition-colors"
+                    class="p-2 pointer-coarse:p-3 bg-background/80 rounded-full hover:bg-background transition-colors"
                     title="Sign in to mark as attending"
                     aria-label="Sign in to mark {{ $event->name }} as attending">
                     <i class="bi bi-star text-muted-foreground hover:text-primary text-lg" aria-hidden="true"></i>
@@ -110,7 +110,7 @@
                 <a href="{{ $event->venue->getPrimaryLocationMap() }}" target="_blank" rel="noopener"
                     title="{{ $event->venue->getPrimaryLocationAddress() }}"
                     aria-label="Map for {{ $event->venue->name }}"
-                    class="p-1 rounded text-primary hover:text-primary/90">
+                    class="p-1 pointer-coarse:p-3 rounded text-primary hover:text-primary/90">
                     <i class="bi bi-box-arrow-up-right text-xs" aria-hidden="true"></i>
                 </a>
                 @endif
