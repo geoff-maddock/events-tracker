@@ -807,6 +807,8 @@ function start() {
         again.addEventListener('click', (e) => {
             e.stopPropagation();
             setPause(false);
+            // go() only clears the card it is leaving, and this starts from none
+            slides.forEach((s) => s.classList.remove('on', 'back', 'prev'));
             cur = -1;
             go(0);
         });

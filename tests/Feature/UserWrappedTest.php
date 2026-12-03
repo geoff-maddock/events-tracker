@@ -85,6 +85,8 @@ class UserWrappedTest extends TestCase
         $this->attend($user, '2026-01-15 19:00:00', ['venue_id' => $new->id]);
         $run = $this->attend($user, '2026-01-15 23:30:00', ['venue_id' => $new->id]);
         EventShowing::factory()->create(['event_id' => $run->id, 'start_at' => '2026-03-02 20:00:00']);
+        // a matinee and an evening showing on one date are one show that night
+        EventShowing::factory()->create(['event_id' => $run->id, 'start_at' => '2026-03-02 14:00:00']);
 
         // not theirs to see, and not an "attending" response
         $this->attend($user, '2026-02-01 20:00:00', ['visibility_id' => Visibility::VISIBILITY_PRIVATE, 'created_by' => $stranger->id]);
@@ -190,7 +192,8 @@ class UserWrappedTest extends TestCase
 
     public function test_an_admin_view_is_logged_and_does_not_count_as_watched(): void
     {
-        $owner = User::factory()->create();
+        // a % in the name must not trip the activity log's sprintf()
+        $owner = User::factory()->create(['name' => '100% Dave']);
         $this->attend($owner, '2026-05-01 20:00:00');
         $admin = User::factory()->create();
         $admin->assignGroup('admin');
@@ -291,10 +294,17 @@ class UserWrappedTest extends TestCase
         $this->assertSame(2, $service->get($user, 2026)->payload['shows']);
         $this->assertSame($first->id, $service->get($user, 2026)->id);
 
-        // frozen after January 1
+        // not opened again until the year is over: one last build, with nothing still to come
         $this->attend($user, '2026-12-30 20:00:00');
         Carbon::setTestNow(Carbon::parse('2027-01-10 12:00:00', 'America/New_York'));
-        $this->assertSame(2, $service->get($user, 2026)->payload['shows']);
+        $final = $service->get($user, 2026)->payload;
+        $this->assertSame(3, $final['shows']);
+        $this->assertNotContains('ahead', array_column($final['cards'], 'type'));
+
+        // and that one is final
+        $this->attend($user, '2026-12-31 20:00:00');
+        Carbon::setTestNow(Carbon::parse('2027-03-01 12:00:00', 'America/New_York'));
+        $this->assertSame(3, $service->get($user, 2026)->payload['shows']);
     }
 
     public function test_the_profile_offers_the_wrapped_to_its_owner_only(): void

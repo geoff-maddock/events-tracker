@@ -58,7 +58,8 @@ class WrappedController extends Controller
         if ($isOwner) {
             $this->wrapped->markViewed($wrapped);
         } else {
-            Activity::log($user, $viewer, Action::VIEW, sprintf('Viewed %d Wrapped of %s', $year, $user->name));
+            // Activity::log() runs the message through sprintf(), so a % in the name is escaped
+            Activity::log($user, $viewer, Action::VIEW, sprintf('Viewed %d Wrapped of %s', $year, str_replace('%', '%%', (string) $user->name)));
         }
 
         return view('wrapped.show', [

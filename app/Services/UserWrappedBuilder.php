@@ -116,14 +116,14 @@ class UserWrappedBuilder
     }
 
     /**
-     * How many shows the user marked as attending with a night in the year,
+     * Whether the user marked a show with a night in the year as attending,
      * without building anything: what decides whether a Wrapped is offered.
      */
-    public function attendedCount(User $user, int $year): int
+    public function hasAttended(User $user, int $year): bool
     {
         return $this->attendedQuery($user)
             ->occurringBetween($year.'-01-01 00:00:00', $year.'-12-31 23:59:59')
-            ->count();
+            ->exists();
     }
 
     /**
@@ -216,8 +216,15 @@ class UserWrappedBuilder
                     $starts[] = (string) $showing->getRawOriginal('start_at');
                 }
             }
-            foreach (array_unique($starts) as $at) {
-                $nights[] = ['event' => (int) $event->id, 'date' => substr($at, 0, 10), 'at' => substr($at, 0, 19)];
+            // one night per date: a matinee and an evening showing are still one show that day
+            sort($starts);
+            $dates = [];
+            foreach ($starts as $at) {
+                $date = substr($at, 0, 10);
+                if (!isset($dates[$date])) {
+                    $dates[$date] = true;
+                    $nights[] = ['event' => (int) $event->id, 'date' => $date, 'at' => substr($at, 0, 19)];
+                }
             }
         }
 

@@ -57,7 +57,7 @@
                 <thead>
                     <tr class="text-left text-muted-foreground border-b border-border">
                         <th class="py-2 pr-4">User</th>
-                        <th class="py-2 pr-4 text-right">Shows</th>
+                        <th class="py-2 pr-4 text-right" title="Shows marked as attending. The Wrapped counts only those the user can still see.">Marked</th>
                         <th class="py-2 pr-4">Summary</th>
                         <th class="py-2 pr-4">Generated</th>
                         <th class="py-2 pr-4">Watched</th>

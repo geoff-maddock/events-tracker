@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\UserWrapped;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -85,15 +86,22 @@ class UserWrappedService
 
     /**
      * Whether the user marked any show of the year as attending. Asked on page
-     * views during the season, so the answer is kept for a while.
+     * views during the season, so a yes is kept for a while; a no is asked
+     * again, so the offer appears as soon as they mark their first show.
      */
     public function hasShows(User $user, int $year): bool
     {
-        return (bool) Cache::remember(
-            sprintf('wrapped-has-shows:%d:%d', $user->id, $year),
-            now()->addHours(6),
-            fn () => $this->builder->attendedCount($user, $year) > 0
-        );
+        $key = sprintf('wrapped-has-shows:%d:%d', $user->id, $year);
+        if (Cache::get($key)) {
+            return true;
+        }
+
+        $has = $this->builder->hasAttended($user, $year);
+        if ($has) {
+            Cache::put($key, true, now()->addHours(6));
+        }
+
+        return $has;
     }
 
     /**
@@ -133,11 +141,7 @@ class UserWrappedService
             return null;
         }
 
-        $wrapped->payload = $payload;
-        $wrapped->generated_at = now();
-        $wrapped->save();
-
-        return $wrapped;
+        return $this->store($wrapped, ['payload' => $payload, 'generated_at' => now()]);
     }
 
     /**
@@ -174,8 +178,7 @@ class UserWrappedService
     public function markViewed(UserWrapped $wrapped): void
     {
         if (null === $wrapped->viewed_at) {
-            $wrapped->viewed_at = now();
-            $wrapped->save();
+            $this->store($wrapped, ['viewed_at' => now()]);
         }
     }
 
@@ -183,14 +186,36 @@ class UserWrappedService
     {
         $wrapped = $this->row($user, $year);
         if (null === $wrapped->dismissed_at) {
-            $wrapped->dismissed_at = now();
-            $wrapped->save();
+            $this->store($wrapped, ['dismissed_at' => now()]);
+        }
+    }
+
+    /**
+     * Save the row. Two first opens at once (a double click, two tabs) both
+     * find no row and both insert; the one that loses writes to the winner's.
+     *
+     * @param array<string, mixed> $attributes
+     */
+    private function store(UserWrapped $wrapped, array $attributes): UserWrapped
+    {
+        try {
+            $wrapped->forceFill($attributes)->save();
+
+            return $wrapped;
+        } catch (UniqueConstraintViolationException) {
+            $existing = UserWrapped::query()
+                ->where('user_id', $wrapped->user_id)
+                ->where('year', $wrapped->year)
+                ->firstOrFail();
+            $existing->forceFill($attributes)->save();
+
+            return $existing;
         }
     }
 
     /**
      * Never built, built by an older version of the builder, or more than a
-     * day old while its year can still change.
+     * day old and not yet the final one: the one built after its year ended.
      */
     private function isStale(UserWrapped $wrapped): bool
     {
@@ -202,9 +227,11 @@ class UserWrappedService
             return true;
         }
 
-        // frozen after January 1 of the next year
-        $frozen = $this->now()->format('Y-m-d') > ($wrapped->year + 1).'-01-01';
+        // final once it was built after January 1 of the next year; one built
+        // in December and not opened again until later still gets that last build
+        $yearOver = CarbonImmutable::create($wrapped->year + 1, 1, 2, 0, 0, 0, EventTime::ZONE);
+        $final = $wrapped->generated_at->greaterThanOrEqualTo($yearOver);
 
-        return !$frozen && $wrapped->generated_at->lt(now()->subHours(self::FRESH_HOURS));
+        return !$final && $wrapped->generated_at->lt(now()->subHours(self::FRESH_HOURS));
     }
 }
