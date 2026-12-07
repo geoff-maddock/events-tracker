@@ -105,9 +105,13 @@
 			@include('partials.topbar-tw')
 
 			<!-- Main Content Area -->
-			<main id="main-content" tabindex="-1" class="focus:outline-none flex-1 min-w-0 w-full mx-auto p-4 md:p-6 overflow-x-hidden overflow-y-auto bg-background max-w-[2400px] flex flex-col">
-				{{-- the page grows and the footer doesn't, so on a short page the footer sits at the bottom of the window (#2513).
-				     The wrapper, not the page's own container, is the flex item: an mx-auto container would shrink to its content. --}}
+			{{-- <main> is the box that scrolls, so it spans the column: its scrollbar is then at the window's edge,
+			     not at the edge of the 2400px content in the middle of a very wide screen --}}
+			<main id="main-content" tabindex="-1" class="focus:outline-none flex-1 min-w-0 w-full overflow-x-hidden overflow-y-auto bg-background flex flex-col">
+				{{-- the content is capped and centred here. It fills <main>'s height, and inside it the page grows and
+				     the footer doesn't, so on a short page the footer sits at the bottom of the window (#2513). --}}
+				<div class="flex-1 w-full min-w-0 max-w-[2400px] mx-auto p-4 md:p-6 flex flex-col">
+				{{-- the wrapper, not the page's own container, is the flex item: an mx-auto container would shrink to its content --}}
 				<div class="flex-1 w-full min-w-0">
 				@sectionMissing('session-messages')
 					@include('partials.session-messages')
@@ -117,6 +121,7 @@
 				</div>
 
 				@include('partials.footer-tw')
+				</div>
 			</main>
 		</div>
 	</div>

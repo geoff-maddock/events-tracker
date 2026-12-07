@@ -91,7 +91,12 @@ class ListToolbarTest extends TestCase
     {
         $html = $this->get('/login')->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<main id="main-content"[^>]*flex flex-col[^>]*>\s*(\{\{--.*?--\}\}\s*)?<div class="flex-1 w-full min-w-0">/s', $html);
+        // <main> scrolls and spans the column; the capped, centred content inside it pushes the footer down
+        preg_match('/<main id="main-content"[^>]*class="([^"]*)"/', $html, $main);
+        $this->assertStringContainsString('overflow-y-auto', $main[1]);
+        $this->assertStringContainsString('flex flex-col', $main[1]);
+        $this->assertStringNotContainsString('max-w-', $main[1]);
+        $this->assertMatchesRegularExpression('/<main id="main-content"[^>]*>\s*<div class="flex-1 w-full min-w-0 max-w-\[2400px\] mx-auto[^"]*flex flex-col">\s*<div class="flex-1 w-full min-w-0">/s', $html);
     }
 
     public function test_the_toolbar_marks_the_chosen_sort_and_the_current_page(): void
