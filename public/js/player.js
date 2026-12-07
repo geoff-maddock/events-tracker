@@ -88,13 +88,13 @@
         return date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
     }
 
-    // "Sat, Nov 14 · Event name", or "Played Sat, Nov 1 · ..." for a past show
+    // "Sat, Nov 14 · Event name · Venue", or "Played Sat, Nov 1 · ..." for a past show
     function describeEvent(event) {
         var date = formatDate(event.start_at);
         if (date && event.past) {
             date = 'Played ' + date;
         }
-        return [date, event.name].filter(Boolean).join(' · ');
+        return [date, event.name, event.venue].filter(Boolean).join(' · ');
     }
 
     function setStatus(message) {

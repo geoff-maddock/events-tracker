@@ -212,7 +212,8 @@ class PlayerQueueBuilder
                 'roles',
                 // limit() on the relation itself, so it's one event per entity
                 'events' => fn (Relation $q) => $q
-                    ->without(['visibility', 'venue', 'entities'])
+                    ->without(['visibility', 'entities'])
+                    ->with('venue')
                     ->where(Event::visibleTo($user))
                     ->where('events.last_start_at', '>=', Carbon::today()->startOfDay())
                     ->reorder('events.start_at')
@@ -310,7 +311,7 @@ class PlayerQueueBuilder
         $events = $events
             ->reorder('events.start_at', $direction)
             ->orderBy('events.id')
-            ->with(['entities' => fn (Relation $q) => $this->withAudioLinks($q)])
+            ->with(['venue', 'entities' => fn (Relation $q) => $this->withAudioLinks($q)])
             ->take(self::MAX_EVENTS)
             ->get();
 
@@ -370,6 +371,8 @@ class PlayerQueueBuilder
                 'slug' => $event->slug,
                 'start_at' => $event->start_at?->toIso8601String(),
                 'past' => $event->start_at !== null && $event->start_at->lt(Carbon::today()->startOfDay()),
+                // null for a viewer who can't see the venue (unlisted); the queue is cached per user
+                'venue' => $event->venue?->name,
                 'url' => route('events.show', ['event' => $event->slug]),
             ] : null,
             'providers' => $this->audioLinks($entity)

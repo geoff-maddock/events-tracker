@@ -70,6 +70,17 @@ class PlayerQueueTest extends TestCase
         return array_map(fn (array $item) => $item['entity']['id'], $response->json('items'));
     }
 
+    public function test_a_queue_item_names_the_venue_of_its_event(): void
+    {
+        $venue = Entity::factory()->create(['name' => 'Zzvenue Hall', 'slug' => 'zzvenue-'.Str::random(6)]);
+        $this->eventWith([$this->artist('https://soundcloud.com/withvenue')], ['start_at' => now()->addDays(1), 'venue_id' => $venue->id]);
+        $this->eventWith([$this->artist('https://soundcloud.com/novenue')], ['start_at' => now()->addDays(2), 'venue_id' => null]);
+
+        $this->getJson('/player/queue')->assertOk()
+            ->assertJsonPath('items.0.event.venue', 'Zzvenue Hall')
+            ->assertJsonPath('items.1.event.venue', null);
+    }
+
     public function test_upcoming_queue_lists_artists_with_audio_links_in_event_order(): void
     {
         $later = $this->artist('https://later.bandcamp.com/');
