@@ -185,6 +185,7 @@
 
 		<!-- Upcoming Events - Full Width -->
 		<x-show-card class="mt-6" title="Upcoming Events" icon="bi-calendar-event">
+			<x-slot:aside><x-card-view-switch class="ml-auto" /></x-slot:aside>
 
 			{{-- Fragment caching: the event-card partial has per-user content (attend/edit
 			     buttons), so it is only cached for guests — signed-in users (incl. editors)

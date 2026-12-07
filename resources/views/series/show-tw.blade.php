@@ -400,11 +400,12 @@
 
 <!-- Events - Full Width -->
 <x-show-card id="series-archive" class="mt-6" title="Past Events & Archive" icon="bi-calendar-event">
-	@if (isset($events))
 	<x-slot:aside>
+		@if (isset($events))
 		<span class="text-sm font-normal text-muted-foreground ml-2">({{ $events->total() }})</span>
+		@endif
+		<x-card-view-switch class="ml-auto" />
 	</x-slot:aside>
-	@endif
 	
 	@if (isset($events) && count($events) > 0)
 		<!-- Pagination (top) -->

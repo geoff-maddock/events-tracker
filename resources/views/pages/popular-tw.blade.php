@@ -10,6 +10,7 @@
         <p class="text-muted-foreground">
             Discover the most popular events, entities, and tags on {{ config('app.app_name') }}
         </p>
+        <x-card-view-switch class="mt-4" />
 
         <!-- Quick Links Navigation -->
         <div class="mt-6 flex flex-wrap justify-center gap-2">

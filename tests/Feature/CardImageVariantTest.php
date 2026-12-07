@@ -216,5 +216,10 @@ class CardImageVariantTest extends TestCase
             $this->assertSame(1, substr_count($html, 'data-card-view-set="list"'), $path);
             $this->assertSame(1, substr_count($html, 'data-card-view-set="grid"'), $path);
         }
+
+        // pages of cards without a toolbar carry the switch on its own
+        foreach (['/popular', '/search?keyword=ZZ+Card+Hall', route('entities.show', Entity::where('name', 'ZZ Card Hall')->firstOrFail())] as $path) {
+            $this->get($path)->assertOk()->assertSee('data-card-view-set="list"', false);
+        }
     }
 }

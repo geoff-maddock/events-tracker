@@ -70,6 +70,7 @@
 				<h2 class="text-xl font-semibold text-foreground">Events</h2>
 				<span class="badge-tw bg-muted text-foreground">{{ $eventsCount }}</span>
 			</div>
+			<x-card-view-switch class="ml-auto mr-3" />
 			<button type="button" class="text-muted-foreground hover:text-foreground" onclick="toggleSection('search-events')" aria-expanded="true" aria-controls="search-events" aria-label="Show or hide events" title="Show or hide">
 				<i class="bi bi-eye-fill" aria-hidden="true"></i>
 			</button>

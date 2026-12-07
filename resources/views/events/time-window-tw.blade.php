@@ -69,8 +69,9 @@
 @endif
 
 @if ($events->isNotEmpty())
-<div class="mb-4">
-	{!! $events->onEachSide(2)->links('vendor.pagination.tailwind') !!}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+	<div>{!! $events->onEachSide(2)->links('vendor.pagination.tailwind') !!}</div>
+	<x-card-view-switch class="ml-auto" />
 </div>
 
 <div class="event-grid-tw">

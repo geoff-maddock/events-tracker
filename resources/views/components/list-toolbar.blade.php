@@ -58,14 +58,7 @@
 	</div>
 
 	@if($viewSwitch)
-	<div class="card-view-switch-tw inline-flex rounded-md border border-border overflow-hidden" role="group" aria-label="Show as">
-		<button type="button" data-card-view-set="list" aria-pressed="false" title="Compact list" class="px-3 py-1.5 text-muted-foreground hover:bg-accent transition-colors">
-			<i class="bi bi-list-ul" aria-hidden="true"></i><span class="sr-only">Compact list</span>
-		</button>
-		<button type="button" data-card-view-set="grid" aria-pressed="false" title="Grid with pictures" class="px-3 py-1.5 text-muted-foreground hover:bg-accent transition-colors border-l border-border">
-			<i class="bi bi-grid" aria-hidden="true"></i><span class="sr-only">Grid with pictures</span>
-		</button>
-	</div>
+	<x-card-view-switch />
 	@endif
 
 	@if($paginator && $paginator->hasPages())
