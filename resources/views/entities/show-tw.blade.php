@@ -283,7 +283,9 @@
 		<!-- Entity Details Card: skipped when it would be an empty box. Roles, type and
 		     followers are in the header. -->
 		@php
-			$hasSocial = $entity->facebook_username || $entity->twitter_username || $entity->instagram_username;
+			// a venue's social links are already in its Venue Facts card
+			$hasSocial = !$entity->hasRole('Venue')
+				&& ($entity->facebook_username || $entity->twitter_username || $entity->instagram_username);
 		@endphp
 		@if (!$entity->aliases->isEmpty() || !$entity->series->isEmpty() || !$entity->tags->isEmpty() || $hasSocial)
 		<x-show-card class="space-y-4">
@@ -353,7 +355,7 @@
 		@if ($canEditEntity || !$entity->locations->isEmpty())
 		<x-show-card title="Locations" icon="bi-geo-alt">
 			@if ($entity->locations->isEmpty())
-				<p class="text-muted-foreground mb-4">No locations found.</p>
+				<p class="text-sm text-muted-foreground">No locations yet.</p>
 			@else
 				<div class="space-y-4">
 					@foreach ($entity->locations as $location)
@@ -411,7 +413,7 @@
 		@if ($canEditEntity || !$entity->contacts->isEmpty())
 		<x-show-card title="Contacts" icon="bi-person">
 			@if ($entity->contacts->isEmpty())
-				<p class="text-muted-foreground mb-4">No contacts found.</p>
+				<p class="text-sm text-muted-foreground">No contacts yet.</p>
 			@else
 				<div class="space-y-3">
 					@foreach ($entity->contacts as $contact)
@@ -452,7 +454,7 @@
 		@if ($canEditEntity || !$entity->links->isEmpty())
 		<x-show-card title="Links" icon="bi-link-45deg">
 			@if ($entity->links->isEmpty())
-				<p class="text-muted-foreground mb-4">No links found.</p>
+				<p class="text-sm text-muted-foreground">No links yet.</p>
 			@else
 				<div class="space-y-2">
 					@foreach ($entity->links as $link)
@@ -497,7 +499,7 @@
 		<!-- Photo Upload -->
 		@if ($user && $user->can('update', $entity))
 		<x-show-card>
-			<form action="/entities/{{ $entity->id }}/photos" class="dropzone border-2 border-dashed border-border rounded-lg p-4 text-center cursor-pointer hover:border-muted-foreground/60 transition-colors" id="myDropzone" method="POST">
+			<form action="/entities/{{ $entity->id }}/photos" class="dropzone border-2 border-dashed border-muted-foreground/40 rounded-lg p-4 text-center cursor-pointer hover:border-muted-foreground/60 transition-colors" id="myDropzone" method="POST">
 				<input type="hidden" name="_token" value="{{ csrf_token() }}">
 			</form>
 		</x-show-card>

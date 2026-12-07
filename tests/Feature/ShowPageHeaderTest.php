@@ -233,4 +233,19 @@ class ShowPageHeaderTest extends TestCase
             $this->assertStringContainsString(' p-6', $card);
         }
     }
+
+    public function test_a_venue_lists_its_social_links_once(): void
+    {
+        $venue = Entity::factory()->create([
+            'entity_status_id' => EntityStatus::ACTIVE,
+            'facebook_username' => null,
+            'twitter_username' => null,
+            'instagram_username' => 'zzvenuegram',
+        ]);
+        $venue->roles()->attach(Role::where('slug', 'venue')->firstOrFail()->id);
+
+        $html = $this->get(route('entities.show', $venue))->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, 'href="https://instagram.com/zzvenuegram"'));
+    }
 }

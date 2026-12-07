@@ -355,7 +355,7 @@
 		<!-- Photo Upload -->
 		@if ($user && $user->can('update', $series))
 		<x-show-card>
-			<form action="/series/{{ $series->id }}/photos" class="dropzone border-2 border-dashed border-border rounded-lg p-4 text-center cursor-pointer hover:border-muted-foreground/60 transition-colors" id="myDropzone" method="POST">
+			<form action="/series/{{ $series->id }}/photos" class="dropzone border-2 border-dashed border-muted-foreground/40 rounded-lg p-4 text-center cursor-pointer hover:border-muted-foreground/60 transition-colors" id="myDropzone" method="POST">
 				<input type="hidden" name="_token" value="{{ csrf_token() }}">
 			</form>
 		</x-show-card>
