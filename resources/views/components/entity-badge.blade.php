@@ -1,7 +1,9 @@
 @props([
     'entity',
     'context' => null,
-    'variant' => 'primary'
+    'variant' => 'primary',
+    // the whole chip is one link to the entity, with no second icon link (cards, #2512)
+    'plain' => false,
 ])
 
 @php
@@ -24,6 +26,9 @@
     };
 @endphp
 
+@if ($plain)
+<a href="{{ route('entities.show', $entity->slug) }}" {{ $attributes->class(['badge-tw text-xs hover:underline', $variantClass]) }}>{{ $entity->name }}</a>
+@else
 <span class="badge-tw {{ $variantClass }} text-xs inline-flex items-center gap-1 group">
     <a href="{{ route('entities.show', $entity->slug) }}" 
        class="hover:underline" 
@@ -41,3 +46,4 @@
     <i class="bi bi-box-arrow-up-right text-xs opacity-60"></i>
     @endif
 </span>
+@endif

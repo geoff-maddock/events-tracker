@@ -189,6 +189,7 @@ Tags
 					<a href="{{ url('/events?filters[tag]=' . $slug) }}" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
 						View all
 					</a>
+					<x-card-view-switch class="ml-auto self-center" />
 				</div>
 				<div class="event-grid-tw">
 					@foreach ($upcomingEvents->take(16) as $event)
@@ -206,6 +207,7 @@ Tags
 					<a href="{{ url('/events?filters[tag]=' . $slug) }}" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
 						View all
 					</a>
+					<x-card-view-switch class="ml-auto self-center" />
 				</div>
 				<div class="event-grid-tw">
 					@foreach ($pastEvents->take(8) as $event)

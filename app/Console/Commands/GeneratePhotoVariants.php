@@ -11,7 +11,9 @@ use Intervention\Image\ImageManager;
 
 /**
  * Backfills the hero-size variant for photos uploaded before it existed
- * (#1932), and optionally rebuilds heavy legacy thumbnails.
+ * (#1932), and optionally rebuilds heavy legacy thumbnails. With --cards it
+ * backfills the uncropped card variant (#2512) the same way instead, keyed on
+ * photos.card.
  *
  * Only primary photos: those are the entity and event heroes, and the
  * thumbnails event cards show. Newest first, a batch at a time; a photo is
@@ -23,6 +25,7 @@ class GeneratePhotoVariants extends Command
 {
     protected $signature = 'photos:generate-variants
                             {--limit=200 : How many photos to process in this run}
+                            {--cards : Generate the uncropped 600px card variant instead of the hero variant}
                             {--thumbnails : Also rebuild each thumbnail, keeping it only if it is at least 10% smaller}
                             {--dry-run : Report what would be done without writing anything}';
 
@@ -37,6 +40,10 @@ class GeneratePhotoVariants extends Command
         $thumbnails = (bool) $this->option('thumbnails');
         $limit = max(1, (int) $this->option('limit'));
         $disk = Storage::disk('external');
+
+        if ($this->option('cards')) {
+            return $this->generateCards($images, $manager, $limit, $dryRun);
+        }
 
         $remaining = Photo::query()->where('is_primary', 1)->whereNull('large')->count();
         $photos = Photo::query()->where('is_primary', 1)->whereNull('large')->orderByDesc('id')->limit($limit)->get();
@@ -82,6 +89,64 @@ class GeneratePhotoVariants extends Command
             $counts['small'],
             $counts['thumbnails'],
             intdiv($bytesSaved, 1024),
+            $counts['failed'],
+        ));
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * The card variant of primary photos that lack one (#2512). A photo is done
+     * once photos.card is set; a failure is logged, passed over and retried on the
+     * next run, so the count left can stop above 0 (photos whose file is gone).
+     */
+    private function generateCards(ImageHandler $images, ImageManager $manager, int $limit, bool $dryRun): int
+    {
+        $disk = Storage::disk('external');
+        $query = fn () => Photo::query()->where('is_primary', 1)->whereNull('card');
+
+        $remaining = $query()->count();
+
+        $this->info(($dryRun ? 'DRY RUN: ' : '')."{$remaining} primary photo(s) without a card variant; writing up to {$limit}.");
+
+        $counts = ['variant' => 0, 'small' => 0, 'failed' => 0];
+
+        // Newest first, walking on past a photo that fails: it stays unset, and
+        // taking "the newest N unset" each run would hand back the same failures
+        // forever once there are N of them.
+        foreach ($query()->lazyByIdDesc(100) as $photo) {
+            /** @var Photo $photo */
+            if ($counts['variant'] + $counts['small'] >= $limit) {
+                break;
+            }
+
+            try {
+                $source = $disk->get($photo->path);
+                if ($source === null) {
+                    throw new \RuntimeException("{$photo->path} is missing from the disk");
+                }
+
+                $image = $manager->read($source);
+                $counts[max($image->width(), $image->height()) > ImageHandler::CARD_DIMENSION ? 'variant' : 'small']++;
+
+                if ($dryRun) {
+                    continue;
+                }
+
+                $images->writeCard($photo, $image);
+                $photo->save();
+            } catch (\Throwable $e) {
+                $counts['failed']++;
+                $this->warn("  FAILED photo {$photo->id}: {$e->getMessage()}");
+                Log::warning('photos:generate-variants: skipped a photo', ['photo_id' => $photo->id, 'error' => $e->getMessage()]);
+            }
+        }
+
+        $this->info(sprintf(
+            '%s%d card variant(s), %d already small enough, %d failed.',
+            $dryRun ? 'DRY RUN: would write ' : 'Wrote ',
+            $counts['variant'],
+            $counts['small'],
             $counts['failed'],
         ));
 

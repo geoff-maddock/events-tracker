@@ -32,8 +32,16 @@
 	<!-- Theme initialization script - must run before page renders to prevent flash -->
 	<script>
 		(function() {
-			const theme = localStorage.getItem('theme') || '{{ $theme ?? config("app.default_theme") }}';
+			// a browser with storage blocked throws on any read: fall back to the defaults
+			let stored = {};
+			try { stored = { theme: localStorage.getItem('theme'), cardView: localStorage.getItem('card-view') }; } catch (e) {}
+			const theme = stored.theme || '{{ $theme ?? config("app.default_theme") }}';
 			document.documentElement.classList.add(theme);
+			// cards as compact rows or a grid (#2512): the visitor's choice, else rows on a phone
+			const cardView = stored.cardView;
+			document.documentElement.dataset.cardView = cardView === 'list' || cardView === 'grid'
+				? cardView
+				: (window.matchMedia('(max-width: 639px)').matches ? 'list' : 'grid');
 		})();
 	</script>
 

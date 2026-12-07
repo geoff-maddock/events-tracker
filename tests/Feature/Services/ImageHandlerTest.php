@@ -97,7 +97,7 @@ class ImageHandlerTest extends TestCase
         $this->assertSame([400, 300], [$main[0], $main[1]]);
     }
 
-    public function test_make_photo_writes_three_files_and_reads_nothing_back(): void
+    public function test_make_photo_writes_its_files_and_reads_nothing_back(): void
     {
         Storage::fake('external');
 
@@ -109,7 +109,8 @@ class ImageHandlerTest extends TestCase
 
         (new ImageHandler())->makePhoto(UploadedFile::fake()->image('flyer.jpg', 800, 600));
 
-        $this->assertCount(3, Storage::disk('external')->allFiles('photos'));
+        // the original, the main image, the card variant (#2512) and the thumbnail
+        $this->assertCount(4, Storage::disk('external')->allFiles('photos'));
     }
 
     public function test_the_cover_image_can_be_generated_in_every_month(): void

@@ -11,6 +11,7 @@ use App\Models\Entity;
 use App\Models\Event;
 use App\Models\Photo;
 use App\Models\Tag;
+use App\Services\ImageHandler;
 use App\Services\SessionStore\ListParameterSessionStore;
 use App\Services\StringHelper;
 use Illuminate\Http\RedirectResponse;
@@ -190,6 +191,8 @@ class PhotosController extends Controller
         }
 
         $photo->is_primary = 1;
+        // cards show the primary photo: an older gallery photo has no card image yet (#2512)
+        app(ImageHandler::class)->ensureCard($photo);
         $photo->save();
 
         // An event that had no usable flyer may now have one (issue #2058).

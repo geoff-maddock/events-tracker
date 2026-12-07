@@ -143,6 +143,12 @@ var App = (function () {
             // entity page whose event card and Audio section both key off the same
             // record), and $('#id') would resolve every loader to the first match.
             var $container = $(this);
+            // compact rows hide a card's player (#2512): don't fetch one nobody can
+            // see. The card stays unmarked, so switching to the grid loads it.
+            var $slot = $container.closest('.card-minimal-playlist');
+            if ($slot.length && $slot.css('display') === 'none') {
+                return;
+            }
             var observer = this.hasAttribute('data-lazy') ? getEmbedObserver() : null;
             // The placeholder is display:none until it has a player, and an element
             // that is not rendered never reports as scrolled into view, so watch the

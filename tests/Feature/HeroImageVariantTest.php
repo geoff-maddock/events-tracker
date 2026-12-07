@@ -96,8 +96,8 @@ class HeroImageVariantTest extends TestCase
 
         $this->assertSame($photo->path, $photo->large);
         $this->assertFalse($photo->hasLargeVariant());
-        // original, main and thumbnail only
-        $this->assertCount(3, Storage::disk('external')->allFiles('photos'));
+        // original, main, the card variant (#2512) and thumbnail: no hero file
+        $this->assertCount(4, Storage::disk('external')->allFiles('photos'));
     }
 
     // --- model ---

@@ -20,6 +20,8 @@
     'carry' => [],
     // names the list for screen readers, where the cards' headings would otherwise follow the page title directly; on the first toolbar only
     'heading' => null,
+    // offer the list/grid switch for a page of cards (card-media.js); on the first toolbar only
+    'viewSwitch' => false,
 ])
 @if($heading)
 <h2 class="sr-only">{{ $heading }}</h2>
@@ -54,6 +56,10 @@
 			</select>
 		</form>
 	</div>
+
+	@if($viewSwitch)
+	<x-card-view-switch />
+	@endif
 
 	@if($paginator && $paginator->hasPages())
 	<nav aria-label="Pages" class="flex items-center justify-center sm:justify-end gap-1 w-full sm:w-auto">

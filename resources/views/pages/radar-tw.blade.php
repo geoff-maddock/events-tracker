@@ -10,6 +10,7 @@
         <p class="text-muted-foreground">
             Stay up to date with events and activities that matter to you
         </p>
+        <x-card-view-switch class="mt-4" />
 
         <!-- Quick Links Navigation -->
         <div class="mt-6 flex flex-wrap justify-center gap-2">
