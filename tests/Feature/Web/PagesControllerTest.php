@@ -38,7 +38,7 @@ class PagesControllerTest extends TestCase
         $hero = substr($html, $heroStart, $heroEnd - $heroStart);
 
         $this->assertStringContainsString('href="'.route('login').'"', $hero);
-        $this->assertStringContainsString('>Log in</span>', $hero);
+        $this->assertStringContainsString('>Login</span>', $hero);
         $this->assertStringContainsString('href="'.route('register').'"', $hero);
         $this->assertStringContainsString('>Register</span>', $hero);
     }
@@ -47,18 +47,23 @@ class PagesControllerTest extends TestCase
     {
         $html = $this->get('/')->assertOk()->getContent();
 
-        // one line of introduction a visitor can close, and none of the old panel (#2511)
-        $this->assertStringContainsString('data-dismissible="home-pitch"', $html);
-        $this->assertStringContainsString('data-dismiss="home-pitch"', $html);
-        $this->assertStringNotContainsString('Quick Actions', $html);
-        $this->assertStringNotContainsString('home-toggle', $html);
+        // the welcome panel is for signed-out visitors (#2511)
+        $this->assertStringContainsString('Quick Actions', $html);
+        $this->assertStringContainsString('Discover Events', $html);
+        $this->assertStringContainsString('id="home-toggle"', $html);
+        // Tonight / This Week / This Weekend: only where the sidebar is folded away
+        $this->assertMatchesRegularExpression('/<div class="lg:hidden[^"]*">\s*<a href="[^"]*"[^>]*>Tonight<\/a>/', $html);
 
         // the date strip: today first and marked, then the days after it
         $this->assertStringContainsString('<nav aria-label="Days"', $html);
         $this->assertMatchesRegularExpression('/aria-current="date"[^>]*>\s*<span[^>]*>Today<\/span>/', $html);
 
+        // the register page says what an account is for
+        $this->get('/register')->assertOk()->assertSee('get their new dates by email');
+
         $user = User::factory()->create(['user_status_id' => UserStatus::ACTIVE]);
-        $this->actingAs($user)->get('/')->assertOk()->assertDontSee('data-dismissible="home-pitch"', false);
+        $this->actingAs($user)->get('/')->assertOk()->assertDontSee('Quick Actions')->assertDontSee('id="home-toggle"', false)
+            ->assertSee(config('app.tagline'));
     }
 
     public function test_a_day_with_nothing_listed_is_one_line_across_the_home_page(): void

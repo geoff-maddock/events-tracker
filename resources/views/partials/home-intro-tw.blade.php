@@ -1,52 +1,167 @@
 {{--
-    The top of the home page (#2511). A signed-out visitor gets a panel that
-    gives three short reasons to register, with Register and Log in;
-    its × closes it in this browser (resources/assets/js/dismiss.js), leaving
-    the title. A signed-in user gets the title alone, so the events start at
-    the top.
+    The top of the home page (#2511). A signed-out visitor gets the welcome
+    panel: what the site is, what you can do here, and the main actions. Its
+    arrow folds it down to the title, remembered in this browser. A signed-in
+    user gets the title alone, so the events start at the top.
 --}}
-<!-- Hero Section -->
 @auth
+<!-- Hero Section -->
 <div class="mb-4">
 	<h1 class="text-2xl md:text-3xl font-bold text-foreground">{{ config('app.tagline') }}</h1>
 </div>
 @else
-{{-- once the introduction is closed ([hidden]) the panel is only the title, so it drops its frame --}}
-<div class="relative mb-6 rounded-xl border border-border bg-gradient-to-br from-primary/10 via-background to-accent/5 shadow-sm p-5 md:p-6
-	has-[[data-dismissible][hidden]]:mb-4 has-[[data-dismissible][hidden]]:p-0 has-[[data-dismissible][hidden]]:border-0 has-[[data-dismissible][hidden]]:bg-none has-[[data-dismissible][hidden]]:shadow-none">
-	<h1 class="text-3xl md:text-4xl font-bold text-foreground pr-10">{{ config('app.tagline') }}</h1>
+<!-- Hero Section -->
+<div class="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-accent/5 rounded-xl border border-border shadow-sm mb-8">
+	<div class="relative p-6 md:p-8">
+		<!-- Header with Toggle -->
+		<div class="flex items-start justify-between gap-4">
+			<div class="flex-1">
+				<h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-3">
+					{{ config('app.tagline')}}
+				</h1>
+			</div>
+			<button
+				id="home-toggle"
+				class="flex-shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+				aria-label="Toggle welcome section">
+				<i class="bi bi-chevron-up text-xl" id="home-chevron"></i>
+			</button>
+		</div>
 
-	<div id="home-pitch" data-dismissible="home-pitch">
-		<button type="button" data-dismiss="home-pitch" aria-label="Hide this introduction" title="Hide this introduction"
-			class="absolute top-3 right-3 p-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
-			<i class="bi bi-x-lg" aria-hidden="true"></i>
-		</button>
+		<!-- Collapsible Content -->
+		<div id="home-content" class="space-y-6 pt-4">
+			<p class="text-base md:text-lg text-muted-foreground max-w-3xl">
+				{{ config('app.app_name') }} is your calendar and guide to the vibrant Pittsburgh scene — events, weekly series, venues, artists, promoters, and everything in between.
+			</p>
+			<!-- Features Grid -->
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+				<div class="flex items-start gap-3 p-4 rounded-lg bg-card/50 border border-border/50">
+					<div class="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+						<i class="bi bi-calendar-event text-primary text-xl"></i>
+					</div>
+					<div>
+						<h2 class="font-semibold text-foreground mb-1">Discover Events</h2>
+						<p class="text-sm text-muted-foreground">Find concerts, shows, and happenings across Pittsburgh</p>
+					</div>
+				</div>
 
-		<p class="mt-2 text-base md:text-lg text-muted-foreground max-w-3xl">
-			Pittsburgh's shows in one calendar. A free account lets you:
-		</p>
+				<div class="flex items-start gap-3 p-4 rounded-lg bg-card/50 border border-border/50">
+					<div class="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+						<i class="bi bi-people text-primary text-xl"></i>
+					</div>
+					<div>
+						<h2 class="font-semibold text-foreground mb-1">Connect</h2>
+						<p class="text-sm text-muted-foreground">Follow artists, venues, and promoters you love</p>
+					</div>
+				</div>
 
-		{{-- only what an account adds: browsing needs none --}}
-		<ul class="mt-3 flex flex-col md:flex-row md:flex-wrap gap-x-6 gap-y-1.5 text-sm md:text-base text-foreground">
-			<li class="flex items-center gap-2"><i class="bi bi-bell text-primary" aria-hidden="true"></i><span>Follow artists and venues, and get their new dates by email</span></li>
-			<li class="flex items-center gap-2"><i class="bi bi-star text-primary" aria-hidden="true"></i><span>Keep the shows you're going to</span></li>
-			<li class="flex items-center gap-2"><i class="bi bi-plus-circle text-primary" aria-hidden="true"></i><span>Add events yourself</span></li>
-		</ul>
+				<div class="flex items-start gap-3 p-4 rounded-lg bg-card/50 border border-border/50">
+					<div class="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+						<i class="bi bi-plus-circle text-primary text-xl"></i>
+					</div>
+					<div>
+						<h2 class="font-semibold text-foreground mb-1">Contribute</h2>
+						<p class="text-sm text-muted-foreground">Add events and help grow the community</p>
+					</div>
+				</div>
+			</div>
 
-		<div class="mt-4 flex flex-wrap items-center gap-3">
-			<a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors shadow-sm">
-				<i class="bi bi-person-plus" aria-hidden="true"></i>
-				<span>Register</span>
-			</a>
-			<a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border bg-card text-foreground font-medium hover:bg-accent transition-colors">
-				<i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
-				<span>Log in</span>
-			</a>
+			<!-- Quick Actions -->
+			<div>
+				<h2 class="text-lg font-semibold text-foreground mb-3">Quick Actions</h2>
+				<div class="flex flex-wrap gap-3">
+					<!-- Browse Actions -->
+					<a href="{!! URL::route('events.index') !!}"
+						class="inline-flex items-center gap-2 px-4 py-2.5 bg-card border border-border text-foreground rounded-lg hover:bg-accent hover:border-primary/30 transition-all group">
+						<i class="bi bi-calendar-event text-muted-foreground group-hover:text-primary transition-colors"></i>
+						<span class="font-medium">All Events</span>
+					</a>
+
+					<a href="{!! URL::route('series.index') !!}"
+						class="inline-flex items-center gap-2 px-4 py-2.5 bg-card border border-border text-foreground rounded-lg hover:bg-accent hover:border-primary/30 transition-all group">
+						<i class="bi bi-collection text-muted-foreground group-hover:text-primary transition-colors"></i>
+						<span class="font-medium">Event Series</span>
+					</a>
+
+					<a href="{!! URL::route('entities.index') !!}"
+						class="inline-flex items-center gap-2 px-4 py-2.5 bg-card border border-border text-foreground rounded-lg hover:bg-accent hover:border-primary/30 transition-all group">
+						<i class="bi bi-people text-muted-foreground group-hover:text-primary transition-colors"></i>
+						<span class="font-medium">Entities</span>
+					</a>
+										<!-- Divider -->
+					<div class="w-px bg-border self-stretch hidden sm:block"></div>
+
+					<a href="{!! URL::route('events.create') !!}"
+						class="inline-flex items-center gap-2 px-4 py-2.5 bg-accent text-foreground border-2 border-primary rounded-lg hover:bg-accent/80 transition-all shadow-sm">
+						<i class="bi bi-plus-lg"></i>
+						<span class="font-medium">Add Event</span>
+					</a>
+
+					<a href="{!! URL::route('series.create') !!}"
+						class="inline-flex items-center gap-2 px-4 py-2.5 bg-accent text-foreground border-2 border-primary rounded-lg hover:bg-accent/80 transition-all shadow-sm">
+						<i class="bi bi-plus-lg"></i>
+						<span class="font-medium">Add Series</span>
+					</a>
+
+					<a href="{!! URL::route('entities.create') !!}"
+						class="inline-flex items-center gap-2 px-4 py-2.5 bg-accent text-foreground border-2 border-primary rounded-lg hover:bg-accent/80 transition-all shadow-sm">
+						<i class="bi bi-plus-lg"></i>
+						<span class="font-medium">Add Entity</span>
+					</a>
+
+										<a href="{!! URL::route('register') !!}"
+						class="inline-flex items-center gap-2 px-4 py-2.5 bg-accent text-foreground rounded-lg hover:bg-accent/80 transition-all border border-border">
+						<i class="bi bi-person-plus"></i>
+						<span class="font-medium">Register</span>
+					</a>
+					<a href="{!! URL::route('login') !!}"
+						class="inline-flex items-center gap-2 px-4 py-2.5 bg-accent text-foreground rounded-lg hover:bg-accent/80 transition-all border border-border">
+						<i class="bi bi-box-arrow-in-right"></i>
+						<span class="font-medium">Login</span>
+					</a>
+				</div>
+			</div>
 		</div>
 	</div>
-	{{-- before first paint, so a closed introduction doesn't flash --}}
-	<script>
-		try { if (localStorage.getItem('dismissed:home-pitch') === '1') { document.getElementById('home-pitch').hidden = true; } } catch (e) {}
-	</script>
 </div>
+<script>
+// Toggle home content with localStorage persistence
+document.addEventListener('DOMContentLoaded', function() {
+	const toggleButton = document.getElementById('home-toggle');
+	const content = document.getElementById('home-content');
+	const chevron = document.getElementById('home-chevron');
+	
+	if (!toggleButton || !content || !chevron) return;
+
+	// Check localStorage for saved state
+	const isCollapsed = localStorage.getItem('homeContentCollapsed') === 'true';
+	
+	// Set initial state based on localStorage
+	if (isCollapsed) {
+		content.classList.add('hidden');
+		chevron.classList.remove('bi-chevron-up');
+		chevron.classList.add('bi-chevron-down');
+		toggleButton.setAttribute('aria-expanded', 'false');
+	}
+
+	// Toggle functionality
+	toggleButton.addEventListener('click', function() {
+		const willBeCollapsed = !content.classList.contains('hidden');
+		
+		content.classList.toggle('hidden');
+
+		if (willBeCollapsed) {
+			chevron.classList.remove('bi-chevron-up');
+			chevron.classList.add('bi-chevron-down');
+			toggleButton.setAttribute('aria-expanded', 'false');
+			localStorage.setItem('homeContentCollapsed', 'true');
+		} else {
+			chevron.classList.remove('bi-chevron-down');
+			chevron.classList.add('bi-chevron-up');
+			toggleButton.setAttribute('aria-expanded', 'true');
+			localStorage.setItem('homeContentCollapsed', 'false');
+		}
+	});
+});
+</script>
 @endauth

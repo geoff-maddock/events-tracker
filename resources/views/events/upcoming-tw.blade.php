@@ -20,6 +20,16 @@
 <section id="upcoming-events" class="space-y-6">
 	<h2 class="sr-only">Upcoming events</h2>
 
+	{{-- the sidebar has these; shown where it is folded away into the menu button --}}
+	<div class="lg:hidden flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+		@foreach (\App\Enums\EventTimeWindow::cases() as $window)
+		<a href="{{ url($window->path()) }}" class="hover:text-primary transition-colors">{{ $window->label() }}</a>
+		@if (!$loop->last)
+		<span aria-hidden="true">&middot;</span>
+		@endif
+		@endforeach
+	</div>
+
 	@include('events.4days-tw')
 </section>
 @stop

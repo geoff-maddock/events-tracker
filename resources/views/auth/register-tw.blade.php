@@ -13,6 +13,13 @@
                 <p class="text-muted-foreground mt-2">Join our community today</p>
             </div>
 
+            {{-- what an account adds: browsing needs none (#2511) --}}
+            <ul class="mb-8 space-y-2 text-sm text-foreground" aria-label="With an account you can">
+                <li class="flex items-start gap-2"><i class="bi bi-bell text-primary mt-0.5" aria-hidden="true"></i><span>Follow artists, venues and series, and get their new dates by email</span></li>
+                <li class="flex items-start gap-2"><i class="bi bi-star text-primary mt-0.5" aria-hidden="true"></i><span>Keep a list of the shows you're going to</span></li>
+                <li class="flex items-start gap-2"><i class="bi bi-plus-circle text-primary mt-0.5" aria-hidden="true"></i><span>Add events, series and venues yourself</span></li>
+            </ul>
+
             @include('partials.session-messages')
 
             <form method="POST" action="{{ url('/register') }}" class="space-y-6">
