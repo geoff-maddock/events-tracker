@@ -7,6 +7,7 @@
 
     feedUrl      string        the feed FullCalendar asks for each range (it adds start and end)
     initialDate  string|null   the date to open on; today when left out
+    going        bool          the feed marks the events the viewer is going to (default true)
 
     An item of the feed is an event, a series' next date (`kind: series`, or a
     /series/ url) or an event the viewer is going to (`attending`); the dot in
@@ -19,9 +20,9 @@
     <ul class="calendar-legend-tw" aria-label="What the dots mean">
         <li><span class="calendar-dot-tw" aria-hidden="true"></span>Event</li>
         <li><span class="calendar-dot-tw calendar-dot-series-tw" aria-hidden="true"></span>Series, next date</li>
-        @auth
+        @if (($going ?? true) && auth()->check())
         <li><span class="calendar-dot-tw calendar-dot-going-tw" aria-hidden="true"></span>You're going</li>
-        @endauth
+        @endif
     </ul>
 </div>
 
@@ -103,9 +104,16 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         var calendarEl = document.getElementById('calendar');
-        if (!calendarEl || !window.FullCalendar) return;
+        if (!calendarEl) return;
+        // the library comes from a CDN: say so when it didn't arrive, in the box and as a toast
+        if (!window.FullCalendar) {
+            calendarEl.appendChild(el('p', 'text-sm text-muted-foreground py-8 text-center', "The calendar couldn't be loaded. Reload the page to try again."));
+            if (window.notify) window.notify({ title: 'Calendar', message: "The calendar couldn't be loaded.", level: 'error' });
+            return;
+        }
 
         var initialView = viewFor(window.innerWidth);
+        var feedFailed = false;
         var calendar = new FullCalendar.Calendar(calendarEl, {
             headerToolbar: toolbarFor(window.innerWidth),
             buttonText: { today: 'Today', month: 'Month', week: 'Week', day: 'Day', list: 'List' },
@@ -132,6 +140,13 @@
             nextDayThreshold: '06:00:00',
             eventTimeFormat: { hour: 'numeric', minute: '2-digit', meridiem: 'short' },
             noEventsContent: 'Nothing listed for these days.',
+            // an empty grid would read as "no events": say the feed failed (once, not per retry of a range)
+            eventSourceFailure: function () {
+                if (feedFailed) return;
+                feedFailed = true;
+                if (window.notify) window.notify({ title: 'Calendar', message: "The events couldn't be loaded. Reload the page to try again.", level: 'error' });
+            },
+            eventSourceSuccess: function () { feedFailed = false; },
             eventClassNames: function (info) { return ['calendar-kind-' + kindOf(info.event)]; },
             eventContent: eventContent,
             eventDidMount: function (info) {
@@ -158,10 +173,12 @@
         window.addEventListener('resize', function () {
             clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(function () {
-                // crossing the phone width changes the view; a rotation or a dragged window, not the address bar
+                // crossing the phone width (a rotation, a dragged window) changes the views on offer. The view
+                // itself only changes when the window got too narrow for it: the week's hour grid has no button
+                // there. A view the visitor picked that still fits is left alone.
                 if ((width < PHONE) !== (window.innerWidth < PHONE)) {
                     calendar.setOption('headerToolbar', toolbarFor(window.innerWidth));
-                    calendar.changeView(viewFor(window.innerWidth));
+                    if (window.innerWidth < PHONE && calendar.view.type === 'timeGridWeek') calendar.changeView('listWeek');
                 }
                 width = window.innerWidth;
                 fitHeight(calendar.view.type);

@@ -12,6 +12,6 @@
         <h1 class="text-3xl font-bold text-foreground">Events Calendar - By Tag</h1>
     </div>
 
-    @include('partials.calendar-tw', ['feedUrl' => '/api/tag-calendar-events', 'initialDate' => null])
+    @include('partials.calendar-tw', ['feedUrl' => '/api/tag-calendar-events', 'initialDate' => null, 'going' => false])
 </div>
 @stop
