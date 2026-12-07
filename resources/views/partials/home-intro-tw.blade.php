@@ -1,35 +1,36 @@
 {{--
-    The top of the home page (#2511). A signed-out visitor gets the welcome
-    panel: what the site is, what you can do here, and the main actions. Its
-    arrow folds it down to the title, remembered in this browser. A signed-in
-    user gets the title alone, so the events start at the top.
+    The top of the home page (#2511): the page title, and the welcome panel
+    (what the site is, what you can do here, the main actions) that the link
+    beside the title opens and closes.
+
+    A signed-out visitor gets it open, and closing it is remembered in this
+    browser. A signed-in user gets it closed on every visit, so the events
+    start at the top, with "About …" to open it.
 --}}
-@auth
+@php $signedIn = auth()->check(); @endphp
 <!-- Hero Section -->
-<div class="mb-4">
-	<h1 class="text-2xl md:text-3xl font-bold text-foreground">{{ config('app.tagline') }}</h1>
-</div>
-@else
-<!-- Hero Section -->
-<div class="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-accent/5 rounded-xl border border-border shadow-sm mb-6 md:mb-8">
-	<div class="relative p-4 sm:p-6 md:p-8">
+<div id="home-intro" @class(['group relative mb-4', 'is-open' => !$signedIn])>
+	<div class="relative rounded-xl border border-transparent group-[.is-open]:overflow-hidden group-[.is-open]:mb-6 group-[.is-open]:p-4 sm:group-[.is-open]:p-6 md:group-[.is-open]:p-8 group-[.is-open]:border-border group-[.is-open]:shadow-sm group-[.is-open]:bg-gradient-to-br from-primary/10 via-background to-accent/5">
 		<!-- Header with Toggle -->
-		<div class="flex items-start justify-between gap-4">
+		<div class="flex items-center justify-between gap-4">
 			<div class="flex-1">
-				<h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-3">
+				<h1 class="font-bold text-foreground text-2xl md:text-3xl group-[.is-open]:text-3xl md:group-[.is-open]:text-4xl lg:group-[.is-open]:text-5xl">
 					{{ config('app.tagline')}}
 				</h1>
 			</div>
-			<button
+			<button type="button"
 				id="home-toggle"
-				class="flex-shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-				aria-label="Toggle welcome section">
-				<i class="bi bi-chevron-up text-xl" id="home-chevron"></i>
+				aria-controls="home-content"
+				aria-expanded="{{ $signedIn ? 'false' : 'true' }}"
+				class="flex-shrink-0 inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors">
+				<span class="group-[.is-open]:hidden">About {{ config('app.app_name') }}</span>
+				<span class="hidden group-[.is-open]:inline sr-only">Hide the introduction</span>
+				<i @class(['bi text-base', $signedIn ? 'bi-chevron-down' : 'bi-chevron-up']) id="home-chevron" aria-hidden="true"></i>
 			</button>
 		</div>
 
 		<!-- Collapsible Content -->
-		<div id="home-content" class="space-y-4 md:space-y-6 pt-2 md:pt-4">
+		<div id="home-content" @class(['space-y-4 md:space-y-6 pt-4 md:pt-6', 'hidden' => $signedIn])>
 			<p class="text-base md:text-lg text-muted-foreground max-w-3xl">
 				{{ config('app.app_name') }} is your calendar and guide to the vibrant Pittsburgh scene — events, weekly series, venues, artists, promoters, and everything in between.
 			</p>
@@ -109,7 +110,8 @@
 						<span class="font-medium">Add Entity</span>
 					</a>
 
-										<a href="{!! URL::route('register') !!}"
+					@guest
+					<a href="{!! URL::route('register') !!}"
 						class="inline-flex items-center gap-2 px-3 py-2 text-sm md:px-4 md:py-2.5 md:text-base bg-accent text-foreground rounded-lg hover:bg-accent/80 transition-all border border-border">
 						<i class="bi bi-person-plus"></i>
 						<span class="font-medium">Register</span>
@@ -119,49 +121,40 @@
 						<i class="bi bi-box-arrow-in-right"></i>
 						<span class="font-medium">Login</span>
 					</a>
+					@endguest
 				</div>
 			</div>
 		</div>
 	</div>
 </div>
 <script>
-// Toggle home content with localStorage persistence
-document.addEventListener('DOMContentLoaded', function() {
-	const toggleButton = document.getElementById('home-toggle');
+// the link beside the title; a visitor's choice is kept, a signed-in user's is not
+(function () {
+	const intro = document.getElementById('home-intro');
+	const button = document.getElementById('home-toggle');
 	const content = document.getElementById('home-content');
 	const chevron = document.getElementById('home-chevron');
-	
-	if (!toggleButton || !content || !chevron) return;
+	const remember = {{ $signedIn ? 'false' : 'true' }};
 
-	// Check localStorage for saved state
-	const isCollapsed = localStorage.getItem('homeContentCollapsed') === 'true';
-	
-	// Set initial state based on localStorage
-	if (isCollapsed) {
-		content.classList.add('hidden');
-		chevron.classList.remove('bi-chevron-up');
-		chevron.classList.add('bi-chevron-down');
-		toggleButton.setAttribute('aria-expanded', 'false');
+	function set(open) {
+		intro.classList.toggle('is-open', open);
+		content.classList.toggle('hidden', !open);
+		chevron.classList.toggle('bi-chevron-up', open);
+		chevron.classList.toggle('bi-chevron-down', !open);
+		button.setAttribute('aria-expanded', open ? 'true' : 'false');
 	}
 
-	// Toggle functionality
-	toggleButton.addEventListener('click', function() {
-		const willBeCollapsed = !content.classList.contains('hidden');
-		
-		content.classList.toggle('hidden');
+	// before first paint, so a closed panel doesn't flash open
+	try {
+		if (remember && localStorage.getItem('homeContentCollapsed') === 'true') set(false);
+	} catch (e) {}
 
-		if (willBeCollapsed) {
-			chevron.classList.remove('bi-chevron-up');
-			chevron.classList.add('bi-chevron-down');
-			toggleButton.setAttribute('aria-expanded', 'false');
-			localStorage.setItem('homeContentCollapsed', 'true');
-		} else {
-			chevron.classList.remove('bi-chevron-down');
-			chevron.classList.add('bi-chevron-up');
-			toggleButton.setAttribute('aria-expanded', 'true');
-			localStorage.setItem('homeContentCollapsed', 'false');
+	button.addEventListener('click', function () {
+		const open = content.classList.contains('hidden');
+		set(open);
+		if (remember) {
+			try { localStorage.setItem('homeContentCollapsed', open ? 'false' : 'true'); } catch (e) {}
 		}
 	});
-});
+})();
 </script>
-@endauth

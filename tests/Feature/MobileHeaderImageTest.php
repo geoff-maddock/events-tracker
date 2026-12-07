@@ -39,7 +39,7 @@ class MobileHeaderImageTest extends TestCase
         $this->assertStringNotContainsString('aspect-[2/1]', $html);
         // the frame hugs the image (#2510): up to the full width and 70% of the screen
         // height on a phone, with no fixed box to leave bars beside it
-        $this->assertMatchesRegularExpression('/data-lightbox="entity-main"[^>]*class="[^"]*w-fit max-w-full.*?<img[^>]*class="[^"]*w-auto h-auto max-w-full max-h-\[70svh\] md:max-h-\[420px\]/s', $html);
+        $this->assertMatchesRegularExpression('/data-lightbox="entity-main"[^>]*class="[^"]*w-fit max-w-full.*?<img[^>]*class="[^"]*w-auto h-auto max-w-full max-h-\[70svh\] md:max-h-\[420px\] xl:max-h-\[500px\] 2xl:max-h-\[min\(72svh,760px\)\]/s', $html);
         $this->assertStringNotContainsString('object-contain w-full', $html);
     }
 
