@@ -1,0 +1,150 @@
+{{--
+    The calendar of the calendar pages (#2514): FullCalendar on the site's theme
+    (its styles are .calendar-tw in resources/css/tailwind.css), fed per visible
+    range from a JSON feed.
+
+        @include('partials.calendar-tw', ['feedUrl' => $calendarFeedUrl, 'initialDate' => $initialDate])
+
+    feedUrl      string        the feed FullCalendar asks for each range (it adds start and end)
+    initialDate  string|null   the date to open on; today when left out
+
+    An item of the feed is an event, a series' next date (`kind: series`, or a
+    /series/ url) or an event the viewer is going to (`attending`); the dot in
+    front of each title and the legend say which. Month view shows the title
+    first and a short time after it, three to a day and "+N more" past that.
+    Under 640px it opens as a list of the week.
+--}}
+<div class="calendar-tw bg-card rounded-lg border border-border shadow-sm p-3 sm:p-4">
+    <div id="calendar"></div>
+    <ul class="calendar-legend-tw" aria-label="What the dots mean">
+        <li><span class="calendar-dot-tw" aria-hidden="true"></span>Event</li>
+        <li><span class="calendar-dot-tw calendar-dot-series-tw" aria-hidden="true"></span>Series, next date</li>
+        @auth
+        <li><span class="calendar-dot-tw calendar-dot-going-tw" aria-hidden="true"></span>You're going</li>
+        @endauth
+    </ul>
+</div>
+
+<script>
+(function () {
+    var PHONE = 640, TABLET = 1024;
+
+    // a list under 640px, where a month grid can't be read; the week up to 1024px
+    function viewFor(width) {
+        if (width < PHONE) return 'listWeek';
+        if (width < TABLET) return 'timeGridWeek';
+        return 'dayGridMonth';
+    }
+
+    // the toolbar's views: no month grid offered on a phone's width either way round
+    function toolbarFor(width) {
+        return {
+            left: 'prev,next today',
+            center: 'title',
+            right: width < PHONE ? 'listWeek,timeGridDay,dayGridMonth' : 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
+        };
+    }
+
+    // the hour grids scroll inside a box sized to the window; month and list grow with their content
+    function heightFor(viewType) {
+        if (viewType.indexOf('timeGrid') !== 0) return 'auto';
+        return Math.max(window.innerHeight - 200, 500);
+    }
+
+    // "8p", "8:30p": short enough to leave the bar to the title
+    function shortTime(date) {
+        if (!date) return '';
+        var h = date.getHours(), m = date.getMinutes();
+        return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? 'a' : 'p');
+    }
+
+    function kindOf(event) {
+        var props = event.extendedProps || {};
+        if (props.attending) return 'going';
+        if (props.kind === 'series' || (event.url || '').indexOf('/series/') === 0) return 'series';
+        return 'event';
+    }
+
+    function el(tag, className, text) {
+        var node = document.createElement(tag);
+        node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    // title first, then the time: the dot says what kind of thing it is
+    function eventContent(info) {
+        // the list view has its own time column and dot
+        if (info.view.type.indexOf('list') === 0) {
+            return { domNodes: [el('span', 'calendar-event-title-tw', info.event.title)] };
+        }
+
+        var frame = el('div', 'calendar-event-tw');
+        frame.appendChild(el('span', 'calendar-dot-tw'));
+        frame.appendChild(el('span', 'calendar-event-title-tw', info.event.title));
+        var time = info.view.type === 'dayGridMonth'
+            ? (info.isStart ? shortTime(info.event.start) : '')
+            : info.timeText;
+        if (time) frame.appendChild(el('span', 'calendar-event-time-tw', time));
+
+        return { domNodes: [frame] };
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var calendarEl = document.getElementById('calendar');
+        if (!calendarEl || !window.FullCalendar) return;
+
+        var initialView = viewFor(window.innerWidth);
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            headerToolbar: toolbarFor(window.innerWidth),
+            buttonText: { today: 'Today', month: 'Month', week: 'Week', day: 'Day', list: 'List' },
+            initialView: initialView,
+            events: { url: @json($feedUrl) },
+            // the feed's bar colours are not used: every bar is the theme's, and the dot says what it is
+            eventDataTransform: function (data) {
+                delete data.backgroundColor;
+                delete data.borderColor;
+                return data;
+            },
+            height: heightFor(initialView),
+            @if (!empty($initialDate))
+            initialDate: @json($initialDate),
+            @endif
+            eventDisplay: 'block',
+            // the hour grids open on the afternoon and evening, where the shows are, not at midnight
+            scrollTime: '15:00:00',
+            // a list row gives the start only: "9:00pm - 12:00am" takes three lines of a phone's time column
+            views: { list: { displayEventEnd: false } },
+            dayMaxEvents: 3,
+            // Require an event to run until at least 6 AM of the next day before it
+            // renders on that day, so late-night events that spill past midnight
+            // don't appear duplicated on the following calendar cell.
+            nextDayThreshold: '06:00:00',
+            eventTimeFormat: { hour: 'numeric', minute: '2-digit', meridiem: 'short' },
+            noEventsContent: 'Nothing listed for these days.',
+            eventClassNames: function (info) { return ['calendar-kind-' + kindOf(info.event)]; },
+            eventContent: eventContent,
+            eventDidMount: function (info) {
+                // the whole title, for a bar that cuts it short
+                info.el.setAttribute('title', info.event.title);
+            },
+            datesSet: function (info) { calendar.setOption('height', heightFor(info.view.type)); },
+        });
+        calendar.render();
+
+        var width = window.innerWidth, resizeTimeout;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(function () {
+                // crossing the phone width changes the view; a rotation or a dragged window, not the address bar
+                if ((width < PHONE) !== (window.innerWidth < PHONE)) {
+                    calendar.setOption('headerToolbar', toolbarFor(window.innerWidth));
+                    calendar.changeView(viewFor(window.innerWidth));
+                }
+                width = window.innerWidth;
+                calendar.setOption('height', heightFor(calendar.view.type));
+            }, 150);
+        });
+    });
+})();
+</script>
