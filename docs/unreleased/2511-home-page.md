@@ -1,6 +1,6 @@
 ### Home page leads with the events (#2511)
 
-- The welcome panel (Discover, Connect, Contribute and the Quick Actions) is for signed-out visitors only. A signed-in user gets the page title alone, so the events start at the top.
+- The welcome panel (Discover, Connect, Contribute and the Quick Actions) is open for signed-out visitors, who can close it. For a signed-in user it is closed on every visit, so the events start at the top, with an "About …" link beside the title that opens it.
 - The Tonight / This Week / This Weekend links above the days show only where the sidebar is folded into the menu button (under 1024px).
 - The register page says what an account is for: following with email updates, keeping the shows you're going to, adding events.
 - The four "Past Week / Past Day / Future Day / Future Week" buttons are a date strip: back, a week of days as tabs, forward.
