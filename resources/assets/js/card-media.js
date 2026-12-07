@@ -49,6 +49,8 @@ document.addEventListener('click', (event) => {
         // private browsing: the choice lasts for this page
     }
     syncButtons();
+    // the grid shows each card's player, which the rows never asked for (custom.js)
+    if (view === 'grid') window.App?.loadEmbeds?.();
 });
 
 document.addEventListener('DOMContentLoaded', () => {

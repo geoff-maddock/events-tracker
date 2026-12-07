@@ -609,23 +609,43 @@ html[data-card-view="list"] .event-card-content-tw > * {
   margin: 0;
 }
 
+/* one line, cut at the edge rather than at the last whole word */
 html[data-card-view="list"] .event-card-title-tw {
   @apply text-base leading-snug;
-  -webkit-line-clamp: 1;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 html[data-card-view="list"] .card-meta-tw > * + * {
   margin-top: 0.125rem;
 }
 
-/* one row of chips, cut off rather than wrapped */
+/* One row of chips with whole names: a chip that doesn't fit wraps to a second
+   line, which is clipped, and the "+N" count stays pinned at the end of the row. */
 html[data-card-view="list"] .card-chips-tw {
-  flex-wrap: nowrap;
+  position: relative;
+  max-height: 1.625rem;
   overflow: hidden;
 }
 
-html[data-card-view="list"] .card-chips-tw > * {
-  flex-shrink: 0;
+html[data-card-view="list"] .card-chips-tw:has(> .card-list-only-tw) {
+  padding-right: 2.75rem;
+}
+
+html[data-card-view="list"] .card-chips-tw > a:not(.card-grid-only-tw) {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-card-view="list"] .card-chips-tw > .card-list-only-tw {
+  position: absolute;
+  top: 0;
+  right: 0;
 }
 
 html[data-card-view="list"] .card-media-tw .badge-tw {

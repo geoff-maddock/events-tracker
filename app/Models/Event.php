@@ -321,8 +321,9 @@ class Event extends Model implements HasPhotos
     /**
      * The date as a card shows it (#2512): "Thu Dec 3 · 8 PM", with the year
      * only when it isn't this one. The full date is on the event's page.
+     * $withTime false gives the date alone.
      */
-    public function cardDateLabel(): string
+    public function cardDateLabel(bool $withTime = true): string
     {
         $start = $this->display_start_at ?? $this->start_at;
         if (null === $start) {
@@ -330,6 +331,9 @@ class Event extends Model implements HasPhotos
         }
 
         $date = $start->format($start->isCurrentYear() ? 'D M j' : 'D M j, Y');
+        if (!$withTime) {
+            return $date;
+        }
         $time = $start->format('00' === $start->format('i') ? 'g A' : 'g:i A');
 
         return $date.' · '.$time;

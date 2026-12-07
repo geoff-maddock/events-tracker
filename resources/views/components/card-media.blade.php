@@ -25,8 +25,9 @@
     @if ($photo)
     {{-- the same file twice: one request, drawn blurred behind and whole in front --}}
     <img src="{{ $src }}" alt="" aria-hidden="true" class="card-media-blur-tw" loading="lazy">
+    {{-- data-title is escaped twice on purpose: lightbox2 writes it with .html() (#2200) --}}
     <a href="{{ $disk->url($photo->getStoragePath()) }}" class="card-media-link-tw"
-        data-lightbox="{{ $photo->path }}" data-title="{{ $caption ?? $alt }}"
+        data-lightbox="{{ $photo->path }}" data-title="{{ e($caption ?? $alt) }}"
         data-fallback-href="{{ $href }}"
         aria-label="View photo for {{ $alt }}">
         <img src="{{ $src }}" alt="{{ $alt }}" class="card-media-img-tw" loading="lazy" data-card-image>

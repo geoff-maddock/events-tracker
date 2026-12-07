@@ -75,7 +75,7 @@
             {{-- a compact row has room for the date only --}}
             <div class="card-list-only-tw items-center gap-2">
                 <i class="bi bi-calendar-event" aria-hidden="true"></i>
-                <a href="{{ route('events.show', [$nextEvent->slug]) }}" class="hover:text-primary whitespace-nowrap">Next: {{ $nextEvent->cardDateLabel() }}</a>
+                <a href="{{ route('events.show', [$nextEvent->slug]) }}" class="hover:text-primary whitespace-nowrap">Next: {{ $nextEvent->cardDateLabel($nextEvent->start_at->format('H:i') !== '00:00') }}</a>
             </div>
             <div class="card-grid-only-tw rounded border border-primary/30 bg-primary/5 px-3 py-2 flex items-start gap-2">
                 <i class="bi bi-calendar-event text-primary mt-0.5 flex-shrink-0"></i>

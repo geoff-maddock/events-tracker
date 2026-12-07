@@ -143,6 +143,37 @@ class CardImageVariantTest extends TestCase
             ->assertExitCode(0);
     }
 
+    public function test_the_backfill_walks_past_photos_it_cannot_read(): void
+    {
+        $older = $this->storedPhoto('older', 1200, 1500);
+        $gone = $this->storedPhoto('gone', 1200, 1500);
+        Storage::disk('external')->delete($gone->path);
+
+        // the unreadable photo is the newest: a limit of one must still reach the older one
+        $this->artisan('photos:generate-variants', ['--cards' => true, '--limit' => 1])
+            ->expectsOutputToContain('Wrote 1 card variant(s), 0 already small enough, 1 failed')
+            ->assertExitCode(0);
+
+        $this->assertNull($gone->fresh()->card);
+        $this->assertSame('photos/md-older.webp', $older->fresh()->card);
+    }
+
+    public function test_a_gallery_photo_made_primary_gets_its_card_variant(): void
+    {
+        $photo = $this->storedPhoto('gallery', 1200, 1500, primary: false);
+        $handler = new ImageHandler();
+
+        $handler->ensureCard($photo);
+
+        $this->assertSame('photos/md-gallery.webp', $photo->card);
+        Storage::disk('external')->assertExists('photos/md-gallery.webp');
+
+        // a photo whose file is gone is left alone
+        $gone = new Photo(['path' => 'photos/nowhere.webp']);
+        $handler->ensureCard($gone);
+        $this->assertNull($gone->card);
+    }
+
     // --- the card ---
 
     public function test_a_card_shows_the_whole_photo_and_no_square_crop(): void
@@ -162,6 +193,21 @@ class CardImageVariantTest extends TestCase
         $this->assertStringNotContainsString('tn-flyer.webp', $card);
         // where a photo that fails to load sends its link
         $this->assertStringContainsString('data-fallback-href="'.route('events.show', [$event->slug]).'"', $card);
+    }
+
+    public function test_the_lightbox_caption_is_escaped_twice(): void
+    {
+        // lightbox2 writes data-title with .html(), so one escape is undone by the browser
+        $event = $this->event(['name' => 'ZZ <img src=x onerror=alert(1)> Night']);
+        $photo = $this->storedPhoto('flyer', 1200, 1500);
+        $event->photos()->attach($photo->id);
+
+        $html = $this->get('/events')->assertOk()->getContent();
+        preg_match('/data-title="([^"]*ZZ[^"]*)"/', $html, $match);
+
+        $this->assertNotEmpty($match);
+        $this->assertStringNotContainsString('<img', html_entity_decode($match[1]));
+        $this->assertStringContainsString('&amp;lt;img', $match[1]);
     }
 
     public function test_a_card_without_a_photo_shows_the_icon_frame(): void
@@ -202,6 +248,8 @@ class CardImageVariantTest extends TestCase
         $this->assertSame('Thu Dec 3 · 8 PM', (new Event(['start_at' => '2026-12-03 20:00:00']))->cardDateLabel());
         $this->assertSame('Thu Dec 3 · 8:30 PM', (new Event(['start_at' => '2026-12-03 20:30:00']))->cardDateLabel());
         $this->assertSame('Sun Jan 17, 2027 · 2 AM', (new Event(['start_at' => '2027-01-17 02:00:00']))->cardDateLabel());
+        // a date with no known time
+        $this->assertSame('Thu Dec 3', (new Event(['start_at' => '2026-12-03 00:00:00']))->cardDateLabel(false));
     }
 
     public function test_card_lists_offer_the_list_and_grid_switch(): void

@@ -97,7 +97,8 @@ class GeneratePhotoVariants extends Command
 
     /**
      * The card variant of primary photos that lack one (#2512). A photo is done
-     * once photos.card is set; a failure is logged and retried on the next run.
+     * once photos.card is set; a failure is logged, passed over and retried on the
+     * next run, so the count left can stop above 0 (photos whose file is gone).
      */
     private function generateCards(ImageHandler $images, ImageManager $manager, int $limit, bool $dryRun): int
     {
@@ -105,14 +106,20 @@ class GeneratePhotoVariants extends Command
         $query = fn () => Photo::query()->where('is_primary', 1)->whereNull('card');
 
         $remaining = $query()->count();
-        $photos = $query()->orderByDesc('id')->limit($limit)->get();
 
-        $this->info(($dryRun ? 'DRY RUN: ' : '')."{$remaining} primary photo(s) without a card variant; processing {$photos->count()}.");
+        $this->info(($dryRun ? 'DRY RUN: ' : '')."{$remaining} primary photo(s) without a card variant; writing up to {$limit}.");
 
         $counts = ['variant' => 0, 'small' => 0, 'failed' => 0];
 
-        foreach ($photos as $photo) {
+        // Newest first, walking on past a photo that fails: it stays unset, and
+        // taking "the newest N unset" each run would hand back the same failures
+        // forever once there are N of them.
+        foreach ($query()->lazyByIdDesc(100) as $photo) {
             /** @var Photo $photo */
+            if ($counts['variant'] + $counts['small'] >= $limit) {
+                break;
+            }
+
             try {
                 $source = $disk->get($photo->path);
                 if ($source === null) {

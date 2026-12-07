@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Photo;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageInterface;
@@ -112,6 +113,28 @@ class ImageHandler
         $card = (clone $image)->scaleDown(self::CARD_DIMENSION, self::CARD_DIMENSION);
         $photo->card = $photo->cardVariantPath();
         Storage::disk('external')->put($photo->card, (string) $card->toWebp(self::WEBP_QUALITY), 'public');
+    }
+
+    /**
+     * Give a stored photo its card variant if it has none, reading the main
+     * image back from the disk. A photo whose file can't be read is left as it
+     * is: its cards keep showing the larger image.
+     */
+    public function ensureCard(Photo $photo): void
+    {
+        if (!empty($photo->card)) {
+            return;
+        }
+
+        try {
+            $source = Storage::disk('external')->get($photo->path);
+            if ($source === null) {
+                return;
+            }
+            $this->writeCard($photo, app(ImageManager::class)->read($source));
+        } catch (\Throwable $e) {
+            Log::warning('No card variant for a photo', ['photo_id' => $photo->id, 'error' => $e->getMessage()]);
+        }
     }
 
     /**
