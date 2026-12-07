@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\EventResponse;
 use App\Models\Follow;
 use App\Models\ResponseType;
+use App\Models\Role;
 use App\Models\Series;
 use App\Models\User;
 use App\Models\UserStatus;
@@ -183,5 +184,53 @@ class ShowPageHeaderTest extends TestCase
         $actions = $this->section($html, 'data-entity-actions', '</div>');
         $this->assertStringContainsString('Following', $actions);
         $this->assertStringContainsString('href="'.route('entities.unfollow', ['id' => $entity->id]).'"', $actions);
+    }
+
+    public function test_each_page_offers_a_share_button_to_guests(): void
+    {
+        $event = $this->event(['ticket_link' => null]);
+        $series = Series::factory()->create(['visibility_id' => Visibility::VISIBILITY_PUBLIC, 'ticket_link' => null, 'primary_link' => null]);
+        $entity = Entity::factory()->create(['entity_status_id' => EntityStatus::ACTIVE]);
+
+        $pages = [
+            'data-event-actions' => route('events.show', $event),
+            'data-series-actions' => route('series.show', $series),
+            'data-entity-actions' => route('entities.show', $entity),
+        ];
+
+        foreach ($pages as $marker => $url) {
+            $actions = $this->section($this->get($url)->assertOk()->getContent(), $marker, '</div>');
+
+            $this->assertMatchesRegularExpression('/<button[^>]*type="button"[^>]*data-share="[^"]+"/s', $actions, $marker);
+        }
+    }
+
+    public function test_a_venue_nothing_is_known_about_has_no_facts_card(): void
+    {
+        $venue = Entity::factory()->create([
+            'entity_status_id' => EntityStatus::ACTIVE,
+            'facebook_username' => null,
+            'twitter_username' => null,
+            'instagram_username' => null,
+        ]);
+        $venue->roles()->attach(Role::where('slug', 'venue')->firstOrFail()->id);
+
+        $this->get(route('entities.show', $venue))->assertOk()->assertDontSee('bi-clipboard-data');
+    }
+
+    public function test_the_sidebar_cards_share_one_padding(): void
+    {
+        $event = $this->event();
+        $owner = User::find($event->created_by) ?? $this->user();
+
+        // signed in as someone who can edit, so the upload card is there too
+        $html = $this->actingAs($owner)->get(route('events.show', $event))->assertOk()->getContent();
+        $sidebar = substr($html, strpos($html, '<!-- Event Details Card -->'));
+        preg_match_all('/class="[^"]*rounded-lg border border-border bg-card shadow[^"]*"/', $sidebar, $cards);
+
+        $this->assertNotEmpty($cards[0]);
+        foreach ($cards[0] as $card) {
+            $this->assertStringContainsString(' p-6', $card);
+        }
     }
 }

@@ -178,14 +178,19 @@
 						@if (isset($event->min_age) || isset($event->presale_price) || isset($event->door_price))
 						<div class="flex items-start gap-3">
 							<i class="bi bi-ticket-perforated mt-1 text-muted-foreground" aria-hidden="true"></i>
-							<div class="flex flex-wrap gap-x-3">
+							{{-- each fact apart from the next: "All Ages" ran into "Door: $10" --}}
+							<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+								@php $costFacts = 0; @endphp
 								@if (isset($event->min_age))
+								@php $costFacts++; @endphp
 								<span>{{ $event->age_format }}</span>
 								@endif
 								@if (isset($event->presale_price))
+								@if ($costFacts++)<span class="text-muted-foreground" aria-hidden="true">•</span>@endif
 								<span class="text-success">Presale: {{ $event->presalePriceLabel() }}</span>
 								@endif
 								@if (isset($event->door_price))
+								@if ($costFacts++)<span class="text-muted-foreground" aria-hidden="true">•</span>@endif
 								<span>Door: {{ $event->doorPriceLabel() }}</span>
 								@endif
 							</div>
@@ -223,6 +228,9 @@
 							<i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Event link
 						</x-ui.button>
 						@endif
+						<x-ui.button type="button" variant="ghost" data-share="{{ $event->name }}">
+							<i class="bi bi-share" aria-hidden="true"></i> Share
+						</x-ui.button>
 					</div>
 					</div>
 
@@ -332,8 +340,7 @@
 		<div class="lg:col-span-1 space-y-6">
 			
 		<!-- Event Details Card -->
-		<div class="rounded-lg border border-border bg-card shadow">
-						<div class="p-6 space-y-4">
+		<x-show-card class="space-y-4">
 							
 							<!-- Series, Type, Promoter -->
 							<div class="space-y-2">
@@ -399,16 +406,16 @@
 						<x-tag-badge :tag="$tag" context="events" />
 					@endforeach
 				</div>
-				@endunless						</div>
-					</div>
+				@endunless
+		</x-show-card>
 
 					<!-- Photo Upload -->
 					@if ($user && $user->can('update', $event))
-					<div class="rounded-lg border border-border bg-card shadow p-2 pt-2 space-y-4">
-						<form action="/events/{{ $event->id }}/photos" class="dropzone border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-4 text-center cursor-pointer hover:border-gray-400 dark:hover:border-gray-600 transition-colors" id="myDropzone" method="POST">
+					<x-show-card>
+						<form action="/events/{{ $event->id }}/photos" class="dropzone border-2 border-dashed border-border rounded-lg p-4 text-center cursor-pointer hover:border-muted-foreground/60 transition-colors" id="myDropzone" method="POST">
 							<input type="hidden" name="_token" value="{{ csrf_token() }}">
 						</form>
-					</div>
+					</x-show-card>
 					@endif
 
                     <!-- Photos Section -->

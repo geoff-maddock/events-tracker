@@ -8,6 +8,10 @@ The first screen of these pages used to be a photo in a black box, with the date
 - **The star beside the title is gone.** Attending and following are the labelled buttons above.
 - **Photos keep their own shape.** A portrait flyer or a square logo is shown as it is, up to 420px tall, with no black bars beside it. On event and series pages the description sits next to the photo when there is room. On a phone the title, facts and buttons come before the photo.
 - **No empty boxes.** An Audio card with no players in it is removed, "Added by" and "Founded" only show when there is something to say, an entity's details card is skipped when it would be blank, and social links carry their names instead of being bare icons.
+- **Share.** Each of the three pages has a **Share** button: the phone's share sheet where there is one, otherwise the link is copied.
+- **Ages and prices are set apart**, as "18+ • Presale: $15 • Door: $15".
+- A venue nothing is known about has no Venue Facts card, and a series with no details has no details card.
+- The Audio card keeps its heading once the players load, in line with the Photos heading.
 - The sidebar cards share one padding, long links in a description wrap inside their card, an entity with nothing coming up says "No upcoming events listed.", and one follower is "1 follower".
 
-The main photo of the three pages is the `<x-show-photo>` component.
+The main photo of the three pages is the `<x-show-photo>` component, and a sidebar card is `<x-show-card>` (`title`, `icon`). A share button is any element with `data-share` (`resources/assets/js/share.js`).

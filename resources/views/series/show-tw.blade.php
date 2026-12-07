@@ -144,7 +144,6 @@
 			@endphp
 			{{-- One filled button: Follow until it is answered, then tickets. Guests get neither
 			     filled when there is no ticket link. --}}
-			@if ($signedIn || $ticket || $series->primary_link)
 			<div class="mt-5 flex flex-wrap items-center gap-2" data-series-actions>
 				@if ($signedIn)
 					@if ($following)
@@ -167,8 +166,10 @@
 					<i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Series link
 				</x-ui.button>
 				@endif
+				<x-ui.button type="button" variant="ghost" data-share="{{ $series->name }}">
+					<i class="bi bi-share" aria-hidden="true"></i> Share
+				</x-ui.button>
 			</div>
-			@endif
 		</div>
 
 		@if (!empty($wrappedOffer))
@@ -257,9 +258,14 @@
 	<!-- Sidebar -->
 	<div class="lg:col-span-1 space-y-6">
 
-		<!-- Series Details Card -->
-		<div class="rounded-lg border border-border bg-card shadow">
-			<div class="p-6 space-y-4">
+		<!-- Series Details Card: skipped when it would be an empty box -->
+		@php
+			$hasSocial = $series->facebook_username || $series->twitter_username || $series->instagram_username;
+			$isAdmin = $signedIn && $user->hasGroup('super_admin');
+		@endphp
+		@if ($series->founded_at || $series->eventType || $series->promoterLabel() || $hasSocial || $isAdmin
+			|| !$series->entities->isEmpty() || !$series->tags->isEmpty() || $series->user?->name)
+		<x-show-card class="space-y-4">
 
 				<!-- Founded, type, promoter -->
 				<div class="space-y-2">
@@ -294,7 +300,7 @@
 
 				</div>
 
-				@if ($series->facebook_username || $series->twitter_username || $series->instagram_username)
+				@if ($hasSocial)
 				<!-- Social links, each with its name: an icon alone doesn't say where it goes -->
 				<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm border-t border-border pt-4">
 					@foreach (['facebook' => 'Facebook', 'twitter' => 'Twitter', 'instagram' => 'Instagram'] as $network => $label)
@@ -309,7 +315,7 @@
 				@endif
 
 				<!-- Follower Count (Admin only) -->
-				@if ($signedIn && $user->hasGroup('super_admin'))
+				@if ($isAdmin)
 					<div class="flex items-center text-sm text-muted-foreground border-t border-border pt-4">
 						<i class="bi bi-star mr-2 h-4 w-4"></i>
 						<span>{{ count($series->followers()) }} {{ Str::plural('follower', count($series->followers())) }}</span>
@@ -340,16 +346,16 @@
 					Added by {{ $series->user->name }}
 				</div>
 				@endif
-			</div>
-		</div>
+		</x-show-card>
+		@endif
 
 		<!-- Photo Upload -->
 		@if ($user && $user->can('update', $series))
-		<div class="rounded-lg border border-dark-border bg-card shadow p-2 pt-2 space-y-4">
-			<form action="/series/{{ $series->id }}/photos" class="dropzone border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-4 text-center cursor-pointer hover:border-gray-400 dark:hover:border-gray-600 transition-colors" id="myDropzone" method="POST">
+		<x-show-card>
+			<form action="/series/{{ $series->id }}/photos" class="dropzone border-2 border-dashed border-border rounded-lg p-4 text-center cursor-pointer hover:border-muted-foreground/60 transition-colors" id="myDropzone" method="POST">
 				<input type="hidden" name="_token" value="{{ csrf_token() }}">
 			</form>
-		</div>
+		</x-show-card>
 		@endif
 
 		<!-- Photos Section -->

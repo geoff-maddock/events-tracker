@@ -60,7 +60,10 @@ var App = (function () {
                                 ? '<div class="rounded-md overflow-hidden">' + embed + '</div>'
                                 : embed;
                         }).join('');
-                        $container.html(html);
+                        // a page's Audio card keeps its heading: the players go
+                        // where the spinner was
+                        var $body = $container.find('[data-embed-body]');
+                        ($body.length ? $body : $container).html(html);
                         $container.removeClass('playlist-id hidden');
                     } else if (endpoint === 'embeds') {
                         // the page reserved an Audio card for players that turned out
@@ -80,8 +83,14 @@ var App = (function () {
             }).done(function (data) {
                 // load results into the applicable position if data exists
                 if (data.Success && data.Success.trim() !== '') {
-                    $container.html(data.Success);
-                    $container.removeClass('playlist-id hidden');
+                    if (endpoint === 'embeds') {
+                        // the response is the whole Audio card, so it takes the
+                        // placeholder's place instead of sitting inside it
+                        $container.replaceWith(data.Success);
+                    } else {
+                        $container.html(data.Success);
+                        $container.removeClass('playlist-id hidden');
+                    }
                 } else if (endpoint === 'embeds') {
                     $container.remove();
                 }

@@ -145,7 +145,6 @@
 				<span class="text-muted-foreground">{{ $followerCount }} {{ Str::plural('follower', $followerCount) }}</span>
 			</div>
 
-			@if ($signedIn || $website)
 			<div class="mt-5 flex flex-wrap items-center gap-2" data-entity-actions>
 				@if ($signedIn)
 					@if ($following)
@@ -163,8 +162,10 @@
 					<i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Website
 				</x-ui.button>
 				@endif
+				<x-ui.button type="button" variant="ghost" data-share="{{ $entity->name }}">
+					<i class="bi bi-share" aria-hidden="true"></i> Share
+				</x-ui.button>
 			</div>
-			@endif
 		</div>
 
 		@if (!empty($wrappedOffer))
@@ -304,8 +305,7 @@
 			$hasSocial = $entity->facebook_username || $entity->twitter_username || $entity->instagram_username;
 		@endphp
 		@if (!$entity->aliases->isEmpty() || !$entity->series->isEmpty() || !$entity->tags->isEmpty() || $hasSocial)
-		<div class="rounded-lg border border-border bg-card shadow">
-			<div class="p-6 space-y-4">
+		<x-show-card class="space-y-4">
 
 				<!-- Aliases -->
 					@unless ($entity->aliases->isEmpty())
@@ -361,8 +361,7 @@
 					@endforeach
 				</div>
 				@endif
-			</div>
-		</div>
+		</x-show-card>
 		@endif
 
 		@php
@@ -371,11 +370,7 @@
 
 		<!-- Locations -->
 		@if ($canEditEntity || !$entity->locations->isEmpty())
-		<div class="rounded-lg border border-border bg-card shadow p-6">
-			<h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
-				<i class="bi bi-geo-alt"></i>
-				Locations
-			</h2>
+		<x-show-card title="Locations" icon="bi-geo-alt">
 			@if ($entity->locations->isEmpty())
 				<p class="text-muted-foreground mb-4">No locations found.</p>
 			@else
@@ -428,16 +423,12 @@
 				</a>
 			</div>
 			@endif
-		</div>
+		</x-show-card>
 		@endif
 
 		<!-- Contacts -->
 		@if ($canEditEntity || !$entity->contacts->isEmpty())
-		<div class="rounded-lg border border-border bg-card shadow p-6">
-			<h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
-				<i class="bi bi-person"></i>
-				Contacts
-			</h2>
+		<x-show-card title="Contacts" icon="bi-person">
 			@if ($entity->contacts->isEmpty())
 				<p class="text-muted-foreground mb-4">No contacts found.</p>
 			@else
@@ -473,16 +464,12 @@
 				</a>
 			</div>
 			@endif
-		</div>
+		</x-show-card>
 		@endif
 
 		<!-- Links -->
 		@if ($canEditEntity || !$entity->links->isEmpty())
-		<div class="rounded-lg border border-border bg-card shadow p-6">
-			<h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
-				<i class="bi bi-link-45deg"></i>
-				Links
-			</h2>
+		<x-show-card title="Links" icon="bi-link-45deg">
 			@if ($entity->links->isEmpty())
 				<p class="text-muted-foreground mb-4">No links found.</p>
 			@else
@@ -520,7 +507,7 @@
 				</a>
 			</div>
 			@endif
-		</div>
+		</x-show-card>
 		@endif
 
 		<!-- Photos Section -->
@@ -528,11 +515,11 @@
 
 		<!-- Photo Upload -->
 		@if ($user && $user->can('update', $entity))
-		<div class="rounded-lg border border-border bg-card shadow p-4">
+		<x-show-card>
 			<form action="/entities/{{ $entity->id }}/photos" class="dropzone border-2 border-dashed border-border rounded-lg p-4 text-center cursor-pointer hover:border-muted-foreground/60 transition-colors" id="myDropzone" method="POST">
 				<input type="hidden" name="_token" value="{{ csrf_token() }}">
 			</form>
-		</div>
+		</x-show-card>
 		@endif
 	</div>
 </div>
