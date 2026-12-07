@@ -142,6 +142,10 @@
 						<div class="flex items-start gap-3">
 							<i class="bi bi-calendar-event mt-1 text-muted-foreground" aria-hidden="true"></i>
 							<div>
+								@if ($event->isAllDay())
+								{{-- days and no times: a festival, an exhibition (#2531) --}}
+								<span class="font-semibold">{{ $event->start_at->format('l, F jS Y') }}@unless ($event->end_at->isSameDay($event->start_at)) – {{ $event->end_at->format('l, F jS Y') }}@endunless</span>
+								@else
 								<span class="font-semibold">{{ $event->start_at->format('l, F jS Y') }}</span>
 								{{-- on its own line on a phone, so the row doesn't break mid-phrase --}}
 								<span class="block sm:inline text-muted-foreground">
@@ -151,6 +155,7 @@
 									@endif
 									Show {{ $event->start_at->format('g:i A') }}
 								</span>
+								@endif
 							</div>
 						</div>
 

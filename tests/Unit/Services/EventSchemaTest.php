@@ -127,6 +127,45 @@ class EventSchemaTest extends TestCase
         $this->assertSame('2026-08-01T23:30:00-04:00', $schema['endDate']);
     }
 
+    // -- all-day events (#2531) -------------------------------------------
+
+    public function test_an_event_entered_as_midnight_to_2359_has_dates_and_no_times(): void
+    {
+        $festival = $this->event(['start_at' => '2026-08-20 00:00:00', 'end_at' => '2026-08-23 23:59:00']);
+        $oneDay = $this->event(['start_at' => '2026-08-20 00:00:00', 'end_at' => '2026-08-20 23:59:00']);
+
+        $this->assertTrue($festival->isAllDay());
+        $this->assertTrue($oneDay->isAllDay());
+
+        $schema = EventSchema::forEvent($festival);
+        $this->assertSame('2026-08-20', $schema['startDate']);
+        $this->assertSame('2026-08-23', $schema['endDate']);
+
+        \Carbon\Carbon::setTestNow('2026-06-01 12:00:00');
+        try {
+            $this->assertSame('Thu Aug 20 – Sun Aug 23', $festival->cardDateLabel());
+            $this->assertSame('Thu Aug 20', $oneDay->cardDateLabel());
+        } finally {
+            \Carbon\Carbon::setTestNow();
+        }
+
+        // whole days for Google: no times, and the end is the day after the last
+        $this->assertStringEndsWith('&dates=20260820/20260824', $festival->getGoogleCalendarLink());
+        $this->assertStringEndsWith('&dates=20260820/20260821', $oneDay->getGoogleCalendarLink());
+    }
+
+    public function test_a_real_midnight_start_keeps_its_time(): void
+    {
+        $noEnd = $this->event(['start_at' => '2026-08-30 00:00:00']);
+        $lateNight = $this->event(['start_at' => '2026-08-30 00:00:00', 'end_at' => '2026-08-30 05:00:00']);
+
+        $this->assertFalse($noEnd->isAllDay());
+        $this->assertFalse($lateNight->isAllDay());
+        $this->assertSame('2026-08-30T00:00:00-04:00', EventSchema::forEvent($lateNight)['startDate']);
+        $this->assertStringContainsString('12 AM', $lateNight->cardDateLabel());
+        $this->assertStringEndsWith('&dates=20260830T000000/20260830T050000', $lateNight->getGoogleCalendarLink());
+    }
+
     // -- status -----------------------------------------------------------
 
     public function test_a_scheduled_event_is_marked_scheduled(): void
