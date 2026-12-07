@@ -28,8 +28,9 @@ class ListAccessibilityTest extends TestCase
     {
         $found = 0;
 
+        // the per-page and order selects live in <x-list-toolbar> alone since #2513
         foreach (Finder::create()->files()->in(resource_path('views'))->name('*.blade.php') as $file) {
-            preg_match_all('/<select\b[^>]*\bname="(?:limit|sort|direction)"[^>]*>/', $file->getContents(), $selects);
+            preg_match_all('/<select\b[^>]*(?:\bname="(?:limit|sort|direction)"|\bdata-list-order\b)[^>]*>/', $file->getContents(), $selects);
 
             foreach ($selects[0] as $select) {
                 $found++;
@@ -37,7 +38,7 @@ class ListAccessibilityTest extends TestCase
             }
         }
 
-        $this->assertGreaterThan(40, $found);
+        $this->assertSame(2, $found);
     }
 
     public function test_the_actions_menu_button_of_the_event_list_has_a_name(): void

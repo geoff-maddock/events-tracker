@@ -162,7 +162,7 @@
 <!-- Grid Content -->
 @if (isset($events) && count($events) > 0)
 <x-list-toolbar :paginator="$events ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'events.start_at'" :direction="$direction ?? 'desc'"
-	:limit-options="$limitOptions" :sort-options="$sortOptions" :direction-options="$directionOptions" />
+	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 	<div class="grid gap-4 w-full" style="grid-template-columns: repeat(auto-fill, minmax(max(120px, calc((100% - 15 * 1rem) / 16)), 1fr));">
 		@php $lastDate = ''; @endphp
 		@foreach ($events as $event)
@@ -186,7 +186,7 @@
 
 	<br>
 <x-list-toolbar :paginator="$events ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'events.start_at'" :direction="$direction ?? 'desc'"
-	:limit-options="$limitOptions" :sort-options="$sortOptions" :direction-options="$directionOptions" />
+	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 @else
 	<x-empty-state icon="bi-calendar-x" boxed>No events found matching your criteria.</x-empty-state>
 @endif

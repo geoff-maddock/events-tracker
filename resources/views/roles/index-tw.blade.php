@@ -14,47 +14,14 @@
 		</a>
 	</div>
 
-	<!-- List Controls -->
-	<div class="card-tw mb-6">
-		<div class="p-4">
-			<form action="{{ url()->current() }}" method="GET" class="flex flex-wrap items-center gap-3">
-				<a href="{{ url()->action([\App\Http\Controllers\RolesController::class, 'rppReset']) }}" class="p-2 bg-muted hover:bg-muted/80 rounded-lg transition-colors" title="Reset list controls">
-					<i class="bi bi-arrow-clockwise"></i>
-				</a>
-
-				<select name="limit" aria-label="Results per page" class="px-3 py-2 bg-input border border-input rounded-lg text-foreground auto-submit">
-					@foreach($limitOptions as $value => $label)
-						<option value="{{ $value }}" {{ $limit == $value ? 'selected' : '' }}>{{ $label }} per page</option>
-					@endforeach
-				</select>
-
-				<select name="sort" aria-label="Sort by" class="px-3 py-2 bg-input border border-input rounded-lg text-foreground auto-submit">
-					@foreach($sortOptions as $value => $label)
-						<option value="{{ $value }}" {{ $sort == $value ? 'selected' : '' }}>Sort: {{ $label }}</option>
-					@endforeach
-				</select>
-
-				<select name="direction" aria-label="Sort direction" class="px-3 py-2 bg-input border border-input rounded-lg text-foreground auto-submit">
-					@foreach($directionOptions as $value => $label)
-						<option value="{{ $value }}" {{ $direction == $value ? 'selected' : '' }}>{{ ucfirst($label) }}</option>
-					@endforeach
-				</select>
-			</form>
-		</div>
-	</div>
-
-	<!-- Pagination -->
-	<div class="mb-4">
-		{!! $roles->appends(['sort' => $sort, 'direction' => $direction, 'limit' => $limit])->onEachSide(2)->links('vendor.pagination.tailwind') !!}
-	</div>
+	<x-list-toolbar heading="Roles" :paginator="$roles ?? null" :limit="$limit ?? 10" :sort="$sort ?? ''" :direction="$direction ?? 'asc'"
+		:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 	<!-- Roles List -->
 	@include('roles.list-tw', ['roles' => $roles])
 
-	<!-- Pagination -->
-	<div class="mt-4">
-		{!! $roles->appends(['sort' => $sort, 'direction' => $direction, 'limit' => $limit])->onEachSide(2)->links('vendor.pagination.tailwind') !!}
-	</div>
+	<x-list-toolbar :paginator="$roles ?? null" :limit="$limit ?? 10" :sort="$sort ?? ''" :direction="$direction ?? 'asc'"
+		:limit-options="$limitOptions" :sort-options="$sortOptions" />
 </div>
 
 @stop

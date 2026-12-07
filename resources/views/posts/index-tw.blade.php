@@ -66,45 +66,8 @@
 		</div>
 	</x-filter-panel>
 
-	<!-- Sort Controls -->
-	<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-		<div class="text-sm text-muted-foreground">
-			@if(isset($posts))
-			Showing {{ $posts->firstItem() ?? 0 }} to {{ $posts->lastItem() ?? 0 }} of {{ $posts->total() }} results
-			@endif
-		</div>
-
-		<div class="flex flex-wrap items-center gap-4">
-			<form action="{{ url()->current() }}" method="GET" class="flex items-center gap-2">
-				<a href="{{ url()->action([\App\Http\Controllers\PostsController::class, 'rppReset']) }}" class="px-3 py-2 bg-card border border-border rounded-lg hover:bg-accent transition-colors" title="Reset sort and filters">
-					<i class="bi bi-arrow-clockwise"></i>
-				</a>
-				<select name="limit" aria-label="Results per page" class="form-select-tw text-sm py-1 auto-submit">
-					@foreach($limitOptions as $value => $label)
-					<option value="{{ $value }}" {{ ($limit ?? 10) == $value ? 'selected' : '' }}>{{ $label }}</option>
-					@endforeach
-				</select>
-				<span class="text-muted-foreground text-sm">Sort by:</span>
-				<select name="sort" aria-label="Sort by" class="form-select-tw text-sm py-1 auto-submit">
-					@foreach($sortOptions as $value => $label)
-					<option value="{{ $value }}" {{ ($sort ?? 'posts.created_at') == $value ? 'selected' : '' }}>{{ $label }}</option>
-					@endforeach
-				</select>
-				<select name="direction" aria-label="Sort direction" class="form-select-tw text-sm py-1 auto-submit">
-					@foreach($directionOptions as $value => $label)
-					<option value="{{ $value }}" {{ ($direction ?? 'desc') == $value ? 'selected' : '' }}>{{ $label }}</option>
-					@endforeach
-				</select>
-			</form>
-		</div>
-	</div>
-
-	<!-- Pagination (top) -->
-	@if (isset($posts) && $posts->hasPages())
-	<div class="mb-4">
-		{!! $posts->appends(['sort' => $sort, 'direction' => $direction, 'limit' => $limit])->onEachSide(2)->links('vendor.pagination.tailwind') !!}
-	</div>
-	@endif
+	<x-list-toolbar heading="Posts" :paginator="$posts ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'posts.created_at'" :direction="$direction ?? 'desc'"
+		:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 	<!-- Posts Table -->
 	@if (count($posts) > 0)
@@ -211,13 +174,9 @@
 				</table>
 			</div>
 
-			<!-- Pagination (bottom) -->
-			@if ($posts->hasPages())
-			<div class="px-4 py-3 border-t border-border">
-				{!! $posts->appends(['sort' => $sort, 'direction' => $direction, 'limit' => $limit])->onEachSide(2)->links('vendor.pagination.tailwind') !!}
-			</div>
-			@endif
 		</div>
+		<x-list-toolbar :paginator="$posts ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'posts.created_at'" :direction="$direction ?? 'desc'"
+			:limit-options="$limitOptions" :sort-options="$sortOptions" />
 	@else
 		<x-empty-state icon="bi-chat-text" boxed>No posts listed.</x-empty-state>
 	@endif

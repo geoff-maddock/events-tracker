@@ -105,12 +105,16 @@
 			@include('partials.topbar-tw')
 
 			<!-- Main Content Area -->
-			<main id="main-content" tabindex="-1" class="focus:outline-none flex-1 min-w-0 w-full mx-auto p-4 md:p-6 overflow-x-hidden overflow-y-auto bg-background max-w-[2400px]">
+			<main id="main-content" tabindex="-1" class="focus:outline-none flex-1 min-w-0 w-full mx-auto p-4 md:p-6 overflow-x-hidden overflow-y-auto bg-background max-w-[2400px] flex flex-col">
+				{{-- the page grows and the footer doesn't, so on a short page the footer sits at the bottom of the window (#2513).
+				     The wrapper, not the page's own container, is the flex item: an mx-auto container would shrink to its content. --}}
+				<div class="flex-1 w-full min-w-0">
 				@sectionMissing('session-messages')
 					@include('partials.session-messages')
 				@endif
 
 				@yield('content')
+				</div>
 
 				@include('partials.footer-tw')
 			</main>

@@ -192,49 +192,16 @@
         </div>
     </x-filter-panel>
 
-    <!-- Sort Controls -->
-    <div class="card-tw mb-6">
-        <div class="p-4">
-            <form action="{{ url()->current() }}" method="GET" class="flex flex-wrap items-center gap-3">
-                <a href="{{ url()->action([\App\Http\Controllers\EventsController::class, 'rppResetUserAttending'], ['id' => $user->id]) }}?key={{ $key ?? '' }}"
-                   class="p-2 bg-muted hover:bg-muted/80 rounded-lg transition-colors" title="Reset list controls">
-                    <i class="bi bi-arrow-clockwise"></i>
-                </a>
-
-                <select name="limit" aria-label="Results per page" class="px-3 py-2 bg-input border border-input rounded-lg text-foreground auto-submit">
-                    @foreach($limitOptions as $value => $label)
-                        <option value="{{ $value }}" {{ ($limit ?? 10) == $value ? 'selected' : '' }}>{{ $label }} per page</option>
-                    @endforeach
-                </select>
-
-                <select name="sort" aria-label="Sort by" class="px-3 py-2 bg-input border border-input rounded-lg text-foreground auto-submit">
-                    @foreach($sortOptions as $value => $label)
-                        <option value="{{ $value }}" {{ ($sort ?? 'events.start_at') == $value ? 'selected' : '' }}>Sort: {{ $label }}</option>
-                    @endforeach
-                </select>
-
-                <select name="direction" aria-label="Sort direction" class="px-3 py-2 bg-input border border-input rounded-lg text-foreground auto-submit">
-                    @foreach($directionOptions as $value => $label)
-                        <option value="{{ $value }}" {{ ($direction ?? 'asc') == $value ? 'selected' : '' }}>{{ ucfirst($label) }}</option>
-                    @endforeach
-                </select>
-            </form>
-        </div>
-    </div>
+    <x-list-toolbar heading="Events" view-switch :paginator="$events ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'events.start_at'" :direction="$direction ?? 'asc'"
+        :limit-options="$limitOptions" :sort-options="$sortOptions" />
 
     <!-- Events List -->
     @if (isset($events))
         @if (count($events) > 0)
-            <div class="mb-4">
-                {!! $events->onEachSide(2)->links('vendor.pagination.tailwind') !!}
-            </div>
-
-            <h2 class="sr-only">Events</h2>
             @include('events.list-tw', ['events' => $events])
 
-            <div class="mt-4">
-                {!! $events->onEachSide(2)->links('vendor.pagination.tailwind') !!}
-            </div>
+            <x-list-toolbar class="mt-6" :paginator="$events ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'events.start_at'" :direction="$direction ?? 'asc'"
+                :limit-options="$limitOptions" :sort-options="$sortOptions" />
         @else
             <div class="card-tw">
                 <x-empty-state icon="bi-calendar-x" compact>No matching events found.</x-empty-state>
