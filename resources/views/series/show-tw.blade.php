@@ -206,13 +206,16 @@
 				$thread = $threads->first()
 			@endphp
 			@if (isset($thread) && count($threads) > 0)
-				<div class="rounded-lg border border-dark-border bg-card shadow">
-					<div class="flex items-center justify-between bg-primary text-primary-foreground px-6 py-4 rounded-t-lg">
-						<h5 class="text-lg font-semibold">Latest Thread</h5>
+				<div class="rounded-lg border border-border bg-card shadow">
+					{{-- the heading of the other cards, over a list that runs edge to edge --}}
+					<div class="flex items-center justify-between px-6 py-4 border-b border-border">
+						<h2 class="text-xl font-semibold flex items-center gap-2">
+							<i class="bi bi-chat-dots" aria-hidden="true"></i>
+							Latest Thread
+						</h2>
 						<a href="{{ route('threads.series', ['tag' => strtolower($series->slug)]) }}"
-						   title="{{ count($threads) }} threads"
-						   class="bg-card text-foreground px-2 py-1 rounded text-sm font-medium">
-							{{ count($threads) }}
+						   class="text-sm text-muted-foreground hover:text-foreground underline-offset-2 hover:underline">
+							{{ count($threads) }} {{ Str::plural('thread', count($threads)) }}
 						</a>
 					</div>
 
@@ -362,32 +365,24 @@
 		@include('partials.photo-gallery-tw', ['series' => $series, 'entity' => null, 'event' => null, 'lightboxGroup' => 'series-gallery'])
 
 		<!-- Audio Section -->
-		@include('embeds.playlist', ['series' => $series, 'event' => null, 'entity' => null])
+		@include('embeds.playlist-tw', ['series' => $series, 'event' => null, 'entity' => null])
 	</div>
 </div>
 
 <!-- Lineup - Full Width -->
 @if (isset($lineupEntities) && $lineupEntities->isNotEmpty())
-<div class="mt-6 rounded-lg border border-border bg-card shadow p-6">
-	<h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
-		<i class="bi bi-people"></i>
-		Lineup
-	</h2>
+<x-show-card class="mt-6" title="Lineup" icon="bi-people">
 	<div class="flex flex-wrap gap-2">
 		@foreach ($lineupEntities as $lineupEntity)
 			<x-entity-badge :entity="$lineupEntity" />
 		@endforeach
 	</div>
-</div>
+</x-show-card>
 @endif
 
 <!-- Schedule - Full Width -->
 @if (isset($upcomingEvents) && $upcomingEvents->isNotEmpty())
-<div id="series-schedule" class="mt-6 rounded-lg border border-border bg-card shadow p-6">
-	<h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
-		<i class="bi bi-calendar-week"></i>
-		{{ $series->name }}{{ $festivalYear ? ' '.$festivalYear : '' }} Schedule
-	</h2>
+<x-show-card id="series-schedule" class="mt-6" :title="$series->name.($festivalYear ? ' '.$festivalYear : '').' Schedule'" icon="bi-calendar-week">
 	{{-- Same event cards as an entity's Upcoming Events, cached for guests only
 	     (the card has per-user attend/edit buttons). This section is full-width,
 	     so it uses the archive grid's column counts below. --}}
@@ -400,18 +395,16 @@
 			@endguest
 		@endforeach
 	</div>
-</div>
+</x-show-card>
 @endif
 
 <!-- Events - Full Width -->
-<div id="series-archive" class="mt-6 rounded-lg border border-border bg-card shadow p-6">
-	<h3 class="text-xl font-semibold mb-4 flex items-center gap-2">
-		<i class="bi bi-calendar-event"></i>
-		Past Events &amp; Archive
-		@if (isset($events))
-			<span class="text-sm font-normal text-muted-foreground ml-2">({{ $events->total() }})</span>
-		@endif
-	</h3>
+<x-show-card id="series-archive" class="mt-6" title="Past Events & Archive" icon="bi-calendar-event">
+	@if (isset($events))
+	<x-slot:aside>
+		<span class="text-sm font-normal text-muted-foreground ml-2">({{ $events->total() }})</span>
+	</x-slot:aside>
+	@endif
 	
 	@if (isset($events) && count($events) > 0)
 		<!-- Pagination (top) -->
@@ -437,7 +430,7 @@
 	@else
 		<x-empty-state icon="bi-calendar-x">No past events for this series.</x-empty-state>
 	@endif
-</div>
+</x-show-card>
 
 @stop
 

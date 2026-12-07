@@ -255,8 +255,12 @@
 
 				@if ($relatedThreads->isNotEmpty())
 				<div class="rounded-lg border border-border bg-card shadow">
-					<div class="px-4 py-3 border-b border-border">
-						<h2 class="text-lg font-semibold">Related Threads</h2>
+					{{-- the heading of the other cards, over a list that runs edge to edge --}}
+					<div class="px-6 py-4 border-b border-border">
+						<h2 class="text-xl font-semibold flex items-center gap-2">
+							<i class="bi bi-chat-dots" aria-hidden="true"></i>
+							Related Threads
+						</h2>
 					</div>
 					<div class="divide-y divide-border">
 						@foreach ($relatedThreads as $thread)

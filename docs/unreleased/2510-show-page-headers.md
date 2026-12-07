@@ -12,6 +12,8 @@ The first screen of these pages used to be a photo in a black box, with the date
 - **Ages and prices are set apart**, as "18+ • Presale: $15 • Door: $15".
 - A venue nothing is known about has no Venue Facts card, and a series with no details has no details card.
 - The Audio card keeps its heading once the players load, in line with the Photos heading.
+- The cards of the main column (Upcoming Events, Performs With, Lineup, Schedule, Past Events) use the same card as the sidebar, and the thread cards on event and series pages carry the same heading. A series' thread count reads "3 threads" instead of a bare number.
+- A series page only holds a place for the Audio card when the series or its lineup has a SoundCloud or Bandcamp link, so the card no longer appears and then vanishes.
 - The sidebar cards share one padding, long links in a description wrap inside their card, an entity with nothing coming up says "No upcoming events listed.", and one follower is "1 follower".
 
-The main photo of the three pages is the `<x-show-photo>` component, and a sidebar card is `<x-show-card>` (`title`, `icon`). A share button is any element with `data-share` (`resources/assets/js/share.js`).
+The main photo of the three pages is the `<x-show-photo>` component, and a card is `<x-show-card>` (`title`, `icon`, `subtitle`, an `aside` slot). A share button is any element with `data-share` (`resources/assets/js/share.js`).

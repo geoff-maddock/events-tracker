@@ -184,11 +184,7 @@
 		@endif
 
 		<!-- Upcoming Events - Full Width -->
-		<div class="mt-6 rounded-lg border border-border bg-card shadow p-6">
-			<h2 class="text-xl font-semibold flex items-center gap-2 mb-4">
-				<i class="bi bi-calendar-event"></i>
-				Upcoming Events
-			</h2>
+		<x-show-card class="mt-6" title="Upcoming Events" icon="bi-calendar-event">
 
 			{{-- Fragment caching: the event-card partial has per-user content (attend/edit
 			     buttons), so it is only cached for guests — signed-in users (incl. editors)
@@ -210,7 +206,7 @@
 			@else
 				<x-empty-state icon="bi-calendar-x" compact>No upcoming events listed.</x-empty-state>
 			@endif
-		</div>
+		</x-show-card>
 
 		<!-- Description -->
 		@if ($entity->description)
@@ -235,45 +231,30 @@
 		<div class="grid grid-cols-1 gap-6">
 
 			@if (!empty($performsWith) && $performsWith->isNotEmpty())
-			<div class="rounded-lg border border-border bg-card shadow p-6">
-				<h2 class="text-xl font-semibold mb-1 flex items-center gap-2">
-					<i class="bi bi-people"></i>
-					Performs With
-				</h2>
-				<p class="text-sm text-muted-foreground mb-4">{{ $performsWithIsRecent ? 'Most often in the last two years' : 'Most often, all time' }}</p>
+			<x-show-card title="Performs With" icon="bi-people" :subtitle="$performsWithIsRecent ? 'Most often in the last two years' : 'Most often, all time'">
 				<div class="flex flex-wrap gap-2">
 					@foreach ($performsWith as $coPerformer)
 						<x-entity-badge :entity="$coPerformer" />
 					@endforeach
 				</div>
-			</div>
+			</x-show-card>
 			@endif
 
 			@if (!empty($performsAt) && $performsAt->isNotEmpty())
-			<div class="rounded-lg border border-border bg-card shadow p-6">
-				<h2 class="text-xl font-semibold mb-1 flex items-center gap-2">
-					<i class="bi bi-geo-alt"></i>
-					Performs At
-				</h2>
-				<p class="text-sm text-muted-foreground mb-4">{{ $performsAtIsRecent ? 'Most often in the last two years' : 'Most often, all time' }}</p>
+			<x-show-card title="Performs At" icon="bi-geo-alt" :subtitle="$performsAtIsRecent ? 'Most often in the last two years' : 'Most often, all time'">
 				<div class="flex flex-wrap gap-2">
 					@foreach ($performsAt as $venue)
 						<x-entity-badge :entity="$venue" />
 					@endforeach
 				</div>
-			</div>
+			</x-show-card>
 			@endif
 
 			@if (!empty($recentlyTagged) && $recentlyTagged->isNotEmpty())
 			@php
 				$ownTagIds = $entity->tags->pluck('id');
 			@endphp
-			<div class="rounded-lg border border-border bg-card shadow p-6">
-				<h2 class="text-xl font-semibold mb-1 flex items-center gap-2">
-					<i class="bi bi-tags"></i>
-					Recently Tagged
-				</h2>
-				<p class="text-sm text-muted-foreground mb-4">Most common tags on events in the last two years</p>
+			<x-show-card title="Recently Tagged" icon="bi-tags" subtitle="Most common tags on events in the last two years">
 				<div class="flex flex-wrap gap-2">
 					@foreach ($recentlyTagged as $tag)
 						<span class="inline-flex items-center gap-1">
@@ -284,7 +265,7 @@
 						</span>
 					@endforeach
 				</div>
-			</div>
+			</x-show-card>
 			@endif
 
 		</div>
