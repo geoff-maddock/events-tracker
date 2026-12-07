@@ -331,12 +331,32 @@ class Event extends Model implements HasPhotos
         }
 
         $date = $start->format($start->isCurrentYear() ? 'D M j' : 'D M j, Y');
+        // no time to give: the day, or the first and last day (#2531)
+        if ($this->isAllDay()) {
+            return $this->end_at->isSameDay($this->start_at)
+                ? $date
+                : $this->start_at->format('D M j').' – '.$this->end_at->format($this->end_at->isCurrentYear() ? 'D M j' : 'D M j, Y');
+        }
         if (!$withTime) {
             return $date;
         }
         $time = $start->format('00' === $start->format('i') ? 'g A' : 'g:i A');
 
         return $date.' · '.$time;
+    }
+
+    /**
+     * Whether the event has days and no times: entered as midnight to 23:59,
+     * on one day or across several (a festival, an exhibition). A start at
+     * midnight with any other end is a real midnight start (#2531).
+     */
+    public function isAllDay(): bool
+    {
+        return null !== $this->start_at
+            && null !== $this->end_at
+            && '00:00' === $this->start_at->format('H:i')
+            && '23:59' === $this->end_at->format('H:i')
+            && !$this->isMultiDate();
     }
 
     /**
@@ -1206,9 +1226,15 @@ class Event extends Model implements HasPhotos
         // the opening date carries the event's own end_at, so every link reads the same way
         $occurrence ??= $this->occurrences()->first();
         $startAt = $occurrence->start_at ?? $this->start_at;
-        $start = Carbon::parse($startAt)->format('Ymd\THis');
-        // the date's own end when it has one; otherwise a zero-length slot, as before
-        $end = Carbon::parse($occurrence->end_at ?? $startAt)->format('Ymd\THis');
+        if ($this->isAllDay()) {
+            // whole days: dates without times, and the end is the day after the last one
+            $start = $this->start_at->format('Ymd');
+            $end = $this->end_at->copy()->addDay()->format('Ymd');
+        } else {
+            $start = Carbon::parse($startAt)->format('Ymd\THis');
+            // the date's own end when it has one; otherwise a zero-length slot, as before
+            $end = Carbon::parse($occurrence->end_at ?? $startAt)->format('Ymd\THis');
+        }
 
         // name, description and venue are user text, so every value is URL-encoded;
         // dates is only digits/T and Google expects a literal slash between them

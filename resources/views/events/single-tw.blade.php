@@ -134,7 +134,7 @@
 
         <!-- Time & Price -->
         <div @class(['flex flex-wrap items-center text-muted-foreground mb-2', $card ? 'gap-2 text-xs sm:text-sm' : 'gap-3 text-sm'])>
-            @if ($event->display_start_at)
+            @if ($event->display_start_at && !$event->isAllDay())
             <span class="flex items-center gap-1">
                 <i class="bi bi-clock"></i>
                 {{ $event->display_start_at->format('g:i A') }}

@@ -72,7 +72,7 @@
             <div class="flex items-center gap-2">
                 <i class="bi bi-calendar3" aria-hidden="true"></i>
                 <a href="/events/by-date/{!! $event->display_start_at->format('Y') !!}/{!! $event->display_start_at->format('m') !!}/{!! $event->display_start_at->format('d') !!}" class="hover:text-primary whitespace-nowrap"
-                    title="{{ $event->display_start_at->format('l, F j, Y') }} at {{ $event->display_start_at->format('g:i A') }}{{ $event->end_at && !$event->isMultiDate() ? ' - '.$event->end_at->format('g:i A') : '' }}">
+                    title="{{ $event->isAllDay() ? $event->cardDateLabel() : $event->display_start_at->format('l, F j, Y').' at '.$event->display_start_at->format('g:i A').($event->end_at && !$event->isMultiDate() ? ' - '.$event->end_at->format('g:i A') : '') }}">
                     <time datetime="{{ $event->display_start_at->toIso8601String() }}">{{ $event->cardDateLabel() }}</time>
                 </a>
                 @if ($event->isMultiDate())

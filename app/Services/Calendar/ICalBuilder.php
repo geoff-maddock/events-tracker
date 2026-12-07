@@ -11,6 +11,9 @@ use Eluceo\iCal\Domain\ValueObject\Location;
 use Eluceo\iCal\Domain\ValueObject\UniqueIdentifier;
 use Eluceo\iCal\Presentation\Factory\CalendarFactory;
 use Eluceo\iCal\Domain\ValueObject\TimeSpan;
+use Eluceo\iCal\Domain\ValueObject\Date;
+use Eluceo\iCal\Domain\ValueObject\MultiDay;
+use Eluceo\iCal\Domain\ValueObject\Occurrence;
 use Eluceo\iCal\Domain\ValueObject\DateTime;
 use Eluceo\iCal\Domain\ValueObject\Attachment;
 use Eluceo\iCal\Domain\Entity\TimeZone;
@@ -87,7 +90,12 @@ class ICalBuilder
                     $latestTime = $end->getDateTime();
                 }
 
-                $vEvents[] = $this->vEvent(new UniqueIdentifier($uid), new TimeSpan($start, $end), $details);
+                // days and no times: whole-day dates, not midnight to 23:59 (#2531)
+                $span = $event->isAllDay()
+                    ? new MultiDay(new Date($event->start_at), new Date($event->end_at))
+                    : new TimeSpan($start, $end);
+
+                $vEvents[] = $this->vEvent(new UniqueIdentifier($uid), $span, $details);
             }
         }
 
@@ -168,7 +176,7 @@ class ICalBuilder
      *
      * @param array{summary: string, description: string, updated: DateTime, url: Uri, location: Location|null, organizer: Organizer|null, attachment: Attachment|null} $details
      */
-    private function vEvent(UniqueIdentifier $uniqueIdentifier, TimeSpan $occurrence, array $details): iCalEvent
+    private function vEvent(UniqueIdentifier $uniqueIdentifier, Occurrence $occurrence, array $details): iCalEvent
     {
         $vEvent = new iCalEvent($uniqueIdentifier);
 

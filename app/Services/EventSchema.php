@@ -130,13 +130,19 @@ class EventSchema
         // An event with no start_at is already unpublishable as an Event;
         // omit the key rather than emit a null, which reads as a malformed
         // date rather than an absent one.
-        if ($startDate = EventTime::startsAt($event)) {
-            $node['startDate'] = $startDate->toAtomString();
-        }
+        if ($event->isAllDay()) {
+            // days and no times: schema.org takes a plain date (#2531)
+            $node['startDate'] = $event->start_at->format('Y-m-d');
+            $node['endDate'] = $event->end_at->format('Y-m-d');
+        } else {
+            if ($startDate = EventTime::startsAt($event)) {
+                $node['startDate'] = $startDate->toAtomString();
+            }
 
-        // a short run spans its first showing to the end of its last (#2375)
-        if ($endDate = EventTime::lastEndsAt($event)) {
-            $node['endDate'] = $endDate->toAtomString();
+            // a short run spans its first showing to the end of its last (#2375)
+            if ($endDate = EventTime::lastEndsAt($event)) {
+                $node['endDate'] = $endDate->toAtomString();
+            }
         }
 
         $node['eventAttendanceMode'] = self::CONTEXT.'/OfflineEventAttendanceMode';
