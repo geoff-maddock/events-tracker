@@ -39,26 +39,6 @@
                 <i class="bi" :class="showFilters ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
             </button>
 
-            <form action="{{ url()->current() }}" method="GET" class="flex items-center gap-2">
-                <a href="{{ action([\App\Http\Controllers\EventsController::class, 'rppReset']) }}" class="btn-tw btn-secondary-tw" title="Reset">
-                    <i class="bi bi-arrow-clockwise"></i>
-                </a>
-                <select name="limit" aria-label="Results per page" class="input-tw text-sm w-20 auto-submit">
-                    @foreach($limitOptions as $value => $label)
-                        <option value="{{ $value }}" {{ ($limit ?? 24) == $value ? 'selected' : '' }}>{{ $label }}</option>
-                    @endforeach
-                </select>
-                <select name="sort" aria-label="Sort by" class="input-tw text-sm w-32 auto-submit">
-                    @foreach($sortOptions as $value => $label)
-                        <option value="{{ $value }}" {{ ($sort ?? 'events.start_at') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                    @endforeach
-                </select>
-                <select name="direction" aria-label="Sort direction" class="input-tw text-sm w-20 auto-submit">
-                    @foreach($directionOptions as $value => $label)
-                        <option value="{{ $value }}" {{ ($direction ?? 'desc') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </form>
         </div>
 
         <div x-show="showFilters" x-collapse class="mt-4">
@@ -144,12 +124,8 @@
         </div>
     </div>
 
-    <!-- Pagination (top) -->
-    @if (isset($events) && $events->hasPages())
-    <div class="mb-4">
-        {!! $events->appends(['sort' => $sort, 'direction' => $direction, 'limit' => $limit])->onEachSide(2)->links('vendor.pagination.tailwind') !!}
-    </div>
-    @endif
+    <x-list-toolbar heading="Event photos" :paginator="$events ?? null" :limit="$limit ?? 24" :sort="$sort ?? 'events.start_at'" :direction="$direction ?? 'desc'"
+        :limit-options="$limitOptions" :sort-options="$sortOptions" />
 
     <!-- Photo Grid -->
     @if (isset($events) && count($events) > 0)
@@ -160,11 +136,8 @@
         </div>
 
         <!-- Pagination (bottom) -->
-        @if ($events->hasPages())
-        <div class="mt-6">
-            {!! $events->appends(['sort' => $sort, 'direction' => $direction, 'limit' => $limit])->onEachSide(2)->links('vendor.pagination.tailwind') !!}
-        </div>
-        @endif
+        <x-list-toolbar class="mt-6" :paginator="$events ?? null" :limit="$limit ?? 24" :sort="$sort ?? 'events.start_at'" :direction="$direction ?? 'desc'"
+            :limit-options="$limitOptions" :sort-options="$sortOptions" />
     @else
         <x-empty-state icon="bi-image" boxed compact>No event photos found.</x-empty-state>
     @endif

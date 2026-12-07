@@ -164,7 +164,7 @@ Entities @include('entities.title-crumbs')
 </x-filter-panel>
 
 <x-list-toolbar heading="Entities" view-switch :paginator="$entities ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'entities.name'" :direction="$direction ?? 'asc'"
-	:limit-options="$limitOptions" :sort-options="$sortOptions" :direction-options="$directionOptions" />
+	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 
 <!-- Main Entity List -->
@@ -174,7 +174,7 @@ Entities @include('entities.title-crumbs')
 
 <br>
 <x-list-toolbar :paginator="$entities ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'entities.name'" :direction="$direction ?? 'asc'"
-	:limit-options="$limitOptions" :sort-options="$sortOptions" :direction-options="$directionOptions" />
+	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 @stop
 

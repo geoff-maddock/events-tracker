@@ -64,47 +64,8 @@
 		</div>
 	</x-filter-panel>
 
-	<!-- Results Bar -->
-	<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-		<!-- Results Count -->
-		<div class="text-sm text-muted-foreground">
-			@if(isset($photos))
-			Showing {{ $photos->firstItem() ?? 0 }} to {{ $photos->lastItem() ?? 0 }} of {{ $photos->total() }} results
-			@endif
-		</div>
-
-		<!-- Sort Controls & Pagination -->
-		<div class="flex flex-wrap items-center gap-4">
-			<form action="{{ url()->current() }}" method="GET" class="flex items-center gap-2">
-				<a href="{{ url()->action([\App\Http\Controllers\PhotosController::class, 'rppReset']) }}" class="px-3 py-2 bg-card border border-border rounded-lg hover:bg-accent transition-colors" title="Reset sort and filters">
-					<i class="bi bi-arrow-clockwise"></i>
-				</a>
-				<select name="limit" aria-label="Results per page" class="form-select-tw text-sm py-1 auto-submit">
-					@foreach($limitOptions as $value => $label)
-					<option value="{{ $value }}" {{ ($limit ?? 24) == $value ? 'selected' : '' }}>{{ $label }}</option>
-					@endforeach
-				</select>
-				<span class="text-muted-foreground text-sm">Sort by:</span>
-				<select name="sort" aria-label="Sort by" class="form-select-tw text-sm py-1 auto-submit">
-					@foreach($sortOptions as $value => $label)
-					<option value="{{ $value }}" {{ ($sort ?? 'photos.created_at') == $value ? 'selected' : '' }}>{{ $label }}</option>
-					@endforeach
-				</select>
-				<select name="direction" aria-label="Sort direction" class="form-select-tw text-sm py-1 auto-submit">
-					@foreach($directionOptions as $value => $label)
-					<option value="{{ $value }}" {{ ($direction ?? 'desc') == $value ? 'selected' : '' }}>{{ $label }}</option>
-					@endforeach
-				</select>
-			</form>
-		</div>
-	</div>
-
-	<!-- Pagination (top) -->
-	@if (isset($photos) && $photos->hasPages())
-	<div class="mb-4">
-		{!! $photos->appends(['sort' => $sort, 'direction' => $direction, 'limit' => $limit])->onEachSide(2)->links('vendor.pagination.tailwind') !!}
-	</div>
-	@endif
+	<x-list-toolbar heading="Photos" :paginator="$photos ?? null" :limit="$limit ?? 24" :sort="$sort ?? 'photos.created_at'" :direction="$direction ?? 'desc'"
+		:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 	<!-- Grid Content -->
 	@if (isset($photos) && count($photos) > 0)
@@ -114,12 +75,8 @@
 			@endforeach
 		</div>
 
-		<!-- Pagination (bottom) -->
-		@if ($photos->hasPages())
-		<div class="flex justify-center mt-6">
-			{!! $photos->appends(['sort' => $sort, 'direction' => $direction, 'limit' => $limit])->onEachSide(2)->links('vendor.pagination.tailwind') !!}
-		</div>
-		@endif
+		<x-list-toolbar :paginator="$photos ?? null" :limit="$limit ?? 24" :sort="$sort ?? 'photos.created_at'" :direction="$direction ?? 'desc'"
+			:limit-options="$limitOptions" :sort-options="$sortOptions" />
 	@else
 		<x-empty-state icon="bi-image" boxed>No photos found matching your criteria.</x-empty-state>
 	@endif

@@ -40,55 +40,18 @@
 		</div>
 	</x-filter-panel>
 
-	<!-- Sort Controls -->
-	<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-		<div class="text-sm text-muted-foreground">
-			@if(isset($reviews))
-			Showing {{ $reviews->firstItem() ?? 0 }} to {{ $reviews->lastItem() ?? 0 }} of {{ $reviews->total() }} results
-			@endif
-		</div>
-
-		<div class="flex flex-wrap items-center gap-4">
-			<form action="{{ url()->current() }}" method="GET" class="flex items-center gap-2">
-				<a href="{{ url()->action([\App\Http\Controllers\ReviewsController::class, 'rppReset']) }}" class="px-3 py-2 bg-card border border-border rounded-lg hover:bg-accent transition-colors" title="Reset sort and filters">
-					<i class="bi bi-arrow-clockwise"></i>
-				</a>
-				<select name="limit" aria-label="Results per page" class="form-select-tw text-sm py-1 auto-submit">
-					@foreach($limitOptions as $value => $label)
-					<option value="{{ $value }}" {{ ($limit ?? 10) == $value ? 'selected' : '' }}>{{ $label }}</option>
-					@endforeach
-				</select>
-				<span class="text-muted-foreground text-sm">Sort by:</span>
-				<select name="sort" aria-label="Sort by" class="form-select-tw text-sm py-1 auto-submit">
-					@foreach($sortOptions as $value => $label)
-					<option value="{{ $value }}" {{ ($sort ?? 'name') == $value ? 'selected' : '' }}>{{ $label }}</option>
-					@endforeach
-				</select>
-				<select name="direction" aria-label="Sort direction" class="form-select-tw text-sm py-1 auto-submit">
-					@foreach($directionOptions as $value => $label)
-					<option value="{{ $value }}" {{ ($direction ?? 'asc') == $value ? 'selected' : '' }}>{{ $label }}</option>
-					@endforeach
-				</select>
-			</form>
-		</div>
-	</div>
+	<x-list-toolbar :paginator="$reviews ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'name'" :direction="$direction ?? 'asc'"
+		:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 	<!-- Reviews List -->
 	@if (isset($reviews) && count($reviews) > 0)
 		<div>
-			<!-- Top Pagination -->
-			<div class="mb-4">
-				{!! $reviews->appends(['sort' => $sort, 'limit' => $limit, 'direction' => $direction])->links('vendor.pagination.tailwind') !!}
-			</div>
-
 			<!-- Reviews -->
 			<h2 class="sr-only">Reviews</h2>
 			@include('reviews.list-tw', ['reviews' => $reviews])
 
-			<!-- Bottom Pagination -->
-			<div class="mt-4">
-				{!! $reviews->appends(['sort' => $sort, 'limit' => $limit, 'direction' => $direction])->links('vendor.pagination.tailwind') !!}
-			</div>
+			<x-list-toolbar class="mt-6" :paginator="$reviews ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'name'" :direction="$direction ?? 'asc'"
+				:limit-options="$limitOptions" :sort-options="$sortOptions" />
 		</div>
 	@else
 		<x-empty-state icon="bi-star" boxed>No reviews found matching your criteria.</x-empty-state>

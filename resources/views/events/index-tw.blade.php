@@ -221,7 +221,7 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 </x-filter-panel>
 
 <x-list-toolbar heading="Events" view-switch :paginator="$events ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'events.start_at'" :direction="$direction ?? 'desc'"
-	:limit-options="$limitOptions" :sort-options="$sortOptions" :direction-options="$directionOptions" />
+	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 <!-- Events Grid -->
 @if (isset($events) && count($events) > 0)
@@ -244,7 +244,7 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 
 <br>
 <x-list-toolbar :paginator="$events ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'events.start_at'" :direction="$direction ?? 'desc'"
-	:limit-options="$limitOptions" :sort-options="$sortOptions" :direction-options="$directionOptions" />
+	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 @stop
 

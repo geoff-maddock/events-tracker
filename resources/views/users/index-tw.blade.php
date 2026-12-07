@@ -64,58 +64,8 @@
 	</div>
 </x-filter-panel>
 
-<!-- Results Bar -->
-<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-	<!-- Results Count -->
-	<div class="text-sm text-muted-foreground">
-		@if(isset($users))
-		Showing {{ $users->firstItem() ?? 0 }} to {{ $users->lastItem() ?? 0 }} of {{ $users->total() }} results
-		@endif
-	</div>
-
-	<!-- Sort Controls -->
-	<div class="flex items-center gap-4">
-		<form action="{{ url()->current() }}" method="GET" class="flex items-center gap-2">
-			<select name="limit" aria-label="Results per page" class="form-select-tw text-sm py-1 auto-submit">
-				@foreach($limitOptions as $value => $label)
-				<option value="{{ $value }}" {{ ($limit ?? 25) == $value ? 'selected' : '' }}>{{ $label }}</option>
-				@endforeach
-			</select>
-			<span class="text-muted-foreground text-sm">Sort by:</span>
-			<select name="sort" aria-label="Sort by" class="form-select-tw text-sm py-1 auto-submit">
-				@foreach($sortOptions as $value => $label)
-				<option value="{{ $value }}" {{ ($sort ?? 'users.name') == $value ? 'selected' : '' }}>{{ $label }}</option>
-				@endforeach
-			</select>
-			<select name="direction" aria-label="Sort direction" class="form-select-tw text-sm py-1 auto-submit">
-				@foreach($directionOptions as $value => $label)
-				<option value="{{ $value }}" {{ ($direction ?? 'asc') == $value ? 'selected' : '' }}>{{ $label }}</option>
-				@endforeach
-			</select>
-		</form>
-	</div>
-
-	<!-- Pagination (top) -->
-	@if(isset($users) && $users->hasPages())
-	<div class="flex items-center gap-1">
-		@if($users->onFirstPage())
-		<span class="px-3 py-1 text-muted-foreground/50 cursor-not-allowed">&lt; Previous</span>
-		@else
-		<a href="{{ $users->previousPageUrl() }}" class="px-3 py-1 text-muted-foreground hover:text-foreground">&lt; Previous</a>
-		@endif
-
-		@foreach($users->getUrlRange(max(1, $users->currentPage() - 2), min($users->lastPage(), $users->currentPage() + 2)) as $page => $url)
-		<a href="{{ $url }}" class="px-3 py-1 rounded {{ $page == $users->currentPage() ? 'bg-accent text-foreground border border-primary' : 'text-muted-foreground hover:bg-card' }}">{{ $page }}</a>
-		@endforeach
-
-		@if($users->hasMorePages())
-		<a href="{{ $users->nextPageUrl() }}" class="px-3 py-1 text-muted-foreground hover:text-foreground">Next &gt;</a>
-		@else
-		<span class="px-3 py-1 text-muted-foreground/50 cursor-not-allowed">Next &gt;</span>
-		@endif
-	</div>
-	@endif
-</div>
+<x-list-toolbar heading="Users" :paginator="$users ?? null" :limit="$limit ?? 25" :sort="$sort ?? 'users.name'" :direction="$direction ?? 'asc'"
+	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 	<!-- Users Grid -->
 	@if (isset($users) && count($users) > 0)
@@ -129,6 +79,9 @@
 	<x-empty-state icon="bi-people" boxed>No users found.</x-empty-state>
 	@endif
 </div>
+
+<x-list-toolbar :paginator="$users ?? null" :limit="$limit ?? 25" :sort="$sort ?? 'users.name'" :direction="$direction ?? 'asc'"
+	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 @stop
 

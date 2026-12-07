@@ -2,17 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Models\Blog;
 use App\Models\Event;
 use App\Models\Series;
 use App\Models\Tag;
+use App\Models\User;
 use App\Models\Visibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\Finder\Finder;
 use Tests\TestCase;
 
 /**
- * The result count, sort selects and page links above a list are the
- * <x-list-toolbar> component (#2410).
+ * The result count, per-page and order selects and page links above a list are
+ * the <x-list-toolbar> component (#2410, #2513).
  */
 class ListToolbarTest extends TestCase
 {
@@ -32,16 +34,64 @@ class ListToolbarTest extends TestCase
         Series::factory()->create(['visibility_id' => Visibility::VISIBILITY_PUBLIC, 'cancelled_at' => null]);
         Event::factory()->create(['visibility_id' => Visibility::VISIBILITY_PUBLIC, 'start_at' => now()->addDays(2)]);
 
-        foreach (['/events', '/events/grid', '/entities', '/series', '/tags'] as $url) {
+        foreach (['/events', '/events/grid', '/events/photos', '/entities', '/series', '/tags', '/blogs'] as $url) {
             $html = $this->get($url)->assertOk()->getContent();
 
             $this->assertSame(2, substr_count($html, 'name="limit" aria-label="Results per page"'), $url);
-            $this->assertSame(2, substr_count($html, 'name="sort" aria-label="Sort by"'), $url);
-            $this->assertSame(2, substr_count($html, 'name="direction" aria-label="Sort direction"'), $url);
-            $this->assertStringContainsString('Showing ', $html, $url);
+            // one order select; the sort and direction it stands for travel as hidden inputs
+            $this->assertSame(2, substr_count($html, 'aria-label="Order" data-list-order'), $url);
+            $this->assertSame(2, substr_count($html, '<input type="hidden" name="sort"'), $url);
+            $this->assertSame(2, substr_count($html, '<input type="hidden" name="direction"'), $url);
+            $this->assertStringNotContainsString('<select name="sort"', $html, $url);
+            $this->assertStringNotContainsString('<select name="direction"', $html, $url);
+            $this->assertStringContainsString('>Showing</span>', $html, $url);
         }
 
-        $this->get('/threads')->assertOk()->assertSee('name="sort" aria-label="Sort by"', false);
+        $this->get('/threads')->assertOk()->assertSee('data-list-order', false)
+            ->assertDontSee('Show All Threads')->assertDontSee('Show Paged Threads');
+    }
+
+    public function test_the_order_select_names_each_order_by_what_comes_first(): void
+    {
+        $html = $this->get('/events')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<option value="events\.start_at\|asc"[^>]*>Soonest first</', $html);
+        $this->assertMatchesRegularExpression('/<option value="events\.start_at\|desc"[^>]*>Latest first</', $html);
+        $this->assertMatchesRegularExpression('/<option value="events\.name\|asc"[^>]*>Name A–Z</', $html);
+        $this->assertStringNotContainsString('>asc<', $html);
+        $this->assertStringNotContainsString('>desc<', $html);
+
+        // the applied order is the selected option, and what the hidden inputs hold
+        $html = $this->get('/events?sort=events.name&direction=desc')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<option value="events\.name\|desc" selected>Name Z–A</', $html);
+        $this->assertStringContainsString('<input type="hidden" name="sort" value="events.name">', $html);
+        $this->assertStringContainsString('<input type="hidden" name="direction" value="desc">', $html);
+    }
+
+    public function test_a_table_list_keeps_ids_and_slugs_for_admins(): void
+    {
+        $blog = Blog::factory()->create(['name' => 'Zzblogname', 'slug' => 'zzblogslug', 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);
+
+        $html = $this->get('/blogs')->assertOk()->assertSee('Zzblogname')->getContent();
+        $this->assertStringContainsString('class="list-table-tw"', $html);
+        $this->assertStringContainsString('data-label="Created"', $html);
+        $this->assertStringNotContainsString('data-label="ID"', $html);
+        $this->assertStringNotContainsString('data-label="Slug"', $html);
+        $this->assertStringNotContainsString('>Slug</th>', $html);
+
+        $admin = User::factory()->create();
+        $admin->assignGroup('admin');
+        $html = $this->actingAs($admin)->get('/blogs')->assertOk()->getContent();
+        $this->assertStringContainsString('data-label="ID"', $html);
+        $this->assertStringContainsString('data-label="Slug"', $html);
+        $this->assertStringContainsString('>Slug</th>', $html);
+    }
+
+    public function test_the_footer_is_pushed_to_the_bottom_of_a_short_page(): void
+    {
+        $html = $this->get('/login')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<main id="main-content"[^>]*flex flex-col[^>]*>\s*(\{\{--.*?--\}\}\s*)?<div class="flex-1 w-full min-w-0">/s', $html);
     }
 
     public function test_the_toolbar_marks_the_chosen_sort_and_the_current_page(): void
@@ -51,7 +101,7 @@ class ListToolbarTest extends TestCase
         $html = $this->get('/tags?limit=10&sort=created_at&direction=desc&page=2')->assertOk()->getContent();
 
         $this->assertMatchesRegularExpression('/<option value="10" selected>/', $html);
-        $this->assertMatchesRegularExpression('/<option value="desc" selected>/', $html);
+        $this->assertMatchesRegularExpression('/<option value="created_at\|desc" selected>Recently added</', $html);
         $this->assertMatchesRegularExpression('/<nav aria-label="Pages"/', $html);
         $this->assertMatchesRegularExpression('/aria-current="page"[^>]*>2<\/a>/', $html);
     }
@@ -72,6 +122,11 @@ class ListToolbarTest extends TestCase
     {
         foreach (Finder::create()->files()->in(resource_path('views'))->name('index-sort-pagination*') as $file) {
             $this->fail($file->getRelativePathname().' should be <x-list-toolbar>');
+        }
+
+        // nor its own per-page, sort or direction select (#2513)
+        foreach (Finder::create()->files()->in(resource_path('views'))->name('*.blade.php')->notPath('components/list-toolbar.blade.php') as $file) {
+            $this->assertDoesNotMatchRegularExpression('/<select name="(limit|sort|direction)"/', $file->getContents(), $file->getRelativePathname());
         }
 
         $this->assertFileExists(resource_path('views/components/list-toolbar.blade.php'));

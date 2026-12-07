@@ -41,58 +41,8 @@
     </div>
 </x-filter-panel>
 
-<!-- Results Bar -->
-<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-    <!-- Results Count -->
-    <div class="text-sm text-muted-foreground">
-        @if(isset($activities) && $activities->total() > 0)
-        Showing {{ $activities->firstItem() ?? 0 }} to {{ $activities->lastItem() ?? 0 }} of {{ $activities->total() }} results
-        @endif
-    </div>
-
-    <!-- Sort Controls -->
-    <div class="flex items-center gap-4">
-        <form action="{{ url()->current() }}" method="GET" class="flex items-center gap-2">
-            <select name="limit" aria-label="Results per page" class="form-select-tw text-sm py-1 auto-submit">
-                @foreach($limitOptions as $value => $label)
-                <option value="{{ $value }}" {{ ($limit ?? 10) == $value ? 'selected' : '' }}>{{ $label }}</option>
-                @endforeach
-            </select>
-            <span class="text-muted-foreground text-sm">Sort by:</span>
-            <select name="sort" aria-label="Sort by" class="form-select-tw text-sm py-1 auto-submit">
-                @foreach($sortOptions as $value => $label)
-                <option value="{{ $value }}" {{ ($sort ?? 'activities.created_at') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                @endforeach
-            </select>
-            <select name="direction" aria-label="Sort direction" class="form-select-tw text-sm py-1 auto-submit">
-                @foreach($directionOptions as $value => $label)
-                <option value="{{ $value }}" {{ ($direction ?? 'desc') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                @endforeach
-            </select>
-        </form>
-    </div>
-
-    <!-- Pagination (top) -->
-    @if(isset($activities) && $activities->hasPages())
-    <div class="flex items-center gap-1">
-        @if($activities->onFirstPage())
-        <span class="px-3 py-1 text-muted-foreground/50 cursor-not-allowed">&lt; Previous</span>
-        @else
-        <a href="{{ $activities->appends(['sort' => $sort, 'direction' => $direction, 'limit' => $limit])->previousPageUrl() }}" class="px-3 py-1 text-muted-foreground hover:text-foreground">&lt; Previous</a>
-        @endif
-
-        @foreach($activities->appends(['sort' => $sort, 'direction' => $direction, 'limit' => $limit])->getUrlRange(max(1, $activities->currentPage() - 2), min($activities->lastPage(), $activities->currentPage() + 2)) as $page => $url)
-        <a href="{{ $url }}" class="px-3 py-1 rounded {{ $page == $activities->currentPage() ? 'bg-accent text-foreground border border-primary' : 'text-muted-foreground hover:bg-card' }}">{{ $page }}</a>
-        @endforeach
-
-        @if($activities->hasMorePages())
-        <a href="{{ $activities->appends(['sort' => $sort, 'direction' => $direction, 'limit' => $limit])->nextPageUrl() }}" class="px-3 py-1 text-muted-foreground hover:text-foreground">Next &gt;</a>
-        @else
-        <span class="px-3 py-1 text-muted-foreground/50 cursor-not-allowed">Next &gt;</span>
-        @endif
-    </div>
-    @endif
-</div>
+<x-list-toolbar heading="Activity" :paginator="$activities ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'activities.created_at'" :direction="$direction ?? 'desc'"
+	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 <!-- Activity List -->
 <div class="card-tw divide-y divide-border">
@@ -133,12 +83,8 @@
     @endforelse
 </div>
 
-<!-- Bottom Pagination -->
-@if(isset($activities) && $activities->hasPages())
-<div class="mt-4">
-    {{ $activities->appends(['sort' => $sort, 'direction' => $direction, 'limit' => $limit])->links('vendor.pagination.tailwind') }}
-</div>
-@endif
+<x-list-toolbar :paginator="$activities ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'activities.created_at'" :direction="$direction ?? 'desc'"
+	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 @stop
 

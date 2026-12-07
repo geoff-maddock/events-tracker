@@ -62,7 +62,7 @@
 			->all();
 	@endphp
 	<x-list-toolbar :paginator="$tags ?? null" :limit="$limit ?? 25" :sort="$sort ?? 'name'" :direction="$direction ?? 'asc'"
-		:limit-options="$limitOptions" :sort-options="$sortOptions" :direction-options="$directionOptions" :carry="$toolbarCarry" />
+		:limit-options="$limitOptions" :sort-options="$sortOptions" :carry="$toolbarCarry" />
 
 	<!-- Tags Grid -->
 	<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
@@ -72,7 +72,7 @@
 	</div>
 
 	<x-list-toolbar :paginator="$tags ?? null" :limit="$limit ?? 25" :sort="$sort ?? 'name'" :direction="$direction ?? 'asc'"
-		:limit-options="$limitOptions" :sort-options="$sortOptions" :direction-options="$directionOptions" :carry="$toolbarCarry" />
+		:limit-options="$limitOptions" :sort-options="$sortOptions" :carry="$toolbarCarry" />
 </div>
 
 @stop

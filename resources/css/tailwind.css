@@ -116,6 +116,28 @@
     @apply w-full px-3 py-2 bg-input border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent;
   }
 
+  /* <x-list-table> (#2513): a table from 640px up, a stack of small cards below it */
+  .list-table-tw { width: 100%; }
+  .list-table-tw thead { @apply bg-muted border-b border-border; }
+  .list-table-tw th { padding: 0.75rem 1rem; text-align: left; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+  .list-table-tw th.text-right { text-align: right; }
+  .list-table-tw td { padding: 0.75rem 1rem; font-size: 0.875rem; vertical-align: middle; overflow-wrap: anywhere; }
+  .list-table-tw tbody tr + tr { @apply border-t border-border; }
+  .list-table-tw tbody tr:hover { @apply bg-muted/50; }
+  .list-table-tw .list-table-primary-tw { font-weight: 500; }
+  .list-table-tw .list-table-empty-tw { padding: 2rem 1rem; text-align: center; font-style: italic; @apply text-muted-foreground; }
+  @media (max-width: 639px) {
+    .list-table-tw, .list-table-tw tbody, .list-table-tw tr, .list-table-tw td { display: block; }
+    /* still read out as the column names, just not drawn */
+    .list-table-tw thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .list-table-tw tbody tr { padding: 0.75rem 1rem; }
+    .list-table-tw td { padding: 0.125rem 0; }
+    .list-table-tw td[data-label] { display: flex; gap: 0.75rem; }
+    .list-table-tw td[data-label]::before { content: attr(data-label); flex: 0 0 5.5rem; @apply text-muted-foreground; }
+    .list-table-tw .list-table-primary-tw { font-size: 1rem; padding-bottom: 0.25rem; }
+    .list-table-tw .list-table-actions-tw > div { justify-content: flex-start; margin-left: -0.5rem; padding-top: 0.25rem; }
+  }
+
   /* Image analyze panel
      These are toggled by public/js/image-analyze.js. That file is NOT in the
      Tailwind `content` globs (which cover resources/views and resources/js

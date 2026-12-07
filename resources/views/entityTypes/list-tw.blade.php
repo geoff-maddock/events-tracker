@@ -1,61 +1,20 @@
-<div class="card-tw overflow-hidden">
-	<div class="overflow-x-auto">
-		<table class="w-full">
-			<thead class="bg-muted border-b border-border">
-				<tr>
-					<th class="px-4 py-3 text-left text-sm font-semibold text-foreground">
-						<a href="?sort=id&direction={{ $direction == 'desc' ? 'asc' : 'desc' }}" class="hover:text-primary">ID</a>
-					</th>
-					<th class="px-4 py-3 text-left text-sm font-semibold text-foreground">
-						<a href="?sort=name&direction={{ $direction == 'desc' ? 'asc' : 'desc' }}" class="hover:text-primary">Name</a>
-					</th>
-					<th class="px-4 py-3 text-left text-sm font-semibold text-foreground">
-						<a href="?sort=slug&direction={{ $direction == 'desc' ? 'asc' : 'desc' }}" class="hover:text-primary">Slug</a>
-					</th>
-					<th class="px-4 py-3 text-left text-sm font-semibold text-foreground">
-						<a href="?sort=short&direction={{ $direction == 'desc' ? 'asc' : 'desc' }}" class="hover:text-primary">Short</a>
-					</th>
-					<th class="px-4 py-3 text-right text-sm font-semibold text-foreground">Actions</th>
-				</tr>
-			</thead>
-			<tbody class="divide-y divide-border">
-				@if (isset($entityTypes) && count($entityTypes) > 0)
-					@foreach ($entityTypes as $entityType)
-						<tr class="hover:bg-muted/50 transition-colors">
-							<td class="px-4 py-3 text-sm text-muted-foreground">{{ $entityType->id }}</td>
-							<td class="px-4 py-3">
-								<a href="{{ route('entity-types.show', $entityType->id) }}" class="text-primary hover:underline font-medium">
-									{{ $entityType->name }}
-								</a>
-							</td>
-							<td class="px-4 py-3 text-sm text-foreground">{{ $entityType->slug }}</td>
-							<td class="px-4 py-3 text-sm text-foreground">{{ $entityType->short }}</td>
-							<td class="px-4 py-3 text-right">
-								<div class="flex items-center justify-end gap-2">
-									@can('edit_entityType')
-										<a href="{{ route('entity-types.edit', $entityType->id) }}" class="p-2 hover:bg-muted rounded transition-colors" title="Edit">
-											<i class="bi bi-pencil text-primary"></i>
-										</a>
-										<form action="{{ route('entity-types.destroy', $entityType->id) }}" method="POST" class="inline" data-confirm="Are you sure you want to delete this entity type?">
-											@csrf
-											@method('DELETE')
-											<button type="submit" class="p-2 hover:bg-muted rounded transition-colors" title="Delete">
-												<i class="bi bi-trash text-destructive"></i>
-											</button>
-										</form>
-									@endcan
-								</div>
-							</td>
-						</tr>
-					@endforeach
-				@else
-					<tr>
-						<td colspan="5" class="px-4 py-8 text-center text-muted-foreground italic">
-							No entity types listed
-						</td>
-					</tr>
-				@endif
-			</tbody>
-		</table>
-	</div>
-</div>
+<x-list-table :columns="['ID' => 'admin', 'Name', 'Slug', 'Short', 'Actions' => 'actions']" :empty="!isset($entityTypes) || count($entityTypes) === 0" empty-text="No entity types listed.">
+	@foreach ($entityTypes ?? [] as $entityType)
+	<tr>
+		<x-list-table.cell label="ID" admin>{{ $entityType->id }}</x-list-table.cell>
+		<x-list-table.cell label="Name" primary><a href="{{ route('entity-types.show', $entityType->id) }}" class="text-primary hover:underline">{{ $entityType->name }}</a></x-list-table.cell>
+		<x-list-table.cell label="Slug">{{ $entityType->slug }}</x-list-table.cell>
+		<x-list-table.cell label="Short">{{ $entityType->short }}</x-list-table.cell>
+		<x-list-table.cell actions>
+			@can('edit_entityType')
+			<a href="{{ route('entity-types.edit', $entityType->id) }}" class="p-2 hover:bg-muted rounded transition-colors" title="Edit" aria-label="Edit"><i class="bi bi-pencil text-primary" aria-hidden="true"></i></a>
+			<form action="{{ route('entity-types.destroy', $entityType->id) }}" method="POST" class="inline" data-confirm="Are you sure you want to delete this entity type?">
+				@csrf
+				@method('DELETE')
+				<button type="submit" class="p-2 hover:bg-muted rounded transition-colors" title="Delete" aria-label="Delete"><i class="bi bi-trash text-destructive" aria-hidden="true"></i></button>
+			</form>
+			@endcan
+		</x-list-table.cell>
+	</tr>
+	@endforeach
+</x-list-table>

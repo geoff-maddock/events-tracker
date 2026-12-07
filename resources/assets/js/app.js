@@ -5,7 +5,8 @@
  * form-errors.js takes focus to the error summary of a failed form; toast.js is
  * window.notify(), the corner messages that flash() and failed requests use;
  * share.js is the Share button of the event, series and entity pages; card-media.js
- * is the cards' missing-photo fallback and the list/grid switch.
+ * is the cards' missing-photo fallback and the list/grid switch; list-toolbar.js is
+ * the order select of the bar above a list.
  */
 
 import './bootstrap';
@@ -15,6 +16,7 @@ import './form-errors';
 import './toast';
 import './share';
 import './card-media';
+import './list-toolbar';
 
 // Note: Alpine.js is loaded via CDN in the layout file
 // SweetAlert2 (window.Swal) is loaded on demand by bootstrap.js (#2302)

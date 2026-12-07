@@ -17,12 +17,6 @@
 
 <!-- Action Menu -->
 <div class="mb-6 flex flex-wrap gap-2">
-	<a href="{{ url('/threads/all') }}" class="inline-flex items-center px-3 py-2 bg-card border border-border text-muted-foreground rounded-lg hover:bg-card transition-colors text-sm">
-		Show All Threads
-	</a>
-	<a href="{!! URL::route('threads.index') !!}" class="inline-flex items-center px-3 py-2 bg-card border border-border text-muted-foreground rounded-lg hover:bg-card transition-colors text-sm">
-		Show Paged Threads
-	</a>
 	<a href="{!! URL::route('threads.create') !!}" class="inline-flex items-center px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors">
 		<i class="bi bi-plus-lg mr-2"></i>
 		Add Thread
@@ -67,7 +61,7 @@
 </x-filter-panel>
 
 <x-list-toolbar heading="Threads" :paginator="$threads ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'threads.created_at'" :direction="$direction ?? 'desc'"
-	:limit-options="$limitOptions" :sort-options="$sortOptions" :direction-options="$directionOptions" />
+	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 <!-- Threads List -->
 @if (isset($threads) && count($threads) > 0)
