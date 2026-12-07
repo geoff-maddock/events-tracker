@@ -225,9 +225,25 @@
 							<i class="bi bi-ticket-perforated" aria-hidden="true"></i> Tickets
 						</x-ui.button>
 						@endif
-						<x-ui.button variant="outline" :href="$event->getGoogleCalendarLink()" target="_blank" rel="nofollow">
-							<i class="bi bi-calendar-plus" aria-hidden="true"></i> Add to calendar
-						</x-ui.button>
+						{{-- Google, or a file for Apple Calendar and Outlook (#2530) --}}
+						<div class="relative" x-data="{ open: false }" @keydown.escape="open = false; $refs.toggle.focus()" @click.away="open = false">
+							<x-ui.button type="button" variant="outline" x-ref="toggle" @click="open = !open" aria-haspopup="true" ::aria-expanded="open.toString()" aria-controls="add-to-calendar-menu">
+								<i class="bi bi-calendar-plus" aria-hidden="true"></i> Add to calendar
+								<i class="bi bi-chevron-down text-xs" aria-hidden="true"></i>
+							</x-ui.button>
+							<div id="add-to-calendar-menu" x-show="open" style="display: none"
+								class="absolute left-0 mt-1 w-56 bg-card border border-border rounded-lg shadow-lg z-50 py-1">
+								<a href="{{ $event->getGoogleCalendarLink() }}" target="_blank" rel="nofollow noopener" @click="open = false"
+									class="flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-accent focus:bg-accent focus:outline-none transition-colors">
+									<i class="bi bi-google" aria-hidden="true"></i> Google Calendar
+								</a>
+								<a href="{{ route('events.ical', ['event' => $event]) }}" rel="nofollow" @click="open = false"
+									class="flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-accent focus:bg-accent focus:outline-none transition-colors">
+									<i class="bi bi-download" aria-hidden="true"></i> Download .ics
+									<span class="text-muted-foreground">(Apple, Outlook)</span>
+								</a>
+							</div>
+						</div>
 						@if ($link = $event->primary_link)
 						<x-ui.button variant="ghost" :href="$link" target="_blank" rel="noopener noreferrer">
 							<i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Event link

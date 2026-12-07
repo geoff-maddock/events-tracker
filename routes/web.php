@@ -371,6 +371,7 @@ Route::get('events/type/{slug}', [\App\Http\Controllers\EventsController::class,
 Route::get('events/series/{slug}', [\App\Http\Controllers\EventsController::class, 'indexSeries']);
 Route::get('events/feed', [\App\Http\Controllers\EventsController::class, 'feed']);
 Route::get('events/ical', [\App\Http\Controllers\EventsController::class, 'indexIcal'])->name('events.indexIcal');
+Route::get('events/{event}/ical', [\App\Http\Controllers\EventsController::class, 'ical'])->name('events.ical');
 Route::get('events/feed/tag/{tag}', [\App\Http\Controllers\EventsController::class, 'feedTags']);
 Route::get('events/brief-text', [\App\Http\Controllers\EventsController::class, 'briefText']);
 Route::get(

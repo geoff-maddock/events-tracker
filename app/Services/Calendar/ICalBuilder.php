@@ -133,7 +133,7 @@ class ICalBuilder
     private function details(Event $event, string $eventUrl): array
     {
         // set up the venue location
-        $location = $event->venueLabel() ? new Location($event->venueLabel()) : null;
+        $location = $event->venueLabel() ? new Location($this->venueLine($event)) : null;
 
         // the promoter's first contact with an email address is the organizer
         $organizer = null;
@@ -169,6 +169,35 @@ class ICalBuilder
             'organizer' => $organizer,
             'attachment' => $attachment,
         ];
+    }
+
+    /**
+     * The venue's name, followed by its street address when that may be
+     * given out: the venue is one anyone can see, and its first location is
+     * not a guarded one. Only when the caller loaded the locations, so a feed
+     * of many events doesn't query for each (#2530).
+     */
+    private function venueLine(Event $event): string
+    {
+        $line = (string) $event->venueLabel();
+
+        $venue = $event->publicVenue();
+        if (null === $venue || !$venue->relationLoaded('locations')) {
+            return $line;
+        }
+
+        $place = $venue->locations->first();
+        if (null === $place || $place->isAddressGuarded()) {
+            return $line;
+        }
+
+        $address = implode(', ', array_filter([
+            $place->address_one,
+            $place->city,
+            trim($place->state.' '.$place->postcode),
+        ]));
+
+        return '' === $address ? $line : $line.', '.$address;
     }
 
     /**
