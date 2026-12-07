@@ -131,12 +131,14 @@ class CalendarController extends Controller
     }
 
     /**
-     * FullCalendar's item for one date of an event, coloured by its type. A
-     * short run gets an item per showing (#2375).
+     * FullCalendar's item for one date of an event. A short run gets an item
+     * per showing (#2375).
+     *
+     * @param array<int, true> $attending ids of the events the viewer is going to
      *
      * @return array<string, mixed>
      */
-    private function eventItem(Event $event, EventShowing $showing): array
+    private function eventItem(Event $event, EventShowing $showing, array $attending = []): array
     {
         return [
             'id' => 'event-'.$event->id.($showing->exists ? '-'.$showing->id : ''),
@@ -146,6 +148,9 @@ class CalendarController extends Controller
             'url' => '/events/'.$event->slug,
             'backgroundColor' => $event->eventType->backgroundColor(),
             'description' => $event->short,
+            // what the calendar's dot and legend go by (#2514)
+            'kind' => 'event',
+            'attending' => isset($attending[$event->id]),
         ];
     }
 
@@ -182,6 +187,8 @@ class CalendarController extends Controller
                 'url' => '/series/'.strtolower($s->slug),
                 'backgroundColor' => '#99bcdb',
                 'description' => $s->short,
+                'kind' => 'series',
+                'attending' => false,
             ];
         }
 
@@ -391,9 +398,14 @@ class CalendarController extends Controller
         $this->applyFeedFilters($seriesQuery, $filters, 'series');
         $this->applySeriesOnlyFeedFilters($seriesQuery, $filters);
 
+        // which of them the viewer is going to: one query, marked in the calendar
+        $attending = $this->user && $events->isNotEmpty()
+            ? array_fill_keys($this->user->attendingEvents()->whereIn('events.id', $events->modelKeys())->pluck('events.id')->all(), true)
+            : [];
+
         return response()->json(array_merge(
             $events->flatMap(fn (Event $event) => $event->occurrencesBetween($rangeStart, $rangeEnd)
-                ->map(fn (EventShowing $showing) => $this->eventItem($event, $showing)))->all(),
+                ->map(fn (EventShowing $showing) => $this->eventItem($event, $showing, $attending)))->all(),
             // the next scheduled instance of each series that falls in the range
             $this->seriesItems($this->shownSeries($seriesQuery->get()), $rangeStart, $rangeEnd)
         ));

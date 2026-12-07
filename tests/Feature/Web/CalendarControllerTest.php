@@ -62,6 +62,59 @@ class CalendarControllerTest extends TestCase
         );
     }
 
+    public function test_feed_says_what_each_item_is_and_which_the_viewer_is_going_to(): void
+    {
+        $user = User::factory()->create(['user_status_id' => UserStatus::ACTIVE]);
+        $going = $this->publicEvent(['start_at' => now()->addDays(3)]);
+        $other = $this->publicEvent(['start_at' => now()->addDays(3)]);
+        $series = Series::factory()->create([
+            'visibility_id' => Visibility::VISIBILITY_PUBLIC,
+            'occurrence_type_id' => OccurrenceType::where('name', 'Weekly')->firstOrFail()->id,
+            'founded_at' => now()->addDays(2),
+            'cancelled_at' => null,
+        ]);
+        DB::table('event_responses')->insert([
+            'event_id' => $going->id,
+            'user_id' => $user->id,
+            'response_type_id' => \App\Models\ResponseType::ATTENDING,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // signed out: every event is an event, nobody is going
+        $items = collect($this->getJson($this->feedUrl())->assertOk()->json())->keyBy('id');
+        $this->assertSame('event', $items['event-'.$going->id]['kind']);
+        $this->assertFalse($items['event-'.$going->id]['attending']);
+
+        $items = collect($this->actingAs($user)->getJson($this->feedUrl())->assertOk()->json())->keyBy('id');
+        $this->assertTrue($items['event-'.$going->id]['attending']);
+        $this->assertFalse($items['event-'.$other->id]['attending']);
+        // a series' next date says so, for the calendar's ring
+        $this->assertSame('series', $items['series-'.$series->id]['kind']);
+        $this->assertFalse($items['series-'.$series->id]['attending']);
+    }
+
+    public function test_calendar_page_is_the_themed_calendar_with_its_legend(): void
+    {
+        $html = $this->get('/calendar')->assertOk()->getContent();
+
+        // the shared partial: the themed wrapper, the legend, a list under 640px, three bars a day
+        $this->assertStringContainsString('class="calendar-tw ', $html);
+        $this->assertStringContainsString('Series, next date', $html);
+        $this->assertStringNotContainsString('calendar-dot-going-tw', $html);
+        // a feed that fails says so
+        $this->assertStringContainsString('eventSourceFailure', $html);
+        $this->assertStringContainsString("return 'listWeek'", $html);
+        $this->assertStringContainsString('dayMaxEvents: 3', $html);
+        // no styles of its own in the page
+        $this->assertStringNotContainsString('.fc .fc-button-primary', $html);
+
+        $user = User::factory()->create(['user_status_id' => UserStatus::ACTIVE]);
+        $this->actingAs($user)->get('/calendar')->assertOk()->assertSee('calendar-dot-going-tw', false);
+        // the tag calendar's feed doesn't say who is going, so its legend doesn't offer it
+        $this->get('/tag-calendar')->assertOk()->assertSee('class="calendar-tw ', false)->assertDontSee('calendar-dot-going-tw', false);
+    }
+
     private function feedUrl(string $query = '', int $daysBack = 1, int $daysAhead = 30): string
     {
         $start = now()->subDays($daysBack)->startOfDay()->toIso8601String();
