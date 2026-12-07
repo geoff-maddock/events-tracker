@@ -28,6 +28,10 @@
 <script>
 (function () {
     var PHONE = 640, TABLET = 1024;
+    // the hour grids open on the afternoon and evening, where the shows are, not at midnight
+    var SCROLL_TIME = '15:00:00';
+    // said to a screen reader in front of the title, where the dot is only seen
+    var KIND_LABELS = { series: 'Series, next date: ', going: "You're going: " };
 
     // a list under 640px, where a month grid can't be read; the week up to 1024px
     function viewFor(width) {
@@ -74,13 +78,20 @@
 
     // title first, then the time: the dot says what kind of thing it is
     function eventContent(info) {
-        // the list view has its own time column and dot
+        var kindLabel = KIND_LABELS[kindOf(info.event)];
+
+        // the list view has its own time column and dot; its title is the row's link, as FullCalendar's own is,
+        // so the row can be reached by keyboard and opened in a new tab
         if (info.view.type.indexOf('list') === 0) {
-            return { domNodes: [el('span', 'calendar-event-title-tw', info.event.title)] };
+            var link = el(info.event.url ? 'a' : 'span', 'calendar-event-title-tw', info.event.title);
+            if (info.event.url) link.href = info.event.url;
+            if (kindLabel) link.prepend(el('span', 'sr-only', kindLabel));
+            return { domNodes: [link] };
         }
 
         var frame = el('div', 'calendar-event-tw');
         frame.appendChild(el('span', 'calendar-dot-tw'));
+        if (kindLabel) frame.appendChild(el('span', 'sr-only', kindLabel));
         frame.appendChild(el('span', 'calendar-event-title-tw', info.event.title));
         var time = info.view.type === 'dayGridMonth'
             ? (info.isStart ? shortTime(info.event.start) : '')
@@ -111,8 +122,7 @@
             initialDate: @json($initialDate),
             @endif
             eventDisplay: 'block',
-            // the hour grids open on the afternoon and evening, where the shows are, not at midnight
-            scrollTime: '15:00:00',
+            scrollTime: SCROLL_TIME,
             // a list row gives the start only: "9:00pm - 12:00am" takes three lines of a phone's time column
             views: { list: { displayEventEnd: false } },
             dayMaxEvents: 3,
@@ -128,8 +138,20 @@
                 // the whole title, for a bar that cuts it short
                 info.el.setAttribute('title', info.event.title);
             },
-            datesSet: function (info) { calendar.setOption('height', heightFor(info.view.type)); },
+            datesSet: function (info) { fitHeight(info.view.type); },
         });
+        // Month and list have no height of their own, so an hour grid opened from one of them is drawn
+        // before it has a box to scroll in and FullCalendar's scrollTime is lost: scroll once it has one.
+        var height = heightFor(initialView);
+        function fitHeight(viewType) {
+            var next = heightFor(viewType);
+            if (next === height) return;
+            var wasAuto = height === 'auto';
+            height = next;
+            calendar.setOption('height', next);
+            if (wasAuto) requestAnimationFrame(function () { calendar.scrollToTime(SCROLL_TIME); });
+        }
+
         calendar.render();
 
         var width = window.innerWidth, resizeTimeout;
@@ -142,7 +164,7 @@
                     calendar.changeView(viewFor(window.innerWidth));
                 }
                 width = window.innerWidth;
-                calendar.setOption('height', heightFor(calendar.view.type));
+                fitHeight(calendar.view.type);
             }, 150);
         });
     });

@@ -818,6 +818,10 @@
   color: hsl(var(--foreground));
   text-decoration: none;
 }
+.calendar-tw .fc .fc-list-event-title a:hover,
+.calendar-tw .fc .fc-list-event-title a:focus-visible {
+  text-decoration: underline;
+}
 .calendar-tw .fc .fc-list-empty {
   background-color: transparent;
   color: hsl(var(--muted-foreground));
@@ -848,6 +852,11 @@
   }
   .calendar-tw .fc .fc-button {
     padding: 0.375rem 0.5rem;
+  }
+  /* a month cell is under 50px here: the title has all of it */
+  .calendar-tw .fc-daygrid-event .calendar-event-time-tw,
+  .calendar-tw .fc-daygrid-event .calendar-dot-tw {
+    display: none;
   }
 }
 
