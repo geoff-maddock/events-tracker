@@ -96,6 +96,8 @@ class ListToolbarTest extends TestCase
         $this->assertStringContainsString('overflow-y-auto', $main[1]);
         $this->assertStringContainsString('flex flex-col', $main[1]);
         $this->assertStringNotContainsString('max-w-', $main[1]);
+        // and holds its sr-only labels, which would otherwise make the window scroll as well
+        $this->assertMatchesRegularExpression('/(^| )relative( |$)/', $main[1]);
         $this->assertMatchesRegularExpression('/<main id="main-content"[^>]*>\s*<div class="flex-1 w-full min-w-0 max-w-\[2400px\] mx-auto[^"]*flex flex-col">\s*<div class="flex-1 w-full min-w-0">/s', $html);
     }
 

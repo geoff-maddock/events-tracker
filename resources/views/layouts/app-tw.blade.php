@@ -106,8 +106,11 @@
 
 			<!-- Main Content Area -->
 			{{-- <main> is the box that scrolls, so it spans the column: its scrollbar is then at the window's edge,
-			     not at the edge of the 2400px content in the middle of a very wide screen --}}
-			<main id="main-content" tabindex="-1" class="focus:outline-none flex-1 min-w-0 w-full overflow-x-hidden overflow-y-auto bg-background flex flex-col">
+			     not at the edge of the 2400px content in the middle of a very wide screen.
+			     relative: an absolutely positioned descendant with no positioned parent (every sr-only label) is then
+			     placed inside <main> and scrolls with it. Without it such a label far down a list sits that far down
+			     the page itself, and the window gets a scrollbar of its own beside this one. --}}
+			<main id="main-content" tabindex="-1" class="focus:outline-none relative flex-1 min-w-0 w-full overflow-x-hidden overflow-y-auto bg-background flex flex-col">
 				{{-- the content is capped and centred here. It fills <main>'s height, and inside it the page grows and
 				     the footer doesn't, so on a short page the footer sits at the bottom of the window (#2513). --}}
 				<div class="flex-1 w-full min-w-0 max-w-[2400px] mx-auto p-4 md:p-6 flex flex-col">
