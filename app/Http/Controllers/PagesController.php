@@ -354,6 +354,7 @@ class PagesController extends Controller
                         'hasPrevWindow' => $dateRange->contains($prev_day_window),
                         'hasNext' => $dateRange->contains($next_day),
                         'hasNextWindow' => $dateRange->contains($next_day_window),
+                        'stripDays' => $dateRange->strip($date),
                         'eventsByDay' => $eventsByDay,
                         'seriesByDay' => $seriesByDay,
                     ])
@@ -373,6 +374,7 @@ class PagesController extends Controller
                             'hasPrevWindow' => $dateRange->contains($prev_day_window),
                             'hasNext' => $dateRange->contains($next_day),
                             'hasNextWindow' => $dateRange->contains($next_day_window),
+                            'stripDays' => $dateRange->strip($date),
                             'eventsByDay' => $eventsByDay,
                             'seriesByDay' => $seriesByDay,
                         ]

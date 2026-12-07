@@ -17,6 +17,7 @@ import './toast';
 import './share';
 import './card-media';
 import './list-toolbar';
+import './dismiss';
 
 // Note: Alpine.js is loaded via CDN in the layout file
 // SweetAlert2 (window.Swal) is loaded on demand by bootstrap.js (#2302)

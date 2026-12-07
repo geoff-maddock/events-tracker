@@ -38,9 +38,55 @@ class PagesControllerTest extends TestCase
         $hero = substr($html, $heroStart, $heroEnd - $heroStart);
 
         $this->assertStringContainsString('href="'.route('login').'"', $hero);
-        $this->assertStringContainsString('>Login</span>', $hero);
+        $this->assertStringContainsString('>Log in</span>', $hero);
         $this->assertStringContainsString('href="'.route('register').'"', $hero);
         $this->assertStringContainsString('>Register</span>', $hero);
+    }
+
+    public function test_home_page_leads_with_the_days_not_an_intro_panel(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        // one line of introduction a visitor can close, and none of the old panel (#2511)
+        $this->assertStringContainsString('data-dismissible="home-pitch"', $html);
+        $this->assertStringContainsString('data-dismiss="home-pitch"', $html);
+        $this->assertStringNotContainsString('Quick Actions', $html);
+        $this->assertStringNotContainsString('home-toggle', $html);
+
+        // the date strip: today first and marked, then the days after it
+        $this->assertStringContainsString('<nav aria-label="Days"', $html);
+        $this->assertMatchesRegularExpression('/aria-current="date"[^>]*>\s*<span[^>]*>Today<\/span>/', $html);
+
+        $user = User::factory()->create(['user_status_id' => UserStatus::ACTIVE]);
+        $this->actingAs($user)->get('/')->assertOk()->assertDontSee('data-dismissible="home-pitch"', false);
+    }
+
+    public function test_a_day_with_nothing_listed_is_one_line_across_the_home_page(): void
+    {
+        // four days from a date with one event on its second day and nothing else
+        $start = now('America/New_York')->addDays(40)->startOfDay();
+        Event::query()->whereBetween('start_at', [$start->copy()->subDay(), $start->copy()->addDays(6)])->delete();
+        \App\Models\Series::query()->update(['cancelled_at' => now()]);
+        Event::factory()->create([
+            'name' => 'Zzonlyevent',
+            'start_at' => $start->copy()->addDay()->setTime(20, 0),
+            'visibility_id' => Visibility::VISIBILITY_PUBLIC,
+        ]);
+        // events either side, so the dates in between have a page
+        Event::factory()->create(['start_at' => now()->subDay(), 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);
+        Event::factory()->create(['start_at' => $start->copy()->addDays(20), 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);
+        \App\Services\EventDateRange::forget();
+
+        $html = $this->get('/events/upcoming/'.$start->format('Ymd'))->assertOk()->assertSee('Zzonlyevent')->getContent();
+
+        $this->assertSame(3, substr_count($html, 'class="day min-w-0 col-span-full"'));
+        $this->assertSame(3, substr_count($html, 'nothing listed yet.'));
+        $this->assertSame(1, substr_count($html, 'class="day min-w-0"'));
+        $this->assertStringContainsString('1 event</span>', $html);
+        $this->assertStringContainsString('aria-label="Earlier days"', $html);
+        $this->assertStringContainsString('aria-label="Later days"', $html);
+        // the strip starts at that date once it is past this week
+        $this->assertMatchesRegularExpression('/aria-current="date"[^>]*>\s*<span[^>]*>'.$start->format('D').'<\/span>/', $html);
     }
 
     public function test_authenticated_user_does_not_see_login_or_register_buttons_in_home_hero(): void

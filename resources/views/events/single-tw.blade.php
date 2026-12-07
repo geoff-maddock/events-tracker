@@ -14,11 +14,12 @@
 @endphp
 <li id="event-{{ $event->id }}" @class([
     'group relative flex flex-col bg-card rounded-lg border border-border hover:border-primary transition-colors shadow-sm min-w-0',
-    'gap-3 p-3 h-full' => $card,
+    // a card from 640px; on a phone a row, so the title and time are on the first screen (#2511)
+    'gap-3 p-3 h-full max-sm:flex-row' => $card,
     'sm:flex-row gap-3 sm:gap-4 p-3 sm:p-4 mb-3 sm:mb-4' => ! $card,
 ])>
     <!-- Thumbnail -->
-    <div @class(['flex-shrink-0', 'w-full relative' => $card])>
+    <div @class(['flex-shrink-0', 'w-24 sm:w-full relative' => $card])>
         @if ($primary = $event->getPrimaryPhoto())
         <a href="{{ Storage::disk('external')->url($primary->getStoragePath()) }}"
             data-title="{{ $lightboxTitle }}"

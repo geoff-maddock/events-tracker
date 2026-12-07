@@ -47,6 +47,29 @@ class EventDateRange
         Cache::forget(self::CACHE_KEY);
     }
 
+    /**
+     * The days of the home page's date strip: a week of days that have a
+     * page, starting today, or at $base once it is outside this week.
+     *
+     * @return list<Carbon>
+     */
+    public function strip(Carbon|string $base, int $days = 7): array
+    {
+        $today = Carbon::now('America/New_York')->startOfDay();
+        $base = Carbon::parse(Carbon::parse($base)->format('Y-m-d'), 'America/New_York');
+        $start = $base->between($today, $today->copy()->addDays($days - 1)) ? $today : $base;
+
+        $strip = [];
+        for ($offset = 0; $offset < $days; $offset++) {
+            $day = $start->copy()->addDays($offset);
+            if ($this->contains(Carbon::parse($day->format('Y-m-d')))) {
+                $strip[] = $day;
+            }
+        }
+
+        return $strip;
+    }
+
     public function contains(Carbon $date): bool
     {
         $bounds = $this->bounds();
