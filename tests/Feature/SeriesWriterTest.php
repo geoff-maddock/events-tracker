@@ -108,4 +108,19 @@ class SeriesWriterTest extends TestCase
 
         $this->assertSame([], $series->entities()->pluck('entities.id')->all(), 'a full replacement with no list clears it');
     }
+
+    /**
+     * The same rule as events (#2531): a time that names its zone is stored as
+     * the local clock time, and sent back as the instant it names.
+     */
+    public function test_a_time_with_a_zone_is_stored_as_the_local_clock_time(): void
+    {
+        $json = $this->actingAs($this->editor, 'sanctum')
+            ->postJson('/api/series', $this->payload(['slug' => 'zz-zoned', 'start_at' => '2027-08-15T00:00:00Z']))
+            ->assertOk()->json();
+
+        $series = Series::where('slug', 'zz-zoned')->firstOrFail();
+        $this->assertSame('2027-08-14 20:00:00', $series->start_at->format('Y-m-d H:i:s'));
+        $this->assertSame('2027-08-15T00:00:00.000000Z', $this->actingAs($this->editor, 'sanctum')->getJson('/api/series/zz-zoned')->assertOk()->json('start_at'));
+    }
 }

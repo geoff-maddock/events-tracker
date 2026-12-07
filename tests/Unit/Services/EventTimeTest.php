@@ -117,4 +117,50 @@ class EventTimeTest extends TestCase
 
         $this->assertSame($before, date_default_timezone_get());
     }
+
+    public function test_a_time_without_a_zone_is_stored_as_written(): void
+    {
+        $this->assertSame('2026-08-15 20:00:00', EventTime::toWallClock('2026-08-15 20:00:00'));
+        $this->assertSame('2026-08-15T20:00', EventTime::toWallClock('2026-08-15T20:00'));
+        $this->assertSame('2026-08-15', EventTime::toWallClock('2026-08-15'));
+    }
+
+    public function test_a_time_with_a_zone_becomes_the_pittsburgh_clock_time(): void
+    {
+        // summer: UTC-4
+        $this->assertSame('2026-08-15 20:00:00', EventTime::toWallClock('2026-08-16T00:00:00Z'));
+        $this->assertSame('2026-08-15 20:00:00', EventTime::toWallClock('2026-08-16T00:00:00.000000Z'));
+        $this->assertSame('2026-08-15 20:00:00', EventTime::toWallClock('2026-08-15T20:00:00-04:00'));
+        $this->assertSame('2026-08-15 20:00:00', EventTime::toWallClock('2026-08-15T17:00:00-07:00'));
+        // winter: UTC-5
+        $this->assertSame('2026-12-02 19:00:00', EventTime::toWallClock('2026-12-03T00:00:00Z'));
+        $this->assertSame('2026-01-15 20:00:00', EventTime::toWallClock('2026-01-15T20:00:00-05:00'));
+    }
+
+    public function test_what_the_api_sends_comes_back_as_the_same_wall_clock_time(): void
+    {
+        foreach (['2026-08-15 20:00:00', '2026-01-15 20:00:00', '2026-03-08 01:30:00', '2026-11-01 23:15:00'] as $stored) {
+            $sent = json_decode(json_encode(EventTime::toInstant($stored)));
+
+            $this->assertStringEndsWith('Z', $sent);
+            $this->assertSame($stored, EventTime::toWallClock($sent));
+        }
+    }
+
+    public function test_only_the_time_fields_of_the_input_are_converted(): void
+    {
+        $input = EventTime::localInput([
+            'name' => '2026-08-16T00:00:00Z',
+            'start_at' => '2026-08-16T00:00:00Z',
+            'door_at' => '2026-08-15 19:00:00',
+            'end_at' => null,
+            'cancelled_at' => '2026-08-16T00:00:00Z',
+        ]);
+
+        $this->assertSame('2026-08-16T00:00:00Z', $input['name']);
+        $this->assertSame('2026-08-15 20:00:00', $input['start_at']);
+        $this->assertSame('2026-08-15 19:00:00', $input['door_at']);
+        $this->assertNull($input['end_at']);
+        $this->assertSame('2026-08-16T00:00:00Z', $input['cancelled_at']);
+    }
 }

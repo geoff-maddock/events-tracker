@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\Series;
+use App\Services\EventTime;
 use App\Http\Resources\MinimalResource;
 
 /**
@@ -39,10 +40,11 @@ class SeriesResource extends JsonResource
             'like' => $this->like,
             'presale_price' => $this->presale_price,
             'door_price' => $this->door_price,
-            'soundcheck_at' => $this->soundcheck_at,
-            'door_at' => $this->door_at,
-            'start_at' => $this->start_at,
-            'end_at' => $this->end_at,
+            // stored as wall-clock times; sent as the instants they name (#2531)
+            'soundcheck_at' => EventTime::toInstant($this->soundcheck_at),
+            'door_at' => EventTime::toInstant($this->door_at),
+            'start_at' => EventTime::toInstant($this->start_at),
+            'end_at' => EventTime::toInstant($this->end_at),
             'min_age' => $this->min_age,
             'age_format' => $this->age_format,
             'primary_link' => $this->primary_link,
@@ -57,12 +59,35 @@ class SeriesResource extends JsonResource
             'cancelled_at' => $this->cancelled_at,
             'primary_photo' => $this->getPrimaryPhotoPath(),
             'primary_photo_thumbnail' => $this->getPrimaryPhotoThumbnailPath(),
-            'next_event' => $this->nextPublicEvent(),
-            'next_start_at' => $this->nextPlannedStartAt(),
+            'next_event' => $this->nextEventData(),
+            'next_start_at' => EventTime::toInstant($this->nextPlannedStartAt()),
         ];
 
         if (isset($this->popularity_score)) {
             $data['popularity_score'] = $this->popularity_score;
+        }
+
+        return $data;
+    }
+
+    /**
+     * The next public event as the model serializes it, with its wall-clock
+     * times as the instants they name, like the rest of the API (#2531).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function nextEventData(): ?array
+    {
+        $event = $this->nextPublicEvent();
+        if (null === $event) {
+            return null;
+        }
+
+        $data = $event->toArray();
+        foreach ([...EventTime::FIELDS, 'last_start_at'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $data[$field] = EventTime::toInstant($event->{$field});
+            }
         }
 
         return $data;

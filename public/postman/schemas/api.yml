@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Arcane City
-  version: 2026.11.24
+  version: 2026.12.07
   description: |
     REST API for working with Arcane City data.
 
@@ -9,6 +9,14 @@ info:
     anonymous requests, and 20 requests/minute for photos/from-url. After 20 failed basic auth
     attempts in a minute from one IP, basic auth from that IP is refused until the minute is up.
     Over any limit the API returns 429 with a Retry-After header.
+
+    Event and series times (soundcheck_at, door_at, start_at, end_at, and each showing's) are
+    local to Pittsburgh (America/New_York). A response gives each as its instant in UTC, so
+    8 PM is "2027-08-15T00:00:00.000000Z" in summer and "2027-01-16T01:00:00.000000Z" in
+    winter. A request may send either a plain local time ("2027-08-14 20:00:00"), stored as
+    written, or a time with a zone or offset ("2027-08-15T00:00:00Z",
+    "2027-08-14T20:00:00-04:00"), converted to local time. A value read from the API can be
+    sent back unchanged.
 
     Creating or updating content (events, entities and their contacts, links, locations and
     photos, series, tags, threads, posts, blogs, links, locations) needs a verified email. An

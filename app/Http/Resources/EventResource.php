@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\Event;
+use App\Services\EventTime;
 
 // Resource for minimal relationship data
 use App\Http\Resources\MinimalUserResource;
@@ -41,21 +42,22 @@ class EventResource extends JsonResource
             'like' => $this->like,
             'presale_price' => $this->presale_price,
             'door_price' => $this->door_price,
-            'soundcheck_at' => $this->soundcheck_at,
-            'door_at' => $this->door_at,
-            'start_at' => $this->start_at,
-            'end_at' => $this->end_at,
+            // stored as wall-clock times; sent as the instants they name (#2531)
+            'soundcheck_at' => EventTime::toInstant($this->soundcheck_at),
+            'door_at' => EventTime::toInstant($this->door_at),
+            'start_at' => EventTime::toInstant($this->start_at),
+            'end_at' => EventTime::toInstant($this->end_at),
             // a short run's additional dates (#2375); start_at is the first showing
             'showings' => $this->isMultiDate()
                 ? $this->showings->map(fn ($showing) => [
                     'id' => $showing->id,
-                    'start_at' => $showing->start_at,
-                    'end_at' => $showing->end_at,
-                    'door_at' => $showing->door_at,
+                    'start_at' => EventTime::toInstant($showing->start_at),
+                    'end_at' => EventTime::toInstant($showing->end_at),
+                    'door_at' => EventTime::toInstant($showing->door_at),
                 ])->all()
                 : [],
-            'last_start_at' => $this->last_start_at ?? $this->start_at,
-            'next_start_at' => $this->nextOccurrence()?->start_at,
+            'last_start_at' => EventTime::toInstant($this->last_start_at ?? $this->start_at),
+            'next_start_at' => EventTime::toInstant($this->nextOccurrence()?->start_at),
             'min_age' => $this->min_age,
             'age_format' => $this->age_format,
             'series' => $this->series ? new MinimalSlugResource($this->series) : null,

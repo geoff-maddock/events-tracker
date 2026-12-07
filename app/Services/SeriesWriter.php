@@ -28,7 +28,7 @@ class SeriesWriter
      */
     public function create(User $user, array $input, array $tags = [], array $entities = [], ?int $eventLinkId = null): Series
     {
-        $input = $this->withOwner($input, $user, $user->id);
+        $input = EventTime::localInput($this->withOwner($input, $user, $user->id));
 
         $series = new Series($input);
         $series->updated_by = $user->id;
@@ -70,7 +70,7 @@ class SeriesWriter
      */
     public function patch(Series $series, User $user, array $input, ?array $tags = null, ?array $entities = null): Series
     {
-        $input = array_intersect_key($this->withOwner($input, $user, null), array_flip($series->getFillable()));
+        $input = array_intersect_key(EventTime::localInput($this->withOwner($input, $user, null)), array_flip($series->getFillable()));
 
         if ($input !== []) {
             $series->fill($series->keepHiddenEntityRefs($input));
