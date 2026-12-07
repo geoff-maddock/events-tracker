@@ -50,7 +50,10 @@ class PagesControllerTest extends TestCase
         // the welcome panel is for signed-out visitors (#2511)
         $this->assertStringContainsString('Quick Actions', $html);
         $this->assertStringContainsString('Discover Events', $html);
-        $this->assertStringContainsString('id="home-toggle"', $html);
+        // open for a visitor, whose choice to close it is remembered
+        $this->assertMatchesRegularExpression('/id="home-toggle"[^>]*aria-expanded="true"/s', $html);
+        $this->assertDoesNotMatchRegularExpression('/id="home-content" class="[^"]*\\bhidden\\b/', $html);
+        $this->assertStringContainsString('const remember = true;', $html);
         // Tonight / This Week / This Weekend: only where the sidebar is folded away
         $this->assertMatchesRegularExpression('/<div class="lg:hidden[^"]*">\s*<a href="[^"]*"[^>]*>Tonight<\/a>/', $html);
 
@@ -62,8 +65,12 @@ class PagesControllerTest extends TestCase
         $this->get('/register')->assertOk()->assertSee('get their new dates by email');
 
         $user = User::factory()->create(['user_status_id' => UserStatus::ACTIVE]);
-        $this->actingAs($user)->get('/')->assertOk()->assertDontSee('Quick Actions')->assertDontSee('id="home-toggle"', false)
-            ->assertSee(config('app.tagline'));
+        // signed in: the same panel, closed on every visit, with the link that opens it
+        $signedIn = $this->actingAs($user)->get('/')->assertOk()->assertSee(config('app.tagline'))->getContent();
+        $this->assertMatchesRegularExpression('/id="home-content" class="[^"]*\\bhidden\\b/', $signedIn);
+        $this->assertMatchesRegularExpression('/id="home-toggle"[^>]*aria-expanded="false"/s', $signedIn);
+        $this->assertStringContainsString('About '.config('app.app_name'), $signedIn);
+        $this->assertStringContainsString('const remember = false;', $signedIn);
     }
 
     public function test_a_day_with_nothing_listed_is_one_line_across_the_home_page(): void
