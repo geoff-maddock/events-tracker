@@ -11,13 +11,13 @@
 	$venueFactsWebsite = $entity->primaryLink();
 	$venueFactsPhotoCount = $entity->photos->count();
 	$venueFactsHasSocial = $entity->facebook_username || $entity->twitter_username || $entity->instagram_username;
+	// a venue nothing is known about gets no card, rather than a heading over nothing (#2510)
+	$venueFactsAny = ($venueFactsLocationVisible && (!empty($venueFactsLocation->capacity) || !empty($venueFactsLocation->address_one)))
+		|| $venueFactsAgePolicy || $venueFactsWebsite || $venueFactsHasSocial || $venueFactsPhotoCount > 0;
 @endphp
 
-<div class="rounded-lg border border-border bg-card shadow p-6">
-	<h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
-		<i class="bi bi-clipboard-data"></i>
-		Venue Facts
-	</h2>
+@if ($venueFactsAny)
+<x-show-card title="Venue Facts" icon="bi-clipboard-data">
 
 	<dl class="space-y-4 text-sm">
 		@if ($venueFactsLocationVisible && !empty($venueFactsLocation->capacity))
@@ -79,4 +79,5 @@
 		</div>
 		@endif
 	</dl>
-</div>
+</x-show-card>
+@endif

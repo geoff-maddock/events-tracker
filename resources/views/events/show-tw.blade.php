@@ -47,17 +47,6 @@
 								@if ($event->entities->contains->isPlayable())
 									@include('player.launch-tw', ['query' => ['source' => 'event', 'id' => $event->id], 'mode' => 'enqueue', 'label' => 'Add to player', 'variant' => 'icon'])
 								@endif
-								@if ($signedIn)
-									@if ($response = $event->getEventResponse($user))
-										<a data-method="post" href="{!! route('events.unattend', ['id' => $event->id]) !!}" class="p-2 rounded-md hover:bg-accent" title="You're attending">
-											<i class="bi bi-star-fill text-primary text-xl"></i>
-										</a>
-									@else
-										<a data-method="post" href="{!! route('events.attend', ['id' => $event->id]) !!}" class="p-2 rounded-md hover:bg-accent" title="Mark as attending">
-											<i class="bi bi-star text-muted-foreground text-xl"></i>
-										</a>
-									@endif
-								@endif
 								
 								<div class="relative inline-block text-left">
 									<button type="button"
@@ -147,40 +136,131 @@
 						@if ($event->short)
 						<p class="text-xl text-muted-foreground">{{ $event->short }}</p>
 						@endif
-					</div>
-
-			<!-- Event Image -->
-			@if ($photo = $event->getPrimaryPhoto())
-				@php $primaryPhotoUrl = Storage::disk('external')->url($photo->getStoragePath()); @endphp
-				<div class="relative overflow-hidden rounded-lg border border-border bg-card shadow max-h-[600px] flex items-center justify-center">
-				<a href="{{ $primaryPhotoUrl }}" data-lightbox="event-main" class="block w-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-					{{-- the 1200px variant, with the full image for wide high-density screens (#1932);
-					     sizes follows the grid: full width, then half, then two of three columns --}}
-					<img src="{{ Storage::disk('external')->url($photo->getStorageLarge()) }}"
-						@if ($photo->hasLargeVariant())
-						srcset="{{ Storage::disk('external')->url($photo->getStorageLarge()) }} 1200w, {{ $primaryPhotoUrl }} 2000w"
-						sizes="(min-width: 1280px) 66vw, (min-width: 1024px) 50vw, 100vw"
-						@endif
-						alt="{{ $event->name }} @ {{ $event->venueLabel() ?? '' }}"
-						class="object-contain w-full max-h-[600px] cursor-pointer hover:opacity-90 transition-opacity"
-						fetchpriority="high">
-				</a>
-				</div>
-				@endif
-
-						<!-- Description -->
-						@if ($event->description)
-						<div class="rounded-lg border bg-card shadow">
-							<div class="prose max-w-none p-8 p-4 pt-2 space-y-4">
-								{!! nl2br(e($event->description)) !!}
+					{{-- When, where, who can come and what it costs, then what to do about it:
+					     the first things a visitor looks for (#2510). --}}
+					<div class="mt-4 space-y-2 text-base" data-event-facts>
+						<div class="flex items-start gap-3">
+							<i class="bi bi-calendar-event mt-1 text-muted-foreground" aria-hidden="true"></i>
+							<div>
+								<span class="font-semibold">{{ $event->start_at->format('l, F jS Y') }}</span>
+								{{-- on its own line on a phone, so the row doesn't break mid-phrase --}}
+								<span class="block sm:inline text-muted-foreground">
+									<span class="hidden sm:inline mx-1">•</span>
+									@if ($event->door_at && $event->door_at->format('g:i A') !== $event->start_at->format('g:i A'))
+									Doors {{ $event->door_at->format('g:i A') }}<span class="mx-1">•</span>
+									@endif
+									Show {{ $event->start_at->format('g:i A') }}
+								</span>
 							</div>
 						</div>
-				@endif		
+
+						@include('events.showtimes-tw', ['event' => $event])
+
+						@if ($event->venue)
+						<div class="flex items-start gap-3">
+							<i class="bi bi-geo-alt mt-1 text-muted-foreground" aria-hidden="true"></i>
+							<div>
+								<a href="/entities/{{ $event->venue->slug }}" class="font-semibold underline-offset-2 hover:underline">{{ $event->venue->name }}</a>
+								@if ($map = $event->venue->getPrimaryLocationMap())
+								<a href="{{ $map }}" target="_blank" rel="noopener noreferrer" class="ml-2 text-sm text-muted-foreground hover:text-foreground underline-offset-2 hover:underline">
+									<i class="bi bi-map" aria-hidden="true"></i> Map
+								</a>
+								@endif
+							</div>
+						</div>
+						@elseif ($event->venueLabel())
+						<div class="flex items-start gap-3">
+							<i class="bi bi-geo-alt mt-1 text-muted-foreground" aria-hidden="true"></i>
+							<span class="font-semibold">{{ $event->venueLabel() }}</span>
+						</div>
+						@endif
+
+						@if (isset($event->min_age) || isset($event->presale_price) || isset($event->door_price))
+						<div class="flex items-start gap-3">
+							<i class="bi bi-ticket-perforated mt-1 text-muted-foreground" aria-hidden="true"></i>
+							{{-- each fact apart from the next: "All Ages" ran into "Door: $10" --}}
+							<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+								@php $costFacts = 0; @endphp
+								@if (isset($event->min_age))
+								@php $costFacts++; @endphp
+								<span>{{ $event->age_format }}</span>
+								@endif
+								@if (isset($event->presale_price))
+								@if ($costFacts++)<span class="text-muted-foreground" aria-hidden="true">•</span>@endif
+								<span class="text-success">Presale: {{ $event->presalePriceLabel() }}</span>
+								@endif
+								@if (isset($event->door_price))
+								@if ($costFacts++)<span class="text-muted-foreground" aria-hidden="true">•</span>@endif
+								<span>Door: {{ $event->doorPriceLabel() }}</span>
+								@endif
+							</div>
+						</div>
+						@endif
+					</div>
+
+					@php
+						$attending = $signedIn ? $event->getEventResponse($user) : null;
+						$ticket = $event->getTicketTrackingLink();
+					@endphp
+					{{-- One filled button: "I'm going" until it is answered, then tickets. --}}
+					<div class="mt-5 flex flex-wrap items-center gap-2" data-event-actions>
+						@if ($signedIn)
+							@if ($attending)
+							<x-ui.button variant="outline" :href="route('events.unattend', ['id' => $event->id])" data-method="post" title="You're going. Click to take yourself off the list.">
+								<i class="bi bi-star-fill text-primary" aria-hidden="true"></i> You're going
+							</x-ui.button>
+							@else
+							<x-ui.button variant="primary" :href="route('events.attend', ['id' => $event->id])" data-method="post">
+								<i class="bi bi-star" aria-hidden="true"></i> I'm going
+							</x-ui.button>
+							@endif
+						@endif
+						@if ($ticket)
+						<x-ui.button :variant="($signedIn && !$attending) ? 'outline' : 'primary'" :href="$ticket" target="_blank" rel="noopener noreferrer">
+							<i class="bi bi-ticket-perforated" aria-hidden="true"></i> Tickets
+						</x-ui.button>
+						@endif
+						<x-ui.button variant="outline" :href="$event->getGoogleCalendarLink()" target="_blank" rel="nofollow">
+							<i class="bi bi-calendar-plus" aria-hidden="true"></i> Add to calendar
+						</x-ui.button>
+						@if ($link = $event->primary_link)
+						<x-ui.button variant="ghost" :href="$link" target="_blank" rel="noopener noreferrer">
+							<i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Event link
+						</x-ui.button>
+						@endif
+						<x-ui.button type="button" variant="ghost" data-share="{{ $event->name }}">
+							<i class="bi bi-share" aria-hidden="true"></i> Share
+						</x-ui.button>
+					</div>
+					</div>
+
+			{{-- The flyer at its own shape, with the description beside it where there is
+			     room; under it for a wide photo or on a phone (#2510). --}}
+			@php $photo = $event->getPrimaryPhoto(); @endphp
+			@if ($photo || $event->description)
+			<div class="flex flex-wrap items-start gap-6">
+				@if ($photo)
+				<x-show-photo :photo="$photo" :alt="$event->name.($event->venueLabel() ? ' @ '.$event->venueLabel() : '')" group="event-main" class="shrink-0" />
+				@endif
+
+				@if ($event->description)
+				<div class="flex-1 min-w-[min(100%,16rem)] rounded-lg border border-border bg-card shadow">
+					<div class="prose max-w-none p-6 space-y-4 break-words">
+						{!! nl2br(e($event->description)) !!}
+					</div>
+				</div>
+				@endif
+			</div>
+			@endif
 
 				@if ($relatedThreads->isNotEmpty())
 				<div class="rounded-lg border border-border bg-card shadow">
-					<div class="px-4 py-3 border-b border-border">
-						<h2 class="text-lg font-semibold">Related Threads</h2>
+					{{-- the heading of the other cards, over a list that runs edge to edge --}}
+					<div class="px-6 py-4 border-b border-border">
+						<h2 class="text-xl font-semibold flex items-center gap-2">
+							<i class="bi bi-chat-dots" aria-hidden="true"></i>
+							Related Threads
+						</h2>
 					</div>
 					<div class="divide-y divide-border">
 						@foreach ($relatedThreads as $thread)
@@ -264,8 +344,7 @@
 		<div class="lg:col-span-1 space-y-6">
 			
 		<!-- Event Details Card -->
-		<div class="rounded-lg border border-border bg-card shadow">
-						<div class="p-4 pt-2 space-y-4">
+		<x-show-card class="space-y-4">
 							
 							<!-- Series, Type, Promoter -->
 							<div class="space-y-2">
@@ -299,86 +378,8 @@
 									</span>
 									@endif
 
-									@if ($link = $event->primary_link)
-									<a href="{{ $link }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 ml-2 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" title="Event link">
-										<i class="bi bi-box-arrow-up-right text-muted-foreground"></i>
-									</a>
-									@endif
 								</div>
 
-								<!-- Date -->
-								<div class="flex items-center text-sm text-muted-foreground">
-									<i class="bi bi-calendar-event mr-2 h-4 w-4"></i>
-									<span>{!! $event->start_at->format('l, F jS Y') !!}</span>
-								@if ($event->door_at && $event->door_at->format('g:i A') !== $event->start_at->format('g:i A'))
-								<span class="mx-2">•</span>
-								<span>Doors {!! $event->door_at->format('g:i A') !!}</span>
-								@endif
-								<span class="mx-2">•</span>
-									<span>Show {!! $event->start_at->format('g:i A') !!}</span>
-									<a href="{{ $event->getGoogleCalendarLink() }}" target="_blank" rel="nofollow" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" title="Add to Google Calendar">
-										<i class="bi bi-calendar-plus text-muted-foreground"></i>
-									</a>
-								</div>
-
-								@include('events.showtimes-tw', ['event' => $event])
-
-								<!-- Venue -->
-								@if ($event->venue)
-								<div class="flex items-center text-sm text-muted-foreground">
-									<i class="bi bi-geo-alt mr-2 h-4 w-4"></i>
-									<a href="/entities/{{$event->venue->slug }}" class="hover:text-foreground transition-colors underline-offset-2 hover:underline">
-										{{ $event->venue->name }}
-									</a>
-								@if ($event->venue->getPrimaryLocationMap())
-								<a href="{{ $event->venue->getPrimaryLocationMap() }}" 
-									target="_blank" 
-									rel="noopener noreferrer" 
-									class="inline-flex items-center gap-1 ml-2 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" 
-									title="View on map">
-									<i class="bi bi-map text-muted-foreground"></i>
-								</a>
-								@endif
-							</div>
-							@elseif ($event->venueLabel())
-							<div class="flex items-center text-sm text-muted-foreground">
-								<i class="bi bi-geo-alt mr-2 h-4 w-4"></i>
-								<span>{{ $event->venueLabel() }}</span>
-							</div>
-							@endif
-
-							<!-- Age Restriction -->
-							@if (isset($event->min_age))
-							<div class="flex items-center text-sm text-muted-foreground">
-								<i class="bi bi-person-badge mr-2 h-4 w-4"></i>
-								<span>{{ $event->age_format }}</span>
-							</div>
-							@endif
-
-							<!-- Price -->
-							@if (isset($event->presale_price) || isset($event->door_price) || $event->ticket_link)
-							<div class="flex items-center gap-3 text-sm">
-								@if (isset($event->presale_price) || isset($event->door_price))
-								<i class="bi bi-cash h-4 w-4 text-muted-foreground"></i>
-									@if (isset($event->presale_price))
-									<span class="text-green-600 dark:text-green-500">
-										Presale: {{ $event->presalePriceLabel() }}
-									</span>
-									@endif
-									@if (isset($event->door_price))
-									<span class="text-muted-foreground">
-										Door: {{ $event->doorPriceLabel() }}
-									</span>
-									@endif
-								@endif
-								@if ($ticket = $event->getTicketTrackingLink())
-								<a href="{{ $ticket }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-muted-foreground" title="Buy tickets">
-									<i class="bi bi-ticket-perforated"></i>
-									<span class="text-sm">Buy Tickets</span>
-								</a>
-								@endif
-							</div>
-							@endif
 
 							<!-- Follower Count (Admin only) -->
 							@if ($signedIn && $user->hasGroup('super_admin'))
@@ -409,16 +410,16 @@
 						<x-tag-badge :tag="$tag" context="events" />
 					@endforeach
 				</div>
-				@endunless						</div>
-					</div>
+				@endunless
+		</x-show-card>
 
 					<!-- Photo Upload -->
 					@if ($user && $user->can('update', $event))
-					<div class="rounded-lg border border-border bg-card shadow p-2 pt-2 space-y-4">
-						<form action="/events/{{ $event->id }}/photos" class="dropzone border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-4 text-center cursor-pointer hover:border-gray-400 dark:hover:border-gray-600 transition-colors" id="myDropzone" method="POST">
+					<x-show-card>
+						<form action="/events/{{ $event->id }}/photos" class="dropzone border-2 border-dashed border-muted-foreground/40 rounded-lg p-4 text-center cursor-pointer hover:border-muted-foreground/60 transition-colors" id="myDropzone" method="POST">
 							<input type="hidden" name="_token" value="{{ csrf_token() }}">
 						</form>
-					</div>
+					</x-show-card>
 					@endif
 
                     <!-- Photos Section -->
