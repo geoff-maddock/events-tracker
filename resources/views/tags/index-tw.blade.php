@@ -4,11 +4,10 @@
 
 @section('content')
 
-<div class="flex flex-col gap-6">
-
-	
+{{-- no gap on the wrapper: each block has its own mb-6, and both together doubled the spacing (#2513) --}}
+<div>
 	<!-- Page Header -->
-	<div>
+	<div class="mb-6">
 		<h1 class="text-3xl font-bold text-primary mb-2">Tags</h1>
 		<p class="text-muted-foreground">Browse genres and keyword tags.</p>
 	</div>
@@ -71,7 +70,7 @@
 		@endforeach
 	</div>
 
-	<x-list-toolbar :paginator="$tags ?? null" :limit="$limit ?? 25" :sort="$sort ?? 'name'" :direction="$direction ?? 'asc'"
+	<x-list-toolbar class="mt-6" :paginator="$tags ?? null" :limit="$limit ?? 25" :sort="$sort ?? 'name'" :direction="$direction ?? 'asc'"
 		:limit-options="$limitOptions" :sort-options="$sortOptions" :carry="$toolbarCarry" />
 </div>
 
