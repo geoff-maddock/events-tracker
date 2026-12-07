@@ -1,7 +1,9 @@
 @props([
     'tag',
     'context' => null,
-    'variant' => 'secondary'
+    'variant' => 'secondary',
+    // the whole chip is one link to the filtered list, with no second icon link (cards, #2512)
+    'plain' => false,
 ])
 
 @php
@@ -26,6 +28,9 @@
     };
 @endphp
 
+@if ($plain)
+<a href="{{ $contextRoute }}" {{ $attributes->class(['badge-tw text-xs hover:underline', $variantClass]) }}>{{ $tag->name }}</a>
+@else
 <span class="badge-tw {{ $variantClass }} text-xs inline-flex items-center gap-1 group">
     <a href="{{ $contextRoute }}"
        class="inline-flex items-center min-h-[24px] hover:underline"
@@ -39,3 +44,4 @@
         <i class="bi bi-info-circle text-xs" aria-hidden="true"></i>
     </a>
 </span>
+@endif

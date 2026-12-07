@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  * @property string                                                        $name
  * @property string                                                        $thumbnail
  * @property string|null                                                   $large
+ * @property string|null                                                   $card
  * @property string                                                        $path
  * @property string                                                        $caption
  * @property int                                                           $is_public
@@ -66,7 +67,7 @@ class Photo extends Eloquent
     private string $thumbName = '';
 
     protected $fillable = [
-        'name', 'path', 'thumbnail', 'large', 'caption',
+        'name', 'path', 'thumbnail', 'large', 'card', 'caption',
     ];
 
     protected $casts = [
@@ -167,8 +168,8 @@ class Photo extends Eloquent
 
     public function delete()
     {
-        // large is the main image's own path when no separate variant was needed
-        Storage::disk('external')->delete(array_values(array_unique(array_filter([$this->path, $this->thumbnail, $this->large]))));
+        // large and card are the main image's own path when no separate variant was needed
+        Storage::disk('external')->delete(array_values(array_unique(array_filter([$this->path, $this->thumbnail, $this->large, $this->card]))));
 
         return parent::delete();
     }
@@ -204,6 +205,22 @@ class Photo extends Eloquent
     public function largeVariantPath(): string
     {
         return sprintf('%s/lg-%s.webp', dirname($this->path), pathinfo($this->path, PATHINFO_FILENAME));
+    }
+
+    /**
+     * The image a card shows (#2512): the photo at its own shape, no longer
+     * than 600px. Until that variant exists, the hero image stands in, which
+     * is the right shape but heavier.
+     */
+    public function getStorageCard(): string
+    {
+        return $this->card ?: $this->getStorageLarge();
+    }
+
+    /** Where the card variant of this photo is stored: md-<main name>.webp. */
+    public function cardVariantPath(): string
+    {
+        return sprintf('%s/md-%s.webp', dirname($this->path), pathinfo($this->path, PATHINFO_FILENAME));
     }
 
     public function getPath(): string

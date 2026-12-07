@@ -271,15 +271,62 @@
       grid-row: 1 / -1;
     }
 
-    .event-card-media-tw > a {
-      display: block;
-      height: 100%;
+    /* the attend or follow button sits on the picture's corner, not the card's */
+    .event-card-layout-tw > .card-action-tw {
+      grid-column: 1 / -1;
+      grid-row: 1 / -1;
+      right: auto;
+      left: calc(min(40%, 20rem) - 3rem);
     }
+  }
 
-    .event-card-media-tw > a > img,
-    .event-card-media-tw > a > div {
-      height: 100%;
-    }
+  /* The picture of a card (<x-card-media>, #2512): a 4:5 frame showing the whole
+     photo over a blurred copy of itself. .is-missing (no photo, or one that failed
+     to load) shows the icon instead. */
+  .card-media-tw {
+    @apply relative overflow-hidden bg-muted;
+    aspect-ratio: 4 / 5;
+  }
+
+  .card-media-placeholder-tw {
+    @apply absolute inset-0 hidden items-center justify-center text-4xl text-muted-foreground/60;
+  }
+
+  .card-media-tw.is-missing .card-media-placeholder-tw {
+    display: flex;
+  }
+
+  .card-media-tw.is-missing .card-media-blur-tw,
+  .card-media-tw.is-missing .card-media-img-tw {
+    display: none;
+  }
+
+  .card-media-blur-tw {
+    @apply absolute inset-0 w-full h-full object-cover;
+    filter: blur(16px) brightness(0.55);
+    transform: scale(1.2);
+  }
+
+  .card-media-link-tw {
+    @apply absolute inset-0 block;
+  }
+
+  .card-media-img-tw {
+    @apply absolute inset-0 w-full h-full object-contain;
+  }
+
+  /* The attend or follow button, on the top right corner of the card. */
+  .event-card-layout-tw {
+    position: relative;
+  }
+
+  .card-action-tw {
+    @apply absolute top-2 right-2 z-10;
+  }
+
+  /* The list/grid switch of the list toolbar. */
+  .card-view-switch-tw > button[aria-pressed="true"] {
+    @apply bg-accent text-foreground;
   }
 
   /* Grid of event cards whose column count follows the number of cards and the
@@ -499,4 +546,94 @@
     flex-wrap: wrap;
     gap: 0.5rem;
   }
+}
+
+/* Parts of a card for one view only: the grid, or the compact rows below. These
+   rules sit outside the layers on purpose: a layered rule loses to any utility
+   class on the same element (flex, mb-2, line-clamp-2), whatever its selector. */
+.card-list-only-tw {
+  display: none;
+}
+
+/* Compact rows (#2512): html[data-card-view="list"], which the layout sets on a
+   phone and the list toolbar's switch sets anywhere. A 96px picture on the left,
+   then the title, the date, the venue and the first chips: about 130px a card,
+   where the grid card is 900px. */
+html[data-card-view="list"] .card-grid-only-tw {
+  display: none;
+}
+
+html[data-card-view="list"] .card-list-only-tw {
+  display: flex;
+}
+
+html[data-card-view="list"] :is(.event-card-tw, .entity-card-tw) {
+  contain-intrinsic-height: auto 130px;
+}
+
+html[data-card-view="list"] .event-card-layout-tw {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-items: start;
+}
+
+html[data-card-view="list"] .event-card-layout-tw > * {
+  grid-column: 2;
+}
+
+html[data-card-view="list"] .event-card-layout-tw > .event-card-media-tw {
+  grid-column: 1;
+  grid-row: 1;
+  height: auto;
+}
+
+html[data-card-view="list"] .event-card-layout-tw > .card-action-tw {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  left: auto;
+  right: 0.25rem;
+  top: 0.25rem;
+}
+
+html[data-card-view="list"] .card-action-tw > a {
+  background: transparent;
+}
+
+html[data-card-view="list"] .event-card-content-tw {
+  @apply py-2 pl-3 pr-10 gap-1;
+  grid-row: 1;
+}
+
+html[data-card-view="list"] .event-card-content-tw > * {
+  margin: 0;
+}
+
+html[data-card-view="list"] .event-card-title-tw {
+  @apply text-base leading-snug;
+  -webkit-line-clamp: 1;
+}
+
+html[data-card-view="list"] .card-meta-tw > * + * {
+  margin-top: 0.125rem;
+}
+
+/* one row of chips, cut off rather than wrapped */
+html[data-card-view="list"] .card-chips-tw {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+html[data-card-view="list"] .card-chips-tw > * {
+  flex-shrink: 0;
+}
+
+html[data-card-view="list"] .card-media-tw .badge-tw {
+  @apply px-1 py-0 text-[0.625rem];
+}
+
+/* rows sit closer together than grid cards */
+html[data-card-view="list"] :is(.event-grid-tw, .card-rows-tw) {
+  --event-grid-gap: 0.75rem;
+  gap: 0.75rem;
 }

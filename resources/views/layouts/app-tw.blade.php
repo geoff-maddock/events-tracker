@@ -34,6 +34,12 @@
 		(function() {
 			const theme = localStorage.getItem('theme') || '{{ $theme ?? config("app.default_theme") }}';
 			document.documentElement.classList.add(theme);
+			// cards as compact rows or a grid (#2512): the visitor's choice, else rows on a phone
+			let cardView = null;
+			try { cardView = localStorage.getItem('card-view'); } catch (e) {}
+			document.documentElement.dataset.cardView = cardView === 'list' || cardView === 'grid'
+				? cardView
+				: (window.matchMedia('(max-width: 639px)').matches ? 'list' : 'grid');
 		})();
 	</script>
 

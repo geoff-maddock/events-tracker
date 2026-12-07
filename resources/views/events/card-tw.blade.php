@@ -1,31 +1,24 @@
 <!-- Event Card Component -->
 <article class="event-card-tw group {{ $event->visibility->name === 'Cancelled' ? 'opacity-50' : '' }}" id="event-card-{{ $event->id }}">
 <div class="event-card-layout-tw">
-    <!-- Event Image -->
-    <div class="event-card-media-tw relative overflow-hidden">
-        @if ($primary = $event->getPrimaryPhoto())
-        <a href="{{ Storage::disk('external')->url($primary->getStoragePath()) }}"
-            data-title="{!! $event->display_start_at->format('l F jS Y') !!} - {{ e($event->name) }} @ {{ e($event->venueLabel() ?? '') }}"
-            data-lightbox="{{ $primary->path }}"
-            aria-label="View photo for {{ $event->name }}">
-            <img src="{{ Storage::disk('external')->url($primary->getStorageThumbnail()) }}"
-                alt="{{ $event->name }}"
-                class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
-                width="400"
-                height="400"
-                loading="lazy">
-        </a>
-        @else
-        <a href="{{ route('events.show', [$event->slug]) }}"
-            aria-label="{{ $event->name }}">
-            <div class="w-full aspect-square bg-card flex items-center justify-center">
-                <i class="bi bi-calendar-event text-4xl text-muted-foreground" aria-hidden="true"></i>
-            </div>
-        </a>
+    <!-- Event Image: the whole flyer, never cropped -->
+    <x-card-media class="event-card-media-tw" :photo="$event->getPrimaryPhoto()" :alt="$event->name"
+        :href="route('events.show', [$event->slug])" icon="bi-calendar-event"
+        :caption="$event->display_start_at->format('l F jS Y').' - '.$event->name.' @ '.($event->venueLabel() ?? '')">
+        <!-- Cancelled Badge -->
+        @if ($event->visibility->name === 'Cancelled')
+        <div class="absolute top-2 left-2">
+            <span class="badge-tw badge-destructive-tw">Cancelled</span>
+        </div>
+        @elseif ($event->visibility->name !== 'Public')
+        <div class="absolute top-2 left-2">
+            <span class="badge-tw badge-warning-tw">{{ $event->visibility->name }}</span>
+        </div>
         @endif
+    </x-card-media>
 
-        <!-- Favorite/Attend Button -->
-        <div class="absolute top-2 right-2">
+    <!-- Favorite/Attend Button -->
+    <div class="card-action-tw">
             @if ($signedIn)
                 @if ($response = $event->getEventResponse($user))
                 <a href="{!! route('events.unattend', ['id' => $event->id]) !!}"
@@ -52,18 +45,6 @@
                     <i class="bi bi-star text-muted-foreground hover:text-primary text-lg" aria-hidden="true"></i>
                 </a>
             @endif
-        </div>
-
-        <!-- Cancelled Badge -->
-        @if ($event->visibility->name === 'Cancelled')
-        <div class="absolute top-2 left-2">
-            <span class="badge-tw badge-destructive-tw">Cancelled</span>
-        </div>
-        @elseif ($event->visibility->name !== 'Public')
-        <div class="absolute top-2 left-2">
-            <span class="badge-tw badge-warning-tw">{{ $event->visibility->name }}</span>
-        </div>
-        @endif
     </div>
 
     <!-- Card Content -->
@@ -75,26 +56,24 @@
 
         <!-- Short Description -->
         @if ($event->short)
-        <p class="text-sm text-muted-foreground mb-3 line-clamp-2">{{ $event->short }}</p>
+        <p class="card-grid-only-tw text-sm text-muted-foreground mb-3 line-clamp-2">{{ $event->short }}</p>
         @endif
 
         <!-- Event Type -->
-        <div class="mb-3">
+        <div class="card-grid-only-tw mb-3">
             <a href="/events/type/{{ $event->eventType->slug }}" class="text-sm text-muted-foreground hover:text-primary">
                 {{ $event->eventType->name }}
             </a>
         </div>
 
         <!-- Event Meta Info -->
-        <div class="space-y-2 text-sm text-muted-foreground mb-4">
-            <!-- Date & Time -->
+        <div class="card-meta-tw space-y-2 text-sm text-muted-foreground mb-4">
+            <!-- Date & Time: short, so it stays on one line; the full date is on the event's page -->
             <div class="flex items-center gap-2">
-                <i class="bi bi-calendar3"></i>
-                <a href="/events/by-date/{!! $event->display_start_at->format('Y') !!}/{!! $event->display_start_at->format('m') !!}/{!! $event->display_start_at->format('d') !!}" class="hover:text-primary">
-                    {{ $event->display_start_at->format('l, F j, Y') }} at {{ $event->display_start_at->format('g:i A') }}
-                    @if ($event->end_at && !$event->isMultiDate())
-                    - {{ $event->end_at->format('g:i A') }}
-                    @endif
+                <i class="bi bi-calendar3" aria-hidden="true"></i>
+                <a href="/events/by-date/{!! $event->display_start_at->format('Y') !!}/{!! $event->display_start_at->format('m') !!}/{!! $event->display_start_at->format('d') !!}" class="hover:text-primary whitespace-nowrap"
+                    title="{{ $event->display_start_at->format('l, F j, Y') }} at {{ $event->display_start_at->format('g:i A') }}{{ $event->end_at && !$event->isMultiDate() ? ' - '.$event->end_at->format('g:i A') : '' }}">
+                    <time datetime="{{ $event->display_start_at->toIso8601String() }}">{{ $event->cardDateLabel() }}</time>
                 </a>
                 @if ($event->isMultiDate())
                 <a href="/events/{{ $event->slug }}" class="text-xs text-muted-foreground hover:text-primary whitespace-nowrap" title="This event has more than one date">+ more dates</a>
@@ -103,14 +82,14 @@
 
             <!-- Venue -->
             @if ($event->venue)
-            <div class="flex items-center gap-2">
-                <i class="bi bi-geo-alt"></i>
-                <a href="/entities/{{ $event->venue->slug }}" class="hover:text-primary">{{ $event->venue->name }}</a>
+            <div class="flex items-center gap-2 min-w-0">
+                <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                <a href="/entities/{{ $event->venue->slug }}" class="hover:text-primary truncate">{{ $event->venue->name }}</a>
                 @if ($event->venue->getPrimaryLocationMap())
                 <a href="{{ $event->venue->getPrimaryLocationMap() }}" target="_blank" rel="noopener"
                     title="{{ $event->venue->getPrimaryLocationAddress() }}"
                     aria-label="Map for {{ $event->venue->name }}"
-                    class="p-1 pointer-coarse:p-3 rounded text-primary hover:text-primary/90">
+                    class="card-grid-only-tw p-1 pointer-coarse:p-3 rounded text-primary hover:text-primary/90">
                     <i class="bi bi-box-arrow-up-right text-xs" aria-hidden="true"></i>
                 </a>
                 @endif
@@ -124,8 +103,8 @@
 
             <!-- Age Restriction -->
             @if (isset($event->min_age))
-            <div class="flex items-center gap-2">
-                <i class="bi bi-person-badge"></i>
+            <div class="card-grid-only-tw flex items-center gap-2">
+                <i class="bi bi-person-badge" aria-hidden="true"></i>
                 <span>{{ $event->age_format }}</span>
             </div>
             @endif
@@ -133,11 +112,11 @@
             <!-- Price -->
 							<!-- Price -->
 							@if (isset($event->presale_price) || isset($event->door_price) || $event->ticket_link)
-							<div class="flex items-center gap-2 ">
+							<div class="card-grid-only-tw flex items-center gap-2">
 								@if (isset($event->presale_price) || isset($event->door_price))
 								<i class="bi bi-cash h-4 w-4 text-muted-foreground"></i>
 									@if (isset($event->presale_price))
-									<span class="text-green-600 dark:text-green-500">
+									<span class="text-success">
 										Presale: {{ $event->presalePriceLabel() }}
 									</span>
 									@endif
@@ -160,38 +139,44 @@
 							@endif
         </div>
 
-        <!-- Related Entities Tags -->
-        @unless ($event->entities->isEmpty())
-        <div class="flex flex-wrap gap-1 mb-2">
-            @foreach ($event->entities->take(3) as $entity)
-                <x-entity-badge :entity="$entity" context="events" />
+        {{-- Chips: one link each. The grid shows up to four performers and four tags,
+             a compact row the first three performers. --}}
+        {{-- the venue has its own line above --}}
+        @php $cardEntities = $event->entities->where('id', '!=', $event->venue_id)->values(); @endphp
+        @unless ($cardEntities->isEmpty())
+        <div class="card-chips-tw flex flex-wrap gap-1 mb-2">
+            @foreach ($cardEntities->take(4) as $entity)
+                <x-entity-badge :entity="$entity" plain @class(['card-grid-only-tw' => $loop->index === 3]) />
             @endforeach
-            @if ($event->entities->count() > 3)
-            <span class="badge-tw badge-secondary-tw text-xs">+{{ $event->entities->count() - 3 }} more</span>
+            @if ($cardEntities->count() > 4)
+            <span class="card-grid-only-tw badge-tw badge-secondary-tw text-xs">+{{ $cardEntities->count() - 4 }}</span>
+            @endif
+            @if ($cardEntities->count() > 3)
+            <span class="card-list-only-tw badge-tw badge-secondary-tw text-xs">+{{ $cardEntities->count() - 3 }}</span>
             @endif
         </div>
         @endunless
 
         <!-- Tags -->
         @unless ($event->tags->isEmpty())
-        <div class="flex flex-wrap gap-1 pt-2">
-            @foreach ($event->tags->take(5) as $tag)
-                <x-tag-badge :tag="$tag" context="events" />
+        <div class="card-grid-only-tw flex flex-wrap gap-1 pt-2">
+            @foreach ($event->tags->take(4) as $tag)
+                <x-tag-badge :tag="$tag" context="events" plain />
             @endforeach
-            @if ($event->tags->count() > 5)
-            <span class="text-xs text-muted-foreground">+{{ $event->tags->count() - 5 }} more</span>
+            @if ($event->tags->count() > 4)
+            <span class="badge-tw badge-secondary-tw text-xs">+{{ $event->tags->count() - 4 }}</span>
             @endif
         </div>
         @endunless
     </div>
 
     <!-- Embeds (lazy-loaded) -->
-    <div class="card-minimal-playlist">
+    <div class="card-minimal-playlist card-grid-only-tw">
         @include('embeds.minimal-playlist', ['event' => $event, 'entity' => null, 'series' => null])
     </div>
 
     <!-- Card Footer Actions -->
-    <div class="px-4 py-3 border-t border-border flex items-center justify-between">
+    <div class="card-grid-only-tw px-4 py-3 border-t border-border flex items-center justify-between">
         <div class="flex items-center gap-2">
             <!-- Edit Button -->
             @if ($signedIn && $user->can('update', $event))

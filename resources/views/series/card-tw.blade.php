@@ -1,26 +1,27 @@
 <!-- Series Card Component -->
 <article class="event-card-tw group" id="series-card-{{ $series->id }}">
-    <!-- Series Image -->
-    <div class="relative overflow-hidden">
-        @if ($primary = $series->getPrimaryPhoto())
-        <a href="{{ Storage::disk('external')->url($primary->getStoragePath()) }}"
-            data-title="{{ $series->occurrenceType->name }} {{ $series->occurrence_repeat }} - {{ $series->name }} @ {{ $series->venueLabel() ?? '' }}"
-            data-lightbox="{{ $primary->path }}">
-            <img src="{{ Storage::disk('external')->url($primary->getStorageThumbnail()) }}"
-                alt="{{ $series->name }}"
-                class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300">
-        </a>
-        @else
-        <a href="/images/event-placeholder.png"
-            data-lightbox="series-{{ $series->id }}" aria-label="{{ $series->name }}">
-            <div class="w-full aspect-square bg-card flex items-center justify-center">
-                <i class="bi bi-collection text-4xl text-muted-foreground/60" aria-hidden="true"></i>
-            </div>
-        </a>
+<div class="event-card-layout-tw">
+    <!-- Series Image: the whole picture, never cropped -->
+    <x-card-media class="event-card-media-tw" :photo="$series->getPrimaryPhoto()" :alt="$series->name"
+        :href="route('series.show', $series)" icon="bi-collection"
+        :caption="$series->occurrenceType->name.' '.$series->occurrence_repeat.' - '.$series->name.' @ '.($series->venueLabel() ?? '')">
+        <!-- Visibility Badge -->
+        @if ($series->visibility->name !== 'Public')
+        <div class="absolute top-2 left-2">
+            <span class="badge-tw badge-warning-tw">{{ $series->visibility->name }}</span>
+        </div>
         @endif
 
-        <!-- Follow/Unfollow Button -->
-        <div class="absolute top-2 right-2">
+        <!-- Cancelled Badge -->
+        @if ($series->cancelled_at != NULL)
+        <div class="absolute top-2 left-2">
+            <span class="badge-tw badge-destructive-tw">Cancelled</span>
+        </div>
+        @endif
+    </x-card-media>
+
+    <!-- Follow/Unfollow Button -->
+    <div class="card-action-tw">
             @if ($signedIn)
                 @if (in_array($series->id, $user->followedIds('series'), true))
                 <a href="{!! route('series.unfollow', ['id' => $series->id]) !!}"
@@ -44,21 +45,6 @@
                     <i class="bi bi-plus-circle text-muted-foreground hover:text-primary text-lg"></i>
                 </a>
             @endif
-        </div>
-
-        <!-- Visibility Badge -->
-        @if ($series->visibility->name !== 'Public')
-        <div class="absolute top-2 left-2">
-            <span class="badge-tw badge-warning-tw">{{ $series->visibility->name }}</span>
-        </div>
-        @endif
-
-        <!-- Cancelled Badge -->
-        @if ($series->cancelled_at != NULL)
-        <div class="absolute top-2 left-2">
-            <span class="badge-tw badge-destructive-tw">Cancelled</span>
-        </div>
-        @endif
     </div>
 
     <!-- Card Content -->
@@ -77,16 +63,21 @@
 
         <!-- Short Description -->
         @if ($series->short)
-        <p class="text-sm text-muted-foreground mb-3 line-clamp-2">{{ $series->short }}</p>
+        <p class="card-grid-only-tw text-sm text-muted-foreground mb-3 line-clamp-2">{{ $series->short }}</p>
         @endif
 
         <!-- Series Meta Info -->
-        <div class="space-y-2 text-sm text-muted-foreground mb-4">
+        <div class="card-meta-tw space-y-2 text-sm text-muted-foreground mb-4">
 
             <!-- Next Edition Bar -->
             @php $nextEvent = $series->nextPublicEvent(); @endphp
             @if ($nextEvent)
-            <div class="rounded border border-primary/30 bg-primary/5 px-3 py-2 flex items-start gap-2">
+            {{-- a compact row has room for the date only --}}
+            <div class="card-list-only-tw items-center gap-2">
+                <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                <a href="{{ route('events.show', [$nextEvent->slug]) }}" class="hover:text-primary whitespace-nowrap">Next: {{ $nextEvent->cardDateLabel() }}</a>
+            </div>
+            <div class="card-grid-only-tw rounded border border-primary/30 bg-primary/5 px-3 py-2 flex items-start gap-2">
                 <i class="bi bi-calendar-event text-primary mt-0.5 flex-shrink-0"></i>
                 <div class="min-w-0">
                     <div class="text-xs font-semibold text-primary uppercase tracking-wide mb-0.5">Next Edition</div>
@@ -100,7 +91,7 @@
                 </div>
             </div>
             @elseif ($series->occurrenceType->name !== 'No Schedule' && $series->cancelled_at === null && ($nextDate = $series->cycleFromFoundedAt()))
-            <div class="rounded border border-border bg-muted/50 px-3 py-2 flex items-start gap-2">
+            <div class="card-grid-only-tw rounded border border-border bg-muted/50 px-3 py-2 flex items-start gap-2">
                 <i class="bi bi-calendar3 text-muted-foreground mt-0.5 flex-shrink-0"></i>
                 <div class="min-w-0">
                     <div class="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">Next Edition</div>
@@ -117,11 +108,11 @@
 
             <!-- Venue -->
             @if ($venue = $series->venue)
-            <div class="flex items-center gap-2">
-                <i class="bi bi-geo-alt"></i>
-                <a href="/entities/{{ urlencode($series->venue->slug) }}" class="hover:text-primary">{{ $series->venue->name }}</a>
+            <div class="flex items-center gap-2 min-w-0">
+                <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                <a href="/entities/{{ urlencode($series->venue->slug) }}" class="hover:text-primary truncate">{{ $series->venue->name }}</a>
                 @if ($series->venue->getPrimaryLocationMap())
-                <a href="{{ $series->venue->getPrimaryLocationMap() }}" target="_blank" rel="noopener" title="{{ $series->venue->getPrimaryLocationAddress() }}" class="text-primary hover:text-primary/90">
+                <a href="{{ $series->venue->getPrimaryLocationMap() }}" target="_blank" rel="noopener" title="{{ $series->venue->getPrimaryLocationAddress() }}" aria-label="Map for {{ $series->venue->name }}" class="card-grid-only-tw text-primary hover:text-primary/90">
                     <i class="bi bi-box-arrow-up-right text-xs"></i>
                 </a>
                 @endif
@@ -142,33 +133,39 @@
             @endif
         </div>
 
-        <!-- Related Entities Tags -->
-        @unless ($series->entities->isEmpty())
-        <div class="flex flex-wrap gap-1 mb-2">
-            @foreach ($series->entities->take(3) as $entity)
-                <x-entity-badge :entity="$entity" context="series" />
+        {{-- Chips: one link each. The grid shows up to four performers and four tags,
+             a compact row the first three performers. --}}
+        {{-- the venue has its own line above --}}
+        @php $cardEntities = $series->entities->where('id', '!=', $series->venue_id)->values(); @endphp
+        @unless ($cardEntities->isEmpty())
+        <div class="card-chips-tw flex flex-wrap gap-1 mb-2">
+            @foreach ($cardEntities->take(4) as $entity)
+                <x-entity-badge :entity="$entity" plain @class(['card-grid-only-tw' => $loop->index === 3]) />
             @endforeach
-            @if ($series->entities->count() > 3)
-            <span class="badge-tw badge-secondary-tw text-xs">+{{ $series->entities->count() - 3 }} more</span>
+            @if ($cardEntities->count() > 4)
+            <span class="card-grid-only-tw badge-tw badge-secondary-tw text-xs">+{{ $cardEntities->count() - 4 }}</span>
+            @endif
+            @if ($cardEntities->count() > 3)
+            <span class="card-list-only-tw badge-tw badge-secondary-tw text-xs">+{{ $cardEntities->count() - 3 }}</span>
             @endif
         </div>
         @endunless
 
         <!-- Tags -->
         @unless ($series->tags->isEmpty())
-        <div class="flex flex-wrap gap-1 mt-auto pt-2">
-            @foreach ($series->tags->take(5) as $tag)
-                <x-tag-badge :tag="$tag" context="series" />
+        <div class="card-grid-only-tw flex flex-wrap gap-1 mt-auto pt-2">
+            @foreach ($series->tags->take(4) as $tag)
+                <x-tag-badge :tag="$tag" context="series" plain />
             @endforeach
-            @if ($series->tags->count() > 5)
-            <span class="text-xs text-muted-foreground/50">+{{ $series->tags->count() - 5 }} more</span>
+            @if ($series->tags->count() > 4)
+            <span class="badge-tw badge-secondary-tw text-xs">+{{ $series->tags->count() - 4 }}</span>
             @endif
         </div>
         @endunless
     </div>
 
     <!-- Card Footer Actions -->
-    <div class="px-4 py-3 border-t border-border flex items-center justify-between">
+    <div class="card-grid-only-tw px-4 py-3 border-t border-border flex items-center justify-between">
         <div class="flex items-center gap-2">
             <!-- Edit Button -->
             @if ($signedIn && $user->can('update', $series))
@@ -198,4 +195,5 @@
             @endif
         </div>
     </div>
+</div>
 </article>

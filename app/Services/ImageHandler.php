@@ -30,6 +30,9 @@ class ImageHandler
     /** Longest side of the hero-size variant (#1932). */
     public const LARGE_DIMENSION = 1200;
 
+    /** Longest side of the card variant, which keeps the photo's own shape (#2512). */
+    public const CARD_DIMENSION = 600;
+
     /** Higher than the main image's: heroes are mostly flyers, and small text shows artifacts first. */
     public const LARGE_WEBP_QUALITY = 82;
 
@@ -40,7 +43,8 @@ class ImageHandler
      * MAX_DIMENSION) and the square thumbnail from the local upload, so nothing
      * is downloaded back from the external disk (#2174). The photo's name and
      * path point at the webp; the thumbnail is tn-<webp name>. Images larger
-     * than LARGE_DIMENSION also get an lg- variant for heroes (#1932).
+     * than LARGE_DIMENSION also get an lg- variant for heroes (#1932), and those
+     * larger than CARD_DIMENSION an uncropped md- variant for cards (#2512).
      */
     public function makePhoto(UploadedFile $file): Photo
     {
@@ -65,6 +69,7 @@ class ImageHandler
         $disk->put($photo->path, (string) $image->toWebp(self::WEBP_QUALITY), 'public');
 
         $this->writeLarge($photo, $image);
+        $this->writeCard($photo, $image);
 
         $image->cover(self::THUMBNAIL_SIZE, self::THUMBNAIL_SIZE);
         $disk->put($photo->thumbnail, (string) $image->toWebp(self::WEBP_QUALITY), 'public');
@@ -89,6 +94,24 @@ class ImageHandler
         $image->scaleDown(self::LARGE_DIMENSION, self::LARGE_DIMENSION);
         $photo->large = $photo->largeVariantPath();
         Storage::disk('external')->put($photo->large, (string) $image->toWebp(self::LARGE_WEBP_QUALITY), 'public');
+    }
+
+    /**
+     * Write the card variant of a decoded image and set $photo->card: the whole
+     * photo, no longer than CARD_DIMENSION. A smaller image serves as it is.
+     * Works on a copy, so the square thumbnail is still cut from $image.
+     */
+    public function writeCard(Photo $photo, ImageInterface $image): void
+    {
+        if (max($image->width(), $image->height()) <= self::CARD_DIMENSION) {
+            $photo->card = $photo->path;
+
+            return;
+        }
+
+        $card = (clone $image)->scaleDown(self::CARD_DIMENSION, self::CARD_DIMENSION);
+        $photo->card = $photo->cardVariantPath();
+        Storage::disk('external')->put($photo->card, (string) $card->toWebp(self::WEBP_QUALITY), 'public');
     }
 
     /**

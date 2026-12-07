@@ -220,7 +220,7 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 	</x-slot:actions>
 </x-filter-panel>
 
-<x-list-toolbar heading="Events" :paginator="$events ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'events.start_at'" :direction="$direction ?? 'desc'"
+<x-list-toolbar heading="Events" view-switch :paginator="$events ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'events.start_at'" :direction="$direction ?? 'desc'"
 	:limit-options="$limitOptions" :sort-options="$sortOptions" :direction-options="$directionOptions" />
 
 <!-- Events Grid -->

@@ -1,26 +1,19 @@
 <!-- Entity Card Component -->
 <article class="entity-card-tw group {{ $entity->entityStatus?->name === 'Inactive' ? 'opacity-50' : '' }}" id="entity-card-{{ $entity->id }}">
-	<!-- Entity Image -->
-	<div class="relative overflow-hidden">
-		@if ($primary = $entity->getPrimaryPhoto())
-		<a href="{{ Storage::disk('external')->url($primary->getStoragePath()) }}"
-			data-title="{{ $entity->name }}"
-			data-lightbox="{{ $primary->path }}">
-			<img src="{{ Storage::disk('external')->url($primary->getStorageThumbnail()) }}"
-				alt="{{ $entity->name }}"
-				class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300">
-		</a>
-		@else
-		<a href="/images/entity-placeholder.png"
-			data-lightbox="entity-{{ $entity->id }}" aria-label="{{ $entity->name }}">
-			<div class="w-full aspect-square bg-card flex items-center justify-center">
-				<i class="bi bi-building text-4xl text-muted-foreground/60" aria-hidden="true"></i>
-			</div>
-		</a>
+<div class="event-card-layout-tw">
+	<!-- Entity Image: the whole picture, never cropped -->
+	<x-card-media class="event-card-media-tw" :photo="$entity->getPrimaryPhoto()" :alt="$entity->name"
+		:href="route('entities.show', ['entity' => $entity->slug])" icon="bi-building">
+		<!-- Inactive Badge -->
+		@if ($entity->entityStatus?->name === 'Inactive')
+		<div class="absolute top-2 left-2">
+			<span class="badge-tw bg-gray-500/80 text-white">Inactive</span>
+		</div>
 		@endif
+	</x-card-media>
 
-		<!-- Follow Button -->
-		<div class="absolute top-2 right-2">
+	<!-- Follow Button -->
+	<div class="card-action-tw">
 			@if ($signedIn)
 				@if (in_array($entity->id, $user->followedIds('entity'), true))
 				<a href="{!! route('entities.unfollow', ['id' => $entity->id]) !!}"
@@ -44,20 +37,12 @@
 					<i class="bi bi-plus-circle text-muted-foreground hover:text-primary text-lg"></i>
 				</a>
 			@endif
-		</div>
-
-		<!-- Inactive Badge -->
-		@if ($entity->entityStatus?->name === 'Inactive')
-		<div class="absolute top-2 left-2">
-			<span class="badge-tw bg-gray-500/80 text-white">Inactive</span>
-		</div>
-		@endif
 	</div>
 
 	<!-- Card Content -->
-	<div class="p-4 space-y-3">
+	<div class="event-card-content-tw card-meta-tw space-y-3">
 		<!-- Entity Name -->
-		<h3 class="text-lg font-semibold line-clamp-2">
+		<h3 class="event-card-title-tw line-clamp-2">
 			<a href="{!! route('entities.show', ['entity' => $entity->slug]) !!}" 
 				class="hover:text-primary transition-colors">
 				{{ $entity->name }}
@@ -66,7 +51,7 @@
 
 		<!-- Aliases -->
 		@if ($entity->aliases->isNotEmpty())
-		<div class="text-xs text-muted-foreground/70 -mt-1">
+		<div class="card-grid-only-tw text-xs text-muted-foreground/70 -mt-1">
 			Also known as: {{ $entity->getAliasString() }}
 		</div>
 		@endif
@@ -80,7 +65,7 @@
 		@endif
 
 		@if ($entity->getPrimaryLocationAddress())
-		<div class="text-sm text-muted-foreground flex items-start gap-2">
+		<div class="card-grid-only-tw text-sm text-muted-foreground flex items-start gap-2">
 			<i class="bi bi-geo-alt mt-0.5 flex-shrink-0"></i>
 			<span class="line-clamp-2">
 				{{ $entity->getPrimaryLocationAddress() }}
@@ -93,7 +78,7 @@
 
 		<!-- Roles -->
 		@unless ($entity->roles->isEmpty())
-		<div class="flex flex-wrap gap-1.5">
+		<div class="card-chips-tw flex flex-wrap gap-1.5">
 			@foreach ($entity->roles as $role)
 			<a href="/entities/role/{{ $role->name }}" class="badge-tw badge-primary-tw text-xs hover:bg-primary/30">
 				{{ $role->name }}
@@ -102,22 +87,25 @@
 		</div>
 		@endunless
 
-		<!-- Tags -->
+		<!-- Tags: one link each, up to four -->
 		@unless ($entity->tags->isEmpty())
-		<div class="flex flex-wrap gap-1.5">
-			@foreach ($entity->tags as $tag)
-				<x-tag-badge :tag="$tag" context="entities" />
+		<div class="card-grid-only-tw flex flex-wrap gap-1.5">
+			@foreach ($entity->tags->take(4) as $tag)
+				<x-tag-badge :tag="$tag" context="entities" plain />
 			@endforeach
+			@if ($entity->tags->count() > 4)
+			<span class="badge-tw badge-secondary-tw text-xs">+{{ $entity->tags->count() - 4 }}</span>
+			@endif
 		</div>
 		@endunless
 
 		<!-- Embeds (lazy-loaded) -->
-		<div class="card-minimal-playlist">
+		<div class="card-minimal-playlist card-grid-only-tw">
 		@include('embeds.minimal-playlist', ['entity' => $entity, 'event' => null, 'series' => null])
 		</div>
 
 		<!-- Action Icons Footer -->
-		<div class="pt-3 border-t border-border flex items-center justify-between">
+		<div class="card-grid-only-tw pt-3 border-t border-border flex items-center justify-between">
 			<div class="flex items-center gap-3">
 				<!-- Related Events -->
 				<a href="/events/related-to/{{ urlencode($entity->slug) }}"
@@ -195,4 +183,5 @@
 
 
 	</div>
+</div>
 </article>

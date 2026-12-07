@@ -20,6 +20,8 @@
     'carry' => [],
     // names the list for screen readers, where the cards' headings would otherwise follow the page title directly; on the first toolbar only
     'heading' => null,
+    // offer the list/grid switch for a page of cards (card-media.js); on the first toolbar only
+    'viewSwitch' => false,
 ])
 @if($heading)
 <h2 class="sr-only">{{ $heading }}</h2>
@@ -54,6 +56,17 @@
 			</select>
 		</form>
 	</div>
+
+	@if($viewSwitch)
+	<div class="card-view-switch-tw inline-flex rounded-md border border-border overflow-hidden" role="group" aria-label="Show as">
+		<button type="button" data-card-view-set="list" aria-pressed="false" title="Compact list" class="px-3 py-1.5 text-muted-foreground hover:bg-accent transition-colors">
+			<i class="bi bi-list-ul" aria-hidden="true"></i><span class="sr-only">Compact list</span>
+		</button>
+		<button type="button" data-card-view-set="grid" aria-pressed="false" title="Grid with pictures" class="px-3 py-1.5 text-muted-foreground hover:bg-accent transition-colors border-l border-border">
+			<i class="bi bi-grid" aria-hidden="true"></i><span class="sr-only">Grid with pictures</span>
+		</button>
+	</div>
+	@endif
 
 	@if($paginator && $paginator->hasPages())
 	<nav aria-label="Pages" class="flex items-center justify-center sm:justify-end gap-1 w-full sm:w-auto">

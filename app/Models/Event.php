@@ -151,7 +151,7 @@ class Event extends Model implements HasPhotos
     const MAX_SHOWINGS = 60;
 
     /** Leads cardFingerprint(); bump when the events/card-tw markup changes. */
-    const CARD_MARKUP_VERSION = 3;
+    const CARD_MARKUP_VERSION = 4;
 
     public static function boot()
     {
@@ -316,6 +316,23 @@ class Event extends Model implements HasPhotos
         }
 
         return $summary;
+    }
+
+    /**
+     * The date as a card shows it (#2512): "Thu Dec 3 · 8 PM", with the year
+     * only when it isn't this one. The full date is on the event's page.
+     */
+    public function cardDateLabel(): string
+    {
+        $start = $this->display_start_at ?? $this->start_at;
+        if (null === $start) {
+            return '';
+        }
+
+        $date = $start->format($start->isCurrentYear() ? 'D M j' : 'D M j, Y');
+        $time = $start->format('00' === $start->format('i') ? 'g A' : 'g:i A');
+
+        return $date.' · '.$time;
     }
 
     /**

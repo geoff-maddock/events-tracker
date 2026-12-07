@@ -4,7 +4,8 @@
  * "Show Filters" toggle; dialog-focus.js keeps keyboard focus inside an open modal;
  * form-errors.js takes focus to the error summary of a failed form; toast.js is
  * window.notify(), the corner messages that flash() and failed requests use;
- * share.js is the Share button of the event, series and entity pages.
+ * share.js is the Share button of the event, series and entity pages; card-media.js
+ * is the cards' missing-photo fallback and the list/grid switch.
  */
 
 import './bootstrap';
@@ -13,6 +14,7 @@ import './dialog-focus';
 import './form-errors';
 import './toast';
 import './share';
+import './card-media';
 
 // Note: Alpine.js is loaded via CDN in the layout file
 // SweetAlert2 (window.Swal) is loaded on demand by bootstrap.js (#2302)
