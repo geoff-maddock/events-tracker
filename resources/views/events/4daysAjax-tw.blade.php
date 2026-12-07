@@ -1,35 +1,9 @@
 <div class="flex flex-col gap-6">
-    <!-- Navigation Controls -->
-    <div class="flex flex-wrap items-center justify-between gap-4 bg-card p-4 rounded-lg border border-border shadow-sm">
-        <!-- Past Controls -->
-        <div class="flex gap-2">
-            @if ($hasPrevWindow ?? true)
-            <a href="{{ route('events.upcoming', ['date' => $prev_day_window->format('Ymd')]) }}" class="px-3 py-2 text-sm font-medium text-muted-foreground bg-card border border-border rounded-lg hover:bg-accent hover:text-foreground transition-colors whitespace-nowrap">&lt; Past Week</a>
-            @endif
-            @if ($hasPrev ?? true)
-            <a href="{{ route('events.upcoming', ['date' => $prev_day->format('Ymd')]) }}" class="px-3 py-2 text-sm font-medium text-muted-foreground bg-card border border-border rounded-lg hover:bg-accent hover:text-foreground transition-colors whitespace-nowrap">&lt; Past Day</a>
-            @endif
-        </div>
-
-        <!-- Future Controls -->
-        <div class="flex gap-2">
-            @if ($hasNext ?? true)
-            <a href="{{ route('events.upcoming', ['date' => $next_day->format('Ymd')]) }}" class="px-3 py-2 text-sm font-medium text-muted-foreground bg-card border border-border rounded-lg hover:bg-accent hover:text-foreground transition-colors whitespace-nowrap">Future Day &gt;</a>
-            @endif
-            @if ($hasNextWindow ?? true)
-            <a href="{{ route('events.upcoming', ['date' => $next_day_window->format('Ymd')]) }}" class="px-3 py-2 text-sm font-medium text-muted-foreground bg-card border border-border rounded-lg hover:bg-accent hover:text-foreground transition-colors whitespace-nowrap">Future Week &gt;</a>
-            @endif
-        </div>
-    </div>
+    @include('events.day-strip-tw')
 
     <!-- Events Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
-        @for ($offset = 0; $offset < 4; $offset++)
-        <?php $day = \Carbon\Carbon::parse($date)->addDay($offset); ?>
-            <section class="day min-h-[500px]" data-num="{{ $offset }}" id="day-position-{{ $offset }}" href="/events/day/{{ $day->format('Y-m-d') }}">
-                @include('events.day-tw', ['day' => $day, 'position' => $offset, 'events' => $eventsByDay->get($day->format('Y-m-d'), collect()), 'series' => $seriesByDay->get($day->format('Y-m-d'), []) ])
-            </section>
-        @endfor
+        @include('events.day-columns-tw')
     </div>
 
     <!-- Next Events Button -->

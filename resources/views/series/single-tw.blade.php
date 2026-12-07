@@ -12,11 +12,12 @@
 @endphp
 <li id="series-{{ $series->id }}" @class([
     'group relative flex flex-col bg-card rounded-lg border border-border hover:border-primary transition-colors shadow-sm min-w-0',
-    'gap-3 p-3 h-full' => $card,
+    // a card once the days sit side by side (1024px); below that a row, like the event beside it (#2511)
+    'gap-3 p-3 h-full max-lg:flex-row' => $card,
     'sm:flex-row gap-3 sm:gap-4 p-3 sm:p-4 mb-3 sm:mb-4' => ! $card,
 ])>
     <!-- Thumbnail -->
-    <div @class(['flex-shrink-0', 'w-full' => $card])>
+    <div @class(['flex-shrink-0', 'w-24 sm:w-32 lg:w-full' => $card])>
         @if ($primary = $series->getPrimaryPhoto())
         <a href="{{ Storage::disk('external')->url($primary->getStoragePath()) }}"
             data-title="{{ $series->occurrenceType->name }}  {{ $series->occurrence_repeat }}  <a href='{{ route('series.show', $series) }}'>{{ $series->name }}</a> @ <a href='/entities/{{ $series->venue ? $series->venue->slug : '' }}'>{{ $series->venueLabel() ?? '' }}</a>"
