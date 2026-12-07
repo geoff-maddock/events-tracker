@@ -135,4 +135,62 @@ class EventWriterTest extends TestCase
 
         $this->assertSame([], $event->entities()->pluck('entities.id')->all(), 'a full replacement with no list clears it');
     }
+
+    /**
+     * A time that names its zone is an instant; its digits were stored
+     * unconverted, which put evening shows on the next day (#2531).
+     */
+    public function test_a_time_with_a_zone_is_stored_as_the_local_clock_time(): void
+    {
+        $this->actingAs($this->editor, 'sanctum')->postJson('/api/events', $this->payload([
+            'slug' => 'zz-zoned',
+            'start_at' => '2027-08-15T00:00:00Z',
+            'door_at' => '2027-08-14T19:00:00-04:00',
+            'end_at' => '2027-08-15T03:00:00.000000Z',
+            'showings' => [['start_at' => '2027-08-16T00:00:00Z', 'end_at' => '2027-08-16T03:00:00Z']],
+        ]))->assertOk();
+
+        $event = Event::where('slug', 'zz-zoned')->firstOrFail();
+        $this->assertSame('2027-08-14 20:00:00', $event->start_at->format('Y-m-d H:i:s'));
+        $this->assertSame('2027-08-14 19:00:00', $event->door_at->format('Y-m-d H:i:s'));
+        $this->assertSame('2027-08-14 23:00:00', $event->end_at->format('Y-m-d H:i:s'));
+        $showing = $event->showings()->firstOrFail();
+        $this->assertSame('2027-08-15 20:00:00', $showing->start_at->format('Y-m-d H:i:s'));
+        $this->assertSame('2027-08-15 23:00:00', $showing->end_at->format('Y-m-d H:i:s'));
+
+        $this->actingAs($this->editor, 'sanctum')->patchJson('/api/events/zz-zoned', ['start_at' => '2027-08-14T01:00:00Z'])->assertOk();
+        $this->assertSame('2027-08-13 21:00:00', $event->fresh()->start_at->format('Y-m-d H:i:s'));
+    }
+
+    public function test_a_time_without_a_zone_is_stored_as_written(): void
+    {
+        $this->actingAs($this->editor, 'sanctum')->postJson('/api/events', $this->payload(['slug' => 'zz-plain', 'start_at' => '2027-08-14 20:00:00']))->assertOk();
+        $this->actingAs($this->editor)->post('/events', $this->payload(['slug' => 'zz-form', 'start_at' => '2027-08-14T20:00']))->assertSessionHasNoErrors();
+
+        foreach (['zz-plain', 'zz-form'] as $slug) {
+            $this->assertSame('2027-08-14 20:00:00', Event::where('slug', $slug)->firstOrFail()->start_at->format('Y-m-d H:i:s'), $slug);
+        }
+    }
+
+    #[DataProvider('seasons')]
+    public function test_the_api_sends_the_real_instant_and_takes_it_back_unchanged(string $stored, string $sent): void
+    {
+        $event = $this->event(['start_at' => $stored, 'end_at' => null, 'door_at' => null]);
+
+        $json = $this->actingAs($this->editor, 'sanctum')->getJson('/api/events/'.$event->slug)->assertOk()->json();
+        $this->assertSame($sent, $json['start_at']);
+        $this->assertSame($sent, $json['last_start_at']);
+
+        $this->actingAs($this->editor, 'sanctum')->putJson('/api/events/'.$event->slug, $this->payload(['start_at' => $json['start_at']]))->assertOk();
+        $this->assertSame($stored, $event->fresh()->start_at->format('Y-m-d H:i:s'));
+    }
+
+    public static function seasons(): array
+    {
+        return [
+            // 8 PM in Pittsburgh is midnight UTC in summer and 1 AM UTC in winter
+            'daylight time' => ['2027-08-14 20:00:00', '2027-08-15T00:00:00.000000Z'],
+            'standard time' => ['2027-01-15 20:00:00', '2027-01-16T01:00:00.000000Z'],
+        ];
+    }
 }

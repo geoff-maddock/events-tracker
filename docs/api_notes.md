@@ -69,6 +69,16 @@ You can apply filters to routes using the following:
 - A tag is created only when no id or slug matches. Sending an existing tag's name never creates a duplicate.
 - `PUT /api/events/{event}` with `tag_list` is a full sync (a missing key detaches all tags); `PATCH` only syncs when `tag_list` is present.
 
+### Event and Series Times
+
+`soundcheck_at`, `door_at`, `start_at` and `end_at` of an event, a showing or a series are stored as local Pittsburgh time (`America/New_York`).
+
+- A response gives each as its instant in UTC: an 8 PM start is `2027-08-15T00:00:00.000000Z` in summer and `2027-01-16T01:00:00.000000Z` in winter. Show it in `America/New_York`.
+- A request may send a plain local time (`2027-08-14 20:00:00`), which is stored as written, or a time with a zone or offset (`2027-08-15T00:00:00Z`, `2027-08-14T20:00:00-04:00`), which is converted to local time first.
+- So a value read from the API can be sent back unchanged.
+
+Before #2531 a response used a fixed UTC-5 all year (an hour late from March to November) and a request's zone was ignored, so reading an event and writing it back moved it five hours.
+
 ### Events with Several Dates
 
 A short-run event (a play, a festival weekend) keeps its first date in `start_at` and its other dates in `showings`. An event with one date has an empty `showings`.

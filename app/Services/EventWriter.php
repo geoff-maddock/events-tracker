@@ -35,6 +35,8 @@ class EventWriter
      */
     public function create(User $user, array $input, array $tags = [], array $entities = [], array $showings = [], ?callable $beforeAnnouncing = null): Event
     {
+        $input = EventTime::localInput($input);
+        $showings = array_map(EventTime::localInput(...), $showings);
         $input['slug'] = Str::slug($input['slug'] ?? '-');
         // a new event belongs to whoever made it
         $input['created_by'] = $user->id;
@@ -94,7 +96,8 @@ class EventWriter
         if (empty($input['created_by'])) {
             unset($input['created_by']);
         }
-        $input = array_intersect_key($input, array_flip($event->getFillable()));
+        $input = array_intersect_key(EventTime::localInput($input), array_flip($event->getFillable()));
+        $showings = $showings === null ? null : array_map(EventTime::localInput(...), $showings);
 
         if ($input !== []) {
             $event->fill($event->keepHiddenEntityRefs($input));

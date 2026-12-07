@@ -24,6 +24,10 @@ use DateTimeInterface;
  * a Discord <t:unix> tag, an iCal DTSTART. Those are the callers that belong
  * here.
  *
+ * The API is another: a response gives each time as its real instant
+ * (toInstant()), and a time that arrives carrying a zone or an offset is turned
+ * back into the wall-clock reading before it is stored (localInput(), #2531).
+ *
  * App\Services\Calendar\ICalBuilder and App\Enums\EventTimeWindow each worked
  * this out independently; this is the shared version. Deliberately free of
  * side effects — in particular it never calls date_default_timezone_set(),
@@ -36,6 +40,48 @@ class EventTime
      * config('app.timezone') — see the class docblock.
      */
     public const ZONE = 'America/New_York';
+
+    /**
+     * The attributes of an event, a showing or a series that hold a
+     * wall-clock time.
+     */
+    public const FIELDS = ['soundcheck_at', 'door_at', 'start_at', 'end_at'];
+
+    /**
+     * The wall-clock times in validated input, ready to store. A plain
+     * "2027-03-01 20:00:00" is already one and is left as it is. A value that
+     * names its zone ("2027-03-02T01:00:00Z", "...-05:00") is an instant, so it
+     * becomes the time a clock in Pittsburgh shows then. Storing its digits
+     * unconverted put evening shows on the next day (#2531).
+     *
+     * @param  array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    public static function localInput(array $input): array
+    {
+        foreach (self::FIELDS as $field) {
+            if (isset($input[$field]) && is_string($input[$field])) {
+                $input[$field] = self::toWallClock($input[$field]);
+            }
+        }
+
+        return $input;
+    }
+
+    /**
+     * One time from a request as the wall-clock reading to store.
+     */
+    public static function toWallClock(string $value): string
+    {
+        $parsed = date_parse($value);
+
+        // no zone in the text (or not a date at all): nothing to convert
+        if ($parsed['error_count'] > 0 || empty($parsed['is_localtime'])) {
+            return $value;
+        }
+
+        return CarbonImmutable::parse($value)->setTimezone(self::ZONE)->format('Y-m-d H:i:s');
+    }
 
     /**
      * Reinterpret a naive wall-clock value as the instant it actually names.
