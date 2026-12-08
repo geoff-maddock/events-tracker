@@ -680,7 +680,7 @@ class EntitiesController extends Controller
     public function edit(Entity $entity): View|RedirectResponse
     {
         if ($this->user->cannot('update', $entity)) {
-            \Session::flash('flash_message', ['title' => 'Access Denied', 'message' => 'You do not have permission to edit this entity.', 'level' => 'error']);
+            \Session::flash('flash_message', ['title' => 'Access Denied', 'message' => 'You do not have permission to edit this page.', 'level' => 'error']);
 
             return redirect()->route('entities.show', compact('entity'));
         }
@@ -993,10 +993,10 @@ class EntitiesController extends Controller
     protected function unauthorized(EntityRequest $request): RedirectResponse | Response
     {
         if ($request->ajax()) {
-            return response(['message' => 'You do not have permission to edit this entity.'], 403);
+            return response(['message' => 'You do not have permission to edit this page.'], 403);
         }
 
-        \Session::flash('flash_message', ['title' => 'Access Denied', 'message' => 'You do not have permission to edit this entity.', 'level' => 'error']);
+        \Session::flash('flash_message', ['title' => 'Access Denied', 'message' => 'You do not have permission to edit this page.', 'level' => 'error']);
 
         return redirect('/');
     }
