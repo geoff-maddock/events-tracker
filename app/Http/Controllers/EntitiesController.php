@@ -39,6 +39,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 class EntitiesController extends Controller
@@ -267,7 +268,27 @@ class EntitiesController extends Controller
             parentFilter: ['role' => $role],
         );
 
-        return $this->entityListPage($listParamSessionStore, $listResultSet, ['role' => $role]);
+        return $this->entityListPage($listParamSessionStore, $listResultSet, ['role' => $role] + $this->roleLabels($role));
+    }
+
+    /**
+     * What a role's list page calls its role: `roleLabel` for its add button
+     * ("Venue", "DJ") and `rolePlural` for its title ("Venues", "DJs"). Both
+     * null for a role that doesn't exist, which gets the general names.
+     *
+     * @return array{roleLabel: ?string, rolePlural: ?string}
+     */
+    private function roleLabels(?string $role): array
+    {
+        $name = null === $role ? null : Role::where('slug', strtolower($role))->value('name');
+        if (null === $name) {
+            return ['roleLabel' => null, 'rolePlural' => null];
+        }
+
+        // the role is stored as "Dj"; Str::plural() would also shout an acronym ("DJS")
+        return 'Dj' === $name
+            ? ['roleLabel' => 'DJ', 'rolePlural' => 'DJs']
+            : ['roleLabel' => $name, 'rolePlural' => Str::plural($name)];
     }
 
     /**

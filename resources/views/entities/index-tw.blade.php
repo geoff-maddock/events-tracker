@@ -1,7 +1,8 @@
 @extends('layouts.app-tw')
 
+{{-- a role's page is titled by its role ("Venues"); $roleLabel is only set for a real role, not for an alias --}}
 @section('title')
-{{ isset($role) ? Str::plural(ucfirst($role)) : 'Artists & Venues' }} @include('entities.title-crumbs', ['role' => null])
+{{ $rolePlural ?? 'Artists & Venues' }} @include('entities.title-crumbs', !empty($roleLabel) ? ['role' => null] : [])
 @endsection
 
 @section('select2.include')
@@ -27,7 +28,7 @@
 <div class="mb-6 flex flex-wrap gap-2">
 	<a href="{!! URL::route('entities.create') !!}" class="inline-flex items-center px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors">
 		<i class="bi bi-plus-lg mr-2"></i>
-		{{ isset($role) ? 'Add '.ucfirst($role) : 'Add Artist or Venue' }}
+		{{ !empty($roleLabel) ? 'Add '.$roleLabel : 'Add Artist or Venue' }}
 	</a>
 	@if (!empty($playerQuery))
 	@include('player.launch-tw', ['query' => $playerQuery, 'label' => 'Play this list'])

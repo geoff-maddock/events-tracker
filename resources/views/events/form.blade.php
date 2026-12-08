@@ -467,7 +467,7 @@
         <div class="flex items-center justify-end gap-2 text-sm text-muted-foreground mt-1">
             <a href="/entities/create" target="_blank" class="hover:text-foreground inline-flex items-center gap-1">
                 <i class="bi bi-plus-circle-fill"></i>
-                Add a missing one
+                Add New Artist or Venue
             </a>
             <button type="button" class="hover:text-foreground" title="Add a performer, venue or promoter that is missing from the list, to link it to your event.">
                 <i class="bi bi-question-octagon-fill"></i>

@@ -484,7 +484,7 @@
                             @include('entities.list-tw', ['entities' => $user->getEntitiesFollowing()->take(20)])
                             <div class="mt-4 pt-4 border-t border-border">
                                 <a href="{{ route('entities.following') }}" class="text-primary hover:underline text-sm">
-                                    View all entities followed &rarr;
+                                    View all followed &rarr;
                                 </a>
                             </div>
                             @break
@@ -522,7 +522,7 @@
                     @include('entities.list-tw', ['entities' => $createdEntities])
                     <div class="mt-4 pt-4 border-t border-border">
                         <a href="{{ route('entities.index', ['filters' => ['created_by' => $user->id]]) }}" class="text-primary hover:underline text-sm">
-                            View all entities &rarr;
+                            View all &rarr;
                         </a>
                     </div>
                 </div>

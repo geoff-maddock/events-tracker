@@ -151,6 +151,13 @@
 			$('.lb-prev').attr({ 'aria-label': 'Previous image', role: 'button' });
 			$('.lb-next').attr({ 'aria-label': 'Next image', role: 'button' });
 			$('.lb-close').attr({ 'aria-label': 'Close', role: 'button', tabindex: '0' });
+			// it is a link with no address, so a key press has to do what a click does
+			$('.lb-close').on('keydown', function (e) {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					$(this).trigger('click');
+				}
+			});
 			$('.lb-image').attr('alt', '');
 			// on body, where the lightbox listens: its own handler stops the click there
 			$('body').on('click', 'a[data-lightbox]', function () {

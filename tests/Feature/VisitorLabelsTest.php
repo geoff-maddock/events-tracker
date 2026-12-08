@@ -43,9 +43,11 @@ class VisitorLabelsTest extends TestCase
         $member = \App\Models\User::factory()->create(['user_status_id' => \App\Models\UserStatus::ACTIVE]);
         $own = Entity::factory()->create(['name' => 'Zz Own Page', 'created_by' => $member->id]);
         $this->actingAs($member);
+        // the first visit to a profile creates it and redirects
+        $this->get('/users/'.$member->id);
         $said = array_merge($said, $this->pagesSayingEntity([
             '/entities/create', '/events/create', '/series/create', '/radar', '/entities', '/events',
-            '/entities/'.$own->slug, '/entities/'.$own->slug.'/edit',
+            '/entities/'.$own->slug, '/entities/'.$own->slug.'/edit', '/users/'.$member->id,
         ]));
 
         $this->assertSame([], array_values(array_unique($said)));
@@ -78,6 +80,11 @@ class VisitorLabelsTest extends TestCase
             ->assertSee('<h1 class="inline">Artists &amp; Venues</h1>', false)
             ->assertSee('Add Artist or Venue');
         $this->get('/venue')->assertOk()->assertSee('Add Venue')->assertSee('<title>Venues', false);
+        $this->get('/dj')->assertOk()->assertSee('Add DJ')->assertSee('<title>DJs', false);
+
+        // an alias and a role that doesn't exist are not roles: the general names
+        $this->get('/entities/alias/zz-some-alias')->assertOk()->assertSee('Add Artist or Venue')->assertDontSee('Add Zz');
+        $this->get('/entities/role/zz-no-such-role')->assertOk()->assertSee('Add Artist or Venue');
     }
 
     /**

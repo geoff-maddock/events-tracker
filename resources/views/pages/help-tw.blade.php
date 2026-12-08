@@ -110,7 +110,7 @@
 						</h3>
 						<p class="text-muted-foreground text-sm">A band gets its own <strong class="text-foreground">page</strong>, not an event. Add it once and then link it to every show you play.</p>
 						<ol class="list-decimal list-inside space-y-1 text-muted-foreground text-sm">
-							<li><a href="{{ route('entities.create') }}" class="text-primary hover:underline">Add a new page</a>.</li>
+							<li><a href="{{ route('entities.create') }}" class="text-primary hover:underline">Add an artist or venue</a>.</li>
 							<li>Enter your name and pick <em>Group</em> (band) or <em>Individual</em> (solo artist/DJ) as the type.</li>
 							<li>Under <em>Roles</em>, choose all that apply — <em>Band</em>, <em>Artist</em>, <em>DJ</em>, <em>Producer</em>. You can pick more than one.</li>
 							<li>Save, then open your new page to add a photo, links (Bandcamp, Instagram, SoundCloud), a description and tags.</li>
@@ -126,7 +126,7 @@
 						</h3>
 						<p class="text-muted-foreground text-sm">A venue is a <strong class="text-foreground">page</strong> with the <em>Venue</em> role. It needs to exist before you can attach it to an event.</p>
 						<ol class="list-decimal list-inside space-y-1 text-muted-foreground text-sm">
-							<li><a href="{{ route('entities.create') }}" class="text-primary hover:underline">Add a new page</a>, choose the type <em>Space</em>, and select the <em>Venue</em> role.</li>
+							<li><a href="{{ route('entities.create') }}" class="text-primary hover:underline">Add an artist or venue</a>, choose the type <em>Space</em>, and select the <em>Venue</em> role.</li>
 							<li>Or — the fast way — open the <a href="{{ route('events.create') }}" class="text-primary hover:underline">event form</a> and click <em>Add New Venue</em> right under the Venue dropdown. It's created and selected on the spot without leaving the form.</li>
 							<li>Either way, you can flesh out the venue later from its page with an address/location, photo, and links.</li>
 						</ol>

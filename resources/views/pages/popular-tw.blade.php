@@ -54,7 +54,7 @@
         @endif
     </section>
 
-    <!-- Popular Artists &amp; Venues -->
+    <!-- Popular artists and venues -->
     <section id="popular-entities" class="card-tw p-6">
         <h2 class="text-2xl font-semibold text-foreground mb-2 flex items-center gap-2">
             <i class="bi bi-people text-success"></i>
