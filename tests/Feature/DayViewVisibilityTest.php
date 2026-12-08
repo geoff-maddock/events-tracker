@@ -19,7 +19,6 @@ class DayViewVisibilityTest extends TestCase
 
     protected $seed = true;
 
-
     private User $member;
 
     protected function setUp(): void
