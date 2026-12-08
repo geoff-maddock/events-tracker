@@ -66,7 +66,8 @@ class ToastMessagesTest extends TestCase
 
         // one deliberate silent failure: an embed that doesn't load
         $this->assertSame(1, preg_match_all('/\.fail\(function \(\) \{/', $script));
-        $this->assertSame(4, preg_match_all('/\.fail\(function \(xhr\) \{\s+showRequestFailure\(xhr,/', $script));
+        // the three that loaded the home page's days went with them (#2549)
+        $this->assertSame(1, preg_match_all('/\.fail\(function \(xhr\) \{\s+showRequestFailure\(xhr,/', $script));
         // SweetAlert 11 has no "type" option
         $this->assertStringNotContainsString('type: "success"', $script);
     }
