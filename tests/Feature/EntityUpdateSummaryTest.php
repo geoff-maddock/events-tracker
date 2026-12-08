@@ -54,7 +54,7 @@ class EntityUpdateSummaryTest extends TestCase
     {
         $this->actingAs($this->superAdmin)->get("/entities/{$this->entity->id}/send-update-summary")
             ->assertRedirect()
-            ->assertSessionHas('flash_message.message', 'This entity has no contact email address on file.');
+            ->assertSessionHas('flash_message.message', 'There is no contact email address on file for this page.');
 
         Mail::assertNothingSent();
     }

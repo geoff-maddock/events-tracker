@@ -15,7 +15,7 @@
 	<div class="flex flex-wrap gap-3 mb-6">
 		<a href="{{ route('entities.show', $entity->slug) }}" class="inline-flex items-center px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors">
 			<i class="bi bi-arrow-left mr-2"></i>
-			Return to entity
+			Back to its page
 		</a>
 	</div>
 

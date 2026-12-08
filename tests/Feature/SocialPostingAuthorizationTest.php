@@ -185,7 +185,7 @@ class SocialPostingAuthorizationTest extends TestCase
             $this->actingAs($member)
                 ->post('/entities/'.$entity->id.'/'.$action)
                 ->assertRedirect()
-                ->assertSessionHas('flash_message.message', 'You are not authorized to post this entity to Instagram.');
+                ->assertSessionHas('flash_message.message', 'You are not authorized to post this page to Instagram.');
         }
     }
 }

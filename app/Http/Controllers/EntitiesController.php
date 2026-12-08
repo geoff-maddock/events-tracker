@@ -39,6 +39,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 class EntitiesController extends Controller
@@ -267,7 +268,27 @@ class EntitiesController extends Controller
             parentFilter: ['role' => $role],
         );
 
-        return $this->entityListPage($listParamSessionStore, $listResultSet, ['role' => $role]);
+        return $this->entityListPage($listParamSessionStore, $listResultSet, ['role' => $role] + $this->roleLabels($role));
+    }
+
+    /**
+     * What a role's list page calls its role: `roleLabel` for its add button
+     * ("Venue", "DJ") and `rolePlural` for its title ("Venues", "DJs"). Both
+     * null for a role that doesn't exist, which gets the general names.
+     *
+     * @return array{roleLabel: ?string, rolePlural: ?string}
+     */
+    private function roleLabels(?string $role): array
+    {
+        $name = null === $role ? null : Role::where('slug', strtolower($role))->value('name');
+        if (null === $name) {
+            return ['roleLabel' => null, 'rolePlural' => null];
+        }
+
+        // the role is stored as "Dj"; Str::plural() would also shout an acronym ("DJS")
+        return 'Dj' === $name
+            ? ['roleLabel' => 'DJ', 'rolePlural' => 'DJs']
+            : ['roleLabel' => $name, 'rolePlural' => Str::plural($name)];
     }
 
     /**
@@ -490,7 +511,7 @@ class EntitiesController extends Controller
         // they ran it through analysis, as the primary photo.
         $tempImages->attachFromRequest($request, $entity);
 
-        flash()->success('Success', 'Your entity has been created');
+        flash()->success('Success', 'Your page has been created');
         return redirect()->route('entities.show', compact('entity'));
     }
 
@@ -680,7 +701,7 @@ class EntitiesController extends Controller
     public function edit(Entity $entity): View|RedirectResponse
     {
         if ($this->user->cannot('update', $entity)) {
-            \Session::flash('flash_message', ['title' => 'Access Denied', 'message' => 'You do not have permission to edit this entity.', 'level' => 'error']);
+            \Session::flash('flash_message', ['title' => 'Access Denied', 'message' => 'You do not have permission to edit this page.', 'level' => 'error']);
 
             return redirect()->route('entities.show', compact('entity'));
         }
@@ -798,7 +819,7 @@ class EntitiesController extends Controller
             if ($request->ajax()) {
                 return response()->json(['Message' => 'No such entity'], 404);
             }
-            flash()->error('Error', 'No such entity');
+            flash()->error('Error', 'No such artist or venue');
 
             return back();
         }
@@ -825,14 +846,14 @@ class EntitiesController extends Controller
         // handle the request if ajax
         if ($request->ajax()) {
             return [
-                'Message' => 'You are now following the entity - '.$entity->name,
+                'Message' => 'You are now following '.$entity->name,
                 'following' => true,
                 'Success' => view('entities.card-tw')
                     ->with(compact('entity'))
                     ->render(),
             ];
         }
-        flash()->success('Success', 'You are now following the entity - '.$entity->name);
+        flash()->success('Success', 'You are now following '.$entity->name);
 
         return redirect()->intended('/entities/'.$entity->slug);
     }
@@ -860,7 +881,7 @@ class EntitiesController extends Controller
             if ($request->ajax()) {
                 return response()->json(['Message' => 'No such entity'], 404);
             }
-            flash()->error('Error', 'No such entity');
+            flash()->error('Error', 'No such artist or venue');
 
             return back();
         }
@@ -874,14 +895,14 @@ class EntitiesController extends Controller
         // handle the request if ajax
         if ($request->ajax()) {
             return [
-                'Message' => 'You are no longer following the entity - '.$entity->name,
+                'Message' => 'You are no longer following '.$entity->name,
                 'following' => false,
                 'Success' => view('entities.card-tw')
                     ->with(compact('entity'))
                     ->render(),
             ];
         }
-        flash()->success('Success', 'You are no longer following the entity - '.$entity->name);
+        flash()->success('Success', 'You are no longer following '.$entity->name);
 
         return back();
     }
@@ -910,14 +931,14 @@ class EntitiesController extends Controller
     private function postEntityToInstagram(int $id, callable $post): RedirectResponse
     {
         if (!$entity = Entity::find($id)) {
-            flash()->error('Error', 'No such entity');
+            flash()->error('Error', 'No such artist or venue');
 
             return back();
         }
 
         // same people who see the menu link: those who may edit the entity
         if (!$this->user || !$this->user->can('update', $entity)) {
-            flash()->error('Error', 'You are not authorized to post this entity to Instagram.');
+            flash()->error('Error', 'You are not authorized to post this page to Instagram.');
 
             return back();
         }
@@ -948,7 +969,7 @@ class EntitiesController extends Controller
         }
 
         if (!$entity = Entity::with(['contacts', 'entityType', 'entityStatus', 'roles', 'tags'])->find($id)) {
-            flash()->error('Error', 'No such entity');
+            flash()->error('Error', 'No such artist or venue');
 
             return back();
         }
@@ -957,8 +978,8 @@ class EntitiesController extends Controller
         // was delivered when the transport rejected it.
         $result = $sender->send($entity);
         match ($result->outcome) {
-            EntitySummaryResult::NO_CONTACT => flash()->error('Error', 'This entity has no contact email address on file.'),
-            EntitySummaryResult::OPTED_OUT => flash()->error('Email not sent', $result->email.' has unsubscribed from entity emails.'),
+            EntitySummaryResult::NO_CONTACT => flash()->error('Error', 'There is no contact email address on file for this page.'),
+            EntitySummaryResult::OPTED_OUT => flash()->error('Email not sent', $result->email.' has unsubscribed from these emails.'),
             EntitySummaryResult::FAILED => flash()->error('Email not sent', 'The update summary to '.$result->email.' could not be sent.'),
             default => flash()->success('Success', 'Update summary sent to '.$result->email),
         };
@@ -993,10 +1014,10 @@ class EntitiesController extends Controller
     protected function unauthorized(EntityRequest $request): RedirectResponse | Response
     {
         if ($request->ajax()) {
-            return response(['message' => 'You do not have permission to edit this entity.'], 403);
+            return response(['message' => 'You do not have permission to edit this page.'], 403);
         }
 
-        \Session::flash('flash_message', ['title' => 'Access Denied', 'message' => 'You do not have permission to edit this entity.', 'level' => 'error']);
+        \Session::flash('flash_message', ['title' => 'Access Denied', 'message' => 'You do not have permission to edit this page.', 'level' => 'error']);
 
         return redirect('/');
     }
@@ -1005,7 +1026,7 @@ class EntitiesController extends Controller
     {
         return [
             'limitOptions' => [5 => 5, 10 => 10, 25 => 25, 100 => 100, 1000 => 1000],
-            'sortOptions' => ['entities.name' => 'Name', 'entity_types.name' => 'Entity Type', 'entities.created_at' => 'Created At', 'popularity_score' => 'Popularity'],
+            'sortOptions' => ['entities.name' => 'Name', 'entity_types.name' => 'Type', 'entities.created_at' => 'Created At', 'popularity_score' => 'Popularity'],
             'directionOptions' => ['asc' => 'asc', 'desc' => 'desc'],
         ];
     }

@@ -1,6 +1,6 @@
 @extends('layouts.app-tw')
 
-@section('title', 'Entity Edit')
+@section('title', 'Edit '.$entity->name)
 
 @section('select2.include')
 <!-- Select2 -->
@@ -12,14 +12,14 @@
 <div class="w-full">
 	<!-- Header -->
 	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-foreground mb-2">Edit Entity <span class="text-muted-foreground">{{ $entity->name }}</span></h1>
+		<h1 class="text-3xl font-bold text-foreground mb-2">Edit <span class="text-muted-foreground">{{ $entity->name }}</span></h1>
 	</div>
 
 	<!-- Actions Menu -->
 	<div class="mb-6 flex flex-wrap gap-2">
 		<x-ui.button variant="default" href="{{ route('entities.show', $entity->slug) }}">
 			<i class="bi bi-eye mr-2"></i>
-			Show Entity
+			View page
 		</x-ui.button>
 		<x-ui.button variant="outline" href="{{ route('entities.index') }}">
 			<i class="bi bi-list mr-2"></i>
@@ -40,12 +40,12 @@
 				<!-- Delete Button -->
 				@if ($user && $user->can('delete', $entity))
 				<div class="mt-6 pt-6 border-t border-border">
-					<form method="POST" action="{{ route('entities.destroy', $entity->slug) }}" data-confirm="Are you sure you want to delete this entity? This action cannot be undone.">
+					<form method="POST" action="{{ route('entities.destroy', $entity->slug) }}" data-confirm="Are you sure you want to delete this page? This action cannot be undone.">
 						@csrf
 						@method('DELETE')
 						<button type="submit" class="inline-flex items-center px-4 py-2 bg-destructive text-destructive-foreground rounded-md hover:bg-destructive/90 transition-colors">
 							<i class="bi bi-trash mr-2"></i>
-							Delete Entity
+							Delete
 						</button>
 					</form>
 				</div>
@@ -56,7 +56,7 @@
 			<div class="mt-6">
 				<x-ui.button variant="ghost" href="{{ route('entities.show', $entity->slug) }}">
 					<i class="bi bi-arrow-left mr-2"></i>
-					Back to Entity
+					Back to the page
 				</x-ui.button>
 			</div>
 		</div>
@@ -106,7 +106,7 @@ $(document).ready(function(){
 		console.log('Dropzone loaded successfully!');
 		window.Dropzone.autoDiscover = false;
 		var myDropzone = new window.Dropzone('#myDropzone', {
-			dictDefaultMessage: "Drop a file here to add an entity profile picture. (Max size 5MB)"
+			dictDefaultMessage: "Drop a file here to add a profile picture. (Max size 5MB)"
 		});
 
 		$('div.dz-default.dz-message').css({'color': '#9ca3af', 'opacity': 1, 'background-image': 'none'});

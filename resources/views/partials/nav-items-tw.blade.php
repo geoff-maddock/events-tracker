@@ -2,15 +2,14 @@
     The main navigation links, shared by the desktop sidebar and the mobile drawer
     (partials/sidebar-tw). Add, remove or reorder a link here and both follow.
 
-    $mobile  bool  true in the mobile drawer: roomier sub-links for touch, and the
-                   calendar link is left out on the smallest screens.
+    $mobile  bool  true in the mobile drawer: roomier sub-links for touch.
 --}}
 @php
     $mobile = $mobile ?? false;
     $subItemClass = $mobile ? 'nav-item-tw text-sm' : 'nav-subitem-tw';
 
     $navItems = [
-        ['label' => 'Entities', 'url' => url('/entities'), 'icon' => 'bi-people', 'active' => Request::is('entities')],
+        ['label' => 'Artists & Venues', 'url' => url('/entities'), 'icon' => 'bi-people', 'active' => Request::is('entities')],
         ['label' => 'Series', 'url' => url('/series'), 'icon' => 'bi-collection', 'active' => Request::is('series')],
         ['label' => 'Tags', 'url' => url('/tags'), 'icon' => 'bi-tags', 'active' => Request::is('tags')],
         ['label' => 'Forum', 'url' => url('/threads/all'), 'icon' => 'bi-chat-dots', 'active' => Request::is('threads*')],
@@ -23,6 +22,8 @@
         ['label' => 'Tonight', 'url' => url('/events/tonight'), 'icon' => 'bi-moon-stars', 'active' => Request::is('events/tonight')],
         ['label' => 'This Week', 'url' => url('/events/this-week'), 'icon' => 'bi-calendar-range', 'active' => Request::is('events/this-week')],
         ['label' => 'This Weekend', 'url' => url('/events/this-weekend'), 'icon' => 'bi-calendar-week', 'active' => Request::is('events/this-weekend')],
+        // a view of the same events, so it sits with them (#2515); it opens as a list on a phone (#2514)
+        ['label' => 'Calendar', 'url' => url('/calendar'), 'icon' => 'bi-calendar3', 'active' => Request::is('calendar*')],
     ];
 @endphp
 
@@ -49,14 +50,8 @@
     </div>
 </div>
 
-<!-- Calendar (left out of the mobile drawer on the smallest screens) -->
-<a href="{{ url('/calendar') }}" @class(['nav-item-tw', 'nav-item-active-tw' => Request::is('calendar'), 'hidden sm:flex' => $mobile]) @if (Request::is('calendar')) aria-current="page" @endif>
-    <i class="bi bi-calendar3 text-lg" aria-hidden="true"></i>
-    <span>Event Calendar</span>
-</a>
-
 <!-- Audio player (#2366) -->
-@include('player.launch-tw', ['query' => ['source' => 'upcoming'], 'label' => 'Listen', 'variant' => 'nav'])
+@include('player.launch-tw', ['query' => ['source' => 'upcoming'], 'label' => 'Listen', 'hint' => 'acts playing soon', 'variant' => 'nav'])
 
 @foreach ($navItems as $item)
 <a href="{{ $item['url'] }}" @class(['nav-item-tw', 'nav-item-active-tw' => $item['active']]) @if ($item['active']) aria-current="page" @endif>

@@ -58,7 +58,7 @@
 
                 @unless ($photo->entities->isEmpty())
                     <div>
-                        <label class="text-sm font-medium text-muted-foreground">Related Entities</label>
+                        <label class="text-sm font-medium text-muted-foreground">Related Artists &amp; Venues</label>
                         <div class="flex flex-wrap gap-2 mt-2">
                             @foreach ($photo->entities as $entity)
                                 <x-entity-badge :entity="$entity" context="photos" variant="secondary" />

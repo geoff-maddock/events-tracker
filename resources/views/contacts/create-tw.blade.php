@@ -8,7 +8,7 @@
 	<!-- Page Header -->
 	<div class="mb-6">
 		<h1 class="text-3xl font-bold text-primary mb-2">
-			Entity - <a href="{{ route('entities.show', $entity->slug) }}" class="hover:underline">{{ $entity->name }}</a>
+			For <a href="{{ route('entities.show', $entity->slug) }}" class="hover:underline">{{ $entity->name }}</a>
 		</h1>
 		<p class="text-muted-foreground">Add a new contact</p>
 	</div>

@@ -4,7 +4,6 @@
     Variants:
       - $variant = 'tw'        (Tailwind/sidebar) -- default
       - $variant = 'tw-mobile' (Tailwind/topbar)  -- gets full-screen overlay below sm:
-      - $variant = 'bs'        (legacy Bootstrap nav)
 
     Optional:
       - $inputId  -- DOM id for the input
@@ -26,7 +25,6 @@
 
     $inputClass = match ($variant) {
         'tw-mobile' => 'w-full pl-8 pr-3 py-1.5 bg-transparent border border-input rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring',
-        'bs'        => 'form-control form-background',
         default     => 'w-full pl-10 pr-4 py-2 bg-transparent border border-input rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent',
     };
 @endphp
@@ -39,30 +37,7 @@
     {{-- Inline trigger input (always rendered, sits in nav/sidebar/topbar) --}}
     <form role="search" action="/search"
           x-on:submit="onSubmit($event)"
-          class="{{ $variant === 'bs' ? 'navbar-form navbar-left' : 'flex flex-1 min-w-0' }}">
-        @if($variant === 'bs')
-            <div class="form-group">
-                <input type="text"
-                    id="{{ $inputId }}"
-                    x-ref="input"
-                    class="{{ $inputClass }}"
-                    placeholder="Search"
-                    name="keyword"
-                    autocomplete="off"
-                    title="Search"
-                    aria-label="Search"
-                    aria-autocomplete="list"
-                    role="combobox"
-                    x-bind:aria-expanded="open"
-                    x-model="query"
-                    x-on:input.debounce.400ms="fetch()"
-                    x-on:focus="onFocus()"
-                    x-on:keydown.arrow-down.prevent="move(1)"
-                    x-on:keydown.arrow-up.prevent="move(-1)"
-                    x-on:keydown.enter="onEnter($event)"
-                    value="{{ $value }}">
-            </div>
-        @else
+          class="flex flex-1 min-w-0">
             @if($variant === 'tw-mobile')
             {{-- on a phone the field has no room in the top bar; the button opens the same full-screen search --}}
             <button type="button"
@@ -95,7 +70,6 @@
                     value="{{ $value }}">
                 <i class="bi bi-search absolute {{ $variant === 'tw-mobile' ? 'left-2.5 text-sm' : 'left-3' }} top-1/2 -translate-y-1/2 text-muted-foreground"></i>
             </div>
-        @endif
     </form>
 
     {{-- Inline dropdown (non-overlay desktop/tablet behavior) --}}
@@ -178,7 +152,7 @@
             get groups() {
                 return [
                     { key: 'events',   label: 'Events',   items: this.results.events   || [] },
-                    { key: 'entities', label: 'Entities', items: this.results.entities || [] },
+                    { key: 'entities', label: 'Artists & Venues', items: this.results.entities || [] },
                     { key: 'series',   label: 'Series',   items: this.results.series   || [] },
                     { key: 'tags',     label: 'Tags',     items: this.results.tags     || [] },
                     { key: 'modules',  label: 'Pages',    items: this.results.modules  || [] },

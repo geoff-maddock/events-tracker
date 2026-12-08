@@ -8,7 +8,7 @@
 		<span aria-hidden="true">&middot;</span>
 		<a href="{{ url('/events') }}" class="hover:text-primary transition-colors">Events</a>
 		<span aria-hidden="true">&middot;</span>
-		<a href="{{ url('/entities') }}" class="hover:text-primary transition-colors">Entities</a>
+		<a href="{{ url('/entities') }}" class="hover:text-primary transition-colors">Artists &amp; Venues</a>
 		<span aria-hidden="true">&middot;</span>
 		<a href="{{ url('/series') }}" class="hover:text-primary transition-colors">Series</a>
 		<span aria-hidden="true">&middot;</span>

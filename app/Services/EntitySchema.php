@@ -173,7 +173,7 @@ class EntitySchema
      */
     public static function breadcrumbs(Entity $entity): array
     {
-        $items   = [['@type' => 'ListItem', 'position' => 1, 'name' => 'Entities', 'item' => url('/entities')]];
+        $items   = [['@type' => 'ListItem', 'position' => 1, 'name' => 'Artists & Venues', 'item' => url('/entities')]];
         $primary = $entity->roles->first();
 
         if ($primary) {

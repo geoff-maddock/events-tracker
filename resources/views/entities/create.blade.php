@@ -1,6 +1,6 @@
 @extends('layouts.app-tw')
 
-@section('title', 'Entity Add')
+@section('title', 'Add an Artist or Venue')
 
 @section('select2.include')
 <!-- Select2 -->
@@ -10,11 +10,11 @@
 @section('content')
 
 <div class="max-w-7xl mx-auto">
-    <h1 class="text-3xl font-bold text-foreground mb-6">Add a New Entity</h1>
+    <h1 class="text-3xl font-bold text-foreground mb-6">Add an Artist or Venue</h1>
 
     @include('partials.image-analyze-panel', [
         'context' => 'entity',
-        'title' => 'Entity Image',
+        'title' => 'Picture',
         'help' => 'Upload a primary image here — a logo, band photo or venue shot. Optionally use the "Analyze Image" button to identify the subject and pre-fill the form. The image is attached when you save either way.',
         'formSelector' => '#entity-create-form',
     ])

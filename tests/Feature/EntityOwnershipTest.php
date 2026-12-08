@@ -140,7 +140,7 @@ class EntityOwnershipTest extends TestCase
 
         $this->actingAs($admin)->get(route('entities.show', $entity))
             ->assertOk()
-            ->assertSee('Edit Entity');
+            ->assertSee(route('entities.edit', $entity), false);
         $this->actingAs($admin)
             ->put(route('entities.update', $entity), $this->updatePayload($entity))
             ->assertRedirect();

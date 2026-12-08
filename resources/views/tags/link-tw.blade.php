@@ -1,7 +1,7 @@
 @if (isset($tag) && (strtolower($tag) === strtolower($t->name)))
     <?php $match = $t;?>
     <li class="flex items-center justify-between p-3 bg-primary/10 border border-primary/30 rounded-lg" id="tag-{{ $t->id }}">
-        <a href="/tags/{{ $t->slug }}" class="text-lg font-medium text-primary hover:underline" title="Click to show all related events and entities.">
+        <a href="/tags/{{ $t->slug }}" class="text-lg font-medium text-primary hover:underline" title="Click to show all related events, artists and venues.">
             {{ $t->name }}
         </a>
         @if ($t->followedBy($signedIn ? $user : null))

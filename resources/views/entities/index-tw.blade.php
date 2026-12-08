@@ -1,7 +1,8 @@
 @extends('layouts.app-tw')
 
+{{-- a role's page is titled by its role ("Venues"); $roleLabel is only set for a real role, not for an alias --}}
 @section('title')
-Entities @include('entities.title-crumbs')
+{{ $rolePlural ?? 'Artists & Venues' }} @include('entities.title-crumbs', !empty($roleLabel) ? ['role' => null] : [])
 @endsection
 
 @section('select2.include')
@@ -19,7 +20,7 @@ Entities @include('entities.title-crumbs')
 
 <!-- Page Header -->
 <div class="mb-6">
-	<div class="text-3xl font-bold text-primary mb-2"><h1 class="inline">Entity Listings</h1> @include('events.crumbs-tw')</div>
+	<div class="text-3xl font-bold text-primary mb-2"><h1 class="inline">Artists &amp; Venues</h1> @include('events.crumbs-tw')</div>
 	<p class="text-muted-foreground">Discover venues, artists, promoters, and more.</p>
 </div>
 
@@ -27,7 +28,7 @@ Entities @include('entities.title-crumbs')
 <div class="mb-6 flex flex-wrap gap-2">
 	<a href="{!! URL::route('entities.create') !!}" class="inline-flex items-center px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors">
 		<i class="bi bi-plus-lg mr-2"></i>
-		Add Entity
+		{{ !empty($roleLabel) ? 'Add '.$roleLabel : 'Add Artist or Venue' }}
 	</a>
 	@if (!empty($playerQuery))
 	@include('player.launch-tw', ['query' => $playerQuery, 'label' => 'Play this list'])
@@ -80,7 +81,7 @@ Entities @include('entities.title-crumbs')
 		<x-filter-badge>{{ $hasPhoto ? 'Has a photo' : 'No photo' }}</x-filter-badge>
 		@endif
 		@if(!empty($filters['display_type']) && $filters['display_type'] !== 'all')
-		<x-filter-badge>{{ ['following' => 'Entities Followed', 'not_following' => 'Entities Not Followed', 'created' => 'Entities Created', 'not_created' => 'Entities Not Created'][$filters['display_type']] ?? $filters['display_type'] }}</x-filter-badge>
+		<x-filter-badge>{{ ['following' => 'Followed', 'not_following' => 'Not followed', 'created' => 'Created by me', 'not_created' => 'Not created by me'][$filters['display_type']] ?? $filters['display_type'] }}</x-filter-badge>
 		@endif
 	</x-slot:badges>
 
@@ -93,7 +94,7 @@ Entities @include('entities.title-crumbs')
 				id="filter_name"
 				value="{{ $filters['name'] ?? '' }}"
 				class="form-input-tw"
-				placeholder="Entity name...">
+				placeholder="Name...">
 		</div>
 
 		<!-- Role Filter -->
@@ -112,7 +113,7 @@ Entities @include('entities.title-crumbs')
 
 		<!-- Entity Type Filter -->
 		<div class="min-w-0">
-			<label for="filter_entity_type" class="block text-sm font-medium text-muted-foreground mb-1">Entity Type</label>
+			<label for="filter_entity_type" class="block text-sm font-medium text-muted-foreground mb-1">Type</label>
 			<x-ui.select-field name="filters[entity_type]" :options="$entityTypeOptions" :selected="$filters['entity_type'] ?? null"
 				data-theme="tailwind" class="form-select-tw select2" data-placeholder="Select a type" id="filter_entity_type" />
 		</div>
@@ -143,11 +144,11 @@ Entities @include('entities.title-crumbs')
 		<div class="min-w-0">
 			<label for="filter_display_type" class="block text-sm font-medium text-muted-foreground mb-1">Display Type</label>
 			<select name="filters[display_type]" id="filter_display_type" class="form-select-tw">
-				<option value="all" {{ ($filters['display_type'] ?? 'all') === 'all' ? 'selected' : '' }}>All Entities</option>
-				<option value="following" {{ ($filters['display_type'] ?? '') === 'following' ? 'selected' : '' }}>Entities Followed</option>
-				<option value="not_following" {{ ($filters['display_type'] ?? '') === 'not_following' ? 'selected' : '' }}>Entities Not Followed</option>
-				<option value="created" {{ ($filters['display_type'] ?? '') === 'created' ? 'selected' : '' }}>Entities Created</option>
-				<option value="not_created" {{ ($filters['display_type'] ?? '') === 'not_created' ? 'selected' : '' }}>Entities Not Created</option>
+				<option value="all" {{ ($filters['display_type'] ?? 'all') === 'all' ? 'selected' : '' }}>All</option>
+				<option value="following" {{ ($filters['display_type'] ?? '') === 'following' ? 'selected' : '' }}>Followed</option>
+				<option value="not_following" {{ ($filters['display_type'] ?? '') === 'not_following' ? 'selected' : '' }}>Not followed</option>
+				<option value="created" {{ ($filters['display_type'] ?? '') === 'created' ? 'selected' : '' }}>Created by me</option>
+				<option value="not_created" {{ ($filters['display_type'] ?? '') === 'not_created' ? 'selected' : '' }}>Not created by me</option>
 			</select>
 		</div>
 		@endauth
@@ -163,7 +164,7 @@ Entities @include('entities.title-crumbs')
 	</x-slot:actions>
 </x-filter-panel>
 
-<x-list-toolbar heading="Entities" view-switch :posters="false" :paginator="$entities ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'entities.name'" :direction="$direction ?? 'asc'"
+<x-list-toolbar heading="Artists & Venues" view-switch :posters="false" :paginator="$entities ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'entities.name'" :direction="$direction ?? 'asc'"
 	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 
 

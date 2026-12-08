@@ -15,7 +15,7 @@ class Authenticate extends Middleware
     private const SIGN_IN_MESSAGES = [
         'events.create' => 'Sign in to add an event.',
         'series.create' => 'Sign in to add a series.',
-        'entities.create' => 'Sign in to add an entity.',
+        'entities.create' => 'Sign in to add an artist or venue.',
     ];
 
     /**

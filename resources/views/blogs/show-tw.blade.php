@@ -68,7 +68,7 @@
 			@unless ($blog->entities->isEmpty())
 				<div class="mt-4 pt-4 border-t border-border">
 					<div class="flex flex-wrap items-center gap-2">
-						<span class="text-sm font-semibold text-foreground">Entities:</span>
+						<span class="text-sm font-semibold text-foreground">Artists &amp; Venues:</span>
 						@foreach ($blog->entities as $entity)
 							<x-entity-badge :entity="$entity" context="blogs" variant="secondary" />
 						@endforeach
@@ -110,7 +110,7 @@
 					<form method="POST" action="{{ route('blogs.destroy', $blog->slug) }}" id="deleteForm" style="display: inline;" data-confirm="You will not be able to recover this blog!">
 						@csrf
 						@method('DELETE')
-						<input class="btn btn-danger" type="submit" value="Delete">
+						<x-ui.button type="submit" variant="destructive">Delete</x-ui.button>
 					</form>
 				</div>
 			@endcan

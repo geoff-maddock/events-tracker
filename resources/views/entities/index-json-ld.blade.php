@@ -16,7 +16,7 @@
     $jsonLd = [
         '@context'        => 'https://schema.org',
         '@type'           => 'ItemList',
-        'name'            => 'Entities',
+        'name'            => 'Artists & Venues',
         'url'             => route('entities.index'),
         'itemListElement' => $items,
     ];

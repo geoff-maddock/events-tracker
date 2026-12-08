@@ -541,7 +541,7 @@ class ThreadsController extends Controller
         }
 
         if (!$thread = Thread::find($id)) {
-            flash()->error('Error', 'No such entity');
+            flash()->error('Error', 'No such artist or venue');
 
             return back();
         }

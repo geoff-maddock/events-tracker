@@ -8,7 +8,7 @@
     <div class="text-center mb-8">
         <h1 class="text-3xl font-bold text-foreground mb-2">Popular</h1>
         <p class="text-muted-foreground">
-            Discover the most popular events, entities, and tags on {{ config('app.app_name') }}
+            Discover the most popular events, artists, venues and tags on {{ config('app.app_name') }}
         </p>
         <x-card-view-switch class="mt-4" />
 
@@ -20,7 +20,7 @@
             </a>
             <a href="#popular-entities" class="inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg text-sm hover:bg-accent transition-colors">
                 <i class="bi bi-people text-success"></i>
-                <span>Popular Entities</span>
+                <span>Popular Artists &amp; Venues</span>
             </a>
             <a href="#popular-tags" class="inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg text-sm hover:bg-accent transition-colors">
                 <i class="bi bi-tags text-warning"></i>
@@ -54,11 +54,11 @@
         @endif
     </section>
 
-    <!-- Popular Entities -->
+    <!-- Popular artists and venues -->
     <section id="popular-entities" class="card-tw p-6">
         <h2 class="text-2xl font-semibold text-foreground mb-2 flex items-center gap-2">
             <i class="bi bi-people text-success"></i>
-            Popular Entities
+            Popular Artists &amp; Venues
         </h2>
         <p class="text-sm text-muted-foreground mb-4">
             Artists, venues, and promoters with the most followers
@@ -71,11 +71,11 @@
             </div>
             <div class="mt-6 text-center">
                 <x-ui.button variant="secondary" href="{{ route('entities.index') }}">
-                    View All Entities
+                    View all artists &amp; venues
                 </x-ui.button>
             </div>
         @else
-            <x-empty-state icon="bi-people" compact>No popular entities found at this time.</x-empty-state>
+            <x-empty-state icon="bi-people" compact>Nothing popular to show right now.</x-empty-state>
         @endif
     </section>
 
@@ -86,7 +86,7 @@
             Popular Tags
         </h2>
         <p class="text-sm text-muted-foreground mb-4">
-            Most frequently used tags across events and entities
+            Most frequently used tags across events, artists and venues
         </p>
         @if ($popularTags !== [])
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">

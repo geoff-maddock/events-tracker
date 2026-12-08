@@ -35,7 +35,7 @@
 	@if (isset($entities) && $entitiesCount > 0)
 	<a href="#entities-results" class="inline-flex items-center px-4 py-2 bg-card border-2 border-primary text-foreground rounded-lg hover:bg-accent transition-colors text-sm font-medium">
 		<i class="bi bi-people mr-2"></i>
-		Entities ({{ $entitiesCount }})
+		Artists &amp; Venues ({{ $entitiesCount }})
 	</a>
 	@endif
 
@@ -162,10 +162,10 @@
 	<div id="entities-results" class="card-tw scroll-mt-6">
 		<div class="p-4 border-b border-border flex items-center justify-between">
 			<div class="flex items-center gap-3">
-				<h2 class="text-xl font-semibold text-foreground">Entities</h2>
+				<h2 class="text-xl font-semibold text-foreground">Artists &amp; Venues</h2>
 				<span class="badge-tw bg-muted text-foreground">{{ $entitiesCount }}</span>
 			</div>
-			<button type="button" class="text-muted-foreground hover:text-foreground" onclick="toggleSection('search-entities')" aria-expanded="true" aria-controls="search-entities" aria-label="Show or hide entities" title="Show or hide">
+			<button type="button" class="text-muted-foreground hover:text-foreground" onclick="toggleSection('search-entities')" aria-expanded="true" aria-controls="search-entities" aria-label="Show or hide artists and venues" title="Show or hide">
 				<i class="bi bi-eye-fill" aria-hidden="true"></i>
 			</button>
 		</div>
@@ -181,7 +181,7 @@
 		</div>
 	</div>
 	@else
-	<x-empty-state icon="bi-people" boxed compact>No matching entities found.</x-empty-state>
+	<x-empty-state icon="bi-people" boxed compact>No matching artists or venues found.</x-empty-state>
 	@endif
 
 	<!-- Series Results -->

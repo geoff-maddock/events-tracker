@@ -52,7 +52,7 @@
 
 			<div>
 				<label for="filter_user" class="block text-sm font-medium text-foreground mb-1">User</label>
-				<select name="filters[user]" id="filter_user" class="form-control select2 w-full">
+				<select name="filters[user]" id="filter_user" class="form-select-tw select2 w-full">
 					<option value="">Select a user</option>
 					@foreach($userOptions as $id => $name)
 						<option value="{{ $id }}" {{ ($filters['user'] ?? '') == $id ? 'selected' : '' }}>{{ $name }}</option>

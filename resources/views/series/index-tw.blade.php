@@ -55,7 +55,7 @@
 		<x-filter-badge>Tag: {{ collect((array) $filters['tag'])->filter()->map(fn ($tag) => $tagOptions[$tag] ?? $tag)->implode(', ') }}</x-filter-badge>
 		@endif
 		@if(!empty($filters['related']))
-		<x-filter-badge>Entity: {{ $relatedOptions[$filters['related']] ?? 'Unknown' }}</x-filter-badge>
+		<x-filter-badge>Related: {{ $relatedOptions[$filters['related']] ?? 'Unknown' }}</x-filter-badge>
 		@endif
 		@if(isset($filters['has_photo']) && null !== ($hasPhoto = \App\Filters\HasPhotoFilter::parse($filters['has_photo'])))
 		<x-filter-badge>{{ $hasPhoto ? 'Has a photo' : 'No photo' }}</x-filter-badge>
@@ -100,9 +100,9 @@
 
 		<!-- Related Entity Filter -->
 		<div class="min-w-0">
-			<label for="filter_related" class="block text-sm font-medium text-muted-foreground mb-1">Related Entity</label>
+			<label for="filter_related" class="block text-sm font-medium text-muted-foreground mb-1">Related artist or venue</label>
 			<x-ui.select-field name="filters[related]" :options="$relatedOptions" :selected="$filters['related'] ?? null"
-				data-theme="tailwind" class="form-select-tw select2" data-placeholder="Select an entity" id="filter_related" />
+				data-theme="tailwind" class="form-select-tw select2" data-placeholder="Select an artist or venue" id="filter_related" />
 		</div>
 
 		<!-- Visibility Filter: "All" is a value, so choosing it switches the public default off -->

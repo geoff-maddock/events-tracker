@@ -44,7 +44,7 @@ class AddContentEntryPointTest extends TestCase
         return [
             'event' => ['events.create', 'Sign in to add an event.'],
             'series' => ['series.create', 'Sign in to add a series.'],
-            'entity' => ['entities.create', 'Sign in to add an entity.'],
+            'entity' => ['entities.create', 'Sign in to add an artist or venue.'],
         ];
     }
 

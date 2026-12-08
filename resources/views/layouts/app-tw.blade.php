@@ -8,8 +8,8 @@
 	<meta property="og:type" content="@yield('og-type', 'website')">
 	<meta property="og:title" content="@yield('title', config('app.app_name'))">
 	<meta property="og:image" content="@yield('og-image', url('/').'/images/arcane-city-promo.jpg')">
-	<meta property="og:description" content="@yield('og-description', 'A calendar of events, concerts, club nights, weekly and monthly events series, promoters, artists, producers, djs, venues and other entities.')">
-	<meta name="description" content="@yield('description', 'A calendar of events, concerts, club nights, weekly and monthly events series, promoters, artists, producers, djs, venues and other entities.')">
+	<meta property="og:description" content="@yield('og-description', 'A calendar of events, concerts, club nights, weekly and monthly events series, promoters, artists, producers, djs and venues.')">
+	<meta name="description" content="@yield('description', 'A calendar of events, concerts, club nights, weekly and monthly events series, promoters, artists, producers, djs and venues.')">
 	<meta property="fb:app_id" content="{{ config('app.fb_app_id') }}">
 	@hasSection('canonical')
 	@yield('canonical')
@@ -144,6 +144,29 @@
 	<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js" integrity="sha384-HCjW0//bc6Gu9bS3OISjenLhzVqjRipLVVj9LZtzKu+FYXXOZVCN7WDv2TYxCfmo" crossorigin="anonymous"></script>
 	@endif
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.10.0/js/lightbox.min.js"></script>
+	<script>
+		// the lightbox builds its own markup with no names: label its arrows, and give the picture the alt
+		// text of the thumbnail that opened it
+		$(function () {
+			$('.lb-prev').attr({ 'aria-label': 'Previous image', role: 'button' });
+			$('.lb-next').attr({ 'aria-label': 'Next image', role: 'button' });
+			$('.lb-close').attr({ 'aria-label': 'Close', role: 'button', tabindex: '0' });
+			// it is a link with no address, so a key press has to do what a click does
+			$('.lb-close').on('keydown', function (e) {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					$(this).trigger('click');
+				}
+			});
+			$('.lb-image').attr('alt', '');
+			// on body, where the lightbox listens: its own handler stops the click there
+			$('body').on('click', 'a[data-lightbox]', function () {
+				$('.lb-image').attr('alt', $(this).find('img').attr('alt') || $(this).attr('data-title') || '');
+			});
+			// a player or video pasted into a description comes with no title on its frame
+			$('main iframe:not([title])').attr('title', 'Embedded media');
+		});
+	</script>
 	<script src="{{ asset('/js/auto-submit.js') }}"></script>
 	<script src="{{ asset('/js/embed-cache.js') }}?v={{ @filemtime(public_path('js/embed-cache.js')) }}"></script>
 	<script src="{{ asset('/js/custom.js') }}?v={{ @filemtime(public_path('js/custom.js')) }}"></script>

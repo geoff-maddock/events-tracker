@@ -11,7 +11,7 @@
                 name="name"
                 id="name"
                 :value="old('name', $entity->name ?? '')"
-                placeholder="Entity name"
+                placeholder="Name"
                 :hasError="$errors->has('name')"
                 autofocus />
         </x-ui.form-group>
@@ -22,13 +22,13 @@
             name="slug"
             label="Slug"
             :error="$errors->first('slug')"
-            helpText="Unique name for this entity (will validate)">
+            helpText="A unique name (will validate)">
             <x-ui.input
                 type="text"
                 name="slug"
                 id="slug"
                 :value="old('slug', $entity->slug ?? '')"
-                placeholder="unique-entity-name"
+                placeholder="unique-name"
                 :hasError="$errors->has('slug')" />
         </x-ui.form-group>
     </div>
@@ -44,7 +44,7 @@
         name="short"
         id="short"
         :value="old('short', $entity->short ?? '')"
-        placeholder="Add a brief description of this entity"
+        placeholder="Add a brief description"
         :hasError="$errors->has('short')" />
 </x-ui.form-group>
 
@@ -115,11 +115,11 @@
         <i class="bi bi-exclamation-triangle-fill text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0"></i>
         <div class="min-w-0">
             <p class="font-medium text-amber-800 dark:text-amber-300 mb-2">
-                An entity of this type with a matching name or alias already exists:
+                One of this type with a matching name or alias already exists:
             </p>
             <ul id="entity-duplicate-list" class="space-y-1 text-amber-700 dark:text-amber-400 list-disc list-inside"></ul>
             <p class="mt-2 text-amber-600 dark:text-amber-500 text-xs">
-                If this is the same entity, edit it instead of creating a new one. If it is genuinely different, you can still submit this form.
+                If this is the same one, edit it instead of creating a new one. If it is genuinely different, you can still submit this form.
             </p>
         </div>
     </div>
@@ -263,7 +263,7 @@
                     @endif
                 @endforeach
             </x-ui.select>
-            <p class="mt-1 text-xs text-muted-foreground">Owners can edit and delete this entity. Removing someone here revokes their access.</p>
+            <p class="mt-1 text-xs text-muted-foreground">Owners can edit and delete this page. Removing someone here revokes their access.</p>
         </x-ui.form-group>
     </div>
     @endcan
@@ -272,7 +272,7 @@
 {{-- Submit Button --}}
 <div class="flex items-center gap-4 pt-4">
     <x-ui.button type="submit" variant="default">
-        {{ isset($action) && $action == 'update' ? 'Update Entity' : 'Add Entity' }}
+        {{ isset($action) && $action == 'update' ? 'Update' : 'Add' }}
     </x-ui.button>
 </div>
 

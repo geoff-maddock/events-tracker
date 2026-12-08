@@ -5,5 +5,5 @@
 	@endforeach
 </div>
 @else
-<x-empty-state icon="bi-building" compact>No entities found.</x-empty-state>
+<x-empty-state icon="bi-building" compact>No artists or venues found.</x-empty-state>
 @endif

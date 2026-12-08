@@ -64,6 +64,8 @@ var App = (function () {
                         // where the spinner was
                         var $body = $container.find('[data-embed-body]');
                         ($body.length ? $body : $container).html(html);
+                        // the players are other sites' markup: name a frame that has no title
+                        $container.find('iframe:not([title])').attr('title', 'Audio player');
                         $container.removeClass('playlist-id hidden');
                     } else if (endpoint === 'embeds') {
                         // the page reserved an Audio card for players that turned out
