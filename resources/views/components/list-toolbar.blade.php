@@ -29,6 +29,7 @@
     'heading' => null,
     // offer the list/grid switch for a page of cards (card-media.js); on the first toolbar only
     'viewSwitch' => false,
+    'posters' => true,
 ])
 @php
     // "Start At" + "asc" says less than "Soonest first": name each order by what comes first
@@ -95,7 +96,7 @@
 	</form>
 
 	@if($viewSwitch)
-	<x-card-view-switch />
+	<x-card-view-switch :posters="$posters" />
 	@endif
 
 	@if($paginator && $paginator->hasPages())

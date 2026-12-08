@@ -87,7 +87,7 @@ class FilterPanelMarkupTest extends TestCase
         $this->actingAs($admin);
 
         $pages = [
-            'events.index' => 'events.filter', 'events.grid' => 'events.grid', 'entities.index' => 'entities.filter',
+            'events.index' => 'events.filter', 'entities.index' => 'entities.filter',
             'series.index' => 'series.filter', 'threads.index' => 'threads.filter', 'posts.index' => 'posts.filter',
             'blogs.index' => 'blogs.filter', 'photos.index' => 'photos.filter', 'reviews.index' => 'reviews.filter',
             'users.index' => 'users.filter', 'groups.index' => 'groups.filter', 'categories.index' => 'categories.filter',

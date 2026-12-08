@@ -179,7 +179,7 @@ class EventShowingListingsTest extends TestCase
 
     public function test_upcoming_lists_show_the_next_showing(): void
     {
-        $this->get('/events/grid?filters[start_at][start]=2027-03-03')
+        $this->get('/events?filters[start_at][start]=2027-03-03&sort=events.start_at&direction=asc')
             ->assertOk()
             ->assertSeeInOrder(['ZZ Tonight Gig', 'ZZ Run Play', 'ZZ Friday Gig']);
     }

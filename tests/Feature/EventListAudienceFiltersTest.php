@@ -70,7 +70,7 @@ class EventListAudienceFiltersTest extends TestCase
 
     public function test_filter_panels_render_the_new_fields(): void
     {
-        foreach (['events.index', 'events.grid', 'events.photo'] as $route) {
+        foreach (['events.index', 'events.photo'] as $route) {
             $this->get(route($route))
                 ->assertOk()
                 ->assertSee('name="filters[age]"', false)

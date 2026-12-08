@@ -23,7 +23,6 @@
         ['label' => 'Tonight', 'url' => url('/events/tonight'), 'icon' => 'bi-moon-stars', 'active' => Request::is('events/tonight')],
         ['label' => 'This Week', 'url' => url('/events/this-week'), 'icon' => 'bi-calendar-range', 'active' => Request::is('events/this-week')],
         ['label' => 'This Weekend', 'url' => url('/events/this-weekend'), 'icon' => 'bi-calendar-week', 'active' => Request::is('events/this-weekend')],
-        ['label' => 'Event Grid', 'url' => url('/events/grid'), 'icon' => 'bi-grid', 'active' => Request::is('events/grid')],
     ];
 @endphp
 

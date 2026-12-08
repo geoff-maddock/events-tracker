@@ -197,7 +197,6 @@ class EventShowingOutboundTest extends TestCase
     {
         return [
             'events index' => ['/events?filters[start_at][start]=2027-03-03'],
-            'events grid' => ['/events/grid?filters[start_at][start]=2027-03-03'],
             'this week' => ['/events/this-week'],
         ];
     }

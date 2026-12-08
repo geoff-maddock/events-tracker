@@ -1,6 +1,6 @@
 {{-- Past Events Grid Card --}}
 {{-- Displays a compact image grid of past events within the space of a single event card, --}}
-{{-- matching the style of the events/grid-tw view (cell-compact-tw cells).              --}}
+{{-- square thumbnails with a bar for each new date.                               --}}
 @php
     $hasMore = $pastEvents->count() > 20;
     $displayEvents = $pastEvents->take(20);
@@ -38,7 +38,7 @@
                     $isWeekend = $pastEvent->start_at->isWeekend() || $pastEvent->start_at->isFriday();
                     $dateLabel = $pastEvent->start_at->format('M j');
                 @endphp
-                {{-- Cell: mirrors cell-compact-tw --}}
+                {{-- Cell --}}
                 <div class="flex flex-col group">
                     {{-- Date bar --}}
                     @if ($showDateBar)
