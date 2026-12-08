@@ -64,8 +64,10 @@ class AccessibleNamesTest extends TestCase
         $found = [];
         $said = fn (\DOMElement $el, string $attribute) => '' !== trim($el->getAttribute($attribute));
 
-        /** @var \DOMElement $el */
         foreach ($xpath->query('//body//a[@href] | //body//button | //body//*[@role="button"]') as $el) {
+            if (!$el instanceof \DOMElement) {
+                continue;
+            }
             if ($this->insideSkipped($el) || $said($el, 'aria-label') || $said($el, 'aria-labelledby') || $said($el, 'title')) {
                 continue;
             }
@@ -82,6 +84,9 @@ class AccessibleNamesTest extends TestCase
         }
 
         foreach ($xpath->query('//body//input | //body//select | //body//textarea') as $el) {
+            if (!$el instanceof \DOMElement) {
+                continue;
+            }
             $type = strtolower($el->getAttribute('type'));
             if ($this->insideSkipped($el) || in_array($type, ['hidden', 'submit', 'button', 'reset', 'image'], true)
                 || $said($el, 'aria-label') || $said($el, 'aria-labelledby') || $said($el, 'title')) {
@@ -96,6 +101,9 @@ class AccessibleNamesTest extends TestCase
         }
 
         foreach ($xpath->query('//body//img[not(@alt)]') as $el) {
+            if (!$el instanceof \DOMElement) {
+                continue;
+            }
             if (!$this->insideSkipped($el)) {
                 $found[] = $this->openingTag($el);
             }
