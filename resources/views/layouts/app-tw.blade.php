@@ -152,9 +152,12 @@
 			$('.lb-next').attr({ 'aria-label': 'Next image', role: 'button' });
 			$('.lb-close').attr({ 'aria-label': 'Close', role: 'button', tabindex: '0' });
 			$('.lb-image').attr('alt', '');
-			$(document).on('click', 'a[data-lightbox]', function () {
+			// on body, where the lightbox listens: its own handler stops the click there
+			$('body').on('click', 'a[data-lightbox]', function () {
 				$('.lb-image').attr('alt', $(this).find('img').attr('alt') || $(this).attr('data-title') || '');
 			});
+			// a player or video pasted into a description comes with no title on its frame
+			$('main iframe:not([title])').attr('title', 'Embedded media');
 		});
 	</script>
 	<script src="{{ asset('/js/auto-submit.js') }}"></script>
