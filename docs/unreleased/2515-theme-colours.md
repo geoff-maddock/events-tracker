@@ -7,3 +7,5 @@ The last fixed colours that had no dark-theme counterpart now come from the them
 - Colours that are meant to be the same in both themes stay: scrims behind modals, text on photos, the account status dots and the amber count pills on a profile.
 
 For developers: `ThemeColourTest` fails on a fixed shade (`bg-green-500`, `text-red-600`) in a view without a `dark:` sibling on the same line.
+
+The last Bootstrap class names are gone too (three, none of which did anything); `BootstrapLeftoversTest` fails on a new one.

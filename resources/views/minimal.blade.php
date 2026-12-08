@@ -24,7 +24,7 @@
     </style>
 </head>
 <body id="event-repo">
-		<main id="app-content" class="container-fluid mt-2">
+		<main id="app-content">
 
 				@yield('content')
 
