@@ -15,7 +15,7 @@
             </x-page-header>
 
             @if (session('resent'))
-                <div class="mb-6 p-4 bg-green-500/10 border border-green-500/20 rounded-lg">
+                <div class="mb-6 p-4 bg-success/10 border border-success/20 rounded-lg">
                     <div class="flex items-center gap-3">
                         <i class="bi bi-check-circle text-success"></i>
                         <span class="text-success">A fresh verification link has been sent to your email address.</span>

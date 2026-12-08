@@ -74,7 +74,7 @@
             <a data-method="post" href="{!! route('threads.follow', ['id' => $thread->id]) !!}"
                title="Follow"
                class="inline-flex items-center px-2 py-1 text-sm bg-card border border-border rounded-lg hover:bg-accent transition-colors">
-                <i class="bi bi-plus-circle-fill text-info"></i>
+                <i class="bi bi-plus-circle-fill text-primary"></i>
             </a>
             @endif
             @if ($like = ($threadLike ?? $thread->likedBy($user)))
