@@ -29,15 +29,15 @@
     <form method="GET" action="{{ route('wrapped.admin.index') }}" class="flex flex-wrap items-end gap-4">
         <div>
             <label for="wrapped-year" class="block text-sm text-muted-foreground mb-1">Year</label>
-            <select id="wrapped-year" name="year" class="form-select-tw">
+            <x-ui.select id="wrapped-year" name="year">
                 @foreach ($years as $option)
                     <option value="{{ $option }}" @selected($option === $year)>{{ $option }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div class="flex-1 min-w-48">
             <label for="wrapped-q" class="block text-sm text-muted-foreground mb-1">User</label>
-            <input type="search" id="wrapped-q" name="q" value="{{ $search }}" placeholder="Name or email" class="form-input-tw">
+            <x-ui.input type="search" id="wrapped-q" name="q" value="{{ $search }}" placeholder="Name or email" />
         </div>
         <div class="flex items-center gap-2">
             <x-ui.button type="submit">Show</x-ui.button>

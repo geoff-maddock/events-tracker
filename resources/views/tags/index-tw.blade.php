@@ -31,22 +31,21 @@
 		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
 			<div class="min-w-0">
 				<label for="filter_search" class="block text-sm font-medium text-muted-foreground mb-1">Search tags by name</label>
-				<input type="text"
+				<x-ui.input type="text"
 					name="search"
 					id="filter_search"
 					value="{{ $search ?? '' }}"
-					placeholder="Tag name..."
-					class="form-input-tw">
+					placeholder="Tag name..." />
 			</div>
 			@auth
 			<!-- Display Type Filter -->
 			<div class="min-w-0">
 				<label for="filter_display_type" class="block text-sm font-medium text-muted-foreground mb-1">Display Type</label>
-				<select name="filters[display_type]" id="filter_display_type" class="form-select-tw">
+				<x-ui.select name="filters[display_type]" id="filter_display_type">
 					@foreach($displayTypes as $value => $label)
 					<option value="{{ $value }}" {{ ($filters['display_type'] ?? 'all') === $value ? 'selected' : '' }}>{{ $label }}</option>
 					@endforeach
-				</select>
+				</x-ui.select>
 			</div>
 			@endauth
 		</div>

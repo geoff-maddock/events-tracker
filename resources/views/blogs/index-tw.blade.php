@@ -42,22 +42,22 @@
 		<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 			<div>
 				<label for="filter_name" class="block text-sm font-medium text-foreground mb-1">Name</label>
-				<input type="text" name="filters[name]" id="filter_name" value="{{ $filters['name'] ?? '' }}" class="w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground">
+				<x-ui.input type="text" name="filters[name]" id="filter_name" value="{{ $filters['name'] ?? '' }}" />
 			</div>
 
 			<div>
 				<label for="filter_body" class="block text-sm font-medium text-foreground mb-1">Body</label>
-				<input type="text" name="filters[body]" id="filter_body" value="{{ $filters['body'] ?? '' }}" class="w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground">
+				<x-ui.input type="text" name="filters[body]" id="filter_body" value="{{ $filters['body'] ?? '' }}" />
 			</div>
 
 			<div>
 				<label for="filter_user" class="block text-sm font-medium text-foreground mb-1">User</label>
-				<select name="filters[user]" id="filter_user" class="form-select-tw select2 w-full">
+				<x-ui.select name="filters[user]" id="filter_user" class="select2">
 					<option value="">Select a user</option>
 					@foreach($userOptions as $id => $name)
 						<option value="{{ $id }}" {{ ($filters['user'] ?? '') == $id ? 'selected' : '' }}>{{ $name }}</option>
 					@endforeach
-				</select>
+				</x-ui.select>
 			</div>
 		</div>
 	</x-filter-panel>

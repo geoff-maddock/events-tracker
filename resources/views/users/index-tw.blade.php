@@ -36,23 +36,23 @@
 		<!-- Email Filter -->
 		<div class="min-w-0">
 			<label for="filter_email" class="block text-sm font-medium text-muted-foreground mb-1">Email</label>
-			<input type="text" 
-				name="filters[email]" 
+			<x-ui.input type="text"
+				name="filters[email]"
 				id="filter_email"
 				value="{{ $filters['email'] ?? '' }}"
-				class="form-input-tw"
-				placeholder="User email...">
+
+				placeholder="User email..." />
 		</div>
 
 		<!-- Name Filter -->
 		<div class="min-w-0">
 			<label for="filter_name" class="block text-sm font-medium text-muted-foreground mb-1">Name</label>
-			<input type="text" 
-				name="filters[name]" 
+			<x-ui.input type="text"
+				name="filters[name]"
 				id="filter_name"
 				value="{{ $filters['name'] ?? '' }}"
-				class="form-input-tw"
-				placeholder="User name...">
+
+				placeholder="User name..." />
 		</div>
 
 		<!-- Status Filter -->

@@ -272,7 +272,6 @@
         'end_at' => is_array($row) ? (string) ($row['end_at'] ?? '') : '',
     ], $showingRows));
     $showingErrors = collect($errors->get('showings'))->merge(collect($errors->get('showings.*'))->flatten())->unique();
-    $showingInputClass = 'flex h-9 w-full rounded-md border border-input bg-input px-3 py-1 text-base shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
 @endphp
 <div class="space-y-2" x-data="{ rows: {{ \Illuminate\Support\Js::from($showingRows) }}, max: {{ \App\Models\Event::MAX_SHOWINGS }} }">
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -299,17 +298,17 @@
         <div class="grid grid-cols-12 gap-4 items-end">
             <div class="col-span-12 md:col-span-3">
                 <label class="text-sm text-muted-foreground" :for="'showing-start-' + index">Start At</label>
-                <input type="datetime-local" class="{{ $showingInputClass }}"
-                       :id="'showing-start-' + index"
-                       :name="'showings[' + index + '][start_at]'"
-                       x-model="row.start_at">
+                <x-ui.input type="datetime-local"
+                       ::id="'showing-start-' + index"
+                       ::name="'showings[' + index + '][start_at]'"
+                       x-model="row.start_at" />
             </div>
             <div class="col-span-12 md:col-span-3">
                 <label class="text-sm text-muted-foreground" :for="'showing-end-' + index">End At</label>
-                <input type="datetime-local" class="{{ $showingInputClass }}"
-                       :id="'showing-end-' + index"
-                       :name="'showings[' + index + '][end_at]'"
-                       x-model="row.end_at">
+                <x-ui.input type="datetime-local"
+                       ::id="'showing-end-' + index"
+                       ::name="'showings[' + index + '][end_at]'"
+                       x-model="row.end_at" />
             </div>
             <div class="col-span-12 md:col-span-3">
                 <button type="button"
@@ -449,9 +448,9 @@
             name="entity_list"
             label="Related Artists & Venues"
             :error="$errors->first('entities')">
-            <select
+            <x-ui.select
                 name="entity_list[]"
-                id="entity_list" @if($errors->has('entities')) aria-invalid="true" aria-describedby="entity_list-error" @endif
+                id="entity_list"
                 class="select2"
                 data-theme="tailwind"
                 data-placeholder="Choose related artists, producers, djs, bands, etc."
@@ -462,7 +461,7 @@
                         {{ $name }}
                     </option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </x-ui.form-group>
         <div class="flex items-center justify-end gap-2 text-sm text-muted-foreground mt-1">
             <a href="/entities/create" target="_blank" class="hover:text-foreground inline-flex items-center gap-1">
@@ -480,9 +479,9 @@
             name="tag_list"
             label="Tags"
             :error="$errors->first('tags')">
-            <select
+            <x-ui.select
                 name="tag_list[]"
-                id="tag_list" @if($errors->has('tags')) aria-invalid="true" aria-describedby="tag_list-error" @endif
+                id="tag_list"
                 class="select2"
                 data-theme="tailwind"
                 data-placeholder="Choose a keyword tag that describes this event"
@@ -494,7 +493,7 @@
                         {{ $name }}
                     </option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </x-ui.form-group>
         <div class="flex items-center justify-end gap-2 text-sm text-muted-foreground mt-1">
             <a href="/tags/create" target="_blank" class="hover:text-foreground inline-flex items-center gap-1">
@@ -534,13 +533,11 @@
     <div class="col-span-12 md:col-span-6">
         <div class="flex items-center h-9 mt-8">
             <input type="hidden" name="do_not_repost" value="0">
-            <input
-                type="checkbox"
+            <x-ui.checkbox
                 name="do_not_repost"
                 id="do_not_repost"
                 value="1"
-                {{ old('do_not_repost', $event->do_not_repost ?? false) ? 'checked' : '' }}
-                class="relative h-4 w-4 appearance-none rounded border border-input bg-muted checked:bg-background checked:border-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background after:content-[''] after:absolute after:left-1/2 after:top-1/2 after:h-2 after:w-1 after:-translate-x-1/2 after:-translate-y-1/2 after:rotate-45 after:border-r-2 after:border-b-2 after:border-transparent checked:after:border-foreground dark:checked:after:border-accent-foreground">
+                :checked="(bool) (old('do_not_repost', $event->do_not_repost ?? false))" />
             <label for="do_not_repost" class="ml-2 text-sm text-foreground cursor-pointer">
                 Do not repost on socials
             </label>

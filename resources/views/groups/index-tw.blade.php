@@ -31,17 +31,17 @@
 		<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 			<div>
 				<label for="filter_name" class="block text-sm font-medium text-foreground mb-1">Name</label>
-				<input type="text" name="filters[name]" id="filter_name" value="{{ $filters['name'] ?? '' }}" class="w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground">
+				<x-ui.input type="text" name="filters[name]" id="filter_name" value="{{ $filters['name'] ?? '' }}" />
 			</div>
 
 			<div>
 				<label for="filter_label" class="block text-sm font-medium text-foreground mb-1">Label</label>
-				<input type="text" name="filters[label]" id="filter_label" value="{{ $filters['label'] ?? '' }}" class="w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground">
+				<x-ui.input type="text" name="filters[label]" id="filter_label" value="{{ $filters['label'] ?? '' }}" />
 			</div>
 
 			<div>
 				<label for="filter_level" class="block text-sm font-medium text-foreground mb-1">Level</label>
-				<input type="text" name="filters[level]" id="filter_level" value="{{ $filters['level'] ?? '' }}" class="w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground">
+				<x-ui.input type="text" name="filters[level]" id="filter_level" value="{{ $filters['level'] ?? '' }}" />
 			</div>
 		</div>
 	</x-filter-panel>

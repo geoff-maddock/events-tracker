@@ -83,20 +83,20 @@
 
         <div>
             <label for="visibility_id" class="block text-sm text-muted-foreground mb-1">Visibility</label>
-            <select id="visibility_id" name="visibility_id" class="form-select-tw">
+            <x-ui.select id="visibility_id" name="visibility_id">
                 @foreach($visibilities as $visibility)
                     <option value="{{ $visibility->id }}" {{ $response->visibility_id === $visibility->id ? 'selected' : '' }}>{{ $visibility->name }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
 
         <div>
             <label for="display_status" class="block text-sm text-muted-foreground mb-1">Display status</label>
-            <select id="display_status" name="display_status" class="form-select-tw">
+            <x-ui.select id="display_status" name="display_status">
                 @foreach(\App\Models\SurveyResponse::DISPLAY_STATUSES as $status)
                     <option value="{{ $status }}" {{ $response->display_status === $status ? 'selected' : '' }}>{{ ucfirst($status) }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
 
         <div class="flex items-end">

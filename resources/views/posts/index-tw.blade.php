@@ -42,12 +42,12 @@
 			<!-- Body Filter -->
 			<div>
 				<label for="filter_body" class="block text-sm font-medium text-muted-foreground mb-1">Body</label>
-				<input type="text"
+				<x-ui.input type="text"
 					name="filters[body]"
 					id="filter_body"
 					value="{{ $filters['body'] ?? '' }}"
-					class="form-input-tw"
-					placeholder="Search post content...">
+
+					placeholder="Search post content..." />
 			</div>
 
 			<!-- User Filter -->

@@ -24,15 +24,15 @@
     <form method="GET" action="{{ route('feedback.admin.summary') }}" class="flex flex-wrap items-end gap-4">
         <div>
             <label for="campaign" class="block text-sm text-muted-foreground mb-1">Campaign</label>
-            <select id="campaign" name="campaign" class="form-select-tw">
+            <x-ui.select id="campaign" name="campaign">
                 @foreach($campaigns as $option)
                     <option value="{{ $option->slug }}" {{ $campaign && $campaign->slug === $option->slug ? 'selected' : '' }}>{{ $option->name }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="event" class="block text-sm text-muted-foreground mb-1">Event ID (optional)</label>
-            <input type="text" id="event" name="event" value="{{ $event?->id }}" class="form-input-tw" placeholder="Leave blank for all">
+            <x-ui.input type="text" id="event" name="event" value="{{ $event?->id }}" placeholder="Leave blank for all" />
         </div>
         <x-ui.button type="submit">Apply</x-ui.button>
     </form>

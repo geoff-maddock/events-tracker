@@ -58,7 +58,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <template x-for="item in paged('entities')" :key="'entity-' + item.id">
                                 <label class="flex items-center gap-3 p-2 rounded-md border border-border hover:bg-background cursor-pointer">
-                                    <input type="checkbox" :value="item.id" x-model.number="selected.entities" class="rounded border-border">
+                                    <x-ui.checkbox ::value="item.id" x-model.number="selected.entities" />
                                     <img x-show="item.image" :src="item.image" alt="" class="w-8 h-8 rounded object-cover">
                                     <span class="min-w-0">
                                         <span class="block text-sm text-foreground truncate" x-text="item.name"></span>
@@ -121,7 +121,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <template x-for="item in paged('events')" :key="'event-' + item.id">
                                 <label class="flex items-center gap-3 p-2 rounded-md border border-border hover:bg-background cursor-pointer">
-                                    <input type="checkbox" :value="item.id" x-model.number="selected.events" class="rounded border-border">
+                                    <x-ui.checkbox ::value="item.id" x-model.number="selected.events" />
                                     <span class="min-w-0">
                                         <span class="block text-sm text-foreground truncate" x-text="item.name"></span>
                                         <span x-show="item.subtitle" class="block text-xs text-muted-foreground truncate" x-text="item.subtitle"></span>

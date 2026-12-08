@@ -16,12 +16,12 @@
 			<!-- Review Filter -->
 			<div>
 				<label for="filter_review" class="block text-sm font-medium text-muted-foreground mb-1">Review</label>
-				<input type="text"
+				<x-ui.input type="text"
 					name="filters[review]"
 					id="filter_review"
 					value="{{ $filters['review'] ?? '' }}"
-					class="form-input-tw"
-					placeholder="Search reviews...">
+
+					placeholder="Search reviews..." />
 			</div>
 
 			<!-- User Filter -->

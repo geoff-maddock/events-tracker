@@ -39,24 +39,24 @@
 				<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
 					<div>
 						<label for="filter_name" class="block text-sm font-medium text-foreground mb-1">Name</label>
-						<input type="text" name="name" id="filter_name" value="{{ $filters['name'] ?? '' }}" class="w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground">
+						<x-ui.input type="text" name="name" id="filter_name" value="{{ $filters['name'] ?? '' }}" />
 					</div>
 					<div>
 						<label for="filter_enabled" class="block text-sm font-medium text-foreground mb-1">Status</label>
-						<select name="enabled" id="filter_enabled" class="w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground">
+						<x-ui.select name="enabled" id="filter_enabled">
 							<option value="">Any</option>
 							<option value="1" {{ ($filters['enabled'] ?? '') === '1' ? 'selected' : '' }}>Enabled</option>
 							<option value="0" {{ ($filters['enabled'] ?? '') === '0' ? 'selected' : '' }}>Disabled</option>
-						</select>
+						</x-ui.select>
 					</div>
 					<div>
 						<label for="filter_mode" class="block text-sm font-medium text-foreground mb-1">Mode</label>
-						<select name="mode" id="filter_mode" class="w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground">
+						<x-ui.select name="mode" id="filter_mode">
 							<option value="">Any</option>
 							@foreach(['create' => 'On creation', 'reminder' => 'Reminders', 'digest' => 'Weekly digest', 'manual' => 'Manual'] as $value => $label)
 								<option value="{{ $value }}" {{ ($filters['mode'] ?? '') === $value ? 'selected' : '' }}>{{ $label }}</option>
 							@endforeach
-						</select>
+						</x-ui.select>
 					</div>
 				</div>
 

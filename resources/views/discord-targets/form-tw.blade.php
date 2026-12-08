@@ -77,27 +77,25 @@
 			['series', 'Series', $seriesOptions],
 		] as [$type, $label, $options])
 			<x-ui.form-group :name="'include.' . $type" :for="'include_' . $type" :label="'Include ' . strtolower($label)">
-				<select name="include[{{ $type }}][]" id="include_{{ $type }}" multiple size="6"
-					class="w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground">
+				<x-ui.select name="include[{{ $type }}][]" id="include_{{ $type }}" multiple size="6">
 					@foreach($options as $id => $optionLabel)
 						<option value="{{ $id }}" {{ in_array($id, $chosen('include', $type)) ? 'selected' : '' }}>
 							{{ $optionLabel }}
 						</option>
 					@endforeach
-				</select>
+				</x-ui.select>
 			</x-ui.form-group>
 		@endforeach
 	</div>
 
 	<x-ui.form-group name="exclude.tag" for="exclude_tag" label="Exclude tags">
-		<select name="exclude[tag][]" id="exclude_tag" multiple size="4"
-			class="w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground">
+		<x-ui.select name="exclude[tag][]" id="exclude_tag" multiple size="4">
 			@foreach($tagOptions as $id => $optionLabel)
 				<option value="{{ $id }}" {{ in_array($id, $chosen('exclude', 'tag')) ? 'selected' : '' }}>
 					{{ $optionLabel }}
 				</option>
 			@endforeach
-		</select>
+		</x-ui.select>
 		<p class="text-xs text-muted-foreground mt-1">An event carrying any of these never reaches this channel.</p>
 	</x-ui.form-group>
 
@@ -135,10 +133,9 @@
 
 		<div class="ml-7">
 			<x-ui.form-group name="reminder_offsets" for="reminder_offsets_csv" label="Days before the event">
-				<input type="text" name="reminder_offsets_csv" id="reminder_offsets_csv"
+				<x-ui.input type="text" name="reminder_offsets_csv" id="reminder_offsets_csv"
 					value="{{ old('reminder_offsets_csv', implode(', ', $target->reminder_offsets ?? [])) }}"
-					placeholder="{{ implode(', ', config('discord.default_reminder_offsets')) }}"
-					class="w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground">
+					placeholder="{{ implode(', ', config('discord.default_reminder_offsets')) }}" />
 				<p class="text-xs text-muted-foreground mt-1">
 					Comma-separated. Blank uses the site default ({{ implode(', ', config('discord.default_reminder_offsets')) }}).
 				</p>

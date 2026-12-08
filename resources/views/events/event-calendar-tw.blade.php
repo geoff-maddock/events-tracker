@@ -77,12 +77,11 @@
             <!-- Name Filter -->
             <div class="min-w-0">
                 <label for="filter_name" class="block text-sm font-medium text-muted-foreground mb-1">Name</label>
-                <input type="text" 
-                    name="filters[name]" 
-                    id="filter_name" 
+                <x-ui.input type="text"
+                    name="filters[name]"
+                    id="filter_name"
                     value="{{ $filters['name'] ?? '' }}"
-                    placeholder="Event name..."
-                    class="form-input-tw">
+                    placeholder="Event name..." />
             </div>
 
             <!-- Tag Filter -->
@@ -119,11 +118,11 @@
             <!-- Display Type Filter -->
             <div class="min-w-0">
                 <label for="filter_display_type" class="block text-sm font-medium text-muted-foreground mb-1">Display Type</label>
-                <select name="filters[display_type]" id="filter_display_type" class="form-select-tw">
+                <x-ui.select name="filters[display_type]" id="filter_display_type">
                     @foreach(\App\Filters\EventFilters::DISPLAY_TYPES as $value => $label)
                     <option value="{{ $value }}" {{ ($filters['display_type'] ?? 'all') === $value ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-ui.select>
             </div>
             @endauth
         </div>

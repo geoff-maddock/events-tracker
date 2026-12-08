@@ -64,17 +64,17 @@
     label="Groups"
     :error="$errors->first('groups')"
     helpText="Assign this permission to groups">
-    <select
+    <x-ui.select
         name="group_list[]"
-        id="group_list" @if($errors->has('groups')) aria-invalid="true" aria-describedby="group_list-error" @else aria-describedby="group_list-help" @endif
-        class="form-select-tw select2 {{ $errors->has('groups') ? 'border-destructive' : '' }}"
+        id="group_list"
+        class="select2"
         data-placeholder="Choose a group"
         data-tags="true"
         multiple>
         @foreach($groupOptions as $id => $name)
             <option value="{{ $id }}">{{ $name }}</option>
         @endforeach
-    </select>
+    </x-ui.select>
 </x-ui.form-group>
 
 {{-- Submit Button --}}

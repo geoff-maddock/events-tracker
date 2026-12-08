@@ -18,23 +18,23 @@
 			<!-- Name Filter -->
 			<div>
 				<label for="filter_name" class="block text-sm font-medium text-muted-foreground mb-1">Name</label>
-				<input type="text"
+				<x-ui.input type="text"
 					name="filters[name]"
 					id="filter_name"
 					value="{{ $filters['name'] ?? '' }}"
-					class="form-input-tw"
-					placeholder="Photo name...">
+
+					placeholder="Photo name..." />
 			</div>
 
 			<!-- Is Primary Filter -->
 			<div>
 				<label for="filter_is_primary" class="block text-sm font-medium text-muted-foreground mb-1">Is Primary</label>
-				<input type="text"
+				<x-ui.input type="text"
 					name="filters[is_primary]"
 					id="filter_is_primary"
 					value="{{ $filters['is_primary'] ?? '' }}"
-					class="form-input-tw"
-					placeholder="0 or 1">
+
+					placeholder="0 or 1" />
 			</div>
 
 			<!-- Tag Filter -->
@@ -54,12 +54,12 @@
 			<!-- Is Event Filter -->
 			<div>
 				<label for="filter_is_event" class="block text-sm font-medium text-muted-foreground mb-1">Is Event</label>
-				<input type="text"
+				<x-ui.input type="text"
 					name="filters[is_event]"
 					id="filter_is_event"
 					value="{{ $filters['is_event'] ?? '' }}"
-					class="form-input-tw"
-					placeholder="0 or 1">
+
+					placeholder="0 or 1" />
 			</div>
 		</div>
 	</x-filter-panel>

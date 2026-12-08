@@ -69,12 +69,12 @@
 		<!-- Name Filter -->
 		<div class="min-w-0">
 			<label for="filter_name" class="block text-sm font-medium text-muted-foreground mb-1">Name</label>
-			<input type="text"
+			<x-ui.input type="text"
 				name="filters[name]"
 				id="filter_name"
 				value="{{ $filters['name'] ?? '' }}"
-				class="form-input-tw"
-				placeholder="Series name...">
+
+				placeholder="Series name..." />
 		</div>
 
 		<!-- Occurrence Type Filter -->
