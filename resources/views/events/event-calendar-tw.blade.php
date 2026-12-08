@@ -13,9 +13,8 @@
 
 @section('content')
 <div class="w-full">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-        <h1 class="text-3xl font-bold text-foreground">
-            Events Calendar
+    <x-page-header>
+    	<x-slot:title>Events Calendar
             @if(isset($slug))
                 <span class="text-primary">/ {{ $slug }}</span>
             @endif
@@ -24,9 +23,8 @@
             @endif
             @if(isset($related))
                 <span class="text-primary">/ {{ $related->name }}</span>
-            @endif
-        </h1>
-        <div class="flex flex-wrap gap-2 items-center mt-3 sm:mt-0">
+            @endif</x-slot:title>
+    	<x-slot:actions>
             <a href="{!! URL::route('events.create') !!}" class="inline-flex items-center px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors">
                 <i class="bi bi-plus-lg mr-2"></i>
                 Add Event
@@ -46,8 +44,8 @@
                     </a>
                 </div>
             </div>
-        </div>
-    </div>
+    	</x-slot:actions>
+    </x-page-header>
 
     <!-- Filters -->
     <x-filter-panel :action="route('calendar')" method="GET" :reset-url="route('calendar')" :has-filter="!empty($hasFilter)" :open="!empty($hasFilter)">

@@ -9,12 +9,11 @@
 @section('content')
 
 <!-- Page Header -->
-<div class="mb-6">
-	<h1 class="text-3xl font-bold text-primary mb-2">Search Results</h1>
+<x-page-header title="Search Results">
 	@if(isset($search))
-	<p class="text-muted-foreground">Results for: <span class="text-foreground font-semibold">"{{ $search }}"</span></p>
+	Results for: <span class="text-foreground font-semibold">"{{ $search }}"</span>
 	@endif
-</div>
+</x-page-header>
 
 <!-- Jump Links -->
 <div class="mb-6 flex flex-wrap gap-2">

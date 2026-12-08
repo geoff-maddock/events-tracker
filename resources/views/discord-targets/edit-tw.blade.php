@@ -5,10 +5,10 @@
 @section('content')
 
 <div class="max-w-4xl mx-auto">
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Edit {{ $target->name }}</h1>
-		<p class="text-muted-foreground">Change what this channel receives and when.</p>
-	</div>
+	<x-page-header>
+		<x-slot:title>Edit {{ $target->name }}</x-slot:title>
+		Change what this channel receives and when.
+	</x-page-header>
 
 	<div class="card-tw">
 		<div class="p-6">

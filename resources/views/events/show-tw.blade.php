@@ -40,10 +40,9 @@
 		
 		<!-- Header -->
 		<div>
-			<div class="flex items-start justify-between">
-				<h1 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">{{ $event->name }}</h1>
-							
-							<div class="flex items-center gap-2">
+			<x-page-header record>
+				<x-slot:title>{{ $event->name }}</x-slot:title>
+				<x-slot:actions>
 								@if ($event->entities->contains->isPlayable())
 									@include('player.launch-tw', ['query' => ['source' => 'event', 'id' => $event->id], 'mode' => 'enqueue', 'label' => 'Add to player', 'variant' => 'icon'])
 								@endif
@@ -118,8 +117,8 @@
 												</button>										</div>
 									</div>
 								</div>
-							</div>
-						</div>
+				</x-slot:actions>
+			</x-page-header>
 
 						@if ($event->visibility->name !== 'Public')
 						<div class="mb-4">

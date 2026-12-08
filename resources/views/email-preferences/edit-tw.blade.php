@@ -4,8 +4,7 @@
 
 @section('content')
 <div class="max-w-2xl mx-auto">
-    <h1 class="text-3xl font-bold text-foreground mb-2">Email preferences</h1>
-    <p class="text-muted-foreground mb-6">Choose which emails {{ config('app.app_name') }} sends to {{ $recipient->email }}.</p>
+    <x-page-header title="Email preferences">Choose which emails {{ config('app.app_name') }} sends to {{ $recipient->email }}.</x-page-header>
 
     @if ($resumeUrl)
         <div class="card-tw p-4 mb-4 flex flex-wrap items-center justify-between gap-3">

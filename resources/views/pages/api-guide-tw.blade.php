@@ -8,14 +8,12 @@
 
 <div class="max-w-7xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl md:text-4xl font-bold text-primary mb-2">Using the API</h1>
-		<p class="text-base md:text-lg text-muted-foreground">
+	<x-page-header title="Using the API">
 			Everything you can see and do on {{ config('app.app_name') }} is also available as JSON, so you can build scripts, importers, bots, and apps on top of it. <br>
 			This page is the plain-language introduction. The full endpoint reference lives at <a href="{{ url('/api/docs') }}" class="text-primary hover:underline">/api/docs</a>.
-		</p>
+		
 		<p class="text-xs text-muted-foreground mt-2">Last updated: September 2026 · <a href="{{ url('/help') }}" class="text-primary hover:underline">Back to Help</a></p>
-	</div>
+	</x-page-header>
 
 	<div class="grid grid-cols-1 lg:grid-cols-[16rem_1fr] gap-6">
 		<!-- Sticky Table of Contents (lg+) -->

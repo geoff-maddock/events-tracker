@@ -6,12 +6,11 @@
 
 <div class="max-w-4xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Edit Post</h1>
+	<x-page-header title="Edit Post">
 		@if (isset($post->thread))
-		<p class="text-muted-foreground">Thread: {{ $post->thread->name ?? 'Post #' . $post->id }}</p>
+		Thread: {{ $post->thread->name ?? 'Post #' . $post->id }}
 		@endif
-	</div>
+	</x-page-header>
 
 	<!-- Action Menu -->
 	<div class="flex flex-wrap gap-3 mb-6">

@@ -4,21 +4,18 @@
 
 @section('content')
 {{-- Per-campaign (optionally per-event) rollup of collected feedback (#1998). --}}
-<div class="mb-6 flex flex-wrap items-start justify-between gap-3">
-    <div>
-        <h1 class="text-3xl font-bold text-primary mb-2">Feedback Summary</h1>
-        <p class="text-muted-foreground">
+<x-page-header title="Feedback Summary">
             @if($event)
                 {{ $campaign?->name }} for <span class="text-foreground">{{ $event->name }}</span>
             @else
                 Aggregate results across all responses to this campaign.
             @endif
-        </p>
-    </div>
+	<x-slot:actions>
     <a href="{{ route('feedback.admin.index') }}" class="px-3 py-2 text-sm rounded-md border border-border text-foreground hover:bg-accent transition-colors">
         <i class="bi bi-list-ul"></i> All responses
     </a>
-</div>
+	</x-slot:actions>
+</x-page-header>
 
 <div class="card-tw p-4 mb-6">
     <form method="GET" action="{{ route('feedback.admin.summary') }}" class="flex flex-wrap items-end gap-4">

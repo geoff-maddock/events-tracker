@@ -6,16 +6,15 @@
 
 <div class="container mx-auto">
 	<!-- Page Header -->
-	<div class="flex justify-between items-center mb-6">
-		<div>
-			<h1 class="text-3xl font-bold text-primary">Discord Targets</h1>
-			<p class="text-muted-foreground mt-1">Channels that events are automatically reposted to.</p>
-		</div>
+	<x-page-header title="Discord Targets">
+		Channels that events are automatically reposted to.
+		<x-slot:actions>
 		<a href="{{ route('discord-targets.create') }}" class="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
 			<i class="bi bi-plus-circle mr-2"></i>
 			Add Target
 		</a>
-	</div>
+		</x-slot:actions>
+	</x-page-header>
 
 	@unless($enabled)
 		<div class="card-tw mb-6 border-l-4 border-destructive">

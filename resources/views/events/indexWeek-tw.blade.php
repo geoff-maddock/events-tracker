@@ -4,10 +4,8 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-        <h1 class="text-3xl font-bold text-foreground">This Week's Events</h1>
-
-        <div class="flex flex-wrap gap-2 mt-4 sm:mt-0">
+    <x-page-header title="This Week's Events">
+    	<x-slot:actions>
             <x-ui.button variant="secondary" href="{{ route('events.index') }}">
                 <i class="bi bi-list-ul mr-2"></i>Event Index
             </x-ui.button>
@@ -20,8 +18,8 @@
             <x-ui.button variant="default" href="{{ route('series.create') }}">
                 <i class="bi bi-plus-lg mr-2"></i>Add Series
             </x-ui.button>
-        </div>
-    </div>
+    	</x-slot:actions>
+    </x-page-header>
 
     @php $today = \Carbon\Carbon::now(); @endphp
 

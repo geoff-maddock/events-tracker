@@ -8,10 +8,7 @@
 <div class="min-h-[70vh] flex items-center justify-center px-4 py-12">
     <div class="w-full max-w-md">
         <div class="bg-card rounded-lg border border-border shadow-sm p-5 sm:p-8">
-            <div class="text-center mb-8">
-                <h1 class="text-2xl font-bold text-foreground">Create Account</h1>
-                <p class="text-muted-foreground mt-2">Join our community today</p>
-            </div>
+            <x-page-header title="Create Account" center>Join our community today</x-page-header>
 
             {{-- what an account adds: browsing needs none (#2511) --}}
             <ul class="mb-8 space-y-2 text-sm text-foreground" aria-label="With an account you can">

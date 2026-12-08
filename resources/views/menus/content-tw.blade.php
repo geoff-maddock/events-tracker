@@ -4,14 +4,14 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-        <h1 class="text-3xl font-bold text-foreground">{{ $menu->name }}</h1>
-        <div class="flex gap-2 mt-4 sm:mt-0">
+    <x-page-header>
+    	<x-slot:title>{{ $menu->name }}</x-slot:title>
+    	<x-slot:actions>
             <x-ui.button variant="secondary" href="{{ route('menus.index') }}">
                 <i class="bi bi-arrow-left mr-2"></i>All Menus
             </x-ui.button>
-        </div>
-    </div>
+    	</x-slot:actions>
+    </x-page-header>
 
     <div class="space-y-6">
         @forelse ($menu->blogs as $blog)

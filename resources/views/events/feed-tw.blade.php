@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto">
-    <h1 class="text-3xl font-bold text-foreground mb-6">Event Feed</h1>
+    <x-page-header title="Event Feed" />
 
     @if (count($events) > 0)
         <div class="space-y-6">

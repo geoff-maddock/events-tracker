@@ -6,10 +6,7 @@
 
 <div class="max-w-4xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Add a New User</h1>
-		<p class="text-muted-foreground">Create a new user profile</p>
-	</div>
+	<x-page-header title="Add a New User">Create a new user profile</x-page-header>
 
 	<!-- Form Card -->
 	<div class="card-tw">

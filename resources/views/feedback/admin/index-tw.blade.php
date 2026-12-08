@@ -5,20 +5,17 @@
 @section('content')
 {{-- Admin listing of collected survey feedback (issue #1998). Responses are
      private by default, so this whole page is behind can:admin. --}}
-<div class="mb-6 flex flex-wrap items-start justify-between gap-3">
-    <div>
-        <h1 class="text-3xl font-bold text-primary mb-2">Feedback Responses</h1>
-        <p class="text-muted-foreground">Solicited, private-by-default feedback collected through survey campaigns.</p>
-    </div>
-    <div class="flex items-center gap-2">
+<x-page-header title="Feedback Responses">
+	Solicited, private-by-default feedback collected through survey campaigns.
+	<x-slot:actions>
         <a href="{{ route('feedback.admin.summary') }}" class="px-3 py-2 text-sm rounded-md border border-border text-foreground hover:bg-accent transition-colors">
             <i class="bi bi-bar-chart-line"></i> Summary
         </a>
         <a href="{{ route('feedback.admin.export', request()->query()) }}" class="px-3 py-2 text-sm rounded-md border border-border text-foreground hover:bg-accent transition-colors">
             <i class="bi bi-download"></i> Export CSV
         </a>
-    </div>
-</div>
+	</x-slot:actions>
+</x-page-header>
 
 <div class="card-tw p-4 mb-6">
     <form method="GET" action="{{ route('feedback.admin.index') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

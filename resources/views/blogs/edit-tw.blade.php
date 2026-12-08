@@ -11,10 +11,7 @@
 
 <div class="max-w-7xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Edit Blog</h1>
-		<p class="text-muted-foreground">{{ $blog->name }}</p>
-	</div>
+	<x-page-header title="Edit Blog">{{ $blog->name }}</x-page-header>
 
 	<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 		<!-- Main Form -->

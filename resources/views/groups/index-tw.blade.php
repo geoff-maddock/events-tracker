@@ -6,13 +6,14 @@
 
 <div class="container mx-auto">
 	<!-- Page Header -->
-	<div class="flex justify-between items-center mb-6">
-		<h1 class="text-3xl font-bold text-primary">Groups</h1>
+	<x-page-header title="Groups">
+		<x-slot:actions>
 		<a href="{{ route('groups.create') }}" class="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
 			<i class="bi bi-plus-circle mr-2"></i>
 			Add Group
 		</a>
-	</div>
+		</x-slot:actions>
+	</x-page-header>
 
 	<!-- Filters -->
 	<x-filter-panel :action="route('groups.filter')" :reset-url="route('groups.reset')" :has-filter="$hasFilter">

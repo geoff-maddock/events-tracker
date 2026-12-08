@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto">
-    <h1 class="text-3xl font-bold text-foreground mb-6">Admin Tools</h1>
+    <x-page-header title="Admin Tools" />
 
     <div class="grid gap-6">
         <!-- Import Photos Section -->

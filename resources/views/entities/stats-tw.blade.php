@@ -26,20 +26,17 @@
 
 <div class="container mx-auto max-w-6xl">
 	<!-- Page Header -->
-	<div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
-		<div>
+	<x-page-header title="Stats">
+		<x-slot:above>
 			<a href="{{ route('entities.show', $entity) }}" class="text-sm text-primary hover:text-primary/90 inline-flex items-center gap-1 mb-2">
 				<i class="bi bi-arrow-left"></i> {{ $entity->name }}
 			</a>
-			<h1 class="text-3xl font-bold text-primary">Stats</h1>
-			<p class="text-muted-foreground mt-1">
+		</x-slot:above>
 				How people find and use your page on {{ config('app.app_name') }}.
 				@if ($stats['trackingSince'])
 					Page views are counted since {{ $stats['trackingSince']->format('M j, Y') }}.
 				@endif
-			</p>
-		</div>
-
+		<x-slot:actions>
 		<div class="inline-flex rounded-lg border border-border overflow-hidden" role="group" aria-label="Period">
 			@foreach ($periods as $days)
 			<a href="{{ route('entities.stats', ['entity' => $entity, 'period' => $days]) }}"
@@ -49,7 +46,8 @@
 			</a>
 			@endforeach
 		</div>
-	</div>
+		</x-slot:actions>
+	</x-page-header>
 
 	<!-- Headline numbers -->
 	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">

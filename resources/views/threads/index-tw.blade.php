@@ -10,10 +10,7 @@
 @section('content')
 
 <!-- Page Header -->
-<div class="mb-6">
-	<h1 class="text-3xl font-bold text-primary mb-2">Forum</h1>
-	<p class="text-muted-foreground">Discussions and community threads.</p>
-</div>
+<x-page-header title="Forum">Discussions and community threads.</x-page-header>
 
 <!-- Action Menu -->
 <div class="mb-6 flex flex-wrap gap-2">

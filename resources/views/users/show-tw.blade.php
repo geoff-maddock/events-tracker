@@ -10,9 +10,9 @@
 
 <div class="max-w-7xl mx-auto">
     <!-- Header -->
-    <div class="mb-6">
-        <div class="text-3xl font-bold text-foreground mb-2"><h1 class="inline">User Profile</h1> <span class="text-muted-foreground">@include('users.crumbs')</span></div>
-    </div>
+    <x-page-header title="User Profile">
+    	<x-slot:crumbs><span class="text-muted-foreground">@include('users.crumbs')</span></x-slot:crumbs>
+    </x-page-header>
 
     <!-- Action Buttons -->
     <div class="flex items-center justify-between flex-wrap gap-2 mb-6">

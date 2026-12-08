@@ -11,10 +11,7 @@
 
 <div class="max-w-4xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Add a New Keyword Tag</h1>
-		<p class="text-muted-foreground">Create a new tag to help categorize events</p>
-	</div>
+	<x-page-header title="Add a New Keyword Tag">Create a new tag to help categorize events</x-page-header>
 
 	<!-- Form Card -->
 	<div class="card-tw">

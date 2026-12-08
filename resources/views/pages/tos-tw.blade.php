@@ -4,7 +4,9 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto">
-    <h1 class="text-3xl font-bold text-foreground mb-8">{{ config('app.app_name') }} - Terms of Service</h1>
+    <x-page-header>
+    	<x-slot:title>{{ config('app.app_name') }} - Terms of Service</x-slot:title>
+    </x-page-header>
 
     <div class="grid md:grid-cols-4 gap-6">
         <!-- Table of Contents Sidebar -->

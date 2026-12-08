@@ -9,10 +9,7 @@
 @section('content')
 
 <!-- Page Header -->
-<div class="mb-6">
-    <h1 class="text-3xl font-bold text-primary mb-2">Activity</h1>
-    <p class="text-muted-foreground">Recent activity and changes across the site.</p>
-</div>
+<x-page-header title="Activity">Recent activity and changes across the site.</x-page-header>
 
 <!-- Filters -->
 <x-filter-panel :action="route($filterRoute ?? 'activities.filter')" :reset-url="route('activities.reset')" :has-filter="$hasFilter" :open="$hasFilter">

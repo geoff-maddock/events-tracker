@@ -7,10 +7,8 @@
 {{-- no gap on the wrapper: each block has its own mb-6, and both together doubled the spacing (#2513) --}}
 <div>
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Tags</h1>
-		<p class="text-muted-foreground">Browse genres and keyword tags.</p>
-	</div>
+	<x-page-header title="Tags">Browse genres and keyword tags.</x-page-header>
+
 	<!-- Add Tag Button -->
 	<div class="mb-6 flex flex-wrap gap-2">
 		@if ($signedIn)

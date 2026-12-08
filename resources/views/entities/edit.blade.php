@@ -11,9 +11,9 @@
 
 <div class="w-full">
 	<!-- Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-foreground mb-2">Edit <span class="text-muted-foreground">{{ $entity->name }}</span></h1>
-	</div>
+	<x-page-header>
+		<x-slot:title>Edit <span class="text-muted-foreground">{{ $entity->name }}</span></x-slot:title>
+	</x-page-header>
 
 	<!-- Actions Menu -->
 	<div class="mb-6 flex flex-wrap gap-2">

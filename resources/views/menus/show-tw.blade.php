@@ -4,9 +4,8 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-        <h1 class="text-3xl font-bold text-foreground">Menu</h1>
-        <div class="flex gap-2 mt-4 sm:mt-0">
+    <x-page-header title="Menu">
+    	<x-slot:actions>
             @can('edit_menu')
                 <x-ui.button variant="default" href="{{ route('menus.edit', ['menu' => $menu->id]) }}">
                     <i class="bi bi-pencil mr-2"></i>Edit
@@ -15,8 +14,8 @@
             <x-ui.button variant="secondary" href="{{ route('menus.index') }}">
                 <i class="bi bi-arrow-left mr-2"></i>Return to list
             </x-ui.button>
-        </div>
-    </div>
+    	</x-slot:actions>
+    </x-page-header>
 
     <div class="card-tw p-6">
         <h2 class="text-2xl font-semibold text-foreground mb-4">{{ $menu->label }}</h2>

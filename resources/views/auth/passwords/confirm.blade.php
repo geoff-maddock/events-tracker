@@ -6,10 +6,7 @@
 <div class="min-h-[70vh] flex items-center justify-center px-4 py-12">
     <div class="w-full max-w-md">
         <div class="bg-card rounded-lg border border-border shadow-sm p-8">
-            <div class="text-center mb-8">
-                <h1 class="text-2xl font-bold text-foreground">Confirm Password</h1>
-                <p class="text-muted-foreground mt-2">Please confirm your password before continuing.</p>
-            </div>
+            <x-page-header title="Confirm Password" center>Please confirm your password before continuing.</x-page-header>
 
             <form method="POST" action="{{ route('password.confirm') }}" class="space-y-6">
                 @csrf

@@ -6,12 +6,13 @@
 <div class="min-h-[70vh] flex items-center justify-center px-4">
     <div class="w-full max-w-md">
         <div class="bg-card rounded-lg border border-border shadow-sm p-8">
-            <div class="text-center mb-6">
+            <x-page-header title="Verify Your Email Address" center>
+            	<x-slot:above>
                 <div class="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-4">
                     <i class="bi bi-envelope-check text-primary text-3xl"></i>
                 </div>
-                <h1 class="text-2xl font-bold text-foreground">Verify Your Email Address</h1>
-            </div>
+            	</x-slot:above>
+            </x-page-header>
 
             @if (session('resent'))
                 <div class="mb-6 p-4 bg-green-500/10 border border-green-500/20 rounded-lg">

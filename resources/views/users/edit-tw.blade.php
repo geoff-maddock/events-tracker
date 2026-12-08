@@ -6,10 +6,7 @@
 
 <div class="max-w-4xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Edit User Profile</h1>
-		<p class="text-muted-foreground">{{ $user->name }}</p>
-	</div>
+	<x-page-header title="Edit User Profile">{{ $user->name }}</x-page-header>
 
 	<!-- Action Menu -->
 	<div class="flex flex-wrap gap-3 mb-6">

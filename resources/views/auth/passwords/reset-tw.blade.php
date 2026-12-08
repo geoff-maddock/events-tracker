@@ -8,13 +8,14 @@
 <div class="min-h-[70vh] flex items-center justify-center px-4 py-12">
     <div class="w-full max-w-md">
         <div class="bg-card rounded-lg border border-border shadow-sm p-8">
-            <div class="text-center mb-8">
+            <x-page-header title="Reset Password" center>
+            	<x-slot:above>
                 <div class="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-4">
                     <i class="bi bi-key text-primary text-3xl"></i>
                 </div>
-                <h1 class="text-2xl font-bold text-foreground">Reset Password</h1>
-                <p class="text-muted-foreground mt-2">Enter your new password</p>
-            </div>
+            	</x-slot:above>
+            	Enter your new password
+            </x-page-header>
 
             @include('partials.session-messages')
 

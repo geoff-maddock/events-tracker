@@ -3,10 +3,7 @@
 @section('title', 'Activity Graph')
 
 @section('content')
-<div class="mb-6">
-    <h1 class="text-3xl font-bold text-primary mb-2">Activity Graph</h1>
-    <p class="text-muted-foreground">Admin-only activity trends from the activity log.</p>
-</div>
+<x-page-header title="Activity Graph">Admin-only activity trends from the activity log.</x-page-header>
 
 <div x-data="{ showFilters: false }" class="mb-6">
     <button type="button" @click="showFilters = !showFilters" :aria-expanded="showFilters.toString()" aria-controls="graphFilters" class="inline-flex items-center gap-2 px-4 py-2 bg-accent text-foreground border border-primary rounded-lg hover:bg-accent/80 transition-colors">

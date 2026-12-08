@@ -6,10 +6,7 @@
 
 <div class="container mx-auto max-w-2xl">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary">Add Role</h1>
-		<p class="text-muted-foreground mt-2">Create a new role</p>
-	</div>
+	<x-page-header title="Add Role">Create a new role</x-page-header>
 
 	<!-- Form Card -->
 	<div class="card-tw">

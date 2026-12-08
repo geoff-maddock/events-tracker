@@ -6,10 +6,7 @@
 
 <div class="container mx-auto max-w-6xl">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">All Modules</h1>
-		<p class="text-muted-foreground">Browse all available sections and features</p>
-	</div>
+	<x-page-header title="All Modules">Browse all available sections and features</x-page-header>
 
 	<!-- Public Modules -->
 	<div class="card-tw mb-6">

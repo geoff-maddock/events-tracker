@@ -6,15 +6,16 @@
 
 <div class="container mx-auto">
 	<!-- Page Header -->
-	<div class="flex justify-between items-center mb-6">
-		<h1 class="text-3xl font-bold text-primary">Categories</h1>
+	<x-page-header title="Categories">
+		<x-slot:actions>
 		@can('edit_category')
 		<a href="{{ route('categories.create') }}" class="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
 			<i class="bi bi-plus-circle mr-2"></i>
 			Add Category
 		</a>
 		@endcan
-	</div>
+		</x-slot:actions>
+	</x-page-header>
 
 	<!-- Filters -->
 	<x-filter-panel :action="route('categories.filter')" :reset-url="route('categories.reset')" :has-filter="$hasFilter" :open="$hasFilter">

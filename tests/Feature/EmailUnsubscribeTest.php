@@ -125,7 +125,7 @@ class EmailUnsubscribeTest extends TestCase
 
         $this->get(EmailPreferences::unsubscribeUrl($user, EmailPreferences::WEEKLY))
             ->assertOk()
-            ->assertSee("You're unsubscribed", false)
+            ->assertSee("You're unsubscribed")
             ->assertSee('Weekly update');
 
         $profile = $user->profile->fresh();
@@ -354,7 +354,7 @@ class EmailUnsubscribeTest extends TestCase
 
         $this->get(EmailPreferences::contactUnsubscribeUrl('booker@example.com'))
             ->assertOk()
-            ->assertSee("You're unsubscribed", false);
+            ->assertSee("You're unsubscribed");
         $this->assertTrue(EmailOptOut::isOptedOut('BOOKER@example.com', EmailOptOut::LIST_ENTITY_CONTACT));
 
         Mail::fake();

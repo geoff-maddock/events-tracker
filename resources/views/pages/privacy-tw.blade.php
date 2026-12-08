@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto">
-    <h1 class="text-3xl font-bold text-foreground mb-8">Privacy Policy</h1>
+    <x-page-header title="Privacy Policy" />
 
     <div class="card-tw p-6 space-y-8">
         <section>
