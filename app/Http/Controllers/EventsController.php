@@ -200,10 +200,30 @@ class EventsController extends Controller
         // triggers its own query while rendering the feed (EVENTREPO-T5).
         $events = $query
             // showings: a short run's dates each become a VEVENT (#2375)
-            ->with('visibility', 'venue', 'promoter.contacts', 'photos', 'showings')
+            ->with('visibility', 'venue.locations', 'promoter.contacts', 'photos', 'showings')
             ->paginate($listResultSet->getLimit());
 
         return $iCalBuilder->buildCalendar('arcane-city-ical.ics', $events);
+    }
+
+    /**
+     * One event as an .ics file, for calendars that aren't Google's (#2530).
+     * Every date of a short run is in it.
+     */
+    public function ical(?Event $event, ICalBuilder $iCalBuilder): Response
+    {
+        // 404 rather than 403, as on the event's page
+        if (!$event || !$event->isVisibleTo($this->user)) {
+            abort(404);
+        }
+
+        $event->load('visibility', 'venue.locations', 'promoter.contacts', 'photos', 'showings');
+        $name = $event->slug.'.ics';
+
+        return response((string) $iCalBuilder->buildCalendar($name, collect([$event])), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.$name.'"',
+        ]);
     }
 
     /**

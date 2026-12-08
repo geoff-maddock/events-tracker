@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Entity;
 use App\Models\Event;
+use App\Models\Location;
 use App\Models\Series;
 use App\Models\Visibility;
 use App\Services\Calendar\ICalBuilder;
@@ -217,5 +219,65 @@ class EventShowingOutboundTest extends TestCase
         $this->get($url)->assertOk()->assertSee('ZZ Run Three');
 
         $this->assertSame(0, $perEvent);
+    }
+
+    /**
+     * One event as a file, for calendars that aren't Google's (#2530).
+     */
+    public function test_an_event_downloads_as_an_ics_with_every_date_and_the_venue_address(): void
+    {
+        $venue = Entity::factory()->create(['name' => 'ZZ Lincoln Hall']);
+        Location::factory()->create([
+            'entity_id' => $venue->id, 'visibility_id' => Visibility::VISIBILITY_PUBLIC,
+            'address_one' => '400 ZZ Lincoln Ave', 'city' => 'Millvale', 'state' => 'PA', 'postcode' => '15209',
+        ]);
+        $this->run->update(['venue_id' => $venue->id]);
+
+        $response = $this->get('/events/'.$this->run->slug.'/ical')->assertOk();
+        $this->assertStringStartsWith('text/calendar', $response->headers->get('Content-Type'));
+        $this->assertStringContainsString($this->run->slug.'.ics', $response->headers->get('Content-Disposition'));
+
+        $ics = str_replace("\r\n ", '', $response->getContent()); // unfold long lines
+        $this->assertSame(3, substr_count($ics, 'BEGIN:VEVENT'));
+        $this->assertStringContainsString('SUMMARY:ZZ Run Play', $ics);
+        $this->assertStringContainsString('20270301T200000', $ics);
+        $this->assertStringContainsString('20270306T140000', $ics);
+        $this->assertStringContainsString('20270306T160000', $ics);
+        $this->assertStringContainsString('/events/'.$this->run->slug, $ics);
+        $this->assertStringContainsString('ZZ Lincoln Hall', $ics);
+        $this->assertStringContainsString('400 ZZ Lincoln Ave', $ics);
+        $this->assertStringContainsString('Millvale', $ics);
+    }
+
+    public function test_a_guarded_address_stays_out_of_the_ics(): void
+    {
+        $venue = Entity::factory()->create(['name' => 'ZZ House Show']);
+        Location::factory()->create([
+            'entity_id' => $venue->id, 'visibility_id' => Visibility::VISIBILITY_GUARDED,
+            'address_one' => '12 ZZ Secret St', 'city' => 'Millvale',
+        ]);
+        $this->single->update(['venue_id' => $venue->id]);
+
+        $ics = $this->get('/events/'.$this->single->slug.'/ical')->assertOk()->getContent();
+
+        $this->assertStringContainsString('ZZ House Show', $ics);
+        $this->assertStringNotContainsString('ZZ Secret St', $ics);
+    }
+
+    public function test_a_private_event_has_no_ics_for_a_visitor(): void
+    {
+        $this->single->update(['visibility_id' => Visibility::VISIBILITY_PRIVATE]);
+
+        $this->get('/events/'.$this->single->slug.'/ical')->assertNotFound();
+    }
+
+    public function test_the_event_page_offers_google_and_the_ics_download(): void
+    {
+        $this->get('/events/'.$this->single->slug)->assertOk()
+            ->assertSee('Add to calendar')
+            ->assertSee('Google Calendar')
+            ->assertSee('Download .ics')
+            ->assertSee('/events/'.$this->single->slug.'/ical', false)
+            ->assertSee('google.com/calendar/render', false);
     }
 }
