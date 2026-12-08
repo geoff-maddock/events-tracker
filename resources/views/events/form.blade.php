@@ -211,7 +211,7 @@
 
     {{-- Duplicate Warning Panel --}}
     <div id="events-on-date-warning"
-         class="hidden col-span-12 rounded-md border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700 p-4 text-sm"
+         class="hidden col-span-12 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700 p-4 text-sm"
          role="alert">
         <div class="flex items-start gap-2">
             <i class="bi bi-exclamation-triangle-fill text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0"></i>
@@ -562,7 +562,7 @@
 
     {{-- Possible duplicate warning --}}
     <div id="quick-add-duplicates"
-         class="hidden mt-3 rounded-md border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700 p-3 text-sm"
+         class="hidden mt-3 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700 p-3 text-sm"
          role="alert">
         <div class="flex items-start gap-2">
             <i class="bi bi-exclamation-triangle-fill text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0"></i>
@@ -586,7 +586,7 @@
     </x-ui.form-group>
     <x-ui.form-group name="quick_add_image" for="quick-add-image" label="Default image (optional)" class="mt-3">
         <input type="file" id="quick-add-image" accept="image/jpeg,image/png,image/gif,image/webp"
-               class="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary-foreground hover:file:opacity-90" />
+               class="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary-foreground hover:file:opacity-90" />
     </x-ui.form-group>
 
     <p id="quick-add-error" class="hidden mt-2 text-sm text-red-600 dark:text-red-400"></p>

@@ -17,7 +17,7 @@
         <div class="flex items-center justify-between p-4 border-b border-border">
             <h2 id="onboarding-title" class="text-lg font-semibold text-foreground">Get to know your scene</h2>
             <button type="button" @click="dismiss()" title="Skip for now" aria-label="Skip for now"
-                    class="p-1 rounded-md hover:bg-background text-muted-foreground hover:text-foreground transition-colors">
+                    class="p-1 rounded-lg hover:bg-background text-muted-foreground hover:text-foreground transition-colors">
                 <i class="bi bi-x-lg" aria-hidden="true"></i>
             </button>
         </div>
@@ -43,23 +43,23 @@
                             <div class="flex items-center gap-1" x-show="pageCount('entities') > 1">
                                 <button type="button" @click="prevPage('entities')" :disabled="page.entities === 0"
                                         aria-label="Previous artists and venues"
-                                        class="p-1 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                                        class="p-1 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                                     <i class="bi bi-chevron-left text-xs"></i>
                                 </button>
                                 <span class="text-xs text-muted-foreground tabular-nums"
                                       x-text="(page.entities + 1) + ' / ' + pageCount('entities')"></span>
                                 <button type="button" @click="nextPage('entities')" :disabled="page.entities >= pageCount('entities') - 1"
                                         aria-label="More artists and venues"
-                                        class="p-1 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                                        class="p-1 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                                     <i class="bi bi-chevron-right text-xs"></i>
                                 </button>
                             </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <template x-for="item in paged('entities')" :key="'entity-' + item.id">
-                                <label class="flex items-center gap-3 p-2 rounded-md border border-border hover:bg-background cursor-pointer">
+                                <label class="flex items-center gap-3 p-2 rounded-lg border border-border hover:bg-background cursor-pointer">
                                     <x-ui.checkbox ::value="item.id" x-model.number="selected.entities" />
-                                    <img x-show="item.image" :src="item.image" alt="" class="w-8 h-8 rounded object-cover">
+                                    <img x-show="item.image" :src="item.image" alt="" class="w-8 h-8 rounded-lg object-cover">
                                     <span class="min-w-0">
                                         <span class="block text-sm text-foreground truncate" x-text="item.name"></span>
                                         <span x-show="item.subtitle" class="block text-xs text-muted-foreground truncate" x-text="item.subtitle"></span>
@@ -76,14 +76,14 @@
                             <div class="flex items-center gap-1" x-show="pageCount('tags') > 1">
                                 <button type="button" @click="prevPage('tags')" :disabled="page.tags === 0"
                                         aria-label="Previous genres and tags"
-                                        class="p-1 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                                        class="p-1 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                                     <i class="bi bi-chevron-left text-xs"></i>
                                 </button>
                                 <span class="text-xs text-muted-foreground tabular-nums"
                                       x-text="(page.tags + 1) + ' / ' + pageCount('tags')"></span>
                                 <button type="button" @click="nextPage('tags')" :disabled="page.tags >= pageCount('tags') - 1"
                                         aria-label="More genres and tags"
-                                        class="p-1 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                                        class="p-1 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                                     <i class="bi bi-chevron-right text-xs"></i>
                                 </button>
                             </div>
@@ -106,21 +106,21 @@
                             <div class="flex items-center gap-1" x-show="pageCount('events') > 1">
                                 <button type="button" @click="prevPage('events')" :disabled="page.events === 0"
                                         aria-label="Previous events"
-                                        class="p-1 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                                        class="p-1 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                                     <i class="bi bi-chevron-left text-xs"></i>
                                 </button>
                                 <span class="text-xs text-muted-foreground tabular-nums"
                                       x-text="(page.events + 1) + ' / ' + pageCount('events')"></span>
                                 <button type="button" @click="nextPage('events')" :disabled="page.events >= pageCount('events') - 1"
                                         aria-label="More events"
-                                        class="p-1 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                                        class="p-1 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                                     <i class="bi bi-chevron-right text-xs"></i>
                                 </button>
                             </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <template x-for="item in paged('events')" :key="'event-' + item.id">
-                                <label class="flex items-center gap-3 p-2 rounded-md border border-border hover:bg-background cursor-pointer">
+                                <label class="flex items-center gap-3 p-2 rounded-lg border border-border hover:bg-background cursor-pointer">
                                     <x-ui.checkbox ::value="item.id" x-model.number="selected.events" />
                                     <span class="min-w-0">
                                         <span class="block text-sm text-foreground truncate" x-text="item.name"></span>
@@ -141,11 +141,11 @@
         <!-- Footer -->
         <div class="p-4 border-t border-border flex justify-between items-center gap-2">
             <button type="button" @click="dismiss()" :disabled="saving"
-                    class="px-4 py-2 text-sm rounded-md text-muted-foreground hover:text-foreground hover:bg-background transition-colors">
+                    class="px-4 py-2 text-sm rounded-lg text-muted-foreground hover:text-foreground hover:bg-background transition-colors">
                 Skip for now
             </button>
             <button type="button" @click="save()" :disabled="saving || totalSelected === 0"
-                    class="px-4 py-2 text-sm rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
+                    class="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
                 <span x-show="!saving" x-text="totalSelected ? 'Follow ' + totalSelected + ' selected' : 'Follow selected'"></span>
                 <span x-show="saving">Saving…</span>
             </button>

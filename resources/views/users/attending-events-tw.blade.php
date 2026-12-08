@@ -16,7 +16,7 @@
     @foreach ($attendingShown as $attendingEvent)
     <a href="{{ route('events.show', ['event' => $attendingEvent->slug]) }}"
         title="{{ $attendingEvent->name }}"
-        class="block w-12 h-12 shrink-0 rounded-md overflow-hidden border border-border hover:border-primary transition-colors">
+        class="block w-12 h-12 shrink-0 rounded-lg overflow-hidden border border-border hover:border-primary transition-colors">
         @if ($attendingPhoto = $attendingEvent->getPrimaryPhoto())
         <img src="{{ Storage::disk('external')->url($attendingPhoto->getStorageThumbnail()) }}"
             alt="{{ $attendingEvent->name }}"
@@ -29,7 +29,7 @@
     </a>
     @endforeach
     @if ($attendingTotal > 4)
-    <span class="w-12 h-12 shrink-0 rounded-md bg-card border border-border flex items-center justify-center text-xs text-muted-foreground"
+    <span class="w-12 h-12 shrink-0 rounded-lg bg-card border border-border flex items-center justify-center text-xs text-muted-foreground"
         title="{{ $attendingTotal - 4 }} more upcoming events">
         +{{ $attendingTotal - 4 }}
     </span>

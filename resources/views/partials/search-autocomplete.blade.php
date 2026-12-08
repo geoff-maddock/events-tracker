@@ -43,7 +43,7 @@
             <button type="button"
                     x-ref="overlayButton"
                     x-on:click="openOverlay()"
-                    class="sm:hidden ml-auto inline-flex items-center justify-center w-10 h-10 rounded-md text-foreground hover:bg-accent transition-colors focus:outline-none focus:ring-2 focus:ring-ring"
+                    class="sm:hidden ml-auto inline-flex items-center justify-center w-10 h-10 rounded-lg text-foreground hover:bg-accent transition-colors focus:outline-none focus:ring-2 focus:ring-ring"
                     aria-label="Search" aria-haspopup="dialog" x-bind:aria-expanded="overlay">
                 <i class="bi bi-search text-lg" aria-hidden="true"></i>
             </button>
@@ -115,7 +115,7 @@
                 </form>
                 <button type="button"
                         x-on:click="closeOverlay()"
-                        class="flex-shrink-0 p-2 rounded text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                        class="flex-shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                         aria-label="Close search">
                     <i class="bi bi-x-lg text-lg" aria-hidden="true"></i>
                 </button>

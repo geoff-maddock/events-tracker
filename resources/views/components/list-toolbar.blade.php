@@ -104,13 +104,13 @@
 		@if($paginator->onFirstPage())
 		<span class="px-1 py-1 text-muted-foreground/40" aria-hidden="true"><i class="bi bi-chevron-left"></i></span>
 		@else
-		<a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Previous page" class="px-1 py-1 rounded text-muted-foreground hover:bg-card hover:text-foreground"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+		<a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Previous page" class="px-1 py-1 rounded-lg text-muted-foreground hover:bg-card hover:text-foreground"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
 		@endif
 		@foreach($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
-		<a href="{{ $url }}" @if($page == $paginator->currentPage()) aria-current="page" @endif class="px-2 py-1 rounded {{ abs($page - $paginator->currentPage()) > 1 ? 'hidden xl:inline' : '' }} {{ $page == $paginator->currentPage() ? 'bg-accent text-foreground border border-primary' : 'text-muted-foreground hover:bg-card' }}">{{ $page }}</a>
+		<a href="{{ $url }}" @if($page == $paginator->currentPage()) aria-current="page" @endif class="px-2 py-1 rounded-lg {{ abs($page - $paginator->currentPage()) > 1 ? 'hidden xl:inline' : '' }} {{ $page == $paginator->currentPage() ? 'bg-accent text-foreground border border-primary' : 'text-muted-foreground hover:bg-card' }}">{{ $page }}</a>
 		@endforeach
 		@if($paginator->hasMorePages())
-		<a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Next page" class="px-1 py-1 rounded text-muted-foreground hover:bg-card hover:text-foreground"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+		<a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Next page" class="px-1 py-1 rounded-lg text-muted-foreground hover:bg-card hover:text-foreground"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
 		@else
 		<span class="px-1 py-1 text-muted-foreground/40" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
 		@endif

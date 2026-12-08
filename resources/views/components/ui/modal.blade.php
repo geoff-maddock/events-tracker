@@ -33,7 +33,7 @@ $sizeClass = $sizeClasses[$size] ?? $sizeClasses['md'];
         <div class="flex items-center justify-between p-4 border-b border-border">
             <h2 id="{{ $id }}-title" class="text-lg font-semibold text-foreground">{{ $title }}</h2>
             <button type="button"
-                    class="p-1 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+                    class="p-1 rounded-lg hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
                     aria-label="Close"
                     onclick="document.getElementById('{{ $id }}').classList.add('hidden')">
                 <i class="bi bi-x-lg" aria-hidden="true"></i>

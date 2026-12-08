@@ -46,7 +46,7 @@
     @forelse ($activities as $activity)
     <div class="p-4 hover:bg-accent/50 transition-colors">
         <div class="flex items-start gap-3">
-            <span class="text-xs font-mono text-muted-foreground bg-secondary px-2 py-1 rounded">
+            <span class="text-xs font-mono text-muted-foreground bg-secondary px-2 py-1 rounded-lg">
                 #{{ $activity->id }}
             </span>
             <div class="flex-1 min-w-0">

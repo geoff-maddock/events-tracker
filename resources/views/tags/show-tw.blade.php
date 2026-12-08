@@ -49,7 +49,7 @@ Tags
 
 				<!-- Follow/Unfollow Star -->
 				<a data-method="post" href="{{ $isFollowing ? route('tags.unfollow', ['id' => $tagObject->id]) : route('tags.follow', ['id' => $tagObject->id]) }}"
-					class="p-2 rounded-md hover:bg-accent transition-colors"
+					class="p-2 rounded-lg hover:bg-accent transition-colors"
 					aria-label="{{ $isFollowing ? 'Unfollow' : 'Follow' }}"
 					title="{{ $isFollowing ? 'Unfollow' : 'Follow' }}">
 					<i class="bi {{ $isFollowing ? 'bi-star-fill text-warning' : 'bi-star text-muted-foreground' }} text-xl"></i>
@@ -59,7 +59,7 @@ Tags
 				@can('update', $tagObject)
 				<div class="relative" x-data="{ open: false }">
 					<button @click="open = !open" type="button"
-						class="p-2 rounded-md hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
+						class="p-2 rounded-lg hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
 						aria-haspopup="true" :aria-expanded="open" title="More actions">
 						<i class="bi bi-three-dots"></i>
 					</button>
@@ -162,7 +162,7 @@ Tags
 				@php
 					$relatedTagSlug = \Illuminate\Support\Str::slug($relatedTagName);
 				@endphp
-				<a href="/tags/{{ $relatedTagSlug }}" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-card border border-border text-foreground hover:bg-accent transition-colors">
+				<a href="/tags/{{ $relatedTagSlug }}" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-foreground hover:bg-accent transition-colors">
 					<span class="font-medium">{{ $relatedTagName }}</span>
 					<span class="text-xs text-muted-foreground">({{ $count }})</span>
 				</a>

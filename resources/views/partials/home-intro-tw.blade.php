@@ -10,7 +10,7 @@
 @php $signedIn = auth()->check(); @endphp
 <!-- Hero Section -->
 <div id="home-intro" @class(['group relative mb-4', 'is-open' => !$signedIn])>
-	<div class="relative rounded-xl border border-transparent group-[.is-open]:overflow-hidden group-[.is-open]:mb-6 group-[.is-open]:p-4 sm:group-[.is-open]:p-6 md:group-[.is-open]:p-8 group-[.is-open]:border-border group-[.is-open]:shadow-sm group-[.is-open]:bg-gradient-to-br from-primary/10 via-background to-accent/5">
+	<div class="relative rounded-lg border border-transparent group-[.is-open]:overflow-hidden group-[.is-open]:mb-6 group-[.is-open]:p-4 sm:group-[.is-open]:p-6 md:group-[.is-open]:p-8 group-[.is-open]:border-border group-[.is-open]:shadow-sm group-[.is-open]:bg-gradient-to-br from-primary/10 via-background to-accent/5">
 		<!-- Header with Toggle -->
 		<div class="flex items-center justify-between gap-4">
 			<div class="flex-1">

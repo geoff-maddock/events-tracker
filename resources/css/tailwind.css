@@ -87,15 +87,15 @@
 
   /* Button styles */
   .btn-primary-tw {
-    @apply px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors font-medium;
+    @apply px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium;
   }
 
   .btn-secondary-tw {
-    @apply px-4 py-2 bg-card text-card-foreground rounded-md hover:bg-accent transition-colors font-medium border border-border;
+    @apply px-4 py-2 bg-card text-card-foreground rounded-lg hover:bg-accent transition-colors font-medium border border-border;
   }
 
   .btn-outline-tw {
-    @apply px-4 py-2 bg-transparent border border-input rounded-md hover:bg-accent hover:text-accent-foreground transition-colors font-medium;
+    @apply px-4 py-2 bg-transparent border border-input rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors font-medium;
   }
 
   /* Card styles */
@@ -109,11 +109,11 @@
 
   /* Form inputs */
   .form-input-tw {
-    @apply w-full px-3 py-2 bg-input border border-input rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent;
+    @apply w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent;
   }
 
   .form-select-tw {
-    @apply w-full px-3 py-2 bg-input border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent;
+    @apply w-full px-3 py-2 bg-input border border-input rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent;
   }
 
   /* <x-list-table> (#2513): a table from 640px up, a stack of small cards below it */
@@ -144,7 +144,7 @@
      only), so the utilities must be named here rather than assembled as class
      strings in the JS, or they get purged from the production build. */
   .img-analyze-status {
-    @apply text-sm mb-4 p-3 rounded-md;
+    @apply text-sm mb-4 p-3 rounded-lg;
   }
 
   .img-analyze-status-success {
@@ -181,7 +181,7 @@
 
   /* Badge/Tag styles */
   .badge-tw {
-    @apply inline-flex items-center px-2 py-1 text-xs font-medium rounded-md;
+    @apply inline-flex items-center px-2 py-1 text-xs font-medium rounded-lg;
   }
 
   .badge-primary-tw {
@@ -214,7 +214,7 @@
 
   /* Sidebar navigation */
   .nav-item-tw {
-    @apply flex items-center gap-3 px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors;
+    @apply flex items-center gap-3 px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-colors;
   }
 
   .nav-item-active-tw {
@@ -223,7 +223,7 @@
 
   /* Compact Events sub-links (Tonight, This Weekend, ...) under Events */
   .nav-subitem-tw {
-    @apply flex items-center gap-2 px-3 py-1 text-sm text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors whitespace-nowrap;
+    @apply flex items-center gap-2 px-3 py-1 text-sm text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-colors whitespace-nowrap;
   }
 
   /* Desktop sidebar header, search and footer blocks */
@@ -397,7 +397,7 @@
 
   /* Theme toggle */
   .theme-toggle-tw {
-    @apply flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-md cursor-pointer hover:bg-accent transition-colors;
+    @apply flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-lg cursor-pointer hover:bg-accent transition-colors;
   }
 
   /* Sidebar */

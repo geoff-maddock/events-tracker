@@ -40,7 +40,7 @@
                 </div>
                 @unless($isStandalone)
                     <button type="button" @click="dismiss()" title="Not now" aria-label="Not now"
-                            class="shrink-0 p-1 -mt-1 rounded-md hover:bg-background text-muted-foreground hover:text-foreground transition-colors">
+                            class="shrink-0 p-1 -mt-1 rounded-lg hover:bg-background text-muted-foreground hover:text-foreground transition-colors">
                         <i class="bi bi-x-lg" aria-hidden="true"></i>
                     </button>
                 @endunless
@@ -54,7 +54,7 @@
                         <a :href="subject.url" target="_blank" rel="noopener" class="shrink-0">
                             <img :src="subject.image" :alt="subject.name"
                                  width="72" height="72" loading="lazy"
-                                 class="w-[4.5rem] h-[4.5rem] rounded-md object-cover border border-border">
+                                 class="w-[4.5rem] h-[4.5rem] rounded-lg object-cover border border-border">
                         </a>
                     </template>
 
@@ -170,17 +170,17 @@
             <div class="flex items-center gap-2">
                 @unless($isStandalone)
                     <button type="button" @click="snooze()" :disabled="saving"
-                            class="px-3 py-2 text-sm rounded-md text-muted-foreground hover:text-foreground hover:bg-background transition-colors">
+                            class="px-3 py-2 text-sm rounded-lg text-muted-foreground hover:text-foreground hover:bg-background transition-colors">
                         Later
                     </button>
                 @endunless
                 <button type="button" @click="optOut()" :disabled="saving"
-                        class="px-3 py-2 text-xs rounded-md text-muted-foreground hover:text-foreground hover:bg-background transition-colors">
+                        class="px-3 py-2 text-xs rounded-lg text-muted-foreground hover:text-foreground hover:bg-background transition-colors">
                     Don't ask me again
                 </button>
             </div>
             <button type="button" @click="submit()" :disabled="saving || !canSubmit"
-                    class="px-4 py-2 text-sm rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
+                    class="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
                 <span x-show="!saving" x-text="index < total ? 'Send & next' : 'Send feedback'"></span>
                 <span x-show="saving">Sending&hellip;</span>
             </button>

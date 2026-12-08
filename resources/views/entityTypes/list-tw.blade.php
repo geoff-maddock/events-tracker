@@ -7,11 +7,11 @@
 		<x-list-table.cell label="Short">{{ $entityType->short }}</x-list-table.cell>
 		<x-list-table.cell actions>
 			@can('edit_entityType')
-			<a href="{{ route('entity-types.edit', $entityType->id) }}" class="p-2 hover:bg-muted rounded transition-colors" title="Edit" aria-label="Edit"><i class="bi bi-pencil text-primary" aria-hidden="true"></i></a>
+			<a href="{{ route('entity-types.edit', $entityType->id) }}" class="p-2 hover:bg-muted rounded-lg transition-colors" title="Edit" aria-label="Edit"><i class="bi bi-pencil text-primary" aria-hidden="true"></i></a>
 			<form action="{{ route('entity-types.destroy', $entityType->id) }}" method="POST" class="inline" data-confirm="Are you sure you want to delete this entity type?">
 				@csrf
 				@method('DELETE')
-				<button type="submit" class="p-2 hover:bg-muted rounded transition-colors" title="Delete" aria-label="Delete"><i class="bi bi-trash text-destructive" aria-hidden="true"></i></button>
+				<button type="submit" class="p-2 hover:bg-muted rounded-lg transition-colors" title="Delete" aria-label="Delete"><i class="bi bi-trash text-destructive" aria-hidden="true"></i></button>
 			</form>
 			@endcan
 		</x-list-table.cell>

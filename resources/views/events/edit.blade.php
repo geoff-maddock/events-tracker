@@ -39,7 +39,7 @@
 					<form method="POST" action="{{ route('events.destroy', $event->id) }}" data-confirm="Are you sure you want to delete this event? This action cannot be undone.">
 						@csrf
 						@method('DELETE')
-						<button type="submit" class="inline-flex items-center px-4 py-2 bg-destructive text-destructive-foreground rounded-md hover:bg-destructive/90 transition-colors">
+						<button type="submit" class="inline-flex items-center px-4 py-2 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90 transition-colors">
 							<i class="bi bi-trash mr-2"></i>
 							Delete Event
 						</button>

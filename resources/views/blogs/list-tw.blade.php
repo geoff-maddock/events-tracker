@@ -7,7 +7,7 @@
 		<x-list-table.cell label="Created" muted>{{ $blog->created_at->format('M j, Y') }}</x-list-table.cell>
 		<x-list-table.cell actions>
 			@can('edit_blog')
-			<a href="{{ route('blogs.edit', $blog->slug) }}" class="p-2 hover:bg-muted rounded transition-colors" title="Edit" aria-label="Edit"><i class="bi bi-pencil text-primary" aria-hidden="true"></i></a>
+			<a href="{{ route('blogs.edit', $blog->slug) }}" class="p-2 hover:bg-muted rounded-lg transition-colors" title="Edit" aria-label="Edit"><i class="bi bi-pencil text-primary" aria-hidden="true"></i></a>
 			@endcan
 		</x-list-table.cell>
 	</tr>

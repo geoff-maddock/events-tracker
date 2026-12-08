@@ -85,7 +85,7 @@
 <!-- Mobile Sidebar -->
 <div id="mobile-sidebar" inert role="dialog" aria-modal="true" aria-label="Navigation menu" class="sidebar fixed inset-y-0 left-0 z-50 w-64 transform -translate-x-full transition-transform duration-200 ease-in-out lg:hidden bg-card border-r border-border flex flex-col">
     <!-- Close button -->
-    <button type="button" id="mobile-sidebar-close" class="absolute top-4 right-4 p-2 rounded text-muted-foreground hover:text-foreground" aria-label="Close navigation menu">
+    <button type="button" id="mobile-sidebar-close" class="absolute top-4 right-4 p-2 rounded-lg text-muted-foreground hover:text-foreground" aria-label="Close navigation menu">
         <i class="bi bi-x-lg text-xl" aria-hidden="true"></i>
     </button>
 

@@ -12,7 +12,7 @@
                    shows as chosen there.
 --}}
 @props(['posters' => true])
-<div {{ $attributes->class(['card-view-switch-tw inline-flex shrink-0 rounded-md border border-border overflow-hidden text-base font-normal']) }} role="group" aria-label="Show as">
+<div {{ $attributes->class(['card-view-switch-tw inline-flex shrink-0 rounded-lg border border-border overflow-hidden text-base font-normal']) }} role="group" aria-label="Show as">
 	<button type="button" data-card-view-set="list" aria-pressed="false" title="Compact list" class="px-3 py-1.5 text-muted-foreground hover:bg-accent transition-colors">
 		<i class="bi bi-list-ul" aria-hidden="true"></i><span class="sr-only">Compact list</span>
 	</button>

@@ -73,13 +73,13 @@
 					<a href="#" class="hover:underline" data-opener-link></a>
 				</p>
 			</div>
-			<button type="button" id="player-star" class="player-star text-2xl p-2 rounded-md hover:bg-accent shrink-0"
+			<button type="button" id="player-star" class="player-star text-2xl p-2 rounded-lg hover:bg-accent shrink-0"
 				aria-pressed="false" aria-label="Follow this artist" title="Follow this artist">
 				<i class="bi bi-star" aria-hidden="true"></i>
 			</button>
 		</div>
 
-		<div id="player-frame" class="player-frame rounded-md overflow-hidden"></div>
+		<div id="player-frame" class="player-frame rounded-lg overflow-hidden"></div>
 
 		<div class="flex items-center justify-center gap-2" role="group" aria-label="Player controls">
 			<button type="button" id="player-prev" class="p-3 rounded-full hover:bg-accent text-2xl" aria-label="Previous artist" title="Previous artist (←)">

@@ -186,7 +186,7 @@
             <!-- Edit Button -->
             @if ($signedIn && $user->can('update', $event))
             <a href="{{ route('events.edit', ['event' => $event->slug]) }}"
-                class="p-2 rounded text-muted-foreground hover:text-primary transition-colors"
+                class="p-2 rounded-lg text-muted-foreground hover:text-primary transition-colors"
                 title="Edit {{ $event->name }}"
                 aria-label="Edit {{ $event->name }}">
                 <i class="bi bi-pencil" aria-hidden="true"></i>
@@ -196,7 +196,7 @@
             <!-- Thread Link -->
             @if ($thread = $event->threads->first())
             <a href="{{ route('threads.show', ['thread' => $thread->id]) }}"
-                class="p-2 rounded text-muted-foreground hover:text-primary transition-colors"
+                class="p-2 rounded-lg text-muted-foreground hover:text-primary transition-colors"
                 title="Discussion for {{ $event->name }}"
                 aria-label="Discussion for {{ $event->name }}">
                 <i class="bi bi-chat" aria-hidden="true"></i>
@@ -206,7 +206,7 @@
             <!-- External Link -->
             @if ($link = $event->primary_link)
             <a href="{{ $link }}" target="_blank" rel="noopener"
-                class="p-2 rounded text-muted-foreground hover:text-primary transition-colors"
+                class="p-2 rounded-lg text-muted-foreground hover:text-primary transition-colors"
                 title="External link for {{ $event->name }}"
                 aria-label="External link for {{ $event->name }}">
                 <i class="bi bi-link-45deg" aria-hidden="true"></i>

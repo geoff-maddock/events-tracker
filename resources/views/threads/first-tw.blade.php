@@ -42,7 +42,7 @@
             @if (($thread->ownedBy($user) && $thread->isRecent()) || $user->hasGroup('super_admin'))
             <a href="{!! route('threads.edit', ['thread' => $thread->id]) !!}"
                title="Edit"
-               class="inline-flex items-center px-2 py-1 text-sm bg-card border border-border rounded hover:bg-accent transition-colors">
+               class="inline-flex items-center px-2 py-1 text-sm bg-card border border-border rounded-lg hover:bg-accent transition-colors">
                 <i class="bi bi-pencil-fill"></i>
             </a>
             <form method="POST" action="{{ route('threads.destroy', $thread->id) }}" style="display: inline;" data-confirm="You will not be able to recover this thread!">
@@ -53,13 +53,13 @@
             @if (!$thread->is_locked)
             <a data-method="post" href="{!! route('threads.lock', ['id' => $thread->id]) !!}"
                title="Lock"
-               class="inline-flex items-center px-2 py-1 text-sm bg-card border border-border rounded hover:bg-accent transition-colors">
+               class="inline-flex items-center px-2 py-1 text-sm bg-card border border-border rounded-lg hover:bg-accent transition-colors">
                 <i class="bi bi-unlock-fill"></i>
             </a>
             @else
             <a data-method="post" href="{!! route('threads.unlock', ['id' => $thread->id]) !!}"
                title="Unlock"
-               class="inline-flex items-center px-2 py-1 text-sm bg-card border border-border rounded hover:bg-accent transition-colors">
+               class="inline-flex items-center px-2 py-1 text-sm bg-card border border-border rounded-lg hover:bg-accent transition-colors">
                 <i class="bi bi-lock-fill"></i>
             </a>
             @endif
@@ -67,27 +67,27 @@
             @if ($follow = ($threadFollow ?? $thread->followedBy($user)))
             <a data-method="post" href="{!! route('threads.unfollow', ['id' => $thread->id]) !!}"
                title="Unfollow"
-               class="inline-flex items-center px-2 py-1 text-sm bg-card border border-border rounded hover:bg-accent transition-colors">
+               class="inline-flex items-center px-2 py-1 text-sm bg-card border border-border rounded-lg hover:bg-accent transition-colors">
                 <i class="bi bi-dash-circle-fill text-warning"></i>
             </a>
             @else
             <a data-method="post" href="{!! route('threads.follow', ['id' => $thread->id]) !!}"
                title="Follow"
-               class="inline-flex items-center px-2 py-1 text-sm bg-card border border-border rounded hover:bg-accent transition-colors">
+               class="inline-flex items-center px-2 py-1 text-sm bg-card border border-border rounded-lg hover:bg-accent transition-colors">
                 <i class="bi bi-plus-circle-fill text-info"></i>
             </a>
             @endif
             @if ($like = ($threadLike ?? $thread->likedBy($user)))
             <a data-method="post" href="{!! route('threads.unlike', ['id' => $thread->id]) !!}"
                title="Unlike"
-               class="inline-flex items-center gap-1 px-2 py-1 text-sm bg-card border border-border rounded hover:bg-accent transition-colors">
+               class="inline-flex items-center gap-1 px-2 py-1 text-sm bg-card border border-border rounded-lg hover:bg-accent transition-colors">
                 <i class="bi bi-star-fill text-warning"></i>
                 @if($thread->likes > 0)<span class="text-xs">{{ $thread->likes }}</span>@endif
             </a>
             @else
             <a data-method="post" href="{!! route('threads.like', ['id' => $thread->id]) !!}"
                title="Like"
-               class="inline-flex items-center gap-1 px-2 py-1 text-sm bg-card border border-border rounded hover:bg-accent transition-colors">
+               class="inline-flex items-center gap-1 px-2 py-1 text-sm bg-card border border-border rounded-lg hover:bg-accent transition-colors">
                 <i class="bi bi-star"></i>
                 @if($thread->likes > 0)<span class="text-xs">{{ $thread->likes }}</span>@endif
             </a>

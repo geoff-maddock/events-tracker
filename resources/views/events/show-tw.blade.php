@@ -50,12 +50,12 @@
 								<div class="relative inline-block text-left">
 									<button type="button"
 										id="event-menu-button"
-										class="p-1 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+										class="p-1 rounded-lg hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
 										title="Actions">
 										<i class="bi bi-three-dots text-xl"></i>
 									</button>
 
-									<div id="event-actions-menu" class="hidden absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-card border border-border ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
+									<div id="event-actions-menu" class="hidden absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-card border border-border ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
 										<div class="py-1" role="menu" aria-orientation="vertical">
 											@if ($user && $user->can('update', $event))
 												<a href="{!! route('events.edit', ['event' => $event->id]) !!}" class="block px-4 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground transition-colors" role="menuitem">
@@ -659,7 +659,7 @@ $(document).ready(function(){
                         if (playlistEl && embeds && embeds.length > 0) {
                             var html = '<div class="space-y-4">';
                             embeds.forEach(function(embed) {
-                                html += '<div class="rounded-md overflow-hidden">' + embed + '</div>';
+                                html += '<div class="rounded-lg overflow-hidden">' + embed + '</div>';
                             });
                             html += '</div>';
                             playlistEl.innerHTML = html;

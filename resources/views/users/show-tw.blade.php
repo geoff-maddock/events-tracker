@@ -338,7 +338,7 @@
 
                 @if ($canViewFullProfile && Auth::check() && (Auth::id() === $user->id || Auth::user()->can('grant_access')))
                     <div class="mb-4 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 transition-colors p-2">
-                        <form action="/users/{{ $user->id }}/photos" class="dropzone !border-0 !rounded-md text-center cursor-pointer" id="myDropzone" method="POST">
+                        <form action="/users/{{ $user->id }}/photos" class="dropzone !border-0 !rounded-lg text-center cursor-pointer" id="myDropzone" method="POST">
                             <input type="hidden" name="_token" value="{{ csrf_token() }}">
                         </form>
                     </div>

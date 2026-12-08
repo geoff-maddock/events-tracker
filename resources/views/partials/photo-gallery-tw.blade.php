@@ -41,10 +41,10 @@
 		<div class="relative group">
 			<a href="{{ Storage::disk('external')->url($photo->getStoragePath()) }}" 
 			   data-lightbox="{{ $lightboxGroup ?? 'photo-gallery' }}" 
-			   class="block focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded">
+			   class="block focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg">
 				<img src="{{ Storage::disk('external')->url($photo->getStorageThumbnail()) }}"
 					 alt="{{ $photo->name ?? 'Photo' }}"
-					 class="w-32 h-32 object-cover rounded shadow hover:scale-105 transition-transform cursor-pointer"
+					 class="w-32 h-32 object-cover rounded-lg shadow hover:scale-105 transition-transform cursor-pointer"
 					 width="128"
 					 height="128"
 					 loading="lazy">
@@ -57,7 +57,7 @@
 				<form method="POST" action="/photos/{{ $photo->id }}" class="inline-block" data-confirm="Are you sure you want to delete this photo?" data-confirm-button="Yes, delete it">
 					@csrf
 					@method('DELETE')
-					<button type="submit" class="p-2 bg-red-600 text-white rounded shadow-md hover:bg-red-700 transition-colors" title="Delete photo">
+					<button type="submit" class="p-2 bg-red-600 text-white rounded-lg shadow-md hover:bg-red-700 transition-colors" title="Delete photo">
 						<i class="bi bi-trash-fill text-sm"></i>
 					</button>
 				</form>
@@ -66,14 +66,14 @@
 				@if ($photo->is_primary)
 				<form method="POST" action="/photos/{{ $photo->id }}/unset-primary" class="inline-block">
 					@csrf
-					<button type="submit" class="p-2 bg-yellow-500 text-white rounded shadow-md hover:bg-yellow-600 transition-colors" title="Unset primary">
+					<button type="submit" class="p-2 bg-yellow-500 text-white rounded-lg shadow-md hover:bg-yellow-600 transition-colors" title="Unset primary">
 						<i class="bi bi-star-fill text-sm"></i>
 					</button>
 				</form>
 				@else
 				<form method="POST" action="/photos/{{ $photo->id }}/set-primary" class="inline-block">
 					@csrf
-					<button type="submit" class="p-2 bg-gray-800/80 text-gray-300 hover:text-white rounded shadow-md hover:bg-gray-800 transition-colors border border-gray-600" title="Set as primary">
+					<button type="submit" class="p-2 bg-gray-800/80 text-gray-300 hover:text-white rounded-lg shadow-md hover:bg-gray-800 transition-colors border border-gray-600" title="Set as primary">
 						<i class="bi bi-star text-sm"></i>
 					</button>
 				</form>
