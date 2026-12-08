@@ -57,7 +57,7 @@ var App = (function () {
                         var list = endpoint === 'embeds' ? embeds : embeds.slice(0, 1);
                         var html = list.map(function (embed) {
                             return endpoint === 'embeds'
-                                ? '<div class="rounded-md overflow-hidden">' + embed + '</div>'
+                                ? '<div class="rounded-lg overflow-hidden">' + embed + '</div>'
                                 : embed;
                         }).join('');
                         // a page's Audio card keeps its heading: the players go

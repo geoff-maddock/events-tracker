@@ -8,10 +8,10 @@
 <x-page-header title="Feedback Responses">
 	Solicited, private-by-default feedback collected through survey campaigns.
 	<x-slot:actions>
-        <a href="{{ route('feedback.admin.summary') }}" class="px-3 py-2 text-sm rounded-md border border-border text-foreground hover:bg-accent transition-colors">
+        <a href="{{ route('feedback.admin.summary') }}" class="px-3 py-2 text-sm rounded-lg border border-border text-foreground hover:bg-accent transition-colors">
             <i class="bi bi-bar-chart-line"></i> Summary
         </a>
-        <a href="{{ route('feedback.admin.export', request()->query()) }}" class="px-3 py-2 text-sm rounded-md border border-border text-foreground hover:bg-accent transition-colors">
+        <a href="{{ route('feedback.admin.export', request()->query()) }}" class="px-3 py-2 text-sm rounded-lg border border-border text-foreground hover:bg-accent transition-colors">
             <i class="bi bi-download"></i> Export CSV
         </a>
 	</x-slot:actions>

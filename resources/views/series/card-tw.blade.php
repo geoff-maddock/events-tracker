@@ -77,7 +77,7 @@
                 <i class="bi bi-calendar-event" aria-hidden="true"></i>
                 <a href="{{ route('events.show', [$nextEvent->slug]) }}" class="hover:text-primary whitespace-nowrap">Next: {{ $nextEvent->cardDateLabel($nextEvent->start_at->format('H:i') !== '00:00') }}</a>
             </div>
-            <div class="card-grid-only-tw rounded border border-primary/30 bg-primary/5 px-3 py-2 flex items-start gap-2">
+            <div class="card-grid-only-tw rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 flex items-start gap-2">
                 <i class="bi bi-calendar-event text-primary mt-0.5 flex-shrink-0"></i>
                 <div class="min-w-0">
                     <div class="text-xs font-semibold text-primary uppercase tracking-wide mb-0.5">Next Edition</div>
@@ -91,7 +91,7 @@
                 </div>
             </div>
             @elseif ($series->occurrenceType->name !== 'No Schedule' && $series->cancelled_at === null && ($nextDate = $series->cycleFromFoundedAt()))
-            <div class="card-grid-only-tw rounded border border-border bg-muted/50 px-3 py-2 flex items-start gap-2">
+            <div class="card-grid-only-tw rounded-lg border border-border bg-muted/50 px-3 py-2 flex items-start gap-2">
                 <i class="bi bi-calendar3 text-muted-foreground mt-0.5 flex-shrink-0"></i>
                 <div class="min-w-0">
                     <div class="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">Next Edition</div>

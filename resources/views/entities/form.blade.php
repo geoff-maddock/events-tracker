@@ -109,7 +109,7 @@
 
 {{-- Possible duplicate warning: an entity of the same type whose name or alias matches --}}
 <div id="entity-duplicate-warning"
-     class="hidden rounded-md border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700 p-4 text-sm"
+     class="hidden rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700 p-4 text-sm"
      role="alert">
     <div class="flex items-start gap-2">
         <i class="bi bi-exclamation-triangle-fill text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0"></i>

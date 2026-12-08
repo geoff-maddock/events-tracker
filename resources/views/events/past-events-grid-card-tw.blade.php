@@ -42,7 +42,7 @@
                 <div class="flex flex-col group">
                     {{-- Date bar --}}
                     @if ($showDateBar)
-                        <div class="text-xs font-medium px-1 py-0.5 text-center mb-0.5 rounded-sm {{ $isWeekend ? 'badge-tw badge-warning-tw' : 'bg-accent text-foreground' }}">
+                        <div class="text-xs font-medium px-1 py-0.5 text-center mb-0.5 rounded {{ $isWeekend ? 'badge-tw badge-warning-tw' : 'bg-accent text-foreground' }}">
                             {{ $dateLabel }}
                         </div>
                     @else
@@ -50,7 +50,7 @@
                     @endif
 
                     {{-- Image with hover overlay --}}
-                    <div class="w-full aspect-square overflow-hidden relative bg-background rounded-md border border-border">
+                    <div class="w-full aspect-square overflow-hidden relative bg-background rounded-lg border border-border">
                         <div class="w-full h-full">
                             @if ($primary = $pastEvent->getPrimaryPhoto())
                                 <a href="{{ Storage::disk('external')->url($primary->getStoragePath()) }}"
@@ -99,7 +99,7 @@
 
                     {{-- Details button --}}
                     <a href="{{ route('events.show', ['event' => $pastEvent->slug]) }}"
-                       class="mt-0.5 w-full px-1 py-1 text-xs font-medium text-center text-foreground bg-transparent border border-border rounded hover:bg-card transition-colors"
+                       class="mt-0.5 w-full px-1 py-1 text-xs font-medium text-center text-foreground bg-transparent border border-border rounded-lg hover:bg-card transition-colors"
                        aria-label="Details for {{ $pastEvent->name }}">
                         Details
                     </a>

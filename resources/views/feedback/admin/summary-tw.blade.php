@@ -11,7 +11,7 @@
                 Aggregate results across all responses to this campaign.
             @endif
 	<x-slot:actions>
-    <a href="{{ route('feedback.admin.index') }}" class="px-3 py-2 text-sm rounded-md border border-border text-foreground hover:bg-accent transition-colors">
+    <a href="{{ route('feedback.admin.index') }}" class="px-3 py-2 text-sm rounded-lg border border-border text-foreground hover:bg-accent transition-colors">
         <i class="bi bi-list-ul"></i> All responses
     </a>
 	</x-slot:actions>

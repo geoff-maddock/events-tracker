@@ -57,12 +57,12 @@
         <!-- Footer -->
         <div class="p-4 flex flex-wrap justify-between items-center gap-2">
             <button type="button" @click="resend()" :disabled="sending"
-                    class="px-3 py-2 text-sm rounded-md text-muted-foreground hover:text-foreground hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    class="px-3 py-2 text-sm rounded-lg text-muted-foreground hover:text-foreground hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                 <span x-show="!sending">Resend email</span>
                 <span x-show="sending" x-cloak>Sending&hellip;</span>
             </button>
             <button type="button" @click="open = false"
-                    class="px-4 py-2 text-sm rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity">
+                    class="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity">
                 Got it
             </button>
         </div>

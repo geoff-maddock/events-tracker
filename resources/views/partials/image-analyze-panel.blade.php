@@ -40,7 +40,7 @@
                 <i class="bi bi-cloud-upload text-4xl text-muted-foreground mb-2 block"></i>
                 <p class="text-muted-foreground text-sm">Drag &amp; drop an image here, or</p>
                 <button type="button" id="image-browse-btn"
-                    class="mt-2 inline-flex items-center px-3 py-1.5 bg-primary text-primary-foreground text-sm rounded-md hover:bg-primary/90 transition-colors">
+                    class="mt-2 inline-flex items-center px-3 py-1.5 bg-primary text-primary-foreground text-sm rounded-lg hover:bg-primary/90 transition-colors">
                     <i class="bi bi-folder2-open mr-1.5"></i>
                     Browse File
                 </button>
@@ -50,9 +50,9 @@
             <div id="image-preview-content" class="{{ $panelHasStashed ? '' : 'hidden' }}">
                 <div id="image-preview-wrap" class="relative inline-block mb-2">
                     <img id="image-preview-img" src="" alt="Image preview"
-                        class="max-h-48 mx-auto rounded {{ $panelHasStashed ? 'hidden' : 'block' }}">
+                        class="max-h-48 mx-auto rounded-lg {{ $panelHasStashed ? 'hidden' : 'block' }}">
                     {{-- Scan overlay: shown only while analysis is running --}}
-                    <div id="image-scan-overlay" class="hidden absolute inset-0 rounded overflow-hidden pointer-events-none">
+                    <div id="image-scan-overlay" class="hidden absolute inset-0 rounded-lg overflow-hidden pointer-events-none">
                         <div class="absolute inset-0 bg-black/30"></div>
                         <div class="image-scan-line"></div>
                     </div>
@@ -81,7 +81,7 @@
 
         <div class="flex items-center gap-3">
             <button type="button" id="analyze-image-btn"
-                class="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                class="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled>
                 <i class="bi bi-stars mr-2"></i>
                 <span id="analyze-btn-text">Analyze Image</span>

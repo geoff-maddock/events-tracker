@@ -3,7 +3,7 @@
 <x-show-card title="Audio" icon="bi-music-note-beamed">
     <div class="space-y-4">
         @foreach ($embeds as $embed)
-        <div class="rounded-md overflow-hidden">
+        <div class="rounded-lg overflow-hidden">
             {!! $embed !!}
         </div>
         @endforeach

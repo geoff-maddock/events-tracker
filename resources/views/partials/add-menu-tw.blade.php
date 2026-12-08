@@ -2,7 +2,7 @@
      too; the create pages send them to sign in and back (see Authenticate). --}}
 <div class="relative flex-shrink-0" x-data="{ open: false }" @keydown.escape.window="open = false">
     <button @click="open = !open" type="button"
-        class="{{ $buttonClass ?? 'p-2' }} rounded-md text-foreground hover:bg-accent transition-colors"
+        class="{{ $buttonClass ?? 'p-2' }} rounded-lg text-foreground hover:bg-accent transition-colors"
         aria-haspopup="true" :aria-expanded="open" aria-label="Add something" title="Add an event, series, artist or venue">
         <i class="bi bi-plus-lg text-xl" aria-hidden="true"></i>
     </button>

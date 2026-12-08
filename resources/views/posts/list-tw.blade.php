@@ -77,7 +77,7 @@
                 @if ($signedIn)
                     @if (($post->ownedBy($user) && $post->isRecent()) || $user->hasGroup('super_admin'))
                     <a href="{!! route('posts.edit', ['post' => $post->id]) !!}"
-                       class="inline-flex items-center gap-1 px-2 py-1 text-xs bg-card border border-border rounded hover:bg-accent transition-colors"
+                       class="inline-flex items-center gap-1 px-2 py-1 text-xs bg-card border border-border rounded-lg hover:bg-accent transition-colors"
                        title="Edit">
                         Edit <i class="bi bi-pencil-fill"></i>
                     </a>
@@ -89,14 +89,14 @@
                     @endif
                     @if ($like = (isset($likedPostIds) ? array_key_exists($post->id, $likedPostIds) : $post->likedBy($user)))
                     <a data-method="post" href="{!! route('posts.unlike', ['id' => $post->id]) !!}"
-                       class="inline-flex items-center gap-1 px-2 py-1 text-xs bg-card border border-border rounded hover:bg-accent transition-colors"
+                       class="inline-flex items-center gap-1 px-2 py-1 text-xs bg-card border border-border rounded-lg hover:bg-accent transition-colors"
                        title="Unlike">
                         <i class="bi bi-star-fill text-warning"></i>
                         Unlike
                     </a>
                     @else
                     <a data-method="post" href="{!! route('posts.like', ['id' => $post->id]) !!}"
-                       class="inline-flex items-center gap-1 px-2 py-1 text-xs bg-card border border-border rounded hover:bg-accent transition-colors"
+                       class="inline-flex items-center gap-1 px-2 py-1 text-xs bg-card border border-border rounded-lg hover:bg-accent transition-colors"
                        title="Like">
                         <i class="bi bi-star"></i>
                         Like
