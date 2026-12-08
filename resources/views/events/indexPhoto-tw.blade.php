@@ -45,48 +45,48 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-foreground mb-1">Name</label>
-                        <input type="text" name="filters[name]" value="{{ $filters['name'] ?? '' }}"
-                            class="input-tw w-full" placeholder="Search name...">
+                        <x-ui.input type="text" name="filters[name]" value="{{ $filters['name'] ?? '' }}"
+                             placeholder="Search name..." />
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-foreground mb-1">Venue</label>
-                        <select name="filters[venue]" class="select2 w-full" data-placeholder="Select a venue" data-theme="tailwind">
+                        <x-ui.select name="filters[venue]" class="select2" data-placeholder="Select a venue" data-theme="tailwind">
                             <option value=""></option>
                             @foreach($venueOptions as $value => $label)
                                 <option value="{{ $value }}" {{ ($filters['venue'] ?? '') == $value ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
-                        </select>
+                        </x-ui.select>
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-foreground mb-1">Tag</label>
-                        <select name="filters[tag]" class="select2 w-full" data-placeholder="Select a tag" data-theme="tailwind">
+                        <x-ui.select name="filters[tag]" class="select2" data-placeholder="Select a tag" data-theme="tailwind">
                             <option value=""></option>
                             @foreach($tagOptions as $value => $label)
                                 <option value="{{ $value }}" {{ ($filters['tag'] ?? '') == $value ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
-                        </select>
+                        </x-ui.select>
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-foreground mb-1">Related artist or venue</label>
-                        <select name="filters[related]" class="select2 w-full" data-placeholder="Select an artist or venue" data-theme="tailwind">
+                        <x-ui.select name="filters[related]" class="select2" data-placeholder="Select an artist or venue" data-theme="tailwind">
                             <option value=""></option>
                             @foreach($relatedOptions as $value => $label)
                                 <option value="{{ $value }}" {{ ($filters['related'] ?? '') == $value ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
-                        </select>
+                        </x-ui.select>
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-foreground mb-1">Type</label>
-                        <select name="filters[event_type]" class="select2 w-full" data-placeholder="Select a type" data-theme="tailwind">
+                        <x-ui.select name="filters[event_type]" class="select2" data-placeholder="Select a type" data-theme="tailwind">
                             <option value=""></option>
                             @foreach($eventTypeOptions as $value => $label)
                                 <option value="{{ $value }}" {{ ($filters['event_type'] ?? '') == $value ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
-                        </select>
+                        </x-ui.select>
                     </div>
 
                     <div>
@@ -94,15 +94,15 @@
                         <div class="space-y-2">
                             <div class="flex items-center gap-2">
                                 <span class="text-sm text-muted-foreground w-10">From:</span>
-                                <input type="date" aria-label="Start date, from" name="filters[start_at][start]"
+                                <x-ui.input type="date" aria-label="Start date, from" name="filters[start_at][start]"
                                     value="{{ $filters['start_at']['start'] ?? '' }}"
-                                    class="input-tw flex-1">
+                                    class="flex-1" />
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="text-sm text-muted-foreground w-10">To:</span>
-                                <input type="date" aria-label="Start date, to" name="filters[start_at][end]"
+                                <x-ui.input type="date" aria-label="Start date, to" name="filters[start_at][end]"
                                     value="{{ $filters['start_at']['end'] ?? '' }}"
-                                    class="input-tw flex-1">
+                                    class="flex-1" />
                             </div>
                         </div>
                     </div>

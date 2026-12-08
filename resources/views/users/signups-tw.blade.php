@@ -14,15 +14,15 @@
     <form method="GET" action="{{ route('users.signups') }}" class="flex flex-wrap items-end gap-4">
         <div>
             <label for="show" class="block text-sm font-medium text-foreground mb-1">Show</label>
-            <select name="show" id="show" class="form-select-tw">
+            <x-ui.select name="show" id="show">
                 <option value="all" @selected($show === 'all')>All signups</option>
                 <option value="flagged" @selected($show === 'flagged')>Flagged</option>
                 <option value="untrusted" @selected($show === 'untrusted')>Not yet trusted</option>
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="days" class="block text-sm font-medium text-foreground mb-1">Days</label>
-            <input type="number" name="days" id="days" min="1" max="3650" value="{{ $days }}" class="form-input-tw w-28">
+            <div class="w-28"><x-ui.input type="number" name="days" id="days" min="1" max="3650" value="{{ $days }}" /></div>
         </div>
         <x-ui.button type="submit" variant="outline">Apply</x-ui.button>
     </form>
@@ -49,8 +49,8 @@
                     <thead>
                         <tr class="text-left text-muted-foreground border-b border-border">
                             <th class="py-2 pr-3">
-                                <input type="checkbox" aria-label="Select all"
-                                    @change="$root.querySelectorAll('input[name=\'ids[]\']').forEach(c => c.checked = $event.target.checked)">
+                                <x-ui.checkbox aria-label="Select all"
+                                    @change="$root.querySelectorAll('[data-pick]').forEach(c => c.checked = $event.target.checked)" />
                             </th>
                             <th class="py-2 pr-4">User</th>
                             <th class="py-2 pr-4">Signed up</th>
@@ -68,7 +68,7 @@
                             @endphp
                             <tr class="border-b border-border/50 align-top {{ $risky ? 'bg-destructive/5' : '' }}">
                                 <td class="py-2 pr-3">
-                                    <input type="checkbox" name="ids[]" value="{{ $signup->id }}" aria-label="Select {{ $signup->name }}">
+                                    <x-ui.checkbox name="ids[]" data-pick value="{{ $signup->id }}" aria-label="Select {{ $signup->name }}" />
                                 </td>
                                 <td class="py-2 pr-4">
                                     <a href="{{ route('users.show', $signup->id) }}" class="text-primary hover:underline font-medium">{{ $signup->name }}</a>

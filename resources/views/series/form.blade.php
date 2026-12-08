@@ -155,12 +155,11 @@
             <div class="flex items-center h-9">
                 {{-- an unchecked box sends nothing, so without this the flag could never be cleared --}}
                 <input type="hidden" name="hold_date" value="0">
-                <input type="checkbox"
+                <x-ui.checkbox
                     name="hold_date"
-                    id="hold_date" @if($errors->has('hold_date')) aria-invalid="true" aria-describedby="hold_date-error" @endif
+                    id="hold_date"
                     value="1"
-                    {{ old('hold_date', $series->hold_date ?? false) ? 'checked' : '' }}
-                    class="w-4 h-4 text-primary bg-background border-input rounded focus:ring-ring focus:ring-2">
+                    :checked="(bool) (old('hold_date', $series->hold_date ?? false))" />
                 <label for="hold_date" class="ml-2 text-sm text-foreground">
                     Hold date
                 </label>

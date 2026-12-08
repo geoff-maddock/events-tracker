@@ -146,10 +146,9 @@
 
                             <!-- Free text -->
                             <template x-if="question.type === 'text'">
-                                <textarea x-model="answers[question.key]" rows="3"
-                                          :maxlength="question.maxlength"
-                                          class="form-input-tw w-full"
-                                          placeholder="Optional"></textarea>
+                                <x-ui.textarea x-model="answers[question.key]" rows="3"
+                                          ::maxlength="question.maxlength"
+                                          placeholder="Optional"></x-ui.textarea>
                             </template>
 
                             <p x-show="errors[question.key]" class="text-xs text-destructive mt-1" x-text="errors[question.key]"></p>
@@ -157,7 +156,7 @@
                     </template>
 
                     <label class="flex items-start gap-3 pt-2 border-t border-border cursor-pointer">
-                        <input type="checkbox" x-model="isPublic" class="mt-1 rounded border-border">
+                        <x-ui.checkbox x-model="isPublic" class="mt-1" />
                         <span class="text-sm text-muted-foreground" x-text="visibilityPrompt"></span>
                     </label>
 

@@ -116,9 +116,9 @@
     label="Related Artists & Venues"
     :error="$errors->first('entities')"
     helpText="Choose related artists, producers, or DJs">
-    <select
+    <x-ui.select
         name="entity_list[]"
-        id="entity_list" @if($errors->has('entities')) aria-invalid="true" aria-describedby="entity_list-error" @else aria-describedby="entity_list-help" @endif
+        id="entity_list"
         class="select2"
         data-theme="tailwind"
         data-placeholder="Choose a related artist, producer, dj"
@@ -129,7 +129,7 @@
                 {{ $name }}
             </option>
         @endforeach
-    </select>
+    </x-ui.select>
 </x-ui.form-group>
 
 {{-- Tags --}}
@@ -138,9 +138,9 @@
     label="Tags"
     :error="$errors->first('tags')"
     helpText="Add or create tags">
-    <select
+    <x-ui.select
         name="tag_list[]"
-        id="tag_list" @if($errors->has('tags')) aria-invalid="true" aria-describedby="tag_list-error" @else aria-describedby="tag_list-help" @endif
+        id="tag_list"
         class="select2"
         data-theme="tailwind"
         data-placeholder="Choose a tag"
@@ -151,7 +151,7 @@
                 {{ $name }}
             </option>
         @endforeach
-    </select>
+    </x-ui.select>
 </x-ui.form-group>
 
 {{-- Submit Button --}}

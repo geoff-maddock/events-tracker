@@ -89,12 +89,12 @@
 		<!-- Name Filter -->
 		<div class="min-w-0">
 			<label for="filter_name" class="block text-sm font-medium text-muted-foreground mb-1">Name</label>
-			<input type="text"
+			<x-ui.input type="text"
 				name="filters[name]"
 				id="filter_name"
 				value="{{ $filters['name'] ?? '' }}"
-				class="form-input-tw"
-				placeholder="Name...">
+
+				placeholder="Name..." />
 		</div>
 
 		<!-- Role Filter -->
@@ -143,13 +143,13 @@
 		<!-- Display Type Filter -->
 		<div class="min-w-0">
 			<label for="filter_display_type" class="block text-sm font-medium text-muted-foreground mb-1">Display Type</label>
-			<select name="filters[display_type]" id="filter_display_type" class="form-select-tw">
+			<x-ui.select name="filters[display_type]" id="filter_display_type">
 				<option value="all" {{ ($filters['display_type'] ?? 'all') === 'all' ? 'selected' : '' }}>All</option>
 				<option value="following" {{ ($filters['display_type'] ?? '') === 'following' ? 'selected' : '' }}>Followed</option>
 				<option value="not_following" {{ ($filters['display_type'] ?? '') === 'not_following' ? 'selected' : '' }}>Not followed</option>
 				<option value="created" {{ ($filters['display_type'] ?? '') === 'created' ? 'selected' : '' }}>Created by me</option>
 				<option value="not_created" {{ ($filters['display_type'] ?? '') === 'not_created' ? 'selected' : '' }}>Not created by me</option>
-			</select>
+			</x-ui.select>
 		</div>
 		@endauth
 	</div>

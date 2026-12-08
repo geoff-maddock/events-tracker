@@ -21,55 +21,55 @@
     <form method="GET" action="{{ route('feedback.admin.index') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
             <label for="campaign" class="block text-sm text-muted-foreground mb-1">Campaign</label>
-            <select id="campaign" name="campaign" class="form-select-tw">
+            <x-ui.select id="campaign" name="campaign">
                 <option value="">All campaigns</option>
                 @foreach($campaigns as $campaign)
                     <option value="{{ $campaign->slug }}" {{ ($filters['campaign'] ?? '') === $campaign->slug ? 'selected' : '' }}>{{ $campaign->name }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="user" class="block text-sm text-muted-foreground mb-1">User</label>
-            <input type="text" id="user" name="user" value="{{ $filters['user'] ?? '' }}" class="form-input-tw" placeholder="Name contains…">
+            <x-ui.input type="text" id="user" name="user" value="{{ $filters['user'] ?? '' }}" placeholder="Name contains…" />
         </div>
         <div>
             <label for="event" class="block text-sm text-muted-foreground mb-1">Event</label>
-            <input type="text" id="event" name="event" value="{{ $filters['event'] ?? '' }}" class="form-input-tw" placeholder="Name or ID">
+            <x-ui.input type="text" id="event" name="event" value="{{ $filters['event'] ?? '' }}" placeholder="Name or ID" />
         </div>
         <div>
             <label for="rating" class="block text-sm text-muted-foreground mb-1">Minimum rating</label>
-            <select id="rating" name="rating" class="form-select-tw">
+            <x-ui.select id="rating" name="rating">
                 <option value="">Any</option>
                 @foreach(range(1, 5) as $value)
                     <option value="{{ $value }}" {{ (string) ($filters['rating'] ?? '') === (string) $value ? 'selected' : '' }}>{{ $value }}+</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="visibility" class="block text-sm text-muted-foreground mb-1">Visibility</label>
-            <select id="visibility" name="visibility" class="form-select-tw">
+            <x-ui.select id="visibility" name="visibility">
                 <option value="">Any</option>
                 @foreach($visibilities as $visibility)
                     <option value="{{ $visibility->id }}" {{ (string) ($filters['visibility'] ?? '') === (string) $visibility->id ? 'selected' : '' }}>{{ $visibility->name }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="display_status" class="block text-sm text-muted-foreground mb-1">Display status</label>
-            <select id="display_status" name="display_status" class="form-select-tw">
+            <x-ui.select id="display_status" name="display_status">
                 <option value="">Any</option>
                 @foreach(\App\Models\SurveyResponse::DISPLAY_STATUSES as $status)
                     <option value="{{ $status }}" {{ ($filters['display_status'] ?? '') === $status ? 'selected' : '' }}>{{ ucfirst($status) }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="submitted_after" class="block text-sm text-muted-foreground mb-1">Submitted after</label>
-            <input type="date" id="submitted_after" name="submitted_after" value="{{ $filters['submitted_after'] ?? '' }}" class="form-input-tw">
+            <x-ui.input type="date" id="submitted_after" name="submitted_after" value="{{ $filters['submitted_after'] ?? '' }}" />
         </div>
         <div>
             <label for="submitted_before" class="block text-sm text-muted-foreground mb-1">Submitted before</label>
-            <input type="date" id="submitted_before" name="submitted_before" value="{{ $filters['submitted_before'] ?? '' }}" class="form-input-tw">
+            <x-ui.input type="date" id="submitted_before" name="submitted_before" value="{{ $filters['submitted_before'] ?? '' }}" />
         </div>
         <div class="flex items-end gap-2">
             <x-ui.button type="submit">Filter</x-ui.button>

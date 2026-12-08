@@ -138,12 +138,12 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 		<!-- Name Filter -->
 		<div class="min-w-0">
 			<label for="filter_name" class="block text-sm font-medium text-muted-foreground mb-1">Name</label>
-			<input type="text"
+			<x-ui.input type="text"
 				name="filters[name]"
 				id="filter_name"
 				value="{{ $filters['name'] ?? '' }}"
-				class="form-input-tw"
-				placeholder="Event name...">
+
+				placeholder="Event name..." />
 		</div>
 
 		<!-- Venue Filter -->
@@ -180,17 +180,17 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 			<div class="space-y-2">
 				<div class="flex items-center gap-2">
 					<span class="text-sm text-muted-foreground w-12 shrink-0">From:</span>
-					<input type="date" aria-label="Start date, from"
+					<x-ui.input type="date" aria-label="Start date, from"
 						name="filters[start_at][start]"
 						value="{{ $filters['start_at']['start'] ?? '' }}"
-						class="form-input-tw flex-1 min-w-0">
+						class="flex-1 min-w-0" />
 				</div>
 				<div class="flex items-center gap-2">
 					<span class="text-sm text-muted-foreground w-12 shrink-0">To:</span>
-					<input type="date" aria-label="Start date, to"
+					<x-ui.input type="date" aria-label="Start date, to"
 						name="filters[start_at][end]"
 						value="{{ $filters['start_at']['end'] ?? '' }}"
-						class="form-input-tw flex-1 min-w-0">
+						class="flex-1 min-w-0" />
 				</div>
 			</div>
 		</div>
@@ -201,11 +201,11 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 		<!-- Display Type Filter -->
 		<div class="min-w-0">
 			<label for="filter_display_type" class="block text-sm font-medium text-muted-foreground mb-1">Display Type</label>
-			<select name="filters[display_type]" id="filter_display_type" class="form-select-tw">
+			<x-ui.select name="filters[display_type]" id="filter_display_type">
 				@foreach(\App\Filters\EventFilters::DISPLAY_TYPES as $value => $label)
 				<option value="{{ $value }}" {{ ($filters['display_type'] ?? 'all') === $value ? 'selected' : '' }}>{{ $label }}</option>
 				@endforeach
-			</select>
+			</x-ui.select>
 		</div>
 		@endauth
 	</div>

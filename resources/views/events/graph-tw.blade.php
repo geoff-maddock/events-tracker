@@ -15,72 +15,72 @@
     <form method="GET" action="{{ route('events.graph') }}" id="graphForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
             <label for="series_by" class="block text-sm text-muted-foreground mb-1">Break down by</label>
-            <select id="series_by" name="series_by" class="form-select-tw">
+            <x-ui.select id="series_by" name="series_by">
                 @foreach($seriesByOptions as $value => $label)
                     <option value="{{ $value }}" {{ ($filters['series_by'] ?? 'event_type') === $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="date_field" class="block text-sm text-muted-foreground mb-1">Date basis</label>
-            <select id="date_field" name="date_field" class="form-select-tw">
+            <x-ui.select id="date_field" name="date_field">
                 @foreach($dateFieldOptions as $value => $label)
                     <option value="{{ $value }}" {{ ($filters['date_field'] ?? 'start_at') === $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="group_by" class="block text-sm text-muted-foreground mb-1">Group by</label>
-            <select id="group_by" name="group_by" class="form-select-tw">
+            <x-ui.select id="group_by" name="group_by">
                 @foreach($groupByOptions as $value => $label)
                     <option value="{{ $value }}" {{ ($filters['group_by'] ?? 'week') === $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="line_limit" class="block text-sm text-muted-foreground mb-1">Series lines</label>
-            <select id="line_limit" name="line_limit" class="form-select-tw">
+            <x-ui.select id="line_limit" name="line_limit">
                 @foreach($lineLimitOptions as $value => $label)
                     <option value="{{ $value }}" {{ (int) ($filters['line_limit'] ?? 10) === (int) $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="days" class="block text-sm text-muted-foreground mb-1">Range</label>
-            <select id="days" name="days" class="form-select-tw">
+            <x-ui.select id="days" name="days">
                 @foreach($daysOptions as $value => $label)
                     <option value="{{ $value }}" {{ (int) ($filters['days'] ?? 90) === (int) $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="start_date" class="block text-sm text-muted-foreground mb-1">Start date</label>
-            <input id="start_date" name="start_date" type="date" value="{{ $filters['start_date'] }}" class="form-input-tw">
+            <x-ui.input id="start_date" name="start_date" type="date" value="{{ $filters['start_date'] }}" />
         </div>
         <div>
             <label for="end_date" class="block text-sm text-muted-foreground mb-1">End date</label>
-            <input id="end_date" name="end_date" type="date" value="{{ $filters['end_date'] }}" class="form-input-tw">
+            <x-ui.input id="end_date" name="end_date" type="date" value="{{ $filters['end_date'] }}" />
         </div>
         <div>
             <label for="event_type_id" class="block text-sm text-muted-foreground mb-1">Event type</label>
-            <select id="event_type_id" name="event_type_id" class="form-select-tw">
+            <x-ui.select id="event_type_id" name="event_type_id">
                 @foreach($eventTypeOptions as $value => $label)
                     <option value="{{ $value }}" {{ (string) ($filters['event_type_id'] ?? '') === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="entity_type_id" class="block text-sm text-muted-foreground mb-1">Entity type</label>
-            <select id="entity_type_id" name="entity_type_id" class="form-select-tw">
+            <x-ui.select id="entity_type_id" name="entity_type_id">
                 @foreach($entityTypeOptions as $value => $label)
                     <option value="{{ $value }}" {{ (string) ($filters['entity_type_id'] ?? '') === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
             <p class="text-xs text-muted-foreground mt-1">Splits the entity breakdown, or filters events for other breakdowns.</p>
         </div>
         <div>
             <label for="tag" class="block text-sm text-muted-foreground mb-1">Tag contains</label>
-            <input id="tag" name="tag" type="text" value="{{ $filters['tag'] ?? '' }}" placeholder="e.g. techno" class="form-input-tw">
+            <x-ui.input id="tag" name="tag" type="text" value="{{ $filters['tag'] ?? '' }}" placeholder="e.g. techno" />
         </div>
 
         <div class="lg:col-span-4 flex flex-wrap items-center gap-2">

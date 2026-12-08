@@ -15,59 +15,59 @@
     <form method="GET" action="{{ route('activities.graph') }}" id="graphForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
             <label for="days" class="block text-sm text-muted-foreground mb-1">Range</label>
-            <select id="days" name="days" class="form-select-tw">
+            <x-ui.select id="days" name="days">
                 @foreach($daysOptions as $value => $label)
                     <option value="{{ $value }}" {{ (int) ($filters['days'] ?? 7) === (int) $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="start_date" class="block text-sm text-muted-foreground mb-1">Start date</label>
-            <input id="start_date" name="start_date" type="date" value="{{ $filters['start_date'] }}" class="form-input-tw">
+            <x-ui.input id="start_date" name="start_date" type="date" value="{{ $filters['start_date'] }}" />
         </div>
         <div>
             <label for="end_date" class="block text-sm text-muted-foreground mb-1">End date</label>
-            <input id="end_date" name="end_date" type="date" value="{{ $filters['end_date'] }}" class="form-input-tw">
+            <x-ui.input id="end_date" name="end_date" type="date" value="{{ $filters['end_date'] }}" />
         </div>
         <div>
             <label for="line_limit" class="block text-sm text-muted-foreground mb-1">Activity lines</label>
-            <select id="line_limit" name="line_limit" class="form-select-tw">
+            <x-ui.select id="line_limit" name="line_limit">
                 @foreach($lineLimitOptions as $value => $label)
                     <option value="{{ $value }}" {{ (int) ($filters['line_limit'] ?? 10) === (int) $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="group_by" class="block text-sm text-muted-foreground mb-1">Group by</label>
-            <select id="group_by" name="group_by" class="form-select-tw">
+            <x-ui.select id="group_by" name="group_by">
                 @foreach($groupByOptions as $value => $label)
                     <option value="{{ $value }}" {{ ($filters['group_by'] ?? 'day') === $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="action_id" class="block text-sm text-muted-foreground mb-1">Action</label>
-            <select id="action_id" name="action_id" class="form-select-tw">
+            <x-ui.select id="action_id" name="action_id">
                 @foreach($actionOptions as $value => $label)
                     <option value="{{ $value }}" {{ (string) ($filters['action_id'] ?? '') === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="object_table" class="block text-sm text-muted-foreground mb-1">Table</label>
-            <select id="object_table" name="object_table" class="form-select-tw">
+            <x-ui.select id="object_table" name="object_table">
                 @foreach($tableOptions as $value => $label)
                     <option value="{{ $value }}" {{ (string) ($filters['object_table'] ?? '') === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
         <div>
             <label for="user_id" class="block text-sm text-muted-foreground mb-1">User</label>
-            <select id="user_id" name="user_id" class="form-select-tw">
+            <x-ui.select id="user_id" name="user_id">
                 @foreach($userOptions as $value => $label)
                     <option value="{{ $value }}" {{ (string) ($filters['user_id'] ?? '') === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-ui.select>
         </div>
 
         <div class="lg:col-span-4 flex flex-wrap items-center gap-2">

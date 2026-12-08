@@ -26,12 +26,12 @@
 		<!-- Name Filter -->
 		<div>
 			<label for="filter_name" class="block text-sm font-medium text-muted-foreground mb-1">Name</label>
-			<input type="text" 
-				name="filters[name]" 
+			<x-ui.input type="text"
+				name="filters[name]"
 				id="filter_name"
 				value="{{ $filters['name'] ?? '' }}"
-				class="form-input-tw"
-				placeholder="Thread name...">
+
+				placeholder="Thread name..." />
 		</div>
 
 		<!-- User Filter -->

@@ -16,12 +16,12 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="min-w-0">
             <label for="filter_message" class="block text-sm font-medium text-muted-foreground mb-1">Message</label>
-            <input type="text" name="filters[message]" id="filter_message" value="{{ $filters['message'] ?? '' }}" class="form-input-tw" placeholder="Filter by message">
+            <x-ui.input type="text" name="filters[message]" id="filter_message" value="{{ $filters['message'] ?? '' }}" placeholder="Filter by message" />
         </div>
 
         <div class="min-w-0">
             <label for="filter_object_table" class="block text-sm font-medium text-muted-foreground mb-1">Table</label>
-            <input type="text" name="filters[object_table]" id="filter_object_table" value="{{ $filters['object_table'] ?? '' }}" class="form-input-tw" placeholder="Filter by table">
+            <x-ui.input type="text" name="filters[object_table]" id="filter_object_table" value="{{ $filters['object_table'] ?? '' }}" placeholder="Filter by table" />
         </div>
 
         <div class="min-w-0">
