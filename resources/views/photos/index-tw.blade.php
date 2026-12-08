@@ -6,11 +6,9 @@
 
 <div class="flex flex-col gap-6">
 	<!-- Header & Actions -->
-	<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-		<div class="text-2xl font-bold text-foreground flex items-center gap-2">
-			<h1>Photos</h1> @include('photos.crumbs')
-		</div>
-	</div>
+	<x-page-header title="Photos" flush>
+		<x-slot:crumbs>@include('photos.crumbs')</x-slot:crumbs>
+	</x-page-header>
 
 	<!-- Filters -->
 	<x-filter-panel :action="route($filterRoute ?? 'photos.filter')" :reset-url="route('photos.reset', ['redirect' => $redirect ?? 'photos.index', 'key' => $key ?? 'internal_photo_index'])" :has-filter="$hasFilter" :open="$hasFilter">

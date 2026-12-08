@@ -4,9 +4,8 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-        <h1 class="text-3xl font-bold text-foreground">Comment</h1>
-        <div class="flex gap-2 mt-4 sm:mt-0">
+    <x-page-header title="Comment">
+    	<x-slot:actions>
             @can('edit_entity')
                 <x-ui.button variant="default" href="{{ route('entities.comments.edit', ['entity' => $entity->slug, 'comment' => $comment->id]) }}">
                     <i class="bi bi-pencil mr-2"></i>Edit
@@ -15,8 +14,8 @@
             <x-ui.button variant="secondary" href="{{ route('entities.show', ['entity' => $entity->slug]) }}">
                 <i class="bi bi-arrow-left mr-2"></i>Back to its page
             </x-ui.button>
-        </div>
-    </div>
+    	</x-slot:actions>
+    </x-page-header>
 
     <div class="card-tw p-6">
         <div class="grid gap-4">

@@ -6,12 +6,7 @@
 
 <div class="max-w-4xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Edit Comment</h1>
-		<p class="text-muted-foreground">
-			On <a href="{{ route(Str::plural($type).'.show', $object->slug) }}" class="text-primary hover:underline">{{ $object->name }}</a>
-		</p>
-	</div>
+	<x-page-header title="Edit Comment">On <a href="{{ route(Str::plural($type).'.show', $object->slug) }}" class="text-primary hover:underline">{{ $object->name }}</a></x-page-header>
 
 	<!-- Form Card -->
 	<div class="card-tw mb-6">

@@ -11,11 +11,10 @@
 
 <div class="max-w-7xl mx-auto">
 	<!-- Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-foreground mb-2">Create Event Occurrence</h1>
+	<x-page-header title="Create Event Occurrence">
 		<p class="text-sm text-muted-foreground">Series: {{ $series->name}}</p>
 		<p class="text-sm text-muted-foreground">Event: {{ $event->name }}</p>
-	</div>
+	</x-page-header>
 
 	<!-- Form Card -->
 	<div class="bg-card rounded-lg border border-border shadow-sm p-6">

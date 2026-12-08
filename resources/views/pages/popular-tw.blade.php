@@ -6,10 +6,8 @@
 <div class="max-w-[2400px] mx-auto space-y-8">
     <!-- Header -->
     <div class="text-center mb-8">
-        <h1 class="text-3xl font-bold text-foreground mb-2">Popular</h1>
-        <p class="text-muted-foreground">
-            Discover the most popular events, artists, venues and tags on {{ config('app.app_name') }}
-        </p>
+        <x-page-header title="Popular" center flush>Discover the most popular events, artists, venues and tags on {{ config('app.app_name') }}</x-page-header>
+
         <x-card-view-switch class="mt-4" />
 
         <!-- Quick Links Navigation -->

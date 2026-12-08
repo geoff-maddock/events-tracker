@@ -6,10 +6,10 @@
 
 <div class="container mx-auto max-w-4xl">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary">{{ $role->name }}</h1>
-		<p class="text-muted-foreground mt-2">Role Details</p>
-	</div>
+	<x-page-header>
+		<x-slot:title>{{ $role->name }}</x-slot:title>
+		Role Details
+	</x-page-header>
 
 	<!-- Action Menu -->
 	<div class="mb-6 flex gap-2">

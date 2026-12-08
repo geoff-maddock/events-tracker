@@ -6,12 +6,12 @@
 
 <div class="container mx-auto max-w-6xl">
 	<!-- Page Header -->
-	<div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
-		<div>
+	<x-page-header title="Ticket link clicks">
+		<x-slot:above>
 			<a href="{{ route('entities.stats', ['entity' => $entity, 'period' => $period]) }}" class="text-sm text-primary hover:text-primary/90 inline-flex items-center gap-1 mb-2">
 				<i class="bi bi-arrow-left"></i> {{ $entity->name }} stats
 			</a>
-			<h1 class="text-3xl font-bold text-primary">Ticket link clicks</h1>
+		</x-slot:above>
 			<p class="text-muted-foreground mt-1">
 				Every recorded click on a ticket link for events {{ $entity->name }} is part of, over the last {{ $period }} days, including today.
 				{{ number_format($counted) }} of {{ number_format($total) }} count in the stats.
@@ -19,8 +19,7 @@
 			<p class="text-xs text-muted-foreground mt-1">
 				Not counted: clicks with no user agent, from bots or AI agents, or made after the event ended (its end time, or midnight after its start day if that is later). Bots that were recognised at the time were never recorded.
 			</p>
-		</div>
-
+		<x-slot:actions>
 		<div class="inline-flex rounded-lg border border-border overflow-hidden" role="group" aria-label="Period">
 			@foreach ($periods as $days)
 			<a href="{{ route('entities.stats.clicks', ['entity' => $entity, 'period' => $days]) }}"
@@ -30,7 +29,8 @@
 			</a>
 			@endforeach
 		</div>
-	</div>
+		</x-slot:actions>
+	</x-page-header>
 
 	<div class="card-tw overflow-hidden mb-6">
 		<div class="overflow-x-auto">

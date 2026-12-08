@@ -6,10 +6,7 @@
 
 <div class="max-w-4xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Add a New Group</h1>
-		<p class="text-muted-foreground">Create a new user group with permissions</p>
-	</div>
+	<x-page-header title="Add a New Group">Create a new user group with permissions</x-page-header>
 
 	<!-- Form Card -->
 	<div class="card-tw">

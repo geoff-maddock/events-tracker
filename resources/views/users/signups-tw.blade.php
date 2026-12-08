@@ -5,13 +5,10 @@
 @section('content')
 {{-- Admin review of recent signups (#2312). Risky signups stay Pending after
      they verify; approve the real ones, ban the spam. --}}
-<div class="mb-6">
-    <h1 class="text-3xl font-bold text-primary mb-2">Signup Review</h1>
-    <p class="text-muted-foreground">
+<x-page-header title="Signup Review">
         Accounts from the last {{ $days }} days. A risk score of {{ $threshold }} or more keeps an account Pending after it verifies.
         Until an account is approved or established, only it and admins see its bio and social links.
-    </p>
-</div>
+</x-page-header>
 
 <div class="card-tw p-4 mb-6">
     <form method="GET" action="{{ route('users.signups') }}" class="flex flex-wrap items-end gap-4">

@@ -14,10 +14,9 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto w-full overflow-x-hidden">
-    <div class="mb-4 md:mb-8 flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-2xl md:text-3xl font-bold text-foreground">
-            <i class="bi bi-bell mr-2"></i>Notifications
-        </h1>
+    <x-page-header>
+    	<x-slot:title><i class="bi bi-bell mr-2"></i>Notifications</x-slot:title>
+    	<x-slot:actions>
         @if ($notifications->whereNull('read_at')->isNotEmpty())
         <form action="{{ route('job-status.notifications.read') }}" method="POST">
             @csrf
@@ -26,7 +25,8 @@
             </button>
         </form>
         @endif
-    </div>
+    	</x-slot:actions>
+    </x-page-header>
 
     {{-- Notifications --}}
     <div class="space-y-2 mb-8">

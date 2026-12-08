@@ -6,9 +6,9 @@
 
 <div class="flex flex-col gap-6">
 	<!-- Header -->
-	<div>
-		<div class="text-2xl font-bold text-foreground"><h1 class="inline">Reviews</h1> @include('reviews.crumbs')</div>
-	</div>
+	<x-page-header title="Reviews" flush>
+		<x-slot:crumbs>@include('reviews.crumbs')</x-slot:crumbs>
+	</x-page-header>
 
 	<!-- Filters -->
 	<x-filter-panel :action="route($filterRoute ?? 'reviews.filter')" :reset-url="route('reviews.reset')" :has-filter="$hasFilter" :open="$hasFilter">

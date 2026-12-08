@@ -5,10 +5,7 @@
 @section('content')
 
 <div class="max-w-4xl mx-auto">
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Add a Discord Target</h1>
-		<p class="text-muted-foreground">Repost matching events into a Discord channel via an incoming webhook.</p>
-	</div>
+	<x-page-header title="Add a Discord Target">Repost matching events into a Discord channel via an incoming webhook.</x-page-header>
 
 	<div class="card-tw">
 		<div class="p-6">

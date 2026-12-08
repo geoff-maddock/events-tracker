@@ -38,12 +38,11 @@
 
 <div class="max-w-7xl mx-auto">
     <!-- Header -->
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold text-foreground mb-2">Events Attending</h1>
+    <x-page-header title="Events Attending">
         <div class="text-sm text-muted-foreground">
             @include('users.crumbs')
         </div>
-    </div>
+    </x-page-header>
 
     <!-- Action Buttons -->
     <div class="flex items-center justify-between flex-wrap gap-2 mb-6">

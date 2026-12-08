@@ -11,12 +11,11 @@
 
 <div class="max-w-7xl mx-auto">
     <!-- Header -->
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold text-foreground mb-2">Edit Thread</h1>
+    <x-page-header title="Edit Thread">
         <div class="text-sm text-muted-foreground">
             @include('threads.crumbs', ['slug' => $thread->slug ?: $thread->id])
         </div>
-    </div>
+    </x-page-header>
 
     <div class="bg-card rounded-lg border border-border shadow-sm p-6">
         <form method="POST" action="{{ route('threads.update', $thread->id) }}" class="space-y-6">

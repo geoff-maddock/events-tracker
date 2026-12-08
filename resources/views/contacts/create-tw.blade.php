@@ -6,12 +6,10 @@
 
 <div class="max-w-4xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">
-			For <a href="{{ route('entities.show', $entity->slug) }}" class="hover:underline">{{ $entity->name }}</a>
-		</h1>
-		<p class="text-muted-foreground">Add a new contact</p>
-	</div>
+	<x-page-header>
+		<x-slot:title>For <a href="{{ route('entities.show', $entity->slug) }}" class="hover:underline">{{ $entity->name }}</a></x-slot:title>
+		Add a new contact
+	</x-page-header>
 
 	<!-- Form Card -->
 	<div class="card-tw">

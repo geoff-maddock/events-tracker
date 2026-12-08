@@ -4,9 +4,9 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto w-full overflow-x-hidden">
-    <div class="mb-4 md:mb-8">
-        <h1 class="text-2xl md:text-3xl font-bold text-foreground">About {{ config('app.app_name') }}</h1>
-    </div>
+    <x-page-header>
+    	<x-slot:title>About {{ config('app.app_name') }}</x-slot:title>
+    </x-page-header>
 
     @if ($menu)
         <div class="space-y-4 md:space-y-6">

@@ -11,14 +11,14 @@
 
 <div class="w-full">
 	<!-- Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-foreground mb-2">Edit Series <span class="text-muted-foreground">{{ $series->name }}</p></h1>
+	<x-page-header>
+		<x-slot:title>Edit Series <span class="text-muted-foreground">{{ $series->name }}</span></x-slot:title>
 		@if ($series->start_at)
 		<div class="text-sm text-muted-foreground">
 			{{ $series->start_at->format('l F jS Y \a\t h:i A') }}
 		</div>
 		@endif
-	</div>
+	</x-page-header>
 
 	<!-- Action Buttons -->
 	<div class="mb-6 flex gap-2">

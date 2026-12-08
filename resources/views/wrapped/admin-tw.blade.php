@@ -8,13 +8,10 @@
 
 @section('content')
 {{-- Admin: the state of each user's Wrapped for a year (#2507). --}}
-<div class="mb-6">
-    <h1 class="text-3xl font-bold text-primary mb-2">Wrapped</h1>
-    <p class="text-muted-foreground">
+<x-page-header title="Wrapped">
         Everyone who marked a show in {{ $year }} as attending. A Wrapped is built the first time it is opened, by its owner or from here.
         Opening someone else's is recorded in the activity log.
-    </p>
-</div>
+</x-page-header>
 
 <div class="grid grid-cols-3 gap-4 mb-6">
     @foreach (['generated' => 'Generated', 'watched' => 'Watched', 'dismissed' => 'Dismissed'] as $key => $label)

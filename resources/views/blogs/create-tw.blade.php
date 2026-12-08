@@ -11,10 +11,7 @@
 
 <div class="max-w-7xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Add a New Blog</h1>
-		<p class="text-muted-foreground">Create a new blog post</p>
-	</div>
+	<x-page-header title="Add a New Blog">Create a new blog post</x-page-header>
 
 	<!-- Form Card -->
 	<div class="card-tw">

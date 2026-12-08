@@ -6,10 +6,7 @@
 
 <div class="max-w-4xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Edit Location</h1>
-		<p class="text-muted-foreground">{{ $location->name }}</p>
-	</div>
+	<x-page-header title="Edit Location">{{ $location->name }}</x-page-header>
 
 	<!-- Form Card -->
 	<div class="card-tw mb-6">

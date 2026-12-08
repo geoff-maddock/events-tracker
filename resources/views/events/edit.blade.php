@@ -11,12 +11,12 @@
 
 <div class="w-full">
 	<!-- Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-foreground mb-2">Edit Event <span class="text-muted-foreground">{{ $event->name }}</span></h1>
+	<x-page-header>
+		<x-slot:title>Edit Event <span class="text-muted-foreground">{{ $event->name }}</span></x-slot:title>
 		<div class="text-sm text-muted-foreground">
 			@include('events.crumbs-tw', ['slug' => $event->slug ?: $event->id, 'event' => $event])
 		</div>
-	</div>
+	</x-page-header>
 
 	<!-- Actions Menu -->
 	<div class="mb-6">

@@ -6,10 +6,7 @@
 
 <div class="max-w-2xl mx-auto">
     <!-- Page Header -->
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold text-primary mb-2">Reset Password</h1>
-        <p class="text-muted-foreground">{{ $user->name }}</p>
-    </div>
+    <x-page-header title="Reset Password">{{ $user->name }}</x-page-header>
 
     <!-- Action Menu -->
     <div class="flex flex-wrap gap-3 mb-6">

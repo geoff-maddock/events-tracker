@@ -8,9 +8,7 @@
 
 @section('content')
 <div class="w-full">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-        <h1 class="text-3xl font-bold text-foreground">Events Calendar - By Tag</h1>
-    </div>
+    <x-page-header title="Events Calendar - By Tag" />
 
     @include('partials.calendar-tw', ['feedUrl' => '/api/tag-calendar-events', 'initialDate' => null, 'going' => false])
 </div>

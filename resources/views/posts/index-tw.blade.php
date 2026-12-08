@@ -6,9 +6,8 @@
 
 <div class="flex flex-col gap-6">
 	<!-- Header & Actions -->
-	<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-		<h1 class="text-2xl font-bold text-foreground">Forum . Latest Posts</h1>
-		<div class="flex flex-wrap gap-2">
+	<x-page-header title="Forum . Latest Posts" flush>
+		<x-slot:actions>
 			<x-ui.button variant="secondary" href="{{ url('/threads/all') }}">
 				<i class="bi bi-list mr-2"></i>
 				Show all threads
@@ -21,8 +20,8 @@
 				<i class="bi bi-plus-circle mr-2"></i>
 				Add a thread
 			</x-ui.button>
-		</div>
-	</div>
+		</x-slot:actions>
+	</x-page-header>
 
 	<!-- Filters -->
 	<x-filter-panel :action="route($filterRoute ?? 'posts.filter')" :reset-url="route('posts.reset')" :has-filter="$hasFilter">

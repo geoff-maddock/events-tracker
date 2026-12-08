@@ -6,10 +6,8 @@
 <div class="max-w-[2400px] mx-auto space-y-8">
     <!-- Header -->
     <div class="text-center mb-8">
-        <h1 class="text-3xl font-bold text-foreground mb-2">Your Radar</h1>
-        <p class="text-muted-foreground">
-            Stay up to date with events and activities that matter to you
-        </p>
+        <x-page-header title="Your Radar" center flush>Stay up to date with events and activities that matter to you</x-page-header>
+
         <x-card-view-switch class="mt-4" />
 
         <!-- Quick Links Navigation -->

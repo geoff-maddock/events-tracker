@@ -6,14 +6,12 @@
 
 <div class="max-w-7xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl md:text-4xl font-bold text-primary mb-2">Help &amp; Tutorials</h1>
-		<p class="text-base md:text-lg text-muted-foreground">
+	<x-page-header title="Help & Tutorials">
 			Everything you need to use {{ config('app.app_name') }} — browse, follow what you love, and contribute your own events. <br>
 			New here? Start with the 60-second tour, then dig in!
-		</p>
+		
 		<p class="text-xs text-muted-foreground mt-2">Last updated: May 2026</p>
-	</div>
+	</x-page-header>
 
 	<div class="grid grid-cols-1 lg:grid-cols-[16rem_1fr] gap-6">
 		<!-- Sticky Table of Contents (lg+) -->

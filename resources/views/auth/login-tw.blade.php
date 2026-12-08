@@ -8,10 +8,7 @@
 <div class="min-h-[70vh] flex items-center justify-center px-4">
     <div class="w-full max-w-md">
         <div class="bg-card rounded-lg border border-border shadow-sm p-8">
-            <div class="text-center mb-8">
-                <h1 class="text-2xl font-bold text-foreground">Welcome Back</h1>
-                <p class="text-muted-foreground mt-2">Sign in to your account</p>
-            </div>
+            <x-page-header title="Welcome Back" center>Sign in to your account</x-page-header>
 
             @include('partials.session-messages')
 

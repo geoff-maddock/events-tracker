@@ -6,12 +6,7 @@
 
 <div class="max-w-4xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Add a Review</h1>
-		<p class="text-muted-foreground">
-			Event: <a href="{{ route('events.show', ['event' => $event->id]) }}" class="text-primary hover:text-primary/90">{{ $event->name }}</a>
-		</p>
-	</div>
+	<x-page-header title="Add a Review">Event: <a href="{{ route('events.show', ['event' => $event->id]) }}" class="text-primary hover:text-primary/90">{{ $event->name }}</a></x-page-header>
 
 	<!-- Action Menu -->
 	<div class="flex flex-wrap gap-3 mb-6">

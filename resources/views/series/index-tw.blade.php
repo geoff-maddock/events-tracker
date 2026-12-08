@@ -16,10 +16,10 @@
 @section('content')
 
 <!-- Page Header -->
-<div class="mb-6">
-	<div class="text-3xl font-bold text-primary mb-2"><h1 class="inline">Series Listings</h1> @include('events.crumbs-tw')</div>
-	<p class="text-muted-foreground">Discover and explore event series.</p>
-</div>
+<x-page-header title="Series Listings">
+	<x-slot:crumbs>@include('events.crumbs-tw')</x-slot:crumbs>
+	Discover and explore event series.
+</x-page-header>
 
 <!-- Action Menu -->
 <div class="mb-6 flex flex-wrap gap-2">

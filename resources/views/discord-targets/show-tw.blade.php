@@ -6,12 +6,10 @@
 
 <div class="max-w-5xl mx-auto">
 	<!-- Header -->
-	<div class="flex justify-between items-start mb-6">
-		<div>
-			<h1 class="text-3xl font-bold text-primary">{{ $target->name }}</h1>
-			<p class="text-muted-foreground font-mono text-sm mt-1">{{ $target->maskedUrl() }}</p>
-		</div>
-		<div class="flex items-center gap-2">
+	<x-page-header>
+		<x-slot:title>{{ $target->name }}</x-slot:title>
+		<p class="text-muted-foreground font-mono text-sm mt-1">{{ $target->maskedUrl() }}</p>
+		<x-slot:actions>
 			<form action="{{ route('discord-targets.test', ['discordTarget' => $target->id]) }}" method="POST">
 				@csrf
 				<button type="submit" class="px-4 py-2 bg-muted text-foreground rounded-lg hover:bg-muted/80 transition-colors">
@@ -27,8 +25,8 @@
 			<a href="{{ route('discord-targets.edit', ['discordTarget' => $target->id]) }}" class="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
 				<i class="bi bi-pencil mr-2"></i>Edit
 			</a>
-		</div>
-	</div>
+		</x-slot:actions>
+	</x-page-header>
 
 	@unless($enabled)
 		<div class="card-tw mb-6 border-l-4 border-destructive">

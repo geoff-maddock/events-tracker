@@ -5,12 +5,7 @@
 @section('content')
 
 <div class="container mx-auto">
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary">Entity Claims</h1>
-		<p class="text-muted-foreground mt-1">
-			Requests to take over an entity page. Approving makes the claimant the only owner and removes everyone who owned it before.
-		</p>
-	</div>
+	<x-page-header title="Entity Claims">Requests to take over an entity page. Approving makes the claimant the only owner and removes everyone who owned it before.</x-page-header>
 
 	<h2 class="text-xl font-semibold text-foreground mb-3">Pending ({{ $pending->count() }})</h2>
 

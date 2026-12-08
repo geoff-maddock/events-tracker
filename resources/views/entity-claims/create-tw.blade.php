@@ -5,13 +5,11 @@
 @section('content')
 
 <div class="max-w-3xl mx-auto">
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Claim {{ $entity->name }}</h1>
-		<p class="text-muted-foreground">
+	<x-page-header>
+		<x-slot:title>Claim {{ $entity->name }}</x-slot:title>
 			Run this page? Ask to take it over. Once an admin approves your claim, you become its owner:
 			you can edit its details, links, locations, contacts and photos, and anyone who managed it before loses access.
-		</p>
-	</div>
+	</x-page-header>
 
 	@if ($pendingClaim)
 	<div class="card-tw">

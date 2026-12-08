@@ -28,15 +28,8 @@ Tags
 		</div>
 
 		<!-- Header Section -->
-		<div class="flex items-start justify-between">
-			<div>
-				<h1 class="text-4xl font-bold text-foreground">
-					@if (isset($tag))
-					{{ $tag }}
-					@else
-					Tags
-					@endif
-				</h1>
+		<x-page-header record>
+			<x-slot:title>{{ isset($tag) ? $tag : 'Tags' }}</x-slot:title>
 				@if (isset($tagObject))
 					@if ($tagObject->tagType)
 					<p class="text-xl text-muted-foreground mt-1">{{ $tagObject->tagType->name }}</p>
@@ -45,11 +38,10 @@ Tags
 					<p class="mt-2 text-muted-foreground">{{ $tagObject->description }}</p>
 					@endif
 				@endif
-			</div>
 
 			<!-- Actions (Follow + More Menu) -->
 			@if ($signedIn && isset($tagObject))
-			<div class="flex items-center gap-2">
+			<x-slot:actions>
 				@php
 					$following = $user->getTagsFollowing();
 					$isFollowing = $following->contains($tagObject);
@@ -108,9 +100,9 @@ Tags
 					</div>
 				</div>
 				@endcan
-			</div>
+			</x-slot:actions>
 			@endif
-		</div>
+		</x-page-header>
 
 		@if (!empty($wrappedYear) && isset($tagObject))
 			@include('wrapped.subject-link-tw', [

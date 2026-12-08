@@ -24,10 +24,10 @@
 @section('content')
 
 <!-- Page Header -->
-<div class="mb-6">
-	<h1 class="text-3xl font-bold text-primary mb-2">{{ $window->h1() }}{{ $activeTag ? ' — ' . $activeTag->name : '' }}</h1>
-	<p class="text-muted-foreground">{{ $desc }}</p>
-</div>
+<x-page-header>
+	<x-slot:title>{{ $window->h1() }}{{ $activeTag ? ' — ' . $activeTag->name : '' }}</x-slot:title>
+	{{ $desc }}
+</x-page-header>
 
 <!-- Other windows -->
 <div class="mb-4 flex flex-wrap gap-2">

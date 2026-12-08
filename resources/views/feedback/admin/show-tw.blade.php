@@ -4,18 +4,18 @@
 
 @section('content')
 {{-- A single collected feedback response with every answer (issue #1998). --}}
-<div class="mb-6">
+<x-page-header>
+	<x-slot:title>{{ $response->campaign?->name ?? 'Feedback' }}</x-slot:title>
+	<x-slot:above>
     <a href="{{ route('feedback.admin.index') }}" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
         <i class="bi bi-arrow-left"></i> Back to responses
     </a>
-    <h1 class="text-3xl font-bold text-primary mt-2 mb-2">{{ $response->campaign?->name ?? 'Feedback' }}</h1>
-    <p class="text-muted-foreground">
+	</x-slot:above>
         Submitted {{ $response->submitted_at?->format('M j, Y g:ia') ?? 'at an unknown time' }}
         @if($response->user)
             by <a href="{{ route('users.show', $response->user->id) }}" class="text-primary hover:underline">{{ $response->user->name }}</a>
         @endif
-    </p>
-</div>
+</x-page-header>
 
 <div class="card-tw p-4 mb-6">
     <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">

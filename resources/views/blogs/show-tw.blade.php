@@ -16,10 +16,12 @@
 			<i class="bi bi-chevron-right text-xs"></i>
 			<span class="text-foreground">{{ $blog->name }}</span>
 		</div>
-		<h1 class="text-3xl font-bold text-foreground">{{ $blog->name }}</h1>
-		@if ($blog->slug)
-			<p class="text-sm text-muted-foreground mt-1">{{ $blog->slug }}</p>
-		@endif
+		<x-page-header flush>
+			<x-slot:title>{{ $blog->name }}</x-slot:title>
+			@if ($blog->slug)
+			<span class="text-sm">{{ $blog->slug }}</span>
+			@endif
+		</x-page-header>
 	</div>
 
 	<!-- Action Buttons -->

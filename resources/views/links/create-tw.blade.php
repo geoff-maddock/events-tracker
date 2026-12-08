@@ -6,10 +6,7 @@
 
 <div class="max-w-4xl mx-auto">
 	<!-- Page Header -->
-	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-primary mb-2">Add a New Link</h1>
-		<p class="text-muted-foreground">Create a new link</p>
-	</div>
+	<x-page-header title="Add a New Link">Create a new link</x-page-header>
 
 	<!-- Form Card -->
 	<div class="card-tw">

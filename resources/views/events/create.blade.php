@@ -10,7 +10,7 @@
 @section('content')
 
 <div class="max-w-7xl mx-auto">
-    <h1 class="text-3xl font-bold text-foreground mb-6">Add a New Event</h1>
+    <x-page-header title="Add a New Event" />
 
     @include('partials.image-analyze-panel', [
         'context' => 'event',

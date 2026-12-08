@@ -49,14 +49,14 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 @section('content')
 
 <!-- Page Header -->
-<div class="mb-6">
-	<div class="text-3xl font-bold text-primary mb-2"><h1 class="inline">Event Listings</h1> @include('events.crumbs-tw')</div>
+<x-page-header title="Event Listings">
+	<x-slot:crumbs>@include('events.crumbs-tw')</x-slot:crumbs>
 	@isset($tag)
-	<p class="text-muted-foreground">Discover and explore all events tagged with <strong>{{ ucfirst($tag->name) }}</strong>.</p>
+	Discover and explore all events tagged with <strong>{{ ucfirst($tag->name) }}</strong>.
 	@else
-	<p class="text-muted-foreground">Discover and explore upcoming events.</p>
+	Discover and explore upcoming events.
 	@endisset
-</div>
+</x-page-header>
 
 <!-- Action Buttons -->
 <div class="mb-6 flex flex-wrap gap-2 items-center">

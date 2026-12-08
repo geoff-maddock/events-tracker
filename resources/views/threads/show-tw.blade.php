@@ -22,11 +22,9 @@ Forum Thread "{{ $thread->name }}"
 <div class="w-full space-y-6">
 
 	<!-- Header -->
-	<div>
-		<div class="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">
-			<h1 class="inline">Forum</h1> @include('threads.crumbs')
-		</div>
-	</div>
+	<x-page-header title="Forum" flush>
+		<x-slot:crumbs>@include('threads.crumbs')</x-slot:crumbs>
+	</x-page-header>
 
 	<!-- Action Menu -->
 	<div class="flex flex-wrap items-center gap-2 mb-6">
