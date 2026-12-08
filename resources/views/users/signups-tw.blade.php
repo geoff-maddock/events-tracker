@@ -53,7 +53,7 @@
                         <tr class="text-left text-muted-foreground border-b border-border">
                             <th class="py-2 pr-3">
                                 <x-ui.checkbox aria-label="Select all"
-                                    @change="$root.querySelectorAll('input[name=\'ids[]\']').forEach(c => c.checked = $event.target.checked)" />
+                                    @change="$root.querySelectorAll('[data-pick]').forEach(c => c.checked = $event.target.checked)" />
                             </th>
                             <th class="py-2 pr-4">User</th>
                             <th class="py-2 pr-4">Signed up</th>
@@ -71,7 +71,7 @@
                             @endphp
                             <tr class="border-b border-border/50 align-top {{ $risky ? 'bg-destructive/5' : '' }}">
                                 <td class="py-2 pr-3">
-                                    <x-ui.checkbox name="ids[]" value="{{ $signup->id }}" aria-label="Select {{ $signup->name }}" />
+                                    <x-ui.checkbox name="ids[]" data-pick value="{{ $signup->id }}" aria-label="Select {{ $signup->name }}" />
                                 </td>
                                 <td class="py-2 pr-4">
                                     <a href="{{ route('users.show', $signup->id) }}" class="text-primary hover:underline font-medium">{{ $signup->name }}</a>
