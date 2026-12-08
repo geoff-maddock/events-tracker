@@ -46,6 +46,9 @@ class PostersViewTest extends TestCase
 
     public function test_anything_else_under_the_old_address_is_not_found(): void
     {
+        // the base test case rethrows exceptions; a 404 here is the expected answer
+        $this->withExceptionHandling();
+
         $this->get('/events/grid/whatever')->assertNotFound();
         $this->get('/events/grid/tag/a/b')->assertNotFound();
     }
