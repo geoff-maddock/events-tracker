@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * Provides the date range covered by real event data, used to clamp
- * date-navigable listings (/events/upcoming/{date}, /events/add/{date})
+ * date-navigable listings (/events/upcoming/{date})
  * so crawlers can't walk day-by-day into decades with no events.
  */
 class EventDateRange

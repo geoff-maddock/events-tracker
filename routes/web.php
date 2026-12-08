@@ -319,8 +319,9 @@ Route::get('events/grid/{path?}', \App\Http\Controllers\EventGridRedirectControl
 Route::match(['get', 'post'], 'events/photos', [\App\Http\Controllers\EventsController::class, 'indexPhoto'])->name('events.photo');
 Route::get('events/future', [\App\Http\Controllers\EventsController::class, 'indexFuture'])->name('events.future');
 Route::get('events/upcoming/{date?}', [\App\Http\Controllers\EventsController::class, 'indexUpcoming'])->name('events.upcoming');
-Route::get('events/add/{date?}', [\App\Http\Controllers\EventsController::class, 'indexAdd'])->name('events.add')
-    ->where('date', '[1-2][0-9][0-9][0-9][0-3][0-9][0-9][0-9]');    
+// the fragments the home page used to fetch (#2549): old addresses go to the pages that replaced them
+Route::get('events/add/{date}', fn (string $date) => redirect()->route('events.upcoming', ['date' => $date], 301))
+    ->where('date', '[1-2][0-9][0-9][0-9][0-3][0-9][0-9][0-9]')->name('events.add');
 Route::get('events/past', [\App\Http\Controllers\EventsController::class, 'indexPast']);
 Route::get('events/week', [\App\Http\Controllers\EventsController::class, 'indexWeek'])->name('events.week');
 Route::get('events/starting/{date}', [\App\Http\Controllers\EventsController::class, 'indexStarting'])
@@ -333,7 +334,7 @@ Route::get('events/by-date/{year}/{month?}/{day?}', [\App\Http\Controllers\Event
     ->where('year', '[1-9][0-9][0-9][0-9]')
     ->where('month', '(0?[1-9]|1[012])$')
     ->where('day', '(0?[1-9]|[12][0-9]|3[01])');
-Route::get('events/day/{day}', [\App\Http\Controllers\EventsController::class, 'day'])->name('events.day')
+Route::get('events/day/{day}', fn (string $day) => redirect('/events/by-date/'.str_replace('-', '/', $day), 301))->name('events.day')
     ->where('day', '[12][0-9]{3}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])');
 Route::match(['get', 'post'], 'events/attending', [\App\Http\Controllers\EventsController::class, 'indexAttending'])->name('events.attending');
 Route::match(['get', 'post'], 'events/filter', ['as' => 'events.filter', 'uses' => '\App\Http\Controllers\EventsController@filter']);

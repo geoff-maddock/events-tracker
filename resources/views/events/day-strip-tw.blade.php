@@ -1,6 +1,7 @@
 {{--
     The date strip above the home page's days (#2511): back, a week of days as
-    tabs, forward. A tab starts the days at that date.
+    tabs, forward. A day that is on the page is a link to its section; any
+    other starts the days at that date (#2549).
 
     $date       string         the first day shown ('' is today)
     $stripDays  list<Carbon>   the tabs, from EventDateRange::strip()
@@ -17,8 +18,12 @@
 	@endif
 	<div class="flex-1 min-w-0 flex gap-1 overflow-x-auto custom-scrollbar">
 		@foreach ($stripDays ?? [] as $tab)
-		@php $isFirst = $tab->format('Y-m-d') === $first; @endphp
-		<a href="{{ $tab->format('Y-m-d') === $today ? route('events.upcoming') : route('events.upcoming', ['date' => $tab->format('Ymd')]) }}" rel="nofollow"
+		@php
+			$isFirst = $tab->format('Y-m-d') === $first;
+			$ahead = \Carbon\Carbon::parse($first)->diffInDays($tab->format('Y-m-d'), false);
+			$onPage = $ahead >= 0 && $ahead < ($window ?? 4);
+		@endphp
+		<a href="{{ $onPage ? '#day-'.$tab->format('Y-m-d') : ($tab->format('Y-m-d') === $today ? route('events.upcoming') : route('events.upcoming', ['date' => $tab->format('Ymd')])) }}" rel="nofollow"
 			@if ($isFirst) aria-current="date" @endif
 			@class([
 				'flex-1 min-w-[3.75rem] px-2 py-1.5 rounded-lg border text-center leading-tight whitespace-nowrap transition-colors',

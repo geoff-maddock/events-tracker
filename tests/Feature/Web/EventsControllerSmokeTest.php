@@ -71,7 +71,7 @@ class EventsControllerSmokeTest extends TestCase
 
     public function test_events_day_by_string_renders(): void
     {
-        $this->get('/events/day/'.Carbon::now()->format('Y-m-d'))->assertOk();
+        $this->get('/events/day/'.Carbon::now()->format('Y-m-d'))->assertRedirect();
     }
 
     public function test_events_by_date_year_only(): void

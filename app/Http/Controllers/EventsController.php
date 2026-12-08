@@ -614,44 +614,12 @@ class EventsController extends Controller
             ->with(compact('events'));
     }
 
-    /*
-     * Same as the 4-day window except uses the passed in date for the start date
-     * @phpstan-param view-string $view
-    */
-    public function indexUpcoming(
-        Request $request,
-        ListParameterSessionStore $listParamSessionStore,
-        ListEntityResultBuilder $listEntityResultBuilder,
-        string $date = ''
-    ): View | string {
-        $window = $this->dayWindow($date);
-
-        if ($request->ajax()) {
-            return view('events.4daysAjax-tw')->with($window)->render();
-        }
-
-        return view('events.upcoming-tw')->with($window);
-    }
-
-    /*
-     * Returns a list of four additional events to append to page
-     * @phpstan-param view-string $view
-    */
-    public function indexAdd(
-        Request $request,
-        ListParameterSessionStore $listParamSessionStore,
-        ListEntityResultBuilder $listEntityResultBuilder,
-        string $date = ''
-    ): View | string {
-        $window = $this->dayWindow($date);
-
-        if ($request->ajax()) {
-            return view('events.addDays-tw')
-                ->with(Arr::except($window, ['hasPrev', 'hasPrevWindow', 'hasNext']))
-                ->render();
-        }
-
-        return view('events.upcoming-tw')->with($window);
+    /**
+     * The home page's days, starting at the given date.
+     */
+    public function indexUpcoming(string $date = ''): View
+    {
+        return view('events.upcoming-tw')->with($this->dayWindow($date));
     }
 
     /**
@@ -916,38 +884,6 @@ class EventsController extends Controller
         return redirect()->route('events.filter', $request->only('view'));
     }
 
-    /**
-     * Get the events for one passed day.
-     *
-     * @return Response|string
-     *
-     * @throws \Throwable
-     */
-    public function day(string $day)
-    {
-        if (!$day) {
-            flash()->error('Error', 'No such day');
-
-            return back();
-        }
-
-        // route regex allows shapes like 2026-19-99 that still fail to parse
-        try {
-            $day = Carbon::parse($day);
-        } catch (\Throwable $e) {
-            abort(404);
-        }
-
-        return view('events.day-tw')
-            ->with([
-                'day' => $day,
-                'events' => $events = Event::cardsByDay($day, 1, $this->user)->get($day->format('Y-m-d'), collect()),
-                'series' => Series::byNextDate($day->format('Y-m-d'), $events),
-                'position' => 0,
-                'offset' => 0,
-            ])
-            ->render();
-    }
 
     /**
      * API endpoint for tag-calendar-events that collects events and series and returns json.

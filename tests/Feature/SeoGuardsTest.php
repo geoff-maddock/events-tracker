@@ -84,7 +84,8 @@ class SeoGuardsTest extends TestCase
     {
         $this->createEventOn(now()->format('Y-m-d'));
 
-        $this->get('/events/add/20990101')->assertNotFound();
+        // the old fragment address goes to the days page, which rejects the date
+        $this->followingRedirects()->get('/events/add/20990101')->assertNotFound();
     }
 
     public function test_upcoming_with_unparseable_date_returns_404(): void
@@ -112,7 +113,7 @@ class SeoGuardsTest extends TestCase
 
     public function test_day_route_accepts_valid_date(): void
     {
-        $this->get('/events/day/' . now()->format('Y-m-d'))->assertOk();
+        $this->get('/events/day/' . now()->format('Y-m-d'))->assertRedirect('/events/by-date/' . now()->format('Y/m/d'));
     }
 
     public function test_window_route_is_removed(): void

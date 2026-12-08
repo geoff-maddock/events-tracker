@@ -3,13 +3,13 @@
     (what the site is, what you can do here, the main actions) that the link
     beside the title opens and closes.
 
-    A signed-out visitor gets it open, and closing it is remembered in this
-    browser. A signed-in user gets it closed on every visit, so the events
-    start at the top, with "About …" to open it.
+    It starts closed for everyone, so the events are on the first screen
+    (#2549); a signed-out visitor gets one line saying what the site is, and
+    opening the panel is remembered in their browser.
 --}}
 @php $signedIn = auth()->check(); @endphp
 <!-- Hero Section -->
-<div id="home-intro" @class(['group relative mb-4', 'is-open' => !$signedIn])>
+<div id="home-intro" class="group relative mb-4">
 	<div class="relative rounded-lg border border-transparent group-[.is-open]:overflow-hidden group-[.is-open]:mb-6 group-[.is-open]:p-4 sm:group-[.is-open]:p-6 md:group-[.is-open]:p-8 group-[.is-open]:border-border group-[.is-open]:shadow-sm group-[.is-open]:bg-gradient-to-br from-primary/10 via-background to-accent/5">
 		<!-- Header with Toggle -->
 		<div class="flex items-center justify-between gap-4">
@@ -21,16 +21,20 @@
 			<button type="button"
 				id="home-toggle"
 				aria-controls="home-content"
-				aria-expanded="{{ $signedIn ? 'false' : 'true' }}"
+				aria-expanded="false"
 				class="flex-shrink-0 inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors">
-				<span class="group-[.is-open]:hidden">About {{ config('app.app_name') }}</span>
+				<span class="group-[.is-open]:hidden">About<span class="hidden sm:inline"> {{ config('app.app_name') }}</span></span>
 				<span class="hidden group-[.is-open]:inline sr-only">Hide the introduction</span>
-				<i @class(['bi text-base', $signedIn ? 'bi-chevron-down' : 'bi-chevron-up']) id="home-chevron" aria-hidden="true"></i>
+				<i class="bi text-base bi-chevron-down" id="home-chevron" aria-hidden="true"></i>
 			</button>
 		</div>
 
+		@guest
+		<p class="mt-1 text-muted-foreground group-[.is-open]:hidden">Concerts, club nights and shows in Pittsburgh, day by day.</p>
+		@endguest
+
 		<!-- Collapsible Content -->
-		<div id="home-content" @class(['space-y-4 md:space-y-6 pt-4 md:pt-6', 'hidden' => $signedIn])>
+		<div id="home-content" class="space-y-4 md:space-y-6 pt-4 md:pt-6 hidden">
 			<p class="text-base md:text-lg text-muted-foreground max-w-3xl">
 				{{ config('app.app_name') }} is your calendar and guide to the vibrant Pittsburgh scene — events, weekly series, venues, artists, promoters, and everything in between.
 			</p>
@@ -128,7 +132,7 @@
 	</div>
 </div>
 <script>
-// the link beside the title; a visitor's choice is kept, a signed-in user's is not
+// the link beside the title; a visitor who opened the panel gets it open again, a signed-in user does not
 (function () {
 	const intro = document.getElementById('home-intro');
 	const button = document.getElementById('home-toggle');
@@ -144,9 +148,9 @@
 		button.setAttribute('aria-expanded', open ? 'true' : 'false');
 	}
 
-	// before first paint, so a closed panel doesn't flash open
+	// before first paint, so the panel doesn't flash closed
 	try {
-		if (remember && localStorage.getItem('homeContentCollapsed') === 'true') set(false);
+		if (remember && localStorage.getItem('homeContentCollapsed') === 'false') set(true);
 	} catch (e) {}
 
 	button.addEventListener('click', function () {

@@ -13,7 +13,8 @@ use Tests\TestCase;
 
 /**
  * An event or series in a list is one view, events.single-tw / series.single-tw,
- * drawn as a row or (with 'card' => true) as a card (#2410).
+ * drawn as a row or (with 'card' => true) as a card (#2410). The home page
+ * used the card until it moved to the shared event card (#2549).
  */
 class SingleRowAndCardTest extends TestCase
 {
@@ -98,12 +99,11 @@ class SingleRowAndCardTest extends TestCase
         $this->assertStringNotContainsString('follow', strtolower(strip_tags($guest, '<a>')));
     }
 
-    public function test_the_home_page_and_a_profile_use_the_one_view(): void
+    public function test_a_profile_uses_the_one_view(): void
     {
         $user = User::factory()->create(['user_status_id' => UserStatus::ACTIVE]);
         $event = Event::factory()->create(['visibility_id' => Visibility::VISIBILITY_PUBLIC, 'start_at' => now()->addHours(2), 'created_by' => $user->id]);
 
-        $this->get('/')->assertOk()->assertSee('id="event-'.$event->id.'"', false);
         $this->actingAs($user)->followingRedirects()->get('/users/'.$user->id)->assertOk()->assertSee('id="event-'.$event->id.'"', false);
 
         $this->assertFileDoesNotExist(resource_path('views/events/single-card-tw.blade.php'));

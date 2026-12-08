@@ -372,6 +372,18 @@
     );
   }
 
+  /* a day of the home page (#2549): a day with two events keeps card-width
+     cards instead of stretching them across the row */
+  .event-grid-tw.day-grid-tw {
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        min(100%, max(var(--event-grid-min), (100% - (var(--event-grid-max-cols) - 1) * var(--event-grid-gap)) / var(--event-grid-max-cols))),
+        1fr
+      )
+    );
+  }
+
   /* Entity card specific styles */
   .entity-card-tw {
     @apply bg-card rounded-lg overflow-hidden shadow-lg border border-border hover:shadow-xl transition-all duration-200 flex flex-col;
