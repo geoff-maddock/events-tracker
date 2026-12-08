@@ -144,6 +144,19 @@
 	<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js" integrity="sha384-HCjW0//bc6Gu9bS3OISjenLhzVqjRipLVVj9LZtzKu+FYXXOZVCN7WDv2TYxCfmo" crossorigin="anonymous"></script>
 	@endif
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.10.0/js/lightbox.min.js"></script>
+	<script>
+		// the lightbox builds its own markup with no names: label its arrows, and give the picture the alt
+		// text of the thumbnail that opened it
+		$(function () {
+			$('.lb-prev').attr({ 'aria-label': 'Previous image', role: 'button' });
+			$('.lb-next').attr({ 'aria-label': 'Next image', role: 'button' });
+			$('.lb-close').attr({ 'aria-label': 'Close', role: 'button', tabindex: '0' });
+			$('.lb-image').attr('alt', '');
+			$(document).on('click', 'a[data-lightbox]', function () {
+				$('.lb-image').attr('alt', $(this).find('img').attr('alt') || $(this).attr('data-title') || '');
+			});
+		});
+	</script>
 	<script src="{{ asset('/js/auto-submit.js') }}"></script>
 	<script src="{{ asset('/js/embed-cache.js') }}?v={{ @filemtime(public_path('js/embed-cache.js')) }}"></script>
 	<script src="{{ asset('/js/custom.js') }}?v={{ @filemtime(public_path('js/custom.js')) }}"></script>

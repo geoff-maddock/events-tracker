@@ -10,12 +10,12 @@
 @endphp
 <div class="bg-card border border-border rounded-lg overflow-hidden hover:border-primary transition-colors group">
     <!-- Tag Image -->
-    <a href="/tags/{{ $tag->slug }}" class="block aspect-square relative overflow-hidden">
+    <a href="/tags/{{ $tag->slug }}" class="block aspect-square relative overflow-hidden" @unless($thumbnail) aria-label="{{ $tag->name }}" @endunless>
         @if($thumbnail)
             <img src="{{ Storage::disk('external')->url($thumbnail) }}" alt="{{ $tag->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
         @else
             <div class="w-full h-full flex items-center justify-center bg-muted">
-                <i class="bi bi-tag text-4xl text-muted-foreground/30"></i>
+                <i class="bi bi-tag text-4xl text-muted-foreground/30" aria-hidden="true"></i>
             </div>
         @endif
     </a>

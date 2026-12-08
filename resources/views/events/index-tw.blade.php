@@ -180,14 +180,14 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 			<div class="space-y-2">
 				<div class="flex items-center gap-2">
 					<span class="text-sm text-muted-foreground w-12 shrink-0">From:</span>
-					<input type="date"
+					<input type="date" aria-label="Start date, from"
 						name="filters[start_at][start]"
 						value="{{ $filters['start_at']['start'] ?? '' }}"
 						class="form-input-tw flex-1 min-w-0">
 				</div>
 				<div class="flex items-center gap-2">
 					<span class="text-sm text-muted-foreground w-12 shrink-0">To:</span>
-					<input type="date"
+					<input type="date" aria-label="Start date, to"
 						name="filters[start_at][end]"
 						value="{{ $filters['start_at']['end'] ?? '' }}"
 						class="form-input-tw flex-1 min-w-0">

@@ -96,13 +96,13 @@
                         <div class="space-y-2">
                             <div class="flex items-center gap-2">
                                 <span class="text-sm text-muted-foreground w-10">From:</span>
-                                <input type="date" name="filters[start_at][start]"
+                                <input type="date" aria-label="Start date, from" name="filters[start_at][start]"
                                     value="{{ $filters['start_at']['start'] ?? '' }}"
                                     class="input-tw flex-1">
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="text-sm text-muted-foreground w-10">To:</span>
-                                <input type="date" name="filters[start_at][end]"
+                                <input type="date" aria-label="Start date, to" name="filters[start_at][end]"
                                     value="{{ $filters['start_at']['end'] ?? '' }}"
                                     class="input-tw flex-1">
                             </div>

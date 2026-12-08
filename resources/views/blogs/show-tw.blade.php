@@ -110,7 +110,7 @@
 					<form method="POST" action="{{ route('blogs.destroy', $blog->slug) }}" id="deleteForm" style="display: inline;" data-confirm="You will not be able to recover this blog!">
 						@csrf
 						@method('DELETE')
-						<input class="btn btn-danger" type="submit" value="Delete">
+						<x-ui.button type="submit" variant="destructive">Delete</x-ui.button>
 					</form>
 				</div>
 			@endcan

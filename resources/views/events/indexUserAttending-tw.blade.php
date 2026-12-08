@@ -177,12 +177,12 @@
                 <div class="space-y-2">
                     <div class="flex items-center gap-2">
                         <span class="text-sm text-muted-foreground w-10">From:</span>
-                        <input type="date" name="filters[start_at][start]" value="{{ $filters['start_at']['start'] ?? '' }}"
+                        <input type="date" aria-label="Start date, from" name="filters[start_at][start]" value="{{ $filters['start_at']['start'] ?? '' }}"
                             class="flex-1 px-3 py-1.5 bg-input border border-input rounded-lg text-foreground text-sm">
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-sm text-muted-foreground w-10">To:</span>
-                        <input type="date" name="filters[start_at][end]" value="{{ $filters['start_at']['end'] ?? '' }}"
+                        <input type="date" aria-label="Start date, to" name="filters[start_at][end]" value="{{ $filters['start_at']['end'] ?? '' }}"
                             class="flex-1 px-3 py-1.5 bg-input border border-input rounded-lg text-foreground text-sm">
                     </div>
                 </div>
