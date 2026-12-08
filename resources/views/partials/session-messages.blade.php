@@ -16,7 +16,7 @@
 @endif
 
 @if (session('status'))
-    <div class="mb-6 p-4 bg-green-500/10 border border-green-500/20 rounded-lg" role="status">
+    <div class="mb-6 p-4 bg-success/10 border border-success/20 rounded-lg" role="status">
         <div class="flex items-center gap-3">
             <i class="bi bi-check-circle text-success" aria-hidden="true"></i>
             <span class="text-success">{{ session('status') }}</span>

@@ -37,6 +37,9 @@ module.exports = {
         warning: 'hsl(var(--warning-text))',
       },
       colors: {
+        // tints and outlines in the theme's green and amber (bg-success/10, border-success/50)
+        success: 'hsl(var(--success-text))',
+        warning: 'hsl(var(--warning-text))',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

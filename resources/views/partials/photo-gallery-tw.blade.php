@@ -57,7 +57,7 @@
 				<form method="POST" action="/photos/{{ $photo->id }}" class="inline-block" data-confirm="Are you sure you want to delete this photo?" data-confirm-button="Yes, delete it">
 					@csrf
 					@method('DELETE')
-					<button type="submit" class="p-2 bg-red-600 text-white rounded-lg shadow-md hover:bg-red-700 transition-colors" title="Delete photo">
+					<button type="submit" class="p-2 bg-destructive text-destructive-foreground rounded-lg shadow-md hover:bg-destructive/90 transition-colors" title="Delete photo">
 						<i class="bi bi-trash-fill text-sm"></i>
 					</button>
 				</form>
