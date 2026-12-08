@@ -27,7 +27,7 @@
 					<li><a href="#register" class="text-muted-foreground hover:text-primary">Register &amp; log in</a></li>
 					<li><a href="#browse" class="text-muted-foreground hover:text-primary">Browse events</a></li>
 					<li><a href="#follow" class="text-muted-foreground hover:text-primary">Follow &amp; get updates</a></li>
-					<li><a href="#entities" class="text-muted-foreground hover:text-primary">Add an entity</a></li>
+					<li><a href="#entities" class="text-muted-foreground hover:text-primary">Add an artist or venue</a></li>
 					<li><a href="#events" class="text-muted-foreground hover:text-primary">Add an event</a></li>
 					<li><a href="#flyer" class="text-muted-foreground hover:text-primary">AI flyer upload</a></li>
 					<li><a href="#series" class="text-muted-foreground hover:text-primary">Add a series</a></li>
@@ -79,10 +79,10 @@
 						<dd class="text-muted-foreground">A single show, party, opening, or screening that happens on a specific date.</dd>
 						<dt class="font-semibold text-foreground">Series</dt>
 						<dd class="text-muted-foreground">A recurring event (weekly, biweekly, monthly). Each occurrence shows up on the calendar automatically until someone creates a real event for that date with the specifics filled in.</dd>
-						<dt class="font-semibold text-foreground">Entity</dt>
+						<dt class="font-semibold text-foreground">Artist or venue</dt>
 						<dd class="text-muted-foreground">Anyone or anything that participates in events: venues, promoters, bands, DJs, producers, artists, and shops.</dd>
 						<dt class="font-semibold text-foreground">Tag</dt>
-						<dd class="text-muted-foreground">A keyword (genre, vibe, format) shared across events, series, entities, and threads. Used for filtering and follows.</dd>
+						<dd class="text-muted-foreground">A keyword (genre, vibe, format) shared across events, series, artists, venues, and threads. Used for filtering and follows.</dd>
 						<dt class="font-semibold text-foreground">Thread</dt>
 						<dd class="text-muted-foreground">A forum post in the community forum. Can be standalone or attached to an event.</dd>
 					</dl>
@@ -99,7 +99,7 @@
 						How do I…?
 					</h2>
 					<p class="text-muted-foreground">
-						Quick walkthroughs for the most common tasks. Not sure whether the thing you want to add is a venue, a band, or an event? Almost everyone and everything is an <a href="#entities" class="text-primary hover:underline">entity</a> — the show itself is the <a href="#events" class="text-primary hover:underline">event</a>.
+						Quick walkthroughs for the most common tasks. Not sure whether the thing you want to add is a venue, a band, or an event? Almost everyone and everything has its own page under <a href="#entities" class="text-primary hover:underline">Artists &amp; Venues</a> — the show itself is the <a href="#events" class="text-primary hover:underline">event</a>.
 					</p>
 
 					{{-- How to add my band --}}
@@ -108,13 +108,13 @@
 							<i class="bi bi-music-note-beamed text-primary"></i>
 							How to add my band (or DJ / artist / producer)
 						</h3>
-						<p class="text-muted-foreground text-sm">A band is an <strong class="text-foreground">entity</strong>, not an event. Add it once and then link it to every show you play.</p>
+						<p class="text-muted-foreground text-sm">A band gets its own <strong class="text-foreground">page</strong>, not an event. Add it once and then link it to every show you play.</p>
 						<ol class="list-decimal list-inside space-y-1 text-muted-foreground text-sm">
-							<li><a href="{{ route('entities.create') }}" class="text-primary hover:underline">Add a new entity</a>.</li>
-							<li>Enter your name and pick <em>Group</em> (band) or <em>Individual</em> (solo artist/DJ) as the entity type.</li>
+							<li><a href="{{ route('entities.create') }}" class="text-primary hover:underline">Add a new page</a>.</li>
+							<li>Enter your name and pick <em>Group</em> (band) or <em>Individual</em> (solo artist/DJ) as the type.</li>
 							<li>Under <em>Roles</em>, choose all that apply — <em>Band</em>, <em>Artist</em>, <em>DJ</em>, <em>Producer</em>. You can pick more than one.</li>
 							<li>Save, then open your new page to add a photo, links (Bandcamp, Instagram, SoundCloud), a description and tags.</li>
-							<li>Now when you <a href="{{ route('events.create') }}" class="text-primary hover:underline">add an event</a>, find yourself under <em>Related Entities</em>.</li>
+							<li>Now when you <a href="{{ route('events.create') }}" class="text-primary hover:underline">add an event</a>, find yourself under <em>Related Artists &amp; Venues</em>.</li>
 						</ol>
 					</div>
 
@@ -124,9 +124,9 @@
 							<i class="bi bi-geo-alt text-primary"></i>
 							How to add a venue
 						</h3>
-						<p class="text-muted-foreground text-sm">A venue is an <strong class="text-foreground">entity</strong> with the <em>Venue</em> role. It needs to exist before you can attach it to an event.</p>
+						<p class="text-muted-foreground text-sm">A venue is a <strong class="text-foreground">page</strong> with the <em>Venue</em> role. It needs to exist before you can attach it to an event.</p>
 						<ol class="list-decimal list-inside space-y-1 text-muted-foreground text-sm">
-							<li><a href="{{ route('entities.create') }}" class="text-primary hover:underline">Add a new entity</a>, choose entity type <em>Space</em>, and select the <em>Venue</em> role.</li>
+							<li><a href="{{ route('entities.create') }}" class="text-primary hover:underline">Add a new page</a>, choose the type <em>Space</em>, and select the <em>Venue</em> role.</li>
 							<li>Or — the fast way — open the <a href="{{ route('events.create') }}" class="text-primary hover:underline">event form</a> and click <em>Add New Venue</em> right under the Venue dropdown. It's created and selected on the spot without leaving the form.</li>
 							<li>Either way, you can flesh out the venue later from its page with an address/location, photo, and links.</li>
 						</ol>
@@ -141,7 +141,7 @@
 						<ol class="list-decimal list-inside space-y-1 text-muted-foreground text-sm">
 							<li><a href="{{ route('events.create') }}" class="text-primary hover:underline">Create an event</a>. Only <em>Name</em>, <em>Event Type</em>, and <em>Start At</em> are required.</li>
 							<li>Pick the <em>Venue</em>. Not listed? Hit <em>Add New Venue</em> beside the field to create it inline.</li>
-							<li>Add the <em>Promoter</em> and any performers under <em>Related Entities</em>. Missing one? Use the <em>Add New</em> link next to each field.</li>
+							<li>Add the <em>Promoter</em> and any performers under <em>Related Artists &amp; Venues</em>. Missing one? Use the <em>Add New</em> link next to each field.</li>
 							<li>Add a flyer/cover photo, tags, price and ticket link to make it more discoverable.</li>
 						</ol>
 						<p class="text-muted-foreground text-sm">See <a href="#events" class="text-primary hover:underline">Add an event</a> below for the full field-by-field rundown.</p>
@@ -191,7 +191,7 @@
 						<li><a href="{{ route('calendar') }}" class="text-primary hover:underline">Calendar</a> — month view with everything plotted. Best for trip planning or finding free nights.</li>
 					</ul>
 					<p class="text-muted-foreground">
-						<strong class="text-foreground">Filter anything.</strong> Every listing supports filters across tags (AND/OR), venues, related entities, event types, age, price, and date range. Use them aggressively — the database is large. Built a view worth sharing? Hit <em>Copy Filter URL</em> for a short link that opens the same filtered list, grid, or calendar for anyone.
+						<strong class="text-foreground">Filter anything.</strong> Every listing supports filters across tags (AND/OR), venues, related artists, event types, age, price, and date range. Use them aggressively — the database is large. Built a view worth sharing? Hit <em>Copy Filter URL</em> for a short link that opens the same filtered list, grid, or calendar for anyone.
 					</p>
 					<p class="text-muted-foreground"><strong class="text-foreground">Hidden gems on the calendar page:</strong></p>
 					<ul class="list-disc list-inside space-y-1 text-muted-foreground">
@@ -214,7 +214,7 @@
 					<p class="text-muted-foreground">Once you're logged in:</p>
 					<ul class="list-disc list-inside space-y-1 text-muted-foreground">
 						<li>Click the <i class="bi bi-star"></i> star next to any event to mark yourself attending. You'll get reminder emails as the date approaches.</li>
-						<li>Click <em>Follow</em> on any entity, tag, or series to subscribe. New events related to anything you follow show up in your digest emails.</li>
+						<li>Click <em>Follow</em> on any artist, venue, tag, or series to subscribe. New events related to anything you follow show up in your digest emails.</li>
 					</ul>
 					<p class="text-muted-foreground">
 						<strong class="text-foreground">Tag follows are underrated.</strong> If you only care about, say, drum-and-bass or noise rock, follow the tag and you'll get every event that gets it — no matter who posts it or where.
@@ -226,34 +226,34 @@
 				</div>
 			</section>
 
-			<!-- ========== Add an entity ========== -->
+			<!-- ========== Add an artist or venue ========== -->
 			<section id="entities" class="card-tw">
 				<div class="p-6 space-y-4">
 					<h2 class="text-2xl font-semibold text-foreground flex items-center gap-3">
 						<div class="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center shrink-0">
 							<i class="bi bi-people text-primary text-xl"></i>
 						</div>
-						Add an entity
+						Add an artist or venue
 					</h2>
 					<p class="text-muted-foreground">
 						If you're a venue, promoter, band, DJ, producer, artist, or shop — <a href="{{ route('entities.create') }}" class="text-primary hover:underline">add yourself</a>. It's required before you can be linked to an event.
 					</p>
 					<p class="text-muted-foreground">
-						<strong class="text-foreground">Pick the right role(s).</strong> An entity can have more than one. A venue can also be a promoter; an artist can also be a producer. Choose all that apply from: <em>Venue, Artist, Band, DJ, Producer, Promoter, Shop</em>.
+						<strong class="text-foreground">Pick the right role(s).</strong> A page can have more than one. A venue can also be a promoter; an artist can also be a producer. Choose all that apply from: <em>Venue, Artist, Band, DJ, Producer, Promoter, Shop</em>.
 					</p>
-					<p class="text-muted-foreground">Once your entity exists, open its page and you can add:</p>
+					<p class="text-muted-foreground">Once your page exists, open it and you can add:</p>
 					<ul class="list-disc list-inside space-y-1 text-muted-foreground">
 						<li>A cover photo (recommended ~1200×1200, square or 4:5)</li>
 						<li>Contacts (email, phone — kept private unless you mark them public)</li>
 						<li>External links (website, Bandcamp, Instagram, Linktree, etc.)</li>
 						<li>A description and tags</li>
-						<li>Related entities (e.g. members of a band, residents of a club night)</li>
+						<li>Related artists and venues (e.g. members of a band, residents of a club night)</li>
 					</ul>
 					<p class="text-muted-foreground">
-						<strong class="text-foreground">Hidden trick: Refresh Embeds.</strong> Entity and event pages auto-embed content from links you've added (Bandcamp player, Instagram posts, YouTube, SoundCloud). If embeds look stale after you update a link, hit <em>Refresh Embeds</em> from the actions menu.
+						<strong class="text-foreground">Hidden trick: Refresh Embeds.</strong> Artist, venue and event pages auto-embed content from links you've added (Bandcamp player, Instagram posts, YouTube, SoundCloud). If embeds look stale after you update a link, hit <em>Refresh Embeds</em> from the actions menu.
 					</p>
 					<div class="relative w-full" style="padding-bottom: 56.25%;">
-						<iframe class="absolute top-0 left-0 w-full h-full rounded-lg" src="https://www.youtube.com/embed/Qj4f2k2x3ho" title="Entities Tutorial" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+						<iframe class="absolute top-0 left-0 w-full h-full rounded-lg" src="https://www.youtube.com/embed/Qj4f2k2x3ho" title="Artists and venues tutorial" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
 					</div>
 				</div>
 			</section>
@@ -276,8 +276,8 @@
 						<li><em>Door / Show times</em> — separate fields, both display on the event page.</li>
 						<li><em>Price</em> and <em>Age restriction</em></li>
 						<li><em>Ticket URL</em> — generates a <code class="px-1 py-0.5 rounded bg-muted text-xs">/go/evt-####</code> short link with click tracking, and shows up as a <em>Buy Tickets</em> CTA on cards.</li>
-						<li><em>Venue</em> — the where. Pick from existing entities, or add the venue as an entity first.</li>
-						<li><em>Related entities</em> — every promoter, band, DJ, opener. The more you list, the more follower feeds the event lands in.</li>
+						<li><em>Venue</em> — the where. Pick from the existing venues, or add the venue first.</li>
+						<li><em>Related Artists &amp; Venues</em> — every promoter, band, DJ, opener. The more you list, the more follower feeds the event lands in.</li>
 						<li><em>Tags</em> — pick from existing tags when possible. Keep it to ~6 max, and don't invent one-offs no one else will use.</li>
 						<li><em>Description</em> — markdown is supported.</li>
 					</ul>
@@ -285,7 +285,7 @@
 						<strong class="text-foreground">Event types</strong> define what kind of show it is — Concert, Club Night, House Show, Rave, Renegade, Festival, Benefit, Activism, Pop-up, Comedy, Workshop, Open Mic, Karaoke, Film Screening, Art Opening, Live Stream, Radio Show. Pick the one that matches; it affects how the event is filtered and how it gets cross-posted.
 					</p>
 					<p class="text-muted-foreground">
-						<strong class="text-foreground">Promoting an instance of a series.</strong> If your event is this week's recurring night, open the series page first and create a new event from there — venue, tags, and related entities get pre-filled.
+						<strong class="text-foreground">Promoting an instance of a series.</strong> If your event is this week's recurring night, open the series page first and create a new event from there — venue, tags, and related artists and venues get pre-filled.
 					</p>
 					<p class="text-muted-foreground">
 						<strong class="text-foreground">Editing or canceling.</strong> You can edit anything you created from the event page. To cancel, edit and mark it <em>canceled</em> rather than deleting — that way people who marked themselves attending get a notification.
@@ -327,7 +327,7 @@
 						<a href="{{ route('series.create') }}" class="text-primary hover:underline">Use a series</a> for anything recurring — weekly residencies, monthly parties, biweekly jams. Set the recurrence (e.g. "Every Tuesday at 10 PM") and {{ config('app.app_name') }} automatically projects future instances onto the calendar in light blue as <em>Next Edition</em>.
 					</p>
 					<p class="text-muted-foreground">
-						When the specifics are locked in (lineup, cover, etc.), create the concrete event from the series page. The new event inherits the series' venue, tags, and related entities.
+						When the specifics are locked in (lineup, cover, etc.), create the concrete event from the series page. The new event inherits the series' venue, tags, and related artists and venues.
 					</p>
 					<p class="text-muted-foreground text-sm">
 						<strong class="text-foreground">Good fits for a series:</strong> weekly DJ nights, monthly metal shows, biweekly jams, recurring open mics.
@@ -345,14 +345,14 @@
 						</div>
 						Photos &amp; media
 					</h2>
-					<p class="text-muted-foreground">Cover photos for events and entities are stored on our media service. A few guidelines:</p>
+					<p class="text-muted-foreground">Cover photos for events, artists and venues are stored on our media service. A few guidelines:</p>
 					<ul class="list-disc list-inside space-y-1 text-muted-foreground">
 						<li>Formats: JPG, PNG, WebP, GIF</li>
-						<li>Recommended dimensions: ~1200×1200 (square) for entities, ~1200×1500 (portrait) for event flyers</li>
+						<li>Recommended dimensions: ~1200×1200 (square) for artists and venues, ~1200×1500 (portrait) for event flyers</li>
 						<li>Anything significantly smaller will look soft on retina screens</li>
 					</ul>
 					<p class="text-muted-foreground">
-						<strong class="text-foreground">Embedded media.</strong> Paste a YouTube, SoundCloud, Spotify, Bandcamp, Mixcloud, Vimeo, or Instagram link into an event/entity/series description (or as an external link on an entity) and we render the rich embed automatically. No special syntax required.
+						<strong class="text-foreground">Embedded media.</strong> Paste a YouTube, SoundCloud, Spotify, Bandcamp, Mixcloud, Vimeo, or Instagram link into an event, artist, venue or series description (or as an external link on an artist or venue page) and we render the rich embed automatically. No special syntax required.
 					</p>
 				</div>
 			</section>
@@ -367,7 +367,7 @@
 						Tags
 					</h2>
 					<p class="text-muted-foreground">
-						<a href="{{ url('/tags') }}" class="text-primary hover:underline">Tags</a> work the same across events, series, entities, and forum threads. They're how people find each other's stuff.
+						<a href="{{ url('/tags') }}" class="text-primary hover:underline">Tags</a> work the same across events, series, artists, venues, and forum threads. They're how people find each other's stuff.
 					</p>
 					<p class="text-muted-foreground"><strong class="text-foreground">Etiquette:</strong></p>
 					<ul class="list-disc list-inside space-y-1 text-muted-foreground">
@@ -445,13 +445,13 @@
 					<div class="divide-y divide-border">
 						@php
 							$faqs = [
-								['How do I claim an existing entity?', 'Log in, open the entity\'s page, and choose "Claim this page" from its actions menu. Tell us how you\'re connected; once an admin approves, you become the owner and can edit it.'],
+								['How do I claim an existing page?', 'Log in, open the page, and choose "Claim this page" from its actions menu. Tell us how you\'re connected; once an admin approves, you become the owner and can edit it.'],
 								['Why was my event edited?', 'Moderators occasionally fix typos, add missing venues, or clean up tags. If you disagree with an edit, post in the forum or email.'],
-								['Can the same event have multiple venues?', 'No — pick the primary venue and add the others as related entities.'],
+								['Can the same event have multiple venues?', 'No — pick the primary venue and add the others as related venues.'],
 								['A series instance isn\'t showing up on the calendar — why?', 'Series occurrences appear in light blue until someone creates a concrete event for that date. If a date is missing entirely, edit the series and check the recurrence rule.'],
 								['How do I delete an event?', 'Edit it and mark it canceled. True deletes require contacting a moderator.'],
 								['How do I report a duplicate event?', 'Open the duplicate, scroll to the bottom, and reply in the attached thread (or start one). A moderator will merge.'],
-								['Do I need an account to browse?', 'No — browsing events, entities, series, and the calendar is fully public. You only need to register to post content, follow things, or mark yourself attending.'],
+								['Do I need an account to browse?', 'No — browsing events, artists, venues, series, and the calendar is fully public. You only need to register to post content, follow things, or mark yourself attending.'],
 								['Is there a mobile app?', 'No native app, but the site is fully responsive and works well as a phone bookmark or PWA.'],
 							];
 						@endphp
@@ -534,7 +534,7 @@
 							<i class="bi bi-plus-lg mr-2"></i> Add Series
 						</a>
 						<a href="{{ route('entities.create') }}" class="inline-flex items-center px-3 py-2 bg-accent text-foreground border border-border rounded-lg hover:bg-accent/80 transition-colors text-sm">
-							<i class="bi bi-plus-lg mr-2"></i> Add Entity
+							<i class="bi bi-plus-lg mr-2"></i> Add Artist or Venue
 						</a>
 						<a href="{{ route('threads.create') }}" class="inline-flex items-center px-3 py-2 bg-accent text-foreground border border-border rounded-lg hover:bg-accent/80 transition-colors text-sm">
 							<i class="bi bi-plus-lg mr-2"></i> Add Thread

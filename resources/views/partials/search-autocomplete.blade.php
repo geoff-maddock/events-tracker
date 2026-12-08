@@ -152,7 +152,7 @@
             get groups() {
                 return [
                     { key: 'events',   label: 'Events',   items: this.results.events   || [] },
-                    { key: 'entities', label: 'Entities', items: this.results.entities || [] },
+                    { key: 'entities', label: 'Artists & Venues', items: this.results.entities || [] },
                     { key: 'series',   label: 'Series',   items: this.results.series   || [] },
                     { key: 'tags',     label: 'Tags',     items: this.results.tags     || [] },
                     { key: 'modules',  label: 'Pages',    items: this.results.modules  || [] },

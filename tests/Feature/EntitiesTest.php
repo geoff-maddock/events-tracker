@@ -37,7 +37,7 @@ class EntitiesTest extends TestCase
     #[Test]
     public function entities_browsable()
     {
-        $this->get('/entities')->assertSee('Entities');
+        $this->get('/entities')->assertSee('Artists & Venues');
     }
 
     #[Test]

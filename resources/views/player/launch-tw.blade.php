@@ -7,6 +7,8 @@
     $mode    string 'load' (replace the queue) or 'enqueue' (add to an open player)
     $label   string visible text / accessible name
     $variant string 'nav' | 'button' | 'icon' | 'chip' (matches a page's section buttons)
+    $hint    string says what it plays where the label doesn't ("Listen"): the tooltip, and read
+                    out after the label, which stays the element that flashes "Added to queue"
 --}}
 @php
     $query = http_build_query($query ?? []);
@@ -25,6 +27,7 @@
     data-player-mode="{{ $mode }}"
     data-player-query="{{ $query }}"
     @if ($variant === 'icon') aria-label="{{ $label }}" title="{{ $label }}" @endif
+    @if (!empty($hint) && $variant !== 'icon') title="{{ $hint }}" @endif
     @class([
         'nav-item-tw' => $variant === 'nav',
         'inline-flex items-center gap-2 px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors' => $variant === 'button',
@@ -33,5 +36,6 @@
     ])>
     <i @class(['bi bi-headphones', 'text-lg' => $variant === 'nav', 'text-xl text-muted-foreground' => $variant === 'icon']) aria-hidden="true"></i>
     <span data-player-label @class(['sr-only' => $variant === 'icon'])>{{ $label }}</span>
+    @if (!empty($hint) && $variant !== 'icon')<span class="sr-only">: {{ $hint }}</span>@endif
 </a>
 @endif

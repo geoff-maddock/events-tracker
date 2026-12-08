@@ -59,7 +59,7 @@
                             <div class="py-1" role="menu" aria-orientation="vertical" aria-labelledby="options-menu">
                                 @if ($user && $user->can('update', $entity))
                                     <a href="{!! route('entities.edit', ['entity' => $entity->slug]) !!}" class="block px-4 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground transition-colors" role="menuitem">
-                                        <i class="bi bi-pencil mr-2"></i>Edit Entity
+                                        <i class="bi bi-pencil mr-2"></i>Edit
                                     </a>
                                     <a href="{{ route('entities.stats', $entity) }}" class="block px-4 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground transition-colors" role="menuitem">
                                         <i class="bi bi-graph-up mr-2"></i>View Stats
@@ -85,11 +85,11 @@
                                     </a>
                                     @endif
                                     <div class="border-t border-border my-1"></div>
-                                    <form action="{!! route('entities.destroy', ['entity' => $entity->slug]) !!}" method="POST" class="block" data-confirm="You will not be able to recover this entity!">
+                                    <form action="{!! route('entities.destroy', ['entity' => $entity->slug]) !!}" method="POST" class="block" data-confirm="You will not be able to recover this page!">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="w-full text-left px-4 py-2 text-sm text-destructive hover:bg-accent hover:text-destructive transition-colors" role="menuitem">
-                                            <i class="bi bi-trash mr-2"></i>Delete Entity
+                                            <i class="bi bi-trash mr-2"></i>Delete
                                         </button>
                                     </form>
                                     <div class="border-t border-border my-1"></div>

@@ -46,9 +46,9 @@
 
 			<!-- Related Entity Filter -->
 			<div>
-				<label for="filter_related" class="block text-sm font-medium text-muted-foreground mb-1">Related Entity</label>
+				<label for="filter_related" class="block text-sm font-medium text-muted-foreground mb-1">Related artist or venue</label>
 				<x-ui.select-field name="filters[related]" :options="$relatedOptions" :selected="$filters['related'] ?? null"
-					data-theme="bootstrap-5" class="form-select-tw select2" data-placeholder="Select an entity" id="filter_related" />
+					data-theme="bootstrap-5" class="form-select-tw select2" data-placeholder="Select an artist or venue" id="filter_related" />
 			</div>
 
 			<!-- Is Event Filter -->

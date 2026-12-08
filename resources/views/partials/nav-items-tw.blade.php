@@ -9,7 +9,7 @@
     $subItemClass = $mobile ? 'nav-item-tw text-sm' : 'nav-subitem-tw';
 
     $navItems = [
-        ['label' => 'Entities', 'url' => url('/entities'), 'icon' => 'bi-people', 'active' => Request::is('entities')],
+        ['label' => 'Artists & Venues', 'url' => url('/entities'), 'icon' => 'bi-people', 'active' => Request::is('entities')],
         ['label' => 'Series', 'url' => url('/series'), 'icon' => 'bi-collection', 'active' => Request::is('series')],
         ['label' => 'Tags', 'url' => url('/tags'), 'icon' => 'bi-tags', 'active' => Request::is('tags')],
         ['label' => 'Forum', 'url' => url('/threads/all'), 'icon' => 'bi-chat-dots', 'active' => Request::is('threads*')],
@@ -51,7 +51,7 @@
 </div>
 
 <!-- Audio player (#2366) -->
-@include('player.launch-tw', ['query' => ['source' => 'upcoming'], 'label' => 'Listen', 'variant' => 'nav'])
+@include('player.launch-tw', ['query' => ['source' => 'upcoming'], 'label' => 'Listen', 'hint' => 'acts playing soon', 'variant' => 'nav'])
 
 @foreach ($navItems as $item)
 <a href="{{ $item['url'] }}" @class(['nav-item-tw', 'nav-item-active-tw' => $item['active']]) @if ($item['active']) aria-current="page" @endif>

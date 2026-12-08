@@ -87,7 +87,7 @@
 					<a href="{!! URL::route('entities.index') !!}"
 						class="inline-flex items-center gap-2 px-3 py-2 text-sm md:px-4 md:py-2.5 md:text-base bg-card border border-border text-foreground rounded-lg hover:bg-accent hover:border-primary/30 transition-all group">
 						<i class="bi bi-people text-muted-foreground group-hover:text-primary transition-colors"></i>
-						<span class="font-medium">Entities</span>
+						<span class="font-medium">Artists &amp; Venues</span>
 					</a>
 										<!-- Divider -->
 					<div class="w-px bg-border self-stretch hidden sm:block"></div>
@@ -107,7 +107,7 @@
 					<a href="{!! URL::route('entities.create') !!}"
 						class="inline-flex items-center gap-2 px-3 py-2 text-sm md:px-4 md:py-2.5 md:text-base bg-accent text-foreground border-2 border-primary rounded-lg hover:bg-accent/80 transition-all shadow-sm">
 						<i class="bi bi-plus-lg"></i>
-						<span class="font-medium">Add Entity</span>
+						<span class="font-medium">Add Artist or Venue</span>
 					</a>
 
 					@guest

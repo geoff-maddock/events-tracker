@@ -138,7 +138,7 @@ Tags
 			@if(count($entities) > 0)
 			<a href="#entities" class="inline-flex items-center px-4 py-2 bg-card border-2 border-primary text-foreground rounded-lg hover:bg-accent transition-colors text-sm font-medium">
 				<i class="bi bi-people mr-2"></i>
-				Entities
+				Artists &amp; Venues
 			</a>
 			@endif
 			@if(count($series) > 0)
@@ -221,7 +221,7 @@ Tags
 			@if(isset($entities) && count($entities) > 0)
 			<div id="entities" class="scroll-mt-6">
 				<div class="flex items-baseline gap-3 mb-4">
-					<h2 class="text-2xl font-semibold text-foreground">Entities</h2>
+					<h2 class="text-2xl font-semibold text-foreground">Artists &amp; Venues</h2>
 					<a href="{{ url('/entities?filters[tag]=' . $slug) }}" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
 						View all
 					</a>

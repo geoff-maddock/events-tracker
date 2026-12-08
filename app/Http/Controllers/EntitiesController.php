@@ -490,7 +490,7 @@ class EntitiesController extends Controller
         // they ran it through analysis, as the primary photo.
         $tempImages->attachFromRequest($request, $entity);
 
-        flash()->success('Success', 'Your entity has been created');
+        flash()->success('Success', 'Your page has been created');
         return redirect()->route('entities.show', compact('entity'));
     }
 
@@ -798,7 +798,7 @@ class EntitiesController extends Controller
             if ($request->ajax()) {
                 return response()->json(['Message' => 'No such entity'], 404);
             }
-            flash()->error('Error', 'No such entity');
+            flash()->error('Error', 'No such artist or venue');
 
             return back();
         }
@@ -825,14 +825,14 @@ class EntitiesController extends Controller
         // handle the request if ajax
         if ($request->ajax()) {
             return [
-                'Message' => 'You are now following the entity - '.$entity->name,
+                'Message' => 'You are now following '.$entity->name,
                 'following' => true,
                 'Success' => view('entities.card-tw')
                     ->with(compact('entity'))
                     ->render(),
             ];
         }
-        flash()->success('Success', 'You are now following the entity - '.$entity->name);
+        flash()->success('Success', 'You are now following '.$entity->name);
 
         return redirect()->intended('/entities/'.$entity->slug);
     }
@@ -860,7 +860,7 @@ class EntitiesController extends Controller
             if ($request->ajax()) {
                 return response()->json(['Message' => 'No such entity'], 404);
             }
-            flash()->error('Error', 'No such entity');
+            flash()->error('Error', 'No such artist or venue');
 
             return back();
         }
@@ -874,14 +874,14 @@ class EntitiesController extends Controller
         // handle the request if ajax
         if ($request->ajax()) {
             return [
-                'Message' => 'You are no longer following the entity - '.$entity->name,
+                'Message' => 'You are no longer following '.$entity->name,
                 'following' => false,
                 'Success' => view('entities.card-tw')
                     ->with(compact('entity'))
                     ->render(),
             ];
         }
-        flash()->success('Success', 'You are no longer following the entity - '.$entity->name);
+        flash()->success('Success', 'You are no longer following '.$entity->name);
 
         return back();
     }
@@ -910,14 +910,14 @@ class EntitiesController extends Controller
     private function postEntityToInstagram(int $id, callable $post): RedirectResponse
     {
         if (!$entity = Entity::find($id)) {
-            flash()->error('Error', 'No such entity');
+            flash()->error('Error', 'No such artist or venue');
 
             return back();
         }
 
         // same people who see the menu link: those who may edit the entity
         if (!$this->user || !$this->user->can('update', $entity)) {
-            flash()->error('Error', 'You are not authorized to post this entity to Instagram.');
+            flash()->error('Error', 'You are not authorized to post this page to Instagram.');
 
             return back();
         }
@@ -948,7 +948,7 @@ class EntitiesController extends Controller
         }
 
         if (!$entity = Entity::with(['contacts', 'entityType', 'entityStatus', 'roles', 'tags'])->find($id)) {
-            flash()->error('Error', 'No such entity');
+            flash()->error('Error', 'No such artist or venue');
 
             return back();
         }
@@ -957,8 +957,8 @@ class EntitiesController extends Controller
         // was delivered when the transport rejected it.
         $result = $sender->send($entity);
         match ($result->outcome) {
-            EntitySummaryResult::NO_CONTACT => flash()->error('Error', 'This entity has no contact email address on file.'),
-            EntitySummaryResult::OPTED_OUT => flash()->error('Email not sent', $result->email.' has unsubscribed from entity emails.'),
+            EntitySummaryResult::NO_CONTACT => flash()->error('Error', 'There is no contact email address on file for this page.'),
+            EntitySummaryResult::OPTED_OUT => flash()->error('Email not sent', $result->email.' has unsubscribed from these emails.'),
             EntitySummaryResult::FAILED => flash()->error('Email not sent', 'The update summary to '.$result->email.' could not be sent.'),
             default => flash()->success('Success', 'Update summary sent to '.$result->email),
         };
@@ -1005,7 +1005,7 @@ class EntitiesController extends Controller
     {
         return [
             'limitOptions' => [5 => 5, 10 => 10, 25 => 25, 100 => 100, 1000 => 1000],
-            'sortOptions' => ['entities.name' => 'Name', 'entity_types.name' => 'Entity Type', 'entities.created_at' => 'Created At', 'popularity_score' => 'Popularity'],
+            'sortOptions' => ['entities.name' => 'Name', 'entity_types.name' => 'Type', 'entities.created_at' => 'Created At', 'popularity_score' => 'Popularity'],
             'directionOptions' => ['asc' => 'asc', 'desc' => 'desc'],
         ];
     }

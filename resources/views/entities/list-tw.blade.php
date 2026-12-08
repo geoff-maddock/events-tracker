@@ -70,5 +70,5 @@
 </ul>
 
 @else
-    <x-empty-state compact>No entities found.</x-empty-state>
+    <x-empty-state compact>No artists or venues found.</x-empty-state>
 @endif

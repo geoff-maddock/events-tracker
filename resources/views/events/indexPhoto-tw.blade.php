@@ -72,8 +72,8 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-foreground mb-1">Related Entity</label>
-                        <select name="filters[related]" class="select2 w-full" data-placeholder="Select an entity" data-theme="tailwind">
+                        <label class="block text-sm font-medium text-foreground mb-1">Related artist or venue</label>
+                        <select name="filters[related]" class="select2 w-full" data-placeholder="Select an artist or venue" data-theme="tailwind">
                             <option value=""></option>
                             @foreach($relatedOptions as $value => $label)
                                 <option value="{{ $value }}" {{ ($filters['related'] ?? '') == $value ? 'selected' : '' }}>{{ $label }}</option>

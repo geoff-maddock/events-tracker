@@ -60,11 +60,11 @@ class EntitySchemaTest extends TestCase
         $band = $this->entityWithRole('Band', ['name' => 'Zz Crumb Band']);
         $items = EntitySchema::breadcrumbs($band)['itemListElement'];
 
-        $this->assertSame(['Entities', 'Band', 'Zz Crumb Band'], array_column($items, 'name'));
+        $this->assertSame(['Artists & Venues', 'Band', 'Zz Crumb Band'], array_column($items, 'name'));
         $this->assertSame([1, 2, 3], array_column($items, 'position'));
 
         $plain = $this->entityWithRole(null, ['name' => 'Zz Plain']);
-        $this->assertSame(['Entities', 'Zz Plain'], array_column(EntitySchema::breadcrumbs($plain)['itemListElement'], 'name'));
+        $this->assertSame(['Artists & Venues', 'Zz Plain'], array_column(EntitySchema::breadcrumbs($plain)['itemListElement'], 'name'));
     }
 
     public function test_the_entity_page_carries_the_document(): void

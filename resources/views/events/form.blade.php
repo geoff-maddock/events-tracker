@@ -447,7 +447,7 @@
     <div class="col-span-12 md:col-span-6">
         <x-ui.form-group
             name="entity_list"
-            label="Related Entities"
+            label="Related Artists & Venues"
             :error="$errors->first('entities')">
             <select
                 name="entity_list[]"
@@ -467,9 +467,9 @@
         <div class="flex items-center justify-end gap-2 text-sm text-muted-foreground mt-1">
             <a href="/entities/create" target="_blank" class="hover:text-foreground inline-flex items-center gap-1">
                 <i class="bi bi-plus-circle-fill"></i>
-                Add New Entity
+                Add a missing one
             </a>
-            <button type="button" class="hover:text-foreground" title="Add an entity to create a link between your event and performers, venues, promoters, etc. that is missing from the list.">
+            <button type="button" class="hover:text-foreground" title="Add a performer, venue or promoter that is missing from the list, to link it to your event.">
                 <i class="bi bi-question-octagon-fill"></i>
             </button>
         </div>
@@ -556,7 +556,7 @@
 </div>
 
 {{-- Quick-add Venue/Promoter modal (inputs have no name attribute, so they are not submitted with the event form) --}}
-<x-ui.modal id="quick-add-entity-modal" title="Add Entity" size="md">
+<x-ui.modal id="quick-add-entity-modal" title="Add an Artist or Venue" size="md">
     <input type="hidden" id="quick-add-role">
     <input type="hidden" id="quick-add-target">
     <x-ui.form-group name="quick_add_name" for="quick-add-name" label="Name">
@@ -571,7 +571,7 @@
             <i class="bi bi-exclamation-triangle-fill text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0"></i>
             <div class="min-w-0">
                 <p class="font-medium text-amber-800 dark:text-amber-300 mb-1">
-                    Similar entities already exist — click one to select it instead:
+                    Similar ones already exist — click one to select it instead:
                 </p>
                 <ul id="quick-add-duplicates-list" class="space-y-1"></ul>
                 <p class="mt-1 text-amber-600 dark:text-amber-500 text-xs">
@@ -593,7 +593,7 @@
     </x-ui.form-group>
 
     <p id="quick-add-error" class="hidden mt-2 text-sm text-red-600 dark:text-red-400"></p>
-    <p class="mt-3 text-xs text-muted-foreground">This creates a basic entry so you can keep building your event. You can add links and more details later from the entity's page.</p>
+    <p class="mt-3 text-xs text-muted-foreground">This creates a basic entry so you can keep building your event. You can add links and more details later from its page.</p>
 
     <x-slot:footer>
         <x-ui.button type="button" variant="outline" onclick="document.getElementById('quick-add-entity-modal').classList.add('hidden')">
@@ -769,7 +769,7 @@
                     const firstError = errors && (errors.name || errors.short || errors.description || errors.image);
                     const msg = firstError
                         ? firstError[0]
-                        : (result.data.message || 'Could not create the entity. Please try again.');
+                        : (result.data.message || 'Could not create it. Please try again.');
                     showQuickAddError(msg);
                     return;
                 }

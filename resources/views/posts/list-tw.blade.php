@@ -55,7 +55,7 @@
                 <a href="/posts/related-to/{{ urlencode($entity->slug) }}"
                    class="badge-tw badge-primary-tw text-xs hover:bg-primary/30">
                     {{ $entity->name }}
-                    <a href="{!! route('entities.show', ['entity' => $entity->slug]) !!}" title="Show entity" class="ml-1">
+                    <a href="{!! route('entities.show', ['entity' => $entity->slug]) !!}" title="Show its page" class="ml-1">
                         <i class="bi bi-link-45deg"></i>
                     </a>
                 </a>

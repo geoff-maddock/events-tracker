@@ -13,7 +13,7 @@
                 </x-ui.button>
             @endcan
             <x-ui.button variant="secondary" href="{{ route('entities.show', ['entity' => $entity->slug]) }}">
-                <i class="bi bi-arrow-left mr-2"></i>Back to Entity
+                <i class="bi bi-arrow-left mr-2"></i>Back to its page
             </x-ui.button>
         </div>
     </div>
@@ -58,7 +58,7 @@
             </div>
 
             <div>
-                <label class="text-sm font-medium text-muted-foreground">Entity</label>
+                <label class="text-sm font-medium text-muted-foreground">Artist or venue</label>
                 <p class="mt-1">
                     <a href="{{ route('entities.show', ['entity' => $entity->slug]) }}" class="text-primary hover:underline">
                         {{ $entity->name }}

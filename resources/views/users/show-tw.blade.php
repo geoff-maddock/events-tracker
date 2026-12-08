@@ -454,7 +454,7 @@
                         </a>
                         <a href="/users/{{ $user->id }}?tabs[events]={{ $tabs['events'] }}&tabs[following]=entities"
                            class="px-4 py-2 rounded-lg text-sm font-medium transition-colors {{ $tabs['following'] === 'entities' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent' }}">
-                            Entities
+                            Artists &amp; Venues
                             @if ($tabs['following'] === 'entities')
                                 <span class="ml-1 px-2 py-0.5 bg-amber-500 text-black text-xs rounded-full font-semibold">{{ $user->countEntitiesFollowing() }}</span>
                             @endif
@@ -514,7 +514,7 @@
             <div class="card-tw xl:col-span-1">
                 <div class="border-b border-border px-6 py-4">
                     <h3 class="text-lg font-semibold text-foreground">
-                        Entities
+                        Artists &amp; Venues
                         <span class="ml-1 px-2 py-0.5 bg-amber-500 text-black text-xs rounded-full font-semibold">{{ $createdEntitiesCount }}</span>
                     </h3>
                 </div>

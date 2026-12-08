@@ -114,7 +114,7 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 		<x-filter-badge>Tag: {{ collect((array) $filters['tag'])->filter()->map(fn ($tag) => $tagOptions[$tag] ?? $tag)->implode(', ') }}</x-filter-badge>
 		@endif
 		@if(!empty($filters['related']))
-		<x-filter-badge>Entity: {{ $relatedOptions[$filters['related']] ?? 'Unknown' }}</x-filter-badge>
+		<x-filter-badge>Related: {{ $relatedOptions[$filters['related']] ?? 'Unknown' }}</x-filter-badge>
 		@endif
 		@if(!empty($filters['event_type']))
 		<x-filter-badge>Type: {{ $eventTypeOptions[$filters['event_type']] ?? 'Unknown' }}</x-filter-badge>
@@ -162,9 +162,9 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 
 		<!-- Related Entity Filter -->
 		<div class="min-w-0">
-			<label for="filter_related" class="block text-sm font-medium text-muted-foreground mb-1">Related Entity</label>
+			<label for="filter_related" class="block text-sm font-medium text-muted-foreground mb-1">Related artist or venue</label>
 			<x-ui.select-field name="filters[related]" :options="$relatedOptions" :selected="$filters['related'] ?? null"
-				data-theme="tailwind" class="form-select-tw select2" data-placeholder="Select an entity" id="filter_related" />
+				data-theme="tailwind" class="form-select-tw select2" data-placeholder="Select an artist or venue" id="filter_related" />
 		</div>
 
 		<!-- Event Type Filter -->

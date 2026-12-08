@@ -68,7 +68,7 @@
 			@unless ($blog->entities->isEmpty())
 				<div class="mt-4 pt-4 border-t border-border">
 					<div class="flex flex-wrap items-center gap-2">
-						<span class="text-sm font-semibold text-foreground">Entities:</span>
+						<span class="text-sm font-semibold text-foreground">Artists & Venues:</span>
 						@foreach ($blog->entities as $entity)
 							<x-entity-badge :entity="$entity" context="blogs" variant="secondary" />
 						@endforeach

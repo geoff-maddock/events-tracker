@@ -105,7 +105,7 @@ class PagesController extends Controller
 
         // load the entity
         if (!$entity = Entity::find($id)) {
-            flash()->error('Error', 'No such entity');
+            flash()->error('Error', 'No such artist or venue');
 
             return back();
         }

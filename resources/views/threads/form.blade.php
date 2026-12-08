@@ -52,7 +52,7 @@
 {{-- Related Entities --}}
 <x-ui.form-group
     name="entity_list"
-    label="Related Entities"
+    label="Related Artists & Venues"
     :error="$errors->first('entities')"
     helpText="Choose related artists, producers, DJs">
     <x-ui.select

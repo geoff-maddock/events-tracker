@@ -66,7 +66,7 @@
                 Recommended for You
             </h2>
             <p class="text-sm text-muted-foreground mb-4">
-                Based on entities, tags, and series you follow
+                Based on the artists, venues, tags and series you follow
             </p>
             @if ($recommendedEvents->isNotEmpty())
                 <div class="event-grid-tw">
@@ -90,7 +90,7 @@
         <section id="get-started" class="card-tw p-8 bg-gradient-to-br from-primary/5 to-accent/10 text-center">
             <h2 class="text-2xl font-semibold text-foreground mb-4">Get Started with Your Radar</h2>
             <p class="text-muted-foreground mb-6">
-                Personalize your experience by attending events and following your favorite entities and tags
+                Personalize your experience by attending events and following your favorite artists, venues and tags
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 <x-ui.button variant="default" href="{{ route('events.index') }}">
@@ -99,7 +99,7 @@
                 </x-ui.button>
                 <x-ui.button variant="secondary" href="{{ route('entities.index') }}">
                     <i class="bi bi-people mr-2"></i>
-                    Follow Entities
+                    Follow artists &amp; venues
                 </x-ui.button>
                 <x-ui.button variant="secondary" href="{{ route('tags.index') }}">
                     <i class="bi bi-tags mr-2"></i>

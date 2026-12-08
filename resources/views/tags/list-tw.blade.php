@@ -40,7 +40,7 @@
                 @endif
                 @if (isset($tag->entities_count) && $tag->entities_count > 0)
                     <a href="{{ route('entities.tag', [$tag->slug]) }}" class="badge-tw badge-secondary-tw">
-                        Entities {{ $tag->entities_count }}
+                        Artists &amp; Venues {{ $tag->entities_count }}
                     </a>
                 @endif
                 @if (isset($tag->threads_count) && $tag->threads_count > 0)
