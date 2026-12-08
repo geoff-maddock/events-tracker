@@ -30,11 +30,11 @@ class ListToolbarTest extends TestCase
 
     public function test_the_list_pages_render_the_toolbar_above_and_below_the_list(): void
     {
-        // the events grid and the series list only show the toolbar when they have rows
+        // the series list only shows the toolbar when it has rows
         Series::factory()->create(['visibility_id' => Visibility::VISIBILITY_PUBLIC, 'cancelled_at' => null]);
         Event::factory()->create(['visibility_id' => Visibility::VISIBILITY_PUBLIC, 'start_at' => now()->addDays(2)]);
 
-        foreach (['/events', '/events/grid', '/events/photos', '/entities', '/series', '/tags', '/blogs'] as $url) {
+        foreach (['/events', '/events/photos', '/entities', '/series', '/tags', '/blogs'] as $url) {
             $html = $this->get($url)->assertOk()->getContent();
 
             $this->assertSame(2, substr_count($html, 'name="limit" aria-label="Results per page"'), $url);

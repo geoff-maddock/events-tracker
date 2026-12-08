@@ -29,7 +29,7 @@ class SidebarNavigationTest extends TestCase
     {
         $sidebar = $this->desktopSidebar($this->get('/events')->assertOk()->getContent());
 
-        foreach (['/events/tonight', '/events/this-weekend', '/events/this-week', '/events/grid', '/login', '/register'] as $path) {
+        foreach (['/events/tonight', '/events/this-weekend', '/events/this-week', '/login', '/register'] as $path) {
             $this->assertStringContainsString('href="'.url($path).'"', $sidebar, $path);
         }
         $this->assertStringNotContainsString('All Modules', $sidebar);

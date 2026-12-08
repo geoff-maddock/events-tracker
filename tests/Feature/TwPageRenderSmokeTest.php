@@ -45,7 +45,6 @@ class TwPageRenderSmokeTest extends TestCase
     {
         return [
             'events index'    => ['/events'],
-            'events grid'     => ['/events/grid'],
             'events calendar' => ['/calendar'],
             'entities index'  => ['/entities'],
             'photos index'    => ['/photos'],

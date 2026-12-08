@@ -969,3 +969,89 @@ html[data-card-view="list"] :is(.event-grid-tw, .card-rows-tw) {
   --event-grid-gap: 0.75rem;
   gap: 0.75rem;
 }
+
+/* Posters (#2533): html[data-card-view="posters"]. Event cards only: small whole
+   flyers, many across, with the name, date and venue under each, so a month of
+   events fits on a screen. It replaced the Event Grid page. Series and entity
+   cards have no posters view and stay a grid. */
+.card-date-bar-tw {
+  display: none;
+}
+
+html[data-card-view="posters"] .event-grid-tw:has([data-card="event"]) {
+  --event-grid-gap: 0.75rem;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(max(7.5rem, (100% - 15 * 0.75rem) / 16), 1fr));
+}
+
+/* three across on a phone */
+@media (max-width: 639px) {
+  html[data-card-view="posters"] .event-grid-tw:has([data-card="event"]) {
+    --event-grid-gap: 0.5rem;
+    gap: 0.5rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+html[data-card-view="posters"] [data-card="event"] {
+  contain-intrinsic-height: auto 260px;
+}
+
+html[data-card-view="posters"] [data-card="event"] :is(.card-grid-only-tw, .card-chips-tw, .card-action-tw) {
+  display: none;
+}
+
+html[data-card-view="posters"] [data-card="event"] .event-card-content-tw {
+  @apply p-2 gap-0.5;
+}
+
+html[data-card-view="posters"] [data-card="event"] .event-card-content-tw > * {
+  margin: 0;
+}
+
+html[data-card-view="posters"] [data-card="event"] .event-card-title-tw {
+  @apply text-xs font-medium leading-snug;
+}
+
+html[data-card-view="posters"] [data-card="event"] .card-meta-tw {
+  @apply text-[0.6875rem] leading-snug;
+}
+
+html[data-card-view="posters"] [data-card="event"] .card-meta-tw > * {
+  margin-block: 0;
+}
+
+/* a narrow poster wraps "Thu Oct 1 · 7:30 PM" instead of cutting the time off */
+html[data-card-view="posters"] [data-card="event"] .card-meta-tw a {
+  white-space: normal;
+}
+
+/* ...but the venue stays on one line, cut at the edge */
+html[data-card-view="posters"] [data-card="event"] .card-meta-tw a.truncate {
+  white-space: nowrap;
+}
+
+/* no room for the icons at this width; the venue is cut at the edge */
+html[data-card-view="posters"] [data-card="event"] .card-meta-tw i {
+  display: none;
+}
+
+html[data-card-view="posters"] [data-card="event"] .card-media-tw .badge-tw {
+  @apply px-1 py-0 text-[0.625rem];
+}
+
+/* the day, above the first poster of each day; an empty one keeps the row level */
+html[data-card-view="posters"] .card-date-bar-tw {
+  @apply bg-accent px-1 py-0.5 text-center text-[0.6875rem] font-medium text-foreground;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+html[data-card-view="posters"] .card-date-bar-weekend-tw {
+  @apply bg-primary/15;
+}
+
+html[data-card-view="posters"] .card-date-bar-empty-tw {
+  background: transparent;
+}

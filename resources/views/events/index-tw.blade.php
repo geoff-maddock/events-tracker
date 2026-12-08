@@ -226,8 +226,20 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 <!-- Events Grid -->
 @if (isset($events) && count($events) > 0)
 <div class="event-grid-tw">
+	{{-- In the posters view of a list in date order, the first poster of each day
+	     carries the day above it, and the others an empty bar to line up (#2533).
+	     Inside the card, so a new day doesn't start a new row. --}}
+	@php $byDate = str_ends_with((string) ($sort ?? ''), 'start_at'); $lastDay = null; @endphp
 	@foreach ($events as $event)
-	@include('events.card-tw', ['event' => $event])
+	@php
+		$day = $event->display_start_at;
+		$dateBar = null;
+		if ($byDate && $day) {
+			$dateBar = $day->format('Y-m-d') !== $lastDay ? $day->format('D, M j, Y') : '';
+			$lastDay = $day->format('Y-m-d');
+		}
+	@endphp
+	@include('events.card-tw', ['event' => $event, 'dateBar' => $dateBar, 'dateBarWeekend' => $day && ($day->isFriday() || $day->isWeekend())])
 	@endforeach
 </div>
 @else

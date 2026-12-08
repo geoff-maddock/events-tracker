@@ -23,8 +23,8 @@ class ResetRedirectGuardTest extends TestCase
 
     public function test_events_reset_with_valid_redirect_is_honored(): void
     {
-        $this->get('/events/reset?redirect=events.grid')
-            ->assertRedirect(route('events.grid'));
+        $this->get('/events/reset?redirect=events.photo')
+            ->assertRedirect(route('events.photo'));
     }
 
     public function test_events_rpp_reset_with_invalid_redirect_falls_back_to_index(): void

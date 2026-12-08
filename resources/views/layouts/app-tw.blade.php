@@ -37,9 +37,15 @@
 			try { stored = { theme: localStorage.getItem('theme'), cardView: localStorage.getItem('card-view') }; } catch (e) {}
 			const theme = stored.theme || '{{ $theme ?? config("app.default_theme") }}';
 			document.documentElement.classList.add(theme);
-			// cards as compact rows or a grid (#2512): the visitor's choice, else rows on a phone
-			const cardView = stored.cardView;
-			document.documentElement.dataset.cardView = cardView === 'list' || cardView === 'grid'
+			// cards as compact rows, a grid or posters (#2512, #2533): what the link asks
+			// for (?view=posters), else the visitor's choice, else rows on a phone
+			const views = ['list', 'grid', 'posters'];
+			const asked = new URLSearchParams(window.location.search).get('view');
+			if (views.includes(asked)) {
+				try { localStorage.setItem('card-view', asked); } catch (e) {}
+			}
+			const cardView = views.includes(asked) ? asked : stored.cardView;
+			document.documentElement.dataset.cardView = views.includes(cardView)
 				? cardView
 				: (window.matchMedia('(max-width: 639px)').matches ? 'list' : 'grid');
 		})();

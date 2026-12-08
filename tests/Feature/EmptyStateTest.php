@@ -43,7 +43,6 @@ class EmptyStateTest extends TestCase
         $this->get('/events')->assertOk()
             ->assertSee('No matching events found.')
             ->assertSee('View all events');
-        $this->get('/events/grid')->assertOk()->assertSee('No events found matching your criteria.');
         $this->get('/series')->assertOk()->assertSee('No series found.');
         $this->get('/events/tonight')->assertOk()->assertSee('No events found for this window yet.');
         $this->get('/search?keyword=zzqqxxnothing')->assertOk()

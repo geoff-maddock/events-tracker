@@ -143,9 +143,9 @@ class EventFeedListsTest extends TestCase
         $this->get('/events/apply-filter')->assertRedirect(route('events.filter'));
         $this->assertSame(['name' => 'gig'], session(self::FILTERS));
 
-        $this->get('/events/grid/apply-filter?filters[name]=show')->assertRedirect(route('events.grid'));
-        $this->assertSame(['name' => 'show'], session('internal_event_grid/index/filters'));
-        $this->assertSame(['name' => 'gig'], session(self::FILTERS));
+        // ?view= rides along, for a link that opens the list as posters (#2533)
+        $this->get('/events/apply-filter?filters[name]=show&view=posters')->assertRedirect(route('events.filter', ['view' => 'posters']));
+        $this->assertSame(['name' => 'show'], session(self::FILTERS));
     }
 
     public function test_the_days_pages_reject_what_is_not_a_date_with_events(): void

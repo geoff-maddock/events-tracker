@@ -312,16 +312,10 @@ Route::get('events/this-weekend', [\App\Http\Controllers\EventTimeWindowControll
 Route::get('events/this-week', [\App\Http\Controllers\EventTimeWindowController::class, 'show'])->defaults('window', 'this-week')->name('events.thisWeek');
 Route::get('events/graph', [\App\Http\Controllers\EventGraphController::class, 'graph'])->name('events.graph')->middleware(['auth', 'can:admin']);
 Route::get('events/graph/export', [\App\Http\Controllers\EventGraphController::class, 'exportGraph'])->name('events.graph.export')->middleware(['auth', 'can:admin']);
-Route::match(['get', 'post'], 'events/grid', [\App\Http\Controllers\EventsController::class, 'indexGrid'])->name('events.grid');
-Route::get('events/grid/tag/{slug}', [\App\Http\Controllers\EventsController::class, 'indexGridTags'])->name('events.grid.tag');
-Route::get('events/grid/by-date/{year}/{month?}/{day?}', [\App\Http\Controllers\EventsController::class, 'indexGridByDate'])->name('events.grid.byDate')
-    ->where('year', '[1-9][0-9][0-9][0-9]')
-    ->where('month', '(0?[1-9]|1[012])')
-    ->where('day', '(0?[1-9]|[12][0-9]|3[01])');
-Route::get('events/grid/related-to/{slug}', [\App\Http\Controllers\EventsController::class, 'indexGridRelatedTo'])->name('events.grid.relatedto');
-Route::get('events/grid/type/{slug}', [\App\Http\Controllers\EventsController::class, 'indexGridTypes'])->name('events.grid.type');
-Route::get('events/grid/series/{slug}', [\App\Http\Controllers\EventsController::class, 'indexGridSeries'])->name('events.grid.series');
-Route::get('events/grid/apply-filter', ['as' => 'events.grid.applyFilterFromUrl', 'uses' => '\App\Http\Controllers\EventsController@applyGridFilterFromUrl']);
+// the Event Grid is now the "posters" card view of the lists themselves (#2533)
+Route::get('events/grid/{path?}', \App\Http\Controllers\EventGridRedirectController::class)
+    ->where('path', '(tag|related-to|type|series)/[^/]+|by-date/[0-9]{4}(/[0-9]{1,2}){0,2}|apply-filter')
+    ->name('events.gridRedirect');
 Route::match(['get', 'post'], 'events/photos', [\App\Http\Controllers\EventsController::class, 'indexPhoto'])->name('events.photo');
 Route::get('events/future', [\App\Http\Controllers\EventsController::class, 'indexFuture'])->name('events.future');
 Route::get('events/upcoming/{date?}', [\App\Http\Controllers\EventsController::class, 'indexUpcoming'])->name('events.upcoming');

@@ -48,13 +48,6 @@ class EventsControllerSmokeTest extends TestCase
         $this->get('/events/create')->assertOk();
     }
 
-    public function test_events_grid_renders(): void
-    {
-        Event::factory()->count(2)->create();
-
-        $this->get('/events/grid')->assertOk();
-    }
-
     public function test_events_future_renders(): void
     {
         Event::factory()->create(['start_at' => Carbon::now()->addDays(7)]);
@@ -100,48 +93,11 @@ class EventsControllerSmokeTest extends TestCase
         $this->get('/events/by-date/2026/8/5')->assertOk();
     }
 
-    public function test_events_grid_by_date_single_digit_month_and_day_renders(): void
-    {
-        $this->get('/events/grid/by-date/2026/8/5')->assertOk();
-    }
-
     public function test_events_week_renders(): void
     {
         Event::factory()->create(['start_at' => Carbon::now()->setTime(20, 0)]);
 
         $this->get('/events/week')->assertOk();
-    }
-
-    public function test_events_grid_tag_renders(): void
-    {
-        $tag = Tag::factory()->create(['slug' => 'zz-grid-tag']);
-        $event = Event::factory()->create();
-        $event->tags()->attach($tag->id);
-
-        $this->get('/events/grid/tag/zz-grid-tag')->assertOk();
-    }
-
-    public function test_events_grid_type_renders(): void
-    {
-        $type = EventType::first();
-
-        $this->get('/events/grid/type/'.$type->slug)->assertOk();
-    }
-
-    public function test_events_grid_series_renders(): void
-    {
-        $series = Series::factory()->create(['slug' => 'zz-series-grid']);
-
-        $this->get('/events/grid/series/zz-series-grid')->assertOk();
-    }
-
-    public function test_events_grid_related_to_renders(): void
-    {
-        $entity = Entity::factory()->create(['slug' => 'zz-related-grid']);
-        $event = Event::factory()->create();
-        $event->entities()->attach($entity->id);
-
-        $this->get('/events/grid/related-to/zz-related-grid')->assertOk();
     }
 
     public function test_events_reset_redirects(): void

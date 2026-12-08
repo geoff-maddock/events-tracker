@@ -58,9 +58,6 @@ class EventsController extends Controller
      */
     private const FEED_EAGER_LOAD = ['visibility', 'venue.locations.visibility', 'eventType', 'entities', 'tags', 'series'];
 
-    // what the grid cards (events/grid-tw) read
-    private const GRID_EAGER_LOAD = ['visibility', 'venue', 'eventType', 'tags', 'photos'];
-
     protected string $prefix;
 
     protected int $defaultLimit;
@@ -76,8 +73,6 @@ class EventsController extends Controller
     protected string $sort;
 
     protected string $sortDirection;
-
-    protected int $defaultGridLimit;
 
     protected int $gridLimit;
 
@@ -101,7 +96,6 @@ class EventsController extends Controller
 
         // default list variables
         $this->defaultLimit = 10;
-        $this->defaultGridLimit = 100;
         $this->defaultSort = 'start_at';
         $this->defaultSortDirection = 'desc';
         $this->defaultWindow = 4;
@@ -499,182 +493,6 @@ class EventsController extends Controller
 
         return view('events.index-tw')
             ->with($this->finishEventList($listParamSessionStore, $listResultSet, rememberSort: true))
-            ->with(compact('events'))
-            ->render();
-    }
-
-    /**
-     * Display a grid listing of the resource.
-     *
-     * @throws \Throwable
-     */
-    public function indexGrid(
-        Request $request,
-        ListParameterSessionStore $listParamSessionStore,
-        ListEntityResultBuilder $listEntityResultBuilder
-    ): string {
-        // starting today by default; the filter can override it
-        [$query, $listResultSet] = $this->startEventList(
-            $listParamSessionStore,
-            $listEntityResultBuilder,
-            'internal_event_grid',
-            Event::query()->leftJoin('event_types', 'events.event_type_id', '=', 'event_types.id')->select('events.*'),
-            ['events.start_at' => 'asc'],
-            defaultFilters: ['start_at' => ['start' => Carbon::now()->format('Y-m-d')]],
-            indexTab: 'indexGrid',
-            defaultLimit: $this->defaultGridLimit,
-        );
-
-        $events = $query->with(self::GRID_EAGER_LOAD)->paginate($listResultSet->getLimit());
-
-        return view('events.grid-tw')
-            ->with($this->finishEventList($listParamSessionStore, $listResultSet))
-            ->with(compact('events'))
-            ->render();
-    }
-
-    /**
-     * Display a grid listing of events by date.
-     *
-     * @throws \Throwable
-     */
-    public function indexGridByDate(
-        ListParameterSessionStore $listParamSessionStore,
-        ListEntityResultBuilder $listEntityResultBuilder,
-        string $year,
-        ?string $month = null,
-        ?string $day = null
-    ): string {
-        if ($year && !$month && !$day) {
-            $startAtFrom = Carbon::create((int) $year, 1, 1)->startOfDay();
-            $startAtTo = Carbon::create((int) $year, 12, 31)->endOfDay();
-        } elseif (!$day) {
-            $startAtFrom = Carbon::create((int) $year, (int) $month, 1)->startOfDay();
-            $startAtTo = (clone $startAtFrom)->endOfMonth()->endOfDay();
-        } else {
-            $startAtFrom = Carbon::create((int) $year, (int) $month, (int) $day)->startOfDay();
-            $startAtTo = (clone $startAtFrom)->endOfDay();
-        }
-
-        return $this->indexGridFiltered(
-            $listParamSessionStore,
-            $listEntityResultBuilder,
-            ['start_at' => ['start' => $startAtFrom->format('Y-m-d H:i:s'), 'end' => $startAtTo->format('Y-m-d H:i:s')]],
-            'internal_event_grid_by_date',
-            ['events.start_at' => 'asc'],
-            ['dateFilterDescription' => $this->formatDateFilterDescription($year, $month, $day)]
-        );
-    }
-
-    /**
-     * Display a grid listing of events by tag.
-     *
-     * @throws \Throwable
-     */
-    public function indexGridTags(
-        ListParameterSessionStore $listParamSessionStore,
-        ListEntityResultBuilder $listEntityResultBuilder,
-        string $slug
-    ): string {
-        Tag::where('slug', '=', $slug)->firstOrFail();
-
-        return $this->indexGridFiltered(
-            $listParamSessionStore,
-            $listEntityResultBuilder,
-            ['tag' => $slug],
-            'internal_event_grid_tags',
-            ['events.start_at' => 'desc']
-        );
-    }
-
-    /**
-     * Display a grid listing of events related to an entity.
-     *
-     * @throws \Throwable
-     */
-    public function indexGridRelatedTo(
-        ListParameterSessionStore $listParamSessionStore,
-        ListEntityResultBuilder $listEntityResultBuilder,
-        string $slug
-    ): string {
-        Entity::where('slug', '=', $slug)->firstOrFail();
-
-        return $this->indexGridFiltered(
-            $listParamSessionStore,
-            $listEntityResultBuilder,
-            ['related' => $slug],
-            'internal_event_grid_related'
-        );
-    }
-
-    /**
-     * Display a grid listing of events by type.
-     *
-     * @throws \Throwable
-     */
-    public function indexGridTypes(
-        ListParameterSessionStore $listParamSessionStore,
-        ListEntityResultBuilder $listEntityResultBuilder,
-        string $slug
-    ): string {
-        return $this->indexGridFiltered(
-            $listParamSessionStore,
-            $listEntityResultBuilder,
-            ['event_type' => $slug],
-            'internal_event_grid_types'
-        );
-    }
-
-    /**
-     * Display a grid listing of events by series.
-     *
-     * @throws \Throwable
-     */
-    public function indexGridSeries(
-        ListParameterSessionStore $listParamSessionStore,
-        ListEntityResultBuilder $listEntityResultBuilder,
-        string $slug
-    ): string {
-        return $this->indexGridFiltered(
-            $listParamSessionStore,
-            $listEntityResultBuilder,
-            ['series' => Str::title(str_replace('-', ' ', $slug))],
-            'internal_event_grid_series'
-        );
-    }
-
-    /**
-     * Display a filtered grid listing of events.
-     *
-     * @throws \Throwable
-     */
-    protected function indexGridFiltered(
-        ListParameterSessionStore $listParamSessionStore,
-        ListEntityResultBuilder $listEntityResultBuilder,
-        array $parentFilter,
-        string $keyPrefix,
-        array $defaultSort = ['events.start_at' => 'asc'],
-        array $extraViewData = []
-    ): string {
-        [$query, $listResultSet] = $this->startEventList(
-            $listParamSessionStore,
-            $listEntityResultBuilder,
-            $keyPrefix,
-            Event::query()->leftJoin('event_types', 'events.event_type_id', '=', 'event_types.id')->select('events.*'),
-            $defaultSort,
-            parentFilter: $parentFilter,
-            indexTab: 'indexGrid',
-            defaultLimit: $this->defaultGridLimit,
-        );
-
-        $events = $query->with(self::GRID_EAGER_LOAD)->paginate($listResultSet->getLimit());
-
-        return view('events.grid-tw')
-            ->with($this->finishEventList(
-                $listParamSessionStore,
-                $listResultSet,
-                extra: array_merge($this->getParentFilterViewData($listResultSet->getParentFilters()), $extraViewData)
-            ))
             ->with(compact('events'))
             ->render();
     }
@@ -1093,22 +911,9 @@ class EventsController extends Controller
     ): RedirectResponse {
         $this->saveFiltersFromUrl($request, $listParamSessionStore, 'internal_event_index', 'index');
 
-        // the filter page applies them
-        return redirect()->route('events.filter');
-    }
-
-    /**
-     * Apply filters from URL query parameters and redirect to events grid view.
-     *
-     * @return RedirectResponse
-     */
-    public function applyGridFilterFromUrl(
-        Request $request,
-        ListParameterSessionStore $listParamSessionStore
-    ): RedirectResponse {
-        $this->saveFiltersFromUrl($request, $listParamSessionStore, 'internal_event_grid', 'indexGrid');
-
-        return redirect()->route('events.grid');
+        // the filter page applies them; ?view= rides along, for a link that
+        // opens the list as posters (#2533)
+        return redirect()->route('events.filter', $request->only('view'));
     }
 
     /**

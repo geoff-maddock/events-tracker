@@ -53,7 +53,6 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST entity-types/all',
             'POST entity-types/filter',
             'POST events/filter',
-            'POST events/grid',
             'POST events/photos',
             'POST events/today',
             'POST forums/all',

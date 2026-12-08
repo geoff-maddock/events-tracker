@@ -187,7 +187,7 @@
 					<p class="text-muted-foreground">There are three ways to look at what's coming up:</p>
 					<ul class="list-disc list-inside space-y-1 text-muted-foreground">
 						<li><a href="{{ url('/events') }}" class="text-primary hover:underline">Event Listings</a> — chronological list, the default view. Best for scanning the next few days.</li>
-						<li><a href="{{ route('events.grid') }}" class="text-primary hover:underline">Event Grid</a> — visual grid of cover photos. Best for flyer-driven browsing.</li>
+						<li><a href="{{ url('/events?view=posters') }}" class="text-primary hover:underline">Posters</a> — the same list as small flyers, many to a row. Any list of events has this view, from the three buttons above it. Best for flyer-driven browsing.</li>
 						<li><a href="{{ route('calendar') }}" class="text-primary hover:underline">Calendar</a> — month view with everything plotted. Best for trip planning or finding free nights.</li>
 					</ul>
 					<p class="text-muted-foreground">
@@ -518,8 +518,8 @@
 						<a href="{{ route('calendar') }}" class="inline-flex items-center px-3 py-2 bg-accent text-foreground border border-border rounded-lg hover:bg-accent/80 transition-colors text-sm">
 							<i class="bi bi-calendar3 mr-2"></i> Calendar
 						</a>
-						<a href="{{ route('events.grid') }}" class="inline-flex items-center px-3 py-2 bg-accent text-foreground border border-border rounded-lg hover:bg-accent/80 transition-colors text-sm">
-							<i class="bi bi-grid mr-2"></i> Event Grid
+						<a href="{{ url('/events?view=posters') }}" class="inline-flex items-center px-3 py-2 bg-accent text-foreground border border-border rounded-lg hover:bg-accent/80 transition-colors text-sm">
+							<i class="bi bi-grid-3x3-gap mr-2"></i> Posters
 						</a>
 						<a href="{{ url('/tags') }}" class="inline-flex items-center px-3 py-2 bg-accent text-foreground border border-border rounded-lg hover:bg-accent/80 transition-colors text-sm">
 							<i class="bi bi-tags mr-2"></i> Tags

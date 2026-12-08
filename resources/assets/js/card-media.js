@@ -5,10 +5,12 @@
  * icon, instead of the browser's broken-image mark over a box, and its link
  * goes to the page instead of a lightbox with nothing in it.
  *
- * [data-card-view-set="list|grid"] buttons (the list toolbar) switch every
- * card on the site between compact rows and the grid. The choice is kept in
- * this browser; until one is made, phones get rows and wider screens the grid
- * (the layout's head script sets html[data-card-view] before the page draws).
+ * [data-card-view-set="list|grid|posters"] buttons (the list toolbar) switch
+ * every card on the site between compact rows, the grid and posters (#2533).
+ * The choice is kept in this browser; until one is made, phones get rows and
+ * wider screens the grid (the layout's head script sets html[data-card-view]
+ * before the page draws). Only event cards have a posters view, so a switch
+ * without that button shows the grid as chosen.
  */
 function showFallback(image) {
     const frame = image.closest('.card-media-tw');
@@ -32,8 +34,11 @@ document.addEventListener('error', (event) => {
 
 function syncButtons() {
     const view = document.documentElement.dataset.cardView;
-    document.querySelectorAll('[data-card-view-set]').forEach((button) => {
-        button.setAttribute('aria-pressed', button.dataset.cardViewSet === view ? 'true' : 'false');
+    document.querySelectorAll('.card-view-switch-tw').forEach((group) => {
+        const offered = group.querySelector(`[data-card-view-set="${view}"]`) ? view : 'grid';
+        group.querySelectorAll('[data-card-view-set]').forEach((button) => {
+            button.setAttribute('aria-pressed', button.dataset.cardViewSet === offered ? 'true' : 'false');
+        });
     });
 }
 

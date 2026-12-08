@@ -42,7 +42,7 @@
         </div>
 
         <div x-show="showFilters" x-collapse class="mt-4">
-            <form action="{{ route('events.grid') }}" method="POST" class="card-tw p-4">
+            <form action="{{ route('events.photo') }}" method="POST" class="card-tw p-4">
                 @csrf
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
                     <div>
@@ -116,7 +116,7 @@
                     <button type="submit" class="btn-tw btn-primary-tw">
                         <i class="bi bi-check-lg mr-1"></i>Apply
                     </button>
-                    <a href="{{ route('events.reset', ['redirect' => 'events.grid', 'key' => 'internal_event_grid']) }}" class="btn-tw btn-secondary-tw">
+                    <a href="{{ route('events.reset', ['redirect' => 'events.photo', 'key' => 'internal_event_photo']) }}" class="btn-tw btn-secondary-tw">
                         <i class="bi bi-x-lg mr-1"></i>Reset
                     </a>
                 </div>
