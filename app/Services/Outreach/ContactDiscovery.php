@@ -102,15 +102,16 @@ class ContactDiscovery
 
             foreach ($this->extractor->extract($page->html) as $found) {
                 $email = EmailSuppression::normalize($found['email']);
-                if (! isset($candidates[$email])) {
+                // source_url, found_via and snippet always describe one finding: the
+                // first page's, unless a later page shows the address more reliably
+                if (! isset($candidates[$email])
+                    || (self::RANK[$found['found_via']] ?? 99) < (self::RANK[$candidates[$email]['found_via']] ?? 99)) {
                     $candidates[$email] = [
                         'email' => $email,
                         'source_url' => mb_substr($page->url, 0, self::SOURCE_URL_LENGTH),
                         'found_via' => $found['found_via'],
                         'snippet' => mb_substr($found['snippet'], 0, self::SNIPPET_LENGTH),
                     ];
-                } elseif ((self::RANK[$found['found_via']] ?? 99) < (self::RANK[$candidates[$email]['found_via']] ?? 99)) {
-                    $candidates[$email]['found_via'] = $found['found_via'];
                 }
             }
 

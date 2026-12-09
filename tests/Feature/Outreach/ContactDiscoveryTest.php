@@ -153,6 +153,42 @@ class ContactDiscoveryTest extends TestCase
     }
 
     #[Test]
+    public function a_better_finding_on_a_later_page_replaces_source_how_found_and_snippet_together(): void
+    {
+        $this->fake([
+            'https://band.test/' => $this->html('<html><body><p>Plain text address hello@band.test here.</p><a href="/contact">Contact</a></body></html>'),
+            'https://band.test/contact' => $this->html('<html><body><p>Booking: <a href="mailto:hello@band.test">write to the band</a></p></body></html>'),
+        ]);
+        $entity = $this->entityWithLinks(['https://band.test/']);
+
+        $this->discovery()->discover($entity);
+
+        $row = OutreachSuggestion::where('entity_id', $entity->id)->where('email', 'hello@band.test')->first();
+        $this->assertNotNull($row);
+        $this->assertSame('https://band.test/contact', $row->source_url);
+        $this->assertSame('mailto', $row->found_via);
+        $this->assertStringContainsString('write to the band', (string) $row->snippet);
+        $this->assertStringNotContainsString('Plain text address', (string) $row->snippet);
+    }
+
+    #[Test]
+    public function a_worse_finding_on_a_later_page_keeps_the_first_pages_set(): void
+    {
+        $this->fake([
+            'https://band.test/' => $this->html('<html><body><p>Booking: <a href="mailto:hello@band.test">write to the band</a></p><a href="/contact">Contact</a></body></html>'),
+            'https://band.test/contact' => $this->html('<html><body><p>Plain text address hello@band.test here.</p></body></html>'),
+        ]);
+        $entity = $this->entityWithLinks(['https://band.test/']);
+
+        $this->discovery()->discover($entity);
+
+        $row = OutreachSuggestion::where('entity_id', $entity->id)->where('email', 'hello@band.test')->first();
+        $this->assertSame('https://band.test/', $row->source_url);
+        $this->assertSame('mailto', $row->found_via);
+        $this->assertStringContainsString('write to the band', (string) $row->snippet);
+    }
+
+    #[Test]
     public function follows_linktree_outbound_links_but_not_social_ones(): void
     {
         $this->fake([
