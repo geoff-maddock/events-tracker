@@ -7,6 +7,7 @@ use App\Models\Contact;
 use App\Models\EmailOptOut;
 use App\Models\Entity;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -18,9 +19,14 @@ class EntityUpdateSummarySender
 {
     public function send(Entity $entity): EntitySummaryResult
     {
-        // find a contact email to send to
+        // find a contact email to send to; a contact held since outreach discovery gets none
         /** @var ?Contact $contact */
-        $contact = $entity->contacts()->whereNotNull('email')->where('email', '!=', '')->first();
+        $contact = $entity->contacts()
+            ->where(function ($q) {
+                /** @var Builder<Contact> $q */
+                $q->receivesAutoMail();
+            })
+            ->first();
 
         if (!$contact || !$contact->email) {
             return new EntitySummaryResult(EntitySummaryResult::NO_CONTACT);

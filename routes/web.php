@@ -274,6 +274,17 @@ Route::get('admin/outreach', [\App\Http\Controllers\OutreachController::class, '
     ->name('outreach.todo')->middleware(['auth', 'can:admin']);
 Route::get('admin/outreach/coverage', [\App\Http\Controllers\OutreachController::class, 'coverage'])
     ->name('outreach.coverage')->middleware(['auth', 'can:admin']);
+Route::post('admin/outreach/entities/{entity}/discover', [\App\Http\Controllers\OutreachController::class, 'discover'])
+    ->name('outreach.entities.discover')->middleware(['auth', 'can:admin']);
+// the review queue for discovered addresses; there is deliberately no bulk accept
+Route::get('admin/outreach/review', [\App\Http\Controllers\OutreachSuggestionsController::class, 'index'])
+    ->name('outreach.review')->middleware(['auth', 'can:admin']);
+Route::post('admin/outreach/suggestions/reject-shown', [\App\Http\Controllers\OutreachSuggestionsController::class, 'rejectShown'])
+    ->name('outreach.suggestions.reject-shown')->middleware(['auth', 'can:admin']);
+Route::post('admin/outreach/suggestions/{suggestion}/accept', [\App\Http\Controllers\OutreachSuggestionsController::class, 'accept'])
+    ->name('outreach.suggestions.accept')->whereNumber('suggestion')->middleware(['auth', 'can:admin']);
+Route::post('admin/outreach/suggestions/{suggestion}/reject', [\App\Http\Controllers\OutreachSuggestionsController::class, 'reject'])
+    ->name('outreach.suggestions.reject')->whereNumber('suggestion')->middleware(['auth', 'can:admin']);
 
 Route::get('profile/{user}', [\App\Http\Controllers\UsersController::class, 'show'])->name('users.profile-show');
 Route::get('profile', [\App\Http\Controllers\UsersController::class, 'profile'])->name('users.profile');

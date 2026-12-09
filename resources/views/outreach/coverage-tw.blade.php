@@ -52,7 +52,7 @@
 @if ($nothing->isEmpty())
     <x-empty-state icon="bi-check-circle" boxed>Every page has an email or an Instagram account.</x-empty-state>
 @else
-    <x-list-table :columns="['Name', 'Contact search', 'Status']">
+    <x-list-table :columns="['Name', 'Contact search', 'Status', 'Search' => 'actions']">
         @foreach ($nothing as $entity)
         <tr>
             <x-list-table.cell label="Name" primary>
@@ -68,6 +68,14 @@
                 @endif
             </x-list-table.cell>
             <x-list-table.cell label="Status" muted>{{ $entity->entityStatus?->name }}</x-list-table.cell>
+            <x-list-table.cell actions>
+                @if ($entity->links_count > 0)
+                <form method="POST" action="{{ route('outreach.entities.discover', ['entity' => $entity->slug]) }}">
+                    @csrf
+                    <x-ui.button type="submit" variant="outline" size="sm">Find contacts</x-ui.button>
+                </form>
+                @endif
+            </x-list-table.cell>
         </tr>
         @endforeach
     </x-list-table>

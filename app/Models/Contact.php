@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -24,6 +25,36 @@ class Contact extends Model
      * The attributes that are mass assignable.
      */
     protected $fillable = ['name', 'email', 'phone', 'other', 'type', 'visibility_id'];
+
+    /**
+     * auto_mail_hold is left out of $fillable on purpose: only the outreach
+     * review queue sets it, so the contact form and the API cannot clear it.
+     */
+    protected $casts = [
+        'auto_mail_hold' => 'boolean',
+    ];
+
+    /**
+     * Contacts that automatic mail (reminders, update summaries) may go to:
+     * an email address and no hold from outreach discovery.
+     *
+     * @param  Builder<Contact>  $query
+     * @return Builder<Contact>
+     */
+    public function scopeReceivesAutoMail(Builder $query): Builder
+    {
+        return $query->whereNotNull($query->qualifyColumn('email'))
+            ->where($query->qualifyColumn('email'), '!=', '')
+            ->where($query->qualifyColumn('auto_mail_hold'), false);
+    }
+
+    /**
+     * The same rule as scopeReceivesAutoMail(), for a loaded contact.
+     */
+    public function receivesAutoMail(): bool
+    {
+        return trim((string) $this->email) !== '' && !$this->auto_mail_hold;
+    }
 
     /**
      * Get the entities that belong to the contact.
