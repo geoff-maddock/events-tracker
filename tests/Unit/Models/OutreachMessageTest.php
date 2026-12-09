@@ -5,6 +5,7 @@ namespace Tests\Unit\Models;
 use App\Models\Entity;
 use App\Models\EntityOutreach;
 use App\Models\OutreachMessage;
+use App\Models\OutreachTemplate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -50,5 +51,18 @@ class OutreachMessageTest extends TestCase
 
         $this->assertSame(0, OutreachMessage::count());
         $this->assertSame(0, EntityOutreach::count());
+    }
+
+    #[Test]
+    public function deleting_a_template_nulls_the_messages_template_id(): void
+    {
+        $template = OutreachTemplate::first();
+        $message = OutreachMessage::factory()->create(['outreach_template_id' => $template->id]);
+
+        $this->assertTrue($message->template->is($template));
+
+        $template->delete();
+
+        $this->assertNull($message->fresh()->outreach_template_id);
     }
 }
