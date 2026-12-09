@@ -54,11 +54,12 @@ class OutreachController extends Controller
     public function coverage(Request $request): View
     {
         $instagram = $this->queue->instagramOnly()
+            ->with('entityStatus')
             ->paginate(self::PER_PAGE, ['*'], 'ig_page')
             ->appends($request->query());
 
         $nothing = $this->queue->nothing()
-            ->with('outreach')
+            ->with(['entityStatus', 'outreach'])
             ->withCount('links')
             ->paginate(self::PER_PAGE, ['*'], 'nothing_page')
             ->appends($request->query());

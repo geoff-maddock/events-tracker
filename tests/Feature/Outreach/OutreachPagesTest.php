@@ -10,6 +10,7 @@ use App\Models\Follow;
 use App\Models\Link;
 use App\Models\User;
 use App\Models\UserStatus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -141,5 +142,39 @@ class OutreachPagesTest extends TestCase
             ->assertOk()
             ->assertDontSee('Hiddenig')
             ->assertDontSee('Hiddennone');
+    }
+
+    private function coverageQueryCount(): int
+    {
+        $admin = $this->admin();
+        $count = 0;
+        DB::listen(function () use (&$count) {
+            $count++;
+        });
+        $this->actingAs($admin)->get(route('outreach.coverage'))->assertOk();
+
+        return $count;
+    }
+
+    private function coverageRows(string $prefix, int $n): void
+    {
+        for ($i = 0; $i < $n; $i++) {
+            $this->page($prefix.'ig'.$i, EntityStatus::ACTIVE, ['instagram_username' => $prefix.'ig'.$i], false);
+            $this->page($prefix.'no'.$i, EntityStatus::ACTIVE, [], false)
+                ->links()->attach(Link::create(['url' => 'https://'.$prefix.$i.'.test', 'text' => 'x']));
+        }
+    }
+
+    #[Test]
+    public function coverage_query_count_does_not_grow_with_rows(): void
+    {
+        $this->coverageRows('a', 2);
+        $this->coverageQueryCount(); // warm one-off caches
+        $few = $this->coverageQueryCount();
+
+        $this->coverageRows('b', 4);
+        $many = $this->coverageQueryCount();
+
+        $this->assertSame($few, $many);
     }
 }
