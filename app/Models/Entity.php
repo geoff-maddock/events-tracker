@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model as Eloquent;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection as SupportCollection;
@@ -921,6 +922,26 @@ class Entity extends Eloquent implements HasPhotos
     public function locations(): HasMany
     {
         return $this->hasMany(Location::class)->with('visibility');
+    }
+
+    /**
+     * What outreach knows about the entity: its last discovery and any hold.
+     *
+     * @return HasOne<EntityOutreach, $this>
+     */
+    public function outreach(): HasOne
+    {
+        return $this->hasOne(EntityOutreach::class);
+    }
+
+    /**
+     * The outreach messages prepared for the entity.
+     *
+     * @return HasMany<OutreachMessage, $this>
+     */
+    public function outreachMessages(): HasMany
+    {
+        return $this->hasMany(OutreachMessage::class);
     }
 
     /**
