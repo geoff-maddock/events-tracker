@@ -945,6 +945,16 @@ class Entity extends Eloquent implements HasPhotos
     }
 
     /**
+     * Addresses contact discovery found for the entity, in any review state.
+     *
+     * @return HasMany<OutreachSuggestion, $this>
+     */
+    public function outreachSuggestions(): HasMany
+    {
+        return $this->hasMany(OutreachSuggestion::class);
+    }
+
+    /**
      * Return the primary location address.
      *
      **/
