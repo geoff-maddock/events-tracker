@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Exceptions\RemoteImageException;
+use App\Exceptions\UnsafeUrlException;
+use App\Services\Http\PublicAddressGuard;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
 use Illuminate\Http\Client\ConnectionException;
@@ -45,8 +47,7 @@ class RemoteImageFetcher
         'image/webp' => 'webp',
     ];
 
-    /** @var callable(string): array<int, string> */
-    private $resolver;
+    private PublicAddressGuard $guard;
 
     /**
      * @param  (callable(string): array<int, string>)|null  $resolver  maps a hostname to its
@@ -54,7 +55,7 @@ class RemoteImageFetcher
      */
     public function __construct(?callable $resolver = null)
     {
-        $this->resolver = $resolver ?? [$this, 'resolveHost'];
+        $this->guard = new PublicAddressGuard($resolver);
     }
 
     /**
@@ -180,84 +181,33 @@ class RemoteImageFetcher
     }
 
     /**
-     * Enforce scheme, host and address-space rules for one URL.
+     * Enforce scheme, host and address-space rules for one URL (delegated to
+     * the shared guard), keeping this fetcher's own messages.
      *
      * @return array{0: string, 1: int, 2: string} host, port, validated IP
      */
     private function assertSafeUrl(string $url): array
     {
-        $parts = parse_url($url);
-
-        if ($parts === false || empty($parts['host'])) {
-            throw new RemoteImageException('The URL is not valid.');
+        try {
+            $checked = $this->guard->check($url, ['https']);
+        } catch (UnsafeUrlException $e) {
+            throw new RemoteImageException(match ($e->reason) {
+                'scheme' => 'Only https URLs are allowed.',
+                'credentials' => 'URLs with credentials are not allowed.',
+                'port' => 'Only the standard https port is allowed.',
+                'resolve' => 'The host in the URL could not be resolved.',
+                'private' => 'The URL must point to a public host.',
+                default => 'The URL is not valid.',
+            });
         }
 
-        if (strtolower($parts['scheme'] ?? '') !== 'https') {
-            throw new RemoteImageException('Only https URLs are allowed.');
-        }
-
-        if (isset($parts['user']) || isset($parts['pass'])) {
-            throw new RemoteImageException('URLs with credentials are not allowed.');
-        }
-
-        $host = strtolower(trim($parts['host'], '[]'));
-        $port = (int) ($parts['port'] ?? 443);
-
-        if ($port !== 443) {
-            throw new RemoteImageException('Only the standard https port is allowed.');
-        }
-
-        $addresses = filter_var($host, FILTER_VALIDATE_IP) !== false
-            ? [$host]
-            : ($this->resolver)($host);
-
-        if ($addresses === []) {
-            throw new RemoteImageException('The host in the URL could not be resolved.');
-        }
-
-        foreach ($addresses as $address) {
-            if (!$this->isGlobalAddress($address)) {
-                throw new RemoteImageException('The URL must point to a public host.');
-            }
-        }
-
-        return [$host, $port, $addresses[0]];
+        return [$checked['host'], $checked['port'], $checked['ip']];
     }
 
-    /**
-     * True when $ip is a globally routable unicast address — i.e. not
-     * loopback, link-local (incl. the 169.254.169.254 metadata endpoint),
-     * RFC1918 / ULA, CGNAT, multicast, unspecified or otherwise reserved.
-     */
+    /** True when $ip is a globally routable unicast address; see PublicAddressGuard. */
     public function isGlobalAddress(string $ip): bool
     {
-        $flags = FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_GLOBAL_RANGE;
-
-        if (filter_var($ip, FILTER_VALIDATE_IP, $flags) === false) {
-            return false;
-        }
-
-        $packed = inet_pton($ip);
-
-        if ($packed === false) {
-            return false;
-        }
-
-        if (strlen($packed) === 4) {
-            $first = ord($packed[0]);
-            $second = ord($packed[1]);
-
-            // 100.64.0.0/10 (CGNAT, used for cloud metadata by some providers), 224.0.0.0/4 multicast
-            return !(($first === 100 && $second >= 64 && $second <= 127) || $first >= 224);
-        }
-
-        // IPv4-mapped (::ffff:a.b.c.d) and IPv4-compatible addresses: judge the embedded IPv4
-        if (substr($packed, 0, 10) === str_repeat("\0", 10) && in_array(substr($packed, 10, 2), ["\xff\xff", "\0\0"], true)) {
-            return $this->isGlobalAddress(inet_ntop(substr($packed, 12)));
-        }
-
-        // ff00::/8 multicast
-        return ord($packed[0]) !== 0xff;
+        return $this->guard->isGlobalAddress($ip);
     }
 
     /**
@@ -351,27 +301,6 @@ class RemoteImageFetcher
         }
 
         return $slug.'.'.$extension;
-    }
-
-    /** Default resolver: A and AAAA records for the host. */
-    private function resolveHost(string $host): array
-    {
-        $addresses = [];
-
-        foreach (@dns_get_record($host, DNS_A | DNS_AAAA) ?: [] as $record) {
-            $ip = $record['ip'] ?? $record['ipv6'] ?? null;
-
-            if ($ip !== null) {
-                $addresses[] = $ip;
-            }
-        }
-
-        // dns_get_record ignores /etc/hosts; gethostbynamel covers that case
-        if ($addresses === []) {
-            $addresses = gethostbynamel($host) ?: [];
-        }
-
-        return array_values(array_unique($addresses));
     }
 
     private function tooLargeMessage(): string
