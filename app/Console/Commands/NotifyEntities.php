@@ -6,6 +6,7 @@ use App\Mail\EntityOutreachAdminSummary;
 use App\Mail\EntityReminder;
 use App\Models\Action;
 use App\Models\Activity;
+use App\Models\Contact;
 use App\Models\EmailOptOut;
 use App\Models\Entity;
 use App\Models\User;
@@ -68,10 +69,12 @@ class NotifyEntities extends Command
         $cutoff = Carbon::now()->subMonths(2);
         $emailedCount = 0;
 
-        // Gather all entities that have at least one contact with an email address
+        // Gather all entities that have at least one contact automatic mail may
+        // go to (an address, and no hold from outreach discovery)
         /** @var \Illuminate\Database\Eloquent\Builder<Entity> $query */
         $query = Entity::whereHas('contacts', function ($q) {
-            $q->whereNotNull('email')->where('email', '!=', '');
+            /** @var \Illuminate\Database\Eloquent\Builder<Contact> $q */
+            $q->receivesAutoMail();
         })->with(['contacts', 'roles']);
 
         if ($singleSlug) {
@@ -95,9 +98,9 @@ class NotifyEntities extends Command
         foreach ($entities as $entity) {
             /** @var Entity $entity */
 
-            // Collect contact emails for this entity
+            // Collect contact emails for this entity, leaving out held contacts
             $contactEmails = $entity->contacts
-                ->filter(fn ($c) => !empty($c->email))
+                ->filter(fn (Contact $c) => $c->receivesAutoMail())
                 ->pluck('email');
 
             // Contacts who used the unsubscribe link in an earlier reminder (#2103)
@@ -189,7 +192,8 @@ class NotifyEntities extends Command
         $instagramEntities = Entity::whereNotNull('instagram_username')
             ->where('instagram_username', '!=', '')
             ->whereDoesntHave('contacts', function ($q) {
-                $q->whereNotNull('email')->where('email', '!=', '');
+                /** @var \Illuminate\Database\Eloquent\Builder<Contact> $q */
+                $q->receivesAutoMail();
             })
             ->orderBy('name', 'ASC')
             ->get();

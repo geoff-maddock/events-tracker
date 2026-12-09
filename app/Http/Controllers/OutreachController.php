@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\DiscoverEntityContacts;
+use App\Models\Entity;
 use App\Models\Role;
 use App\Services\Outreach\OutreachQueue;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -69,5 +72,20 @@ class OutreachController extends Controller
             'instagram' => $instagram,
             'nothing' => $nothing,
         ]);
+    }
+
+    /**
+     * "Find contacts": queue contact discovery for one page. What it finds
+     * waits in the review queue; nothing becomes a contact from here.
+     */
+    public function discover(Request $request, Entity $entity): RedirectResponse
+    {
+        abort_unless($this->queue->candidates()->whereKey($entity->id)->exists(), 404);
+
+        DiscoverEntityContacts::dispatch($entity->id, $request->user()?->id);
+
+        flash()->success('Searching', 'Looking for contacts for '.$entity->name.'. Results appear in Review.');
+
+        return back();
     }
 }
