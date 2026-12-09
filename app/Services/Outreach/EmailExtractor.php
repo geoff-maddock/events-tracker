@@ -17,6 +17,12 @@ class EmailExtractor
     /** Confidence order, best first. */
     private const RANK = ['mailto' => 0, 'jsonld' => 1, 'cfemail' => 2, 'text' => 3, 'obfuscated' => 4];
 
+    /** Common words that precede " at " in prose; never the local part of a bare-word obfuscation. */
+    private const NOT_A_NAME = [
+        'look', 'us', 'me', 'find', 'follow', 'tickets', 'show', 'shows', 'streaming',
+        'available', 'out', 'here', 'listen', 'meet', 'visit', 'see', 'now', 'only', 'live',
+    ];
+
     private const SNIPPET_LENGTH = 200;
 
     private const LOCAL = '[A-Za-z0-9._%+-]+';
@@ -104,13 +110,30 @@ class EmailExtractor
             }
         }
 
-        // 5. obfuscations in visible text
-        $at = '(?:\s*[\[(]\s*at\s*[\])]\s*|\s+at\s+)';
-        $dot = '(?:\s*[\[(]\s*dot\s*[\])]\s*|\s+dot\s+|\.)';
+        // 5. obfuscations in visible text. Bracketed "[at]" / "(at)" may pair with any dot
+        // form; a bare-word " at " is only trusted when every dot is a word-form dot too,
+        // so prose like "find us at example.com" is not read as an address.
         $label = '[A-Za-z0-9-]+';
-        $obfuscated = '/(?<![A-Za-z0-9._%+-])'.self::LOCAL.$at.$label.'(?:'.$dot.$label.')+(?![A-Za-z0-9_-])/i';
-        if (preg_match_all($obfuscated, $text, $m)) {
-            foreach ($m[0] as $raw) {
+        $bracketAt = '\s*[\[(]\s*at\s*[\])]\s*';
+        $wordDot = '(?:\s*[\[(]\s*dot\s*[\])]\s*|\s+dot\s+)';
+        $anyDot = '(?:\s*[\[(]\s*dot\s*[\])]\s*|\s+dot\s+|\.)';
+        $start = '(?<![A-Za-z0-9._%+-])';
+        $end = '(?![A-Za-z0-9_-])';
+        $patterns = [
+            '/'.$start.self::LOCAL.$bracketAt.$label.'(?:'.$anyDot.$label.')+'.$end.'/i',
+            '/'.$start.'('.self::LOCAL.')\s+at\s+'.$label.'(?:'.$wordDot.$label.')+'.$end.'/i',
+        ];
+        foreach ($patterns as $i => $pattern) {
+            if (! preg_match_all($pattern, $text, $m)) {
+                continue;
+            }
+            foreach ($m[0] as $n => $raw) {
+                if ($i === 1) {
+                    $local = strtolower($m[1][$n]);
+                    if (strlen($local) < 2 || in_array($local, self::NOT_A_NAME, true)) {
+                        continue;
+                    }
+                }
                 $normal = preg_replace('/\s*[\[(]\s*at\s*[\])]\s*|\s+at\s+/i', '@', $raw, 1);
                 $normal = preg_replace('/\s*[\[(]\s*dot\s*[\])]\s*|\s+dot\s+/i', '.', (string) $normal);
                 $add((string) $normal, 'obfuscated', $this->window($text, $raw));
