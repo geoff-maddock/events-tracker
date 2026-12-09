@@ -210,20 +210,62 @@ class PageFetcherTest extends TestCase
     }
 
     #[Test]
-    public function robots_redirects_are_followed_on_the_same_host_only(): void
+    public function follows_a_robots_redirect_to_another_host_and_applies_its_rules(): void
     {
         Http::fake([
-            'http://band.example/robots.txt' => Http::response('', 301, ['Location' => 'https://band.example/robots.txt']),
-            'https://band.example/robots.txt' => Http::response("User-agent: *\nDisallow: /\n"),
-            'https://venue.example/robots.txt' => Http::response('', 301, ['Location' => 'https://internal.example/robots.txt']),
-            'https://venue.example/*' => $this->html(),
+            'https://band.example/robots.txt' => Http::response('', 301, ['Location' => 'https://www.band.example/robots.txt']),
+            'https://www.band.example/robots.txt' => Http::response("User-agent: *\nDisallow: /private\n"),
+            'https://band.example/*' => $this->html(),
         ]);
 
-        $this->assertKind('robots', fn () => $this->fetcher()->fetch('http://band.example/contact'));
+        $fetcher = $this->fetcher();
 
-        // an off-host robots redirect is not followed (and so never reaches a private address)
-        $this->assertSame('https://venue.example/contact', $this->fetcher()->fetch('https://venue.example/contact')->url);
-        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'internal.example'));
+        // the rules from www apply to band.example, which serves its pages directly
+        $this->assertKind('robots', fn () => $fetcher->fetch('https://band.example/private/contact'));
+        $this->assertSame('https://band.example/contact', $fetcher->fetch('https://band.example/contact')->url);
+
+        $this->assertSame(0, $this->sentTo('https://band.example/private/contact'));
+        // cached under the original host: robots.txt is asked once
+        $this->assertSame(1, $this->sentTo('https://band.example/robots.txt'));
+        $this->assertSame(1, $this->sentTo('https://www.band.example/robots.txt'));
+    }
+
+    #[Test]
+    public function robots_redirect_to_a_skipped_host_is_unavailable(): void
+    {
+        Http::fake([
+            'https://band.example/robots.txt' => Http::response('', 302, ['Location' => 'https://www.instagram.com/robots.txt']),
+            'https://venue.example/robots.txt' => Http::response('', 302, ['Location' => 'https://internal.example/robots.txt']),
+            '*' => $this->html(),
+        ]);
+
+        $this->assertKind('robots_unavailable', fn () => $this->fetcher()->fetch('https://band.example/contact'));
+        // a redirect to a private address is refused the same way
+        $this->assertKind('robots_unavailable', fn () => $this->fetcher()->fetch('https://venue.example/contact'));
+
+        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'instagram.com') || str_contains($request->url(), 'internal.example'));
+        $this->assertSame(0, $this->sentTo('https://band.example/contact'));
+        $this->assertSame(0, $this->sentTo('https://venue.example/contact'));
+    }
+
+    #[Test]
+    public function too_many_robots_redirects_is_unavailable(): void
+    {
+        Http::fake([
+            'https://band.example/robots.txt' => Http::response('', 301, ['Location' => 'https://www.band.example/r1']),
+            'https://www.band.example/r1' => Http::response('', 301, ['Location' => '/r2']),
+            'https://www.band.example/r2' => Http::response('', 301, ['Location' => '/r3']),
+            'https://www.band.example/r3' => Http::response('', 301, ['Location' => '/r4']),
+            'https://www.band.example/r4' => Http::response("User-agent: *\nDisallow:\n"),
+            '*' => $this->html(),
+        ]);
+
+        $this->assertKind('robots_unavailable', fn () => $this->fetcher()->fetch('https://band.example/contact'));
+        $this->assertKind('robots_unavailable', fn () => $this->fetcher()->fetch('https://band.example/about'));
+
+        $this->assertSame(0, $this->sentTo('https://www.band.example/r4'));
+        // cached for the hour: the chain is not walked again
+        $this->assertSame(1, $this->sentTo('https://band.example/robots.txt'));
     }
 
     #[Test]
