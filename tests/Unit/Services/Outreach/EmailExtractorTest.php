@@ -3,6 +3,7 @@
 namespace Tests\Unit\Services\Outreach;
 
 use App\Services\Outreach\EmailExtractor;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -89,9 +90,34 @@ class EmailExtractorTest extends TestCase
     }
 
     #[Test]
-    public function plain_word_prose_is_not_an_address(): void
+    public function bare_word_at_with_word_dots_is_an_address(): void
     {
-        $this->assertSame([], (new EmailExtractor)->extract('<p>Meet at the bar dot com for drinks.</p>'));
+        $found = $this->byEmail('<p>booking at spirit-hall dot test</p>');
+
+        $this->assertSame('obfuscated', $found['booking@spirit-hall.test']['found_via']);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function proseProvider(): array
+    {
+        return [
+            'dot com' => ['Meet at the bar dot com for drinks.'],
+            'look at the dot com' => ['look at the dot com'],
+            'url path' => ['Find us at instagram.com/moth'],
+            'two sentences' => ['streaming at bandcamp.com. Tickets at eventbrite.com'],
+            'www host' => ['show at www.spirit-hall.test'],
+            'follow us' => ['Follow us at Spirit-Hall.test'],
+            'email us' => ['email us at foo.test'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('proseProvider')]
+    public function plain_word_prose_is_not_an_address(string $prose): void
+    {
+        $this->assertSame([], (new EmailExtractor)->extract('<p>'.$prose.'</p>'));
     }
 
     #[Test]
