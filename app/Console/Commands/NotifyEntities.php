@@ -192,8 +192,8 @@ class NotifyEntities extends Command
         $instagramEntities = Entity::whereNotNull('instagram_username')
             ->where('instagram_username', '!=', '')
             ->whereDoesntHave('contacts', function ($q) {
-                /** @var \Illuminate\Database\Eloquent\Builder<Contact> $q */
-                $q->receivesAutoMail();
+                // any email contact, held or not, as OutreachQueue::withEmailContact()
+                $q->whereNotNull('email')->where('email', '!=', '');
             })
             ->orderBy('name', 'ASC')
             ->get();

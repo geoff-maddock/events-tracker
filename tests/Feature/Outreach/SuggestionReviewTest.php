@@ -15,6 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -97,6 +98,91 @@ class SuggestionReviewTest extends TestCase
 
         $this->assertSame($before + 1, Contact::count());
         $this->assertSame(1, DB::table('contact_entity')->where('entity_id', $entity->id)->count());
+    }
+
+    #[Test]
+    public function accept_after_the_contact_was_deleted_does_not_recreate_it(): void
+    {
+        $admin = $this->admin();
+        $entity = $this->page('Gone Again');
+        $suggestion = $this->suggestion($entity, 'gone@again.test');
+
+        $this->actingAs($admin)->post(route('outreach.suggestions.accept', $suggestion))->assertRedirect();
+        Contact::findOrFail($suggestion->refresh()->contact_id)->delete();
+        $before = Contact::count();
+
+        $this->actingAs($admin)->post(route('outreach.suggestions.accept', $suggestion))
+            ->assertRedirect()
+            ->assertSessionHas('flash_message.level', 'info');
+
+        $this->assertSame($before, Contact::count());
+        $this->assertSame(0, $entity->contacts()->count());
+        $this->assertSame(OutreachSuggestion::STATUS_ACCEPTED, $suggestion->refresh()->status);
+        $this->assertNull($suggestion->contact_id);
+    }
+
+    #[Test]
+    public function accept_on_a_rejected_suggestion_changes_nothing(): void
+    {
+        $admin = $this->admin();
+        $suggestion = $this->suggestion($this->page('Said No'), 'no@said.test', ['status' => OutreachSuggestion::STATUS_REJECTED]);
+        $before = Contact::count();
+
+        $this->actingAs($admin)->post(route('outreach.suggestions.accept', $suggestion))
+            ->assertRedirect()
+            ->assertSessionHas('flash_message.level', 'info');
+
+        $this->assertSame($before, Contact::count());
+        $this->assertSame(OutreachSuggestion::STATUS_REJECTED, $suggestion->refresh()->status);
+    }
+
+    /** @return array<string, array{int}> */
+    public static function hiddenStatuses(): array
+    {
+        return ['draft' => [EntityStatus::DRAFT], 'unlisted' => [EntityStatus::UNLISTED]];
+    }
+
+    #[Test]
+    #[DataProvider('hiddenStatuses')]
+    public function accept_and_reject_404_for_a_draft_or_unlisted_page(int $status): void
+    {
+        $admin = $this->admin();
+        $entity = $this->page('Not Shown', $status);
+        $suggestion = $this->suggestion($entity, 'hidden@notshown.test');
+        $before = Contact::count();
+
+        $this->actingAs($admin)->post(route('outreach.suggestions.accept', $suggestion))->assertNotFound();
+        $this->actingAs($admin)->post(route('outreach.suggestions.reject', $suggestion))->assertNotFound();
+        $this->actingAs($admin)->post(route('outreach.suggestions.reject', $suggestion), ['everywhere' => '1'])->assertNotFound();
+
+        $suggestion->refresh();
+        $this->assertSame(OutreachSuggestion::STATUS_PENDING, $suggestion->status);
+        $this->assertFalse($suggestion->rejected_everywhere);
+        $this->assertNull($suggestion->reviewed_by);
+        $this->assertSame($before, Contact::count());
+        $this->assertSame(0, Entity::withUnlisted()->findOrFail($entity->id)->contacts()->count());
+    }
+
+    #[Test]
+    public function reject_shown_changes_only_reviewable_pending_rows(): void
+    {
+        $admin = $this->admin();
+        $pending = $this->suggestion($this->page('Still Waiting'), 'wait@still.test');
+        $accepted = $this->suggestion($this->page('Taken Already'), 'taken@already.test');
+        $this->actingAs($admin)->post(route('outreach.suggestions.accept', $accepted))->assertRedirect();
+        $contactId = $accepted->refresh()->contact_id;
+        $draft = $this->suggestion($this->page('Drafty', EntityStatus::DRAFT), 'draft@drafty.test');
+
+        $this->actingAs($admin)->post(route('outreach.suggestions.reject-shown'), ['ids' => [$pending->id, $accepted->id, $draft->id]])
+            ->assertRedirect()
+            ->assertSessionHas('flash_message.message', 'Rejected 1 address.');
+
+        $this->assertSame(OutreachSuggestion::STATUS_REJECTED, $pending->refresh()->status);
+        $this->assertSame(OutreachSuggestion::STATUS_ACCEPTED, $accepted->refresh()->status);
+        $this->assertSame($contactId, $accepted->contact_id);
+        $this->assertNotNull(Contact::find($contactId));
+        $this->assertSame(OutreachSuggestion::STATUS_PENDING, $draft->refresh()->status);
+        $this->assertNull($draft->reviewed_by);
     }
 
     #[Test]

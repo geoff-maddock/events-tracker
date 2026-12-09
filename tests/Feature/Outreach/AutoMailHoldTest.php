@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Outreach;
 
+use App\Mail\EntityOutreachAdminSummary;
 use App\Models\Contact;
 use App\Models\Entity;
 use App\Models\User;
@@ -62,6 +63,24 @@ class AutoMailHoldTest extends TestCase
             ->expectsOutputToContain('normal@two.test')
             ->doesntExpectOutputToContain('held@two.test')
             ->assertExitCode(0);
+    }
+
+    #[Test]
+    public function a_page_whose_only_email_contact_is_held_is_not_on_the_instagram_only_list(): void
+    {
+        config()->set('app.admin', 'admin@example.com');
+        $held = Entity::factory()->create(['name' => 'Held Gram', 'instagram_username' => 'heldgram']);
+        $this->contact($held, 'held@gram.test', true);
+        $plain = Entity::factory()->create(['name' => 'Plain Gram', 'instagram_username' => 'plaingram']);
+
+        $this->artisan('notifyEntities', ['--skip-activity-check' => true])->assertExitCode(0);
+
+        Mail::assertSent(EntityOutreachAdminSummary::class, function (EntityOutreachAdminSummary $mail) use ($held, $plain) {
+            $ids = $mail->instagramEntities->pluck('id');
+
+            return $ids->contains($plain->id) && !$ids->contains($held->id);
+        });
+        Mail::assertNotSent(\App\Mail\EntityReminder::class, fn ($mail) => $mail->hasTo('held@gram.test'));
     }
 
     #[Test]

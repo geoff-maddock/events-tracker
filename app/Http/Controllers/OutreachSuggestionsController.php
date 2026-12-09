@@ -52,21 +52,24 @@ class OutreachSuggestionsController extends Controller
     public function accept(Request $request, OutreachSuggestion $suggestion): RedirectResponse
     {
         $this->ensureReviewable($suggestion);
-        $wasAccepted = $suggestion->status === OutreachSuggestion::STATUS_ACCEPTED;
 
-        try {
-            $contact = $this->reviewer->accept($suggestion, $this->admin($request));
-        } catch (\DomainException) {
-            flash()->error('Not added', $suggestion->email.' was already rejected.');
+        // only a pending suggestion is accepted; a decided one is left as it is
+        if ($suggestion->status !== OutreachSuggestion::STATUS_PENDING) {
+            $this->alreadyDecided($suggestion);
 
             return back();
         }
 
-        if ($wasAccepted) {
-            flash()->message('Already added', $contact->email.' is already a contact for '.$suggestion->entity->name.'.');
-        } else {
-            flash()->success('Contact added', $contact->email.' is now a contact for '.$suggestion->entity->name.'. It gets no automatic mail until they get in touch.');
+        try {
+            $contact = $this->reviewer->accept($suggestion, $this->admin($request));
+        } catch (\DomainException) {
+            // decided by someone else in the meantime
+            $this->alreadyDecided($suggestion->refresh());
+
+            return back();
         }
+
+        flash()->success('Contact added', $contact->email.' is now a contact for '.$suggestion->entity->name.'. It gets no automatic mail until they get in touch.');
 
         return back();
     }
@@ -112,6 +115,15 @@ class OutreachSuggestionsController extends Controller
         flash()->success('Rejected', $n === 1 ? 'Rejected 1 address.' : 'Rejected '.$n.' addresses.');
 
         return back();
+    }
+
+    private function alreadyDecided(OutreachSuggestion $suggestion): void
+    {
+        if ($suggestion->status === OutreachSuggestion::STATUS_REJECTED) {
+            flash()->message('Not added', $suggestion->email.' was already rejected.');
+        } else {
+            flash()->message('Already decided', $suggestion->email.' was already accepted for '.$suggestion->entity->name.'.');
+        }
     }
 
     /**
