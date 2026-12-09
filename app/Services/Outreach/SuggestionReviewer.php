@@ -27,7 +27,8 @@ class SuggestionReviewer
      * Make the suggestion a public Email contact on its entity, held from
      * automatic mail. Accepting twice returns the same contact.
      *
-     * @throws \DomainException when the suggestion was rejected
+     * @throws \DomainException when the suggestion is not pending (rejected, or
+     *                           accepted and its contact deleted since)
      * @throws \RuntimeException when there is no Public visibility
      */
     public function accept(OutreachSuggestion $suggestion, User $by): Contact
@@ -50,8 +51,11 @@ class SuggestionReviewer
                 }
             }
 
-            if ($locked->status === OutreachSuggestion::STATUS_REJECTED) {
-                throw new \DomainException('This address was rejected.');
+            // a rejected suggestion, or an accepted one whose contact was deleted since, stays as it is
+            if ($locked->status !== OutreachSuggestion::STATUS_PENDING) {
+                throw new \DomainException($locked->status === OutreachSuggestion::STATUS_REJECTED
+                    ? 'This address was rejected.'
+                    : 'This address was already accepted.');
             }
 
             /** @var Entity $entity */
