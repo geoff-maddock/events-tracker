@@ -50,3 +50,5 @@ phpstan.neon
 context
 public/js/manifest.js
 public/js/vendor.js
+# browser snapshots and logs written by the Playwright tool
+/.playwright-mcp/
