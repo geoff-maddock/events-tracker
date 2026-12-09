@@ -154,7 +154,7 @@ class EventFeedListsTest extends TestCase
         $this->get('/events/upcoming/'.now()->addDay()->format('Y-m-d'))->assertOk();
         $this->get('/events/upcoming/not-a-date')->assertNotFound();
         $this->get('/events/upcoming/1990-01-01')->assertNotFound();
-        $this->get('/events/add/'.now()->addDay()->format('Ymd'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+        $this->get('/events/add/'.now()->addDay()->format('Ymd'))->assertRedirect();
     }
 
     public function test_the_attending_list_resets_go_back_to_that_user(): void

@@ -19,8 +19,6 @@ class DayViewVisibilityTest extends TestCase
 
     protected $seed = true;
 
-    private const AJAX = ['X-Requested-With' => 'XMLHttpRequest'];
-
     private User $member;
 
     protected function setUp(): void
@@ -58,12 +56,8 @@ class DayViewVisibilityTest extends TestCase
 
         return [
             ['/', []],
-            ['/', self::AJAX],
             ['/events/upcoming', []],
-            ['/events/upcoming', self::AJAX],
             ['/events/upcoming/'.$tomorrow->format('Y-m-d'), []],
-            ['/events/add/'.$tomorrow->format('Ymd'), self::AJAX],
-            ['/events/day/'.$tomorrow->format('Y-m-d'), []],
             ['/events/week', []],
         ];
     }

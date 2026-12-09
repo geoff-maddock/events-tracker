@@ -340,27 +340,6 @@ class PagesController extends Controller
         $eventsByDay = Event::cardsByDay($date, $this->defaultWindow, $this->user);
         $seriesByDay = Series::byDay($date, $this->defaultWindow, $eventsByDay);
 
-        // handle the request if ajax
-        if ($request->ajax()) {
-            return view('events.4daysAjax-tw')
-                    ->with([
-                        'date' => $date,
-                        'window' => $this->defaultWindow,
-                        'next_day' => $next_day,
-                        'next_day_window' => $next_day_window,
-                        'prev_day' => $prev_day,
-                        'prev_day_window' => $prev_day_window,
-                        'hasPrev' => $dateRange->contains($prev_day),
-                        'hasPrevWindow' => $dateRange->contains($prev_day_window),
-                        'hasNext' => $dateRange->contains($next_day),
-                        'hasNextWindow' => $dateRange->contains($next_day_window),
-                        'stripDays' => $dateRange->strip($date),
-                        'eventsByDay' => $eventsByDay,
-                        'seriesByDay' => $seriesByDay,
-                    ])
-                    ->render();
-        }
-
         return view('pages.home-tw')
                     ->with(
                         [

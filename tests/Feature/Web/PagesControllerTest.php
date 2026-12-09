@@ -50,9 +50,11 @@ class PagesControllerTest extends TestCase
         // the welcome panel is for signed-out visitors (#2511)
         $this->assertStringContainsString('Quick Actions', $html);
         $this->assertStringContainsString('Discover Events', $html);
-        // open for a visitor, whose choice to close it is remembered
-        $this->assertMatchesRegularExpression('/id="home-toggle"[^>]*aria-expanded="true"/s', $html);
-        $this->assertDoesNotMatchRegularExpression('/id="home-content" class="[^"]*\\bhidden\\b/', $html);
+        // closed until asked for, so the events are on the first screen (#2549);
+        // a visitor who opens it gets it open again
+        $this->assertMatchesRegularExpression('/id="home-toggle"[^>]*aria-expanded="false"/s', $html);
+        $this->assertMatchesRegularExpression('/id="home-content" class="[^"]*\\bhidden\\b/', $html);
+        $this->assertStringContainsString('Concerts, club nights and shows in Pittsburgh, day by day.', $html);
         $this->assertStringContainsString('const remember = true;', $html);
         // Tonight / This Week / This Weekend: only where the sidebar is folded away
         $this->assertMatchesRegularExpression('/<div class="lg:hidden[^"]*">\s*<a href="[^"]*"[^>]*>Tonight<\/a>/', $html);
@@ -69,7 +71,7 @@ class PagesControllerTest extends TestCase
         $signedIn = $this->actingAs($user)->get('/')->assertOk()->assertSee(config('app.tagline'))->getContent();
         $this->assertMatchesRegularExpression('/id="home-content" class="[^"]*\\bhidden\\b/', $signedIn);
         $this->assertMatchesRegularExpression('/id="home-toggle"[^>]*aria-expanded="false"/s', $signedIn);
-        $this->assertStringContainsString('About '.config('app.app_name'), $signedIn);
+        $this->assertStringContainsString('About<span class="hidden sm:inline"> '.config('app.app_name').'</span>', $signedIn);
         $this->assertStringContainsString('const remember = false;', $signedIn);
     }
 
@@ -91,9 +93,9 @@ class PagesControllerTest extends TestCase
 
         $html = $this->get('/events/upcoming/'.$start->format('Ymd'))->assertOk()->assertSee('Zzonlyevent')->getContent();
 
-        $this->assertSame(3, substr_count($html, 'class="day min-w-0 col-span-full"'));
-        $this->assertSame(3, substr_count($html, 'nothing listed yet.'));
-        $this->assertSame(1, substr_count($html, 'class="day min-w-0"'));
+        $this->assertSame(4, preg_match_all('/<section id="day-/', $html));
+        $this->assertSame(3, substr_count($html, 'Nothing listed yet.'));
+        $this->assertSame(1, substr_count($html, 'day-grid-tw'));
         $this->assertStringContainsString('1 event</span>', $html);
         $this->assertStringContainsString('aria-label="Earlier days"', $html);
         $this->assertStringContainsString('aria-label="Later days"', $html);

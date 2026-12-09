@@ -4,7 +4,6 @@ namespace Tests\Feature\Web;
 
 use App\Models\Event;
 use App\Models\EventResponse;
-use App\Models\Follow;
 use App\Models\ResponseType;
 use App\Models\Series;
 use App\Models\User;
@@ -83,13 +82,12 @@ class HomeAndWeekPagesTest extends TestCase
             'start_at' => $this->homeToday()->setTime(21, 0), 'end_at' => null,
         ]);
         $today = $this->homeToday()->format('Y-m-d');
-        $ajax = ['X-Requested-With' => 'XMLHttpRequest'];
 
-        foreach ([['/', []], ['/', $ajax], ["/events/upcoming/$today", []], ["/events/upcoming/$today", $ajax], ["/events/day/$today", []]] as [$url, $headers]) {
-            $this->get($url, $headers)->assertOk()
+        foreach (['/', "/events/upcoming/$today"] as $url) {
+            $this->get($url)->assertOk()
                 ->assertSee('ZZ Weekly Series')->assertSee('ZZ Listed Night')
-                // that series is shown by its event, not again under "Series"
-                ->assertDontSee('ZZ Listed Series');
+                // that series is shown by its event's card, not again in the day's series line
+                ->assertDontSee('>ZZ Listed Series</a>', false);
         }
     }
 
@@ -103,12 +101,58 @@ class HomeAndWeekPagesTest extends TestCase
         $this->weeklySeriesToday(['name' => 'ZZ Series Cancelled Today', 'cancelled_at' => $today->copy()]);
         $this->weeklySeriesToday(['name' => 'ZZ Series Cancelled Yesterday', 'cancelled_at' => $today->copy()->subDay()]);
 
-        foreach (['/', '/events/upcoming/'.$today->format('Y-m-d'), '/events/day/'.$today->format('Y-m-d'), route('events.week')] as $url) {
+        foreach (['/', '/events/upcoming/'.$today->format('Y-m-d'), route('events.week')] as $url) {
             $this->get($url)->assertOk()
                 ->assertSee('ZZ Series Cancelled After Its Occurrence')
                 ->assertDontSee('ZZ Series Cancelled Today')
                 ->assertDontSee('ZZ Series Cancelled Yesterday');
         }
+    }
+
+    public function test_the_home_page_is_one_list_of_days_on_the_shared_card(): void
+    {
+        $today = $this->homeToday();
+        Event::factory()->create([
+            'name' => 'ZZ Tonight Show', 'visibility_id' => Visibility::VISIBILITY_PUBLIC,
+            'start_at' => $today->copy()->setTime(21, 0), 'end_at' => null,
+        ]);
+        Event::factory()->create([
+            'name' => 'ZZ Tomorrow Show', 'visibility_id' => Visibility::VISIBILITY_PUBLIC,
+            'start_at' => $today->copy()->addDay()->setTime(21, 0), 'end_at' => null,
+        ]);
+        $this->weeklySeriesToday(['name' => 'ZZ Weekly Series']);
+        // an event further out, so the days after these four have a page
+        Event::factory()->create(['start_at' => $today->copy()->addDays(10), 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);
+        \App\Services\EventDateRange::forget();
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        // a headed section per day, today first
+        $key = $today->format('Y-m-d');
+        $this->assertSame(4, preg_match_all('/<section id="day-\d{4}-\d{2}-\d{2}"/', $html));
+        $this->assertMatchesRegularExpression('/<h2 id="day-'.$key.'-title"[^>]*>\s*Today/', $html);
+        $this->assertMatchesRegularExpression('/id="day-'.$key.'".*ZZ Tonight Show.*id="day-'.$today->copy()->addDay()->format('Y-m-d').'".*ZZ Tomorrow Show/s', $html);
+
+        // the card every other list uses, with the view switch
+        $this->assertSame(2, substr_count($html, 'data-card="event"'));
+        $this->assertStringContainsString('card-view-switch-tw', $html);
+
+        // a series due today is one line, not a card
+        $this->assertMatchesRegularExpression('/Also today:<\/span>\s*<a href="[^"]*"[^>]*>ZZ Weekly Series<\/a>/', $html);
+
+        // a day on the page is a link to its section; later days are their own page
+        $this->assertStringContainsString('href="#day-'.$key.'"', $html);
+        $this->assertStringContainsString(route('events.upcoming', ['date' => $today->copy()->addDays(4)->format('Ymd')]), $html);
+
+        // nothing is fetched after the page loads
+        $this->assertStringNotContainsString('Home.init', $html);
+        $this->assertStringNotContainsString('/events/day/', $html);
+    }
+
+    public function test_the_fragments_the_home_page_used_to_fetch_redirect_to_pages(): void
+    {
+        $this->get('/events/day/2026-09-12')->assertRedirect('/events/by-date/2026/09/12')->assertStatus(301);
+        $this->get('/events/add/20260912')->assertRedirect(route('events.upcoming', ['date' => '20260912']))->assertStatus(301);
     }
 
     public function test_week_page_loads_series_once_and_events_in_one_query(): void
@@ -136,19 +180,6 @@ class HomeAndWeekPagesTest extends TestCase
         Event::factory()->create(['name' => 'ZZ Secret Show', 'start_at' => now()->addDay()->setTime(21, 0), 'visibility_id' => Visibility::VISIBILITY_PRIVATE]);
 
         $this->get(route('events.week'))->assertOk()->assertDontSee('ZZ Secret Show');
-    }
-
-    public function test_series_card_follow_state_uses_the_viewers_follows(): void
-    {
-        $user = User::factory()->create(['user_status_id' => UserStatus::ACTIVE]);
-        $followed = $this->weeklySeriesToday(['name' => 'ZZ Followed Series']);
-        $this->weeklySeriesToday(['name' => 'ZZ Other Series']);
-        Follow::create(['user_id' => $user->id, 'object_type' => 'series', 'object_id' => $followed->id]);
-
-        $html = $this->actingAs($user)->get('/')->assertOk()->getContent();
-
-        $this->assertStringContainsString(route('series.unfollow', ['id' => $followed->id]), $html);
-        $this->assertSame(1, substr_count($html, '/unfollow'), 'only the followed series shows an unfollow link');
     }
 
     public function test_home_shows_the_viewers_own_attend_state(): void
