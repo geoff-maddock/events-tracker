@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Role;
+use App\Services\Outreach\OutreachQueue;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Admin pages for entity outreach: who to write to next, and how reachable
+ * the pages are. The app never sends a message; these pages only show who.
+ */
+class OutreachController extends Controller
+{
+    protected const PER_PAGE = 50;
+
+    protected const CHANNELS = ['email', 'instagram'];
+
+    public function __construct(private readonly OutreachQueue $queue)
+    {
+        $this->middleware(['auth', 'can:admin']);
+        parent::__construct();
+    }
+
+    /**
+     * Unclaimed pages that can be reached, best first, filtered by channel, role or tag.
+     */
+    public function todo(Request $request): View
+    {
+        $channel = $request->query('channel');
+        $channel = is_string($channel) && in_array($channel, self::CHANNELS, true) ? $channel : null;
+        $role = trim((string) $request->query('role', ''));
+        $tag = trim((string) $request->query('tag', ''));
+
+        $entities = $this->queue->todo($channel, $role, $tag)
+            ->with(['roles', 'contacts', 'entityStatus'])
+            ->paginate(self::PER_PAGE)
+            ->appends($request->query());
+
+        return view('outreach.todo-tw', [
+            'entities' => $entities,
+            'channel' => $channel,
+            'role' => $role,
+            'tag' => $tag,
+            'roles' => Role::query()->orderBy('name')->pluck('name'),
+        ]);
+    }
+
+    /**
+     * How many pages have an email contact, only Instagram, or nothing, with
+     * the Instagram-only and nothing lists.
+     */
+    public function coverage(Request $request): View
+    {
+        $instagram = $this->queue->instagramOnly()
+            ->paginate(self::PER_PAGE, ['*'], 'ig_page')
+            ->appends($request->query());
+
+        $nothing = $this->queue->nothing()
+            ->with('outreach')
+            ->withCount('links')
+            ->paginate(self::PER_PAGE, ['*'], 'nothing_page')
+            ->appends($request->query());
+
+        return view('outreach.coverage-tw', [
+            'counts' => $this->queue->coverage(),
+            'instagram' => $instagram,
+            'nothing' => $nothing,
+        ]);
+    }
+}

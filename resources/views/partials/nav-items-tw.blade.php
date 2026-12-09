@@ -16,6 +16,9 @@
     ];
     if (Auth::check()) {
         $navItems[] = ['label' => 'Users', 'url' => url('/users'), 'icon' => 'bi-person', 'active' => Request::is('users')];
+        if (Auth::user()->can('admin')) {
+            $navItems[] = ['label' => 'Outreach', 'url' => route('outreach.todo'), 'icon' => 'bi-send', 'active' => Request::is('admin/outreach*')];
+        }
     }
 
     $eventSubItems = [
