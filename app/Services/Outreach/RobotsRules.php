@@ -32,6 +32,11 @@ class RobotsRules
         $current = null;
         $inAgentLines = false;
 
+        // a leading UTF-8 byte order mark would hide the first field name
+        if (str_starts_with($body, "\xEF\xBB\xBF")) {
+            $body = substr($body, 3);
+        }
+
         foreach (preg_split('/\r\n|\r|\n/', $body) ?: [] as $line) {
             $line = trim(explode('#', $line, 2)[0]);
 

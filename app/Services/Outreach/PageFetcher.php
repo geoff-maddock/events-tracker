@@ -203,8 +203,11 @@ class PageFetcher
     /**
      * Request robots.txt: pinned, spaced and capped like a page (a longer
      * file is parsed up to the cap). 4xx means no rules; 5xx, a timeout or
-     * a failed connection means unavailable. Redirects are followed on the
-     * same host only; one that leaves the host is treated as no rules.
+     * a failed connection means unavailable. Redirects are followed (to
+     * another host too, as RFC 9309 expects), each hop through the skip
+     * list, the guard and pin, and that host's clock and backoff; the rules
+     * found apply to the original host. A hop that is refused, or too many
+     * hops, means unavailable.
      */
     private function fetchRobots(string $scheme, array $checked): RobotsRules
     {
@@ -247,8 +250,10 @@ class PageFetcher
                     throw new PageFetchException('robots_unavailable', 'bad redirect');
                 }
 
-                if ($this->bareHost($next) !== $host) {
-                    return RobotsRules::parse('');
+                $nextHost = $this->bareHost($next);
+
+                if ($nextHost !== '' && $this->filter->isSkippedHost($nextHost)) {
+                    throw new PageFetchException('robots_unavailable', 'redirect to a skipped host');
                 }
 
                 try {
@@ -269,7 +274,7 @@ class PageFetcher
             throw new PageFetchException('robots_unavailable', sprintf('HTTP %d', $status));
         }
 
-        return RobotsRules::parse('');
+        throw new PageFetchException('robots_unavailable', 'too many redirects');
     }
 
     /**

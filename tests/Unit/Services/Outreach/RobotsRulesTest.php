@@ -108,6 +108,15 @@ class RobotsRulesTest extends TestCase
     }
 
     #[Test]
+    public function a_leading_byte_order_mark_is_ignored(): void
+    {
+        $rules = RobotsRules::parse("\xEF\xBB\xBFUser-agent: *\r\nDisallow: /\r\n");
+
+        $this->assertFalse($rules->allows('/'));
+        $this->assertFalse($rules->allows('/contact'));
+    }
+
+    #[Test]
     public function round_trips_through_an_array_for_the_cache(): void
     {
         $rules = RobotsRules::parse("User-agent: *\nCrawl-delay: 3\nDisallow: /private\n");
