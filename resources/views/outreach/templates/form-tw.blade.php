@@ -29,7 +29,11 @@
         </x-ui.form-group>
 
         <x-ui.form-group name="channel" label="Channel" :error="$errors->first('channel')" required>
-            <x-ui.select-field name="channel" id="channel" :options="['email' => 'Email', 'instagram' => 'Instagram']" :selected="old('channel', $template->channel)" class="flex h-[2.625rem] w-full rounded-lg border border-input bg-input px-3 py-1 text-base shadow-sm" />
+            <x-ui.select name="channel" id="channel">
+                @foreach (['email' => 'Email', 'instagram' => 'Instagram'] as $value => $label)
+                    <option value="{{ $value }}" @selected(old('channel', $template->channel) === $value)>{{ $label }}</option>
+                @endforeach
+            </x-ui.select>
         </x-ui.form-group>
 
         <x-ui.form-group name="subject" label="Subject" help-text="Email only" :error="$errors->first('subject')">

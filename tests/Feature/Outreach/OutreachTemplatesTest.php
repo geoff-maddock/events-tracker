@@ -153,4 +153,33 @@ class OutreachTemplatesTest extends TestCase
         $this->actingAs($user)->delete(route('outreach.templates.destroy', ['template' => $template->id]))->assertForbidden();
         $this->assertNotNull(OutreachTemplate::find($template->id));
     }
+
+    #[Test]
+    public function guest_is_sent_to_login(): void
+    {
+        $this->get(route('outreach.templates.index'))->assertRedirect(route('login'));
+        $this->post(route('outreach.templates.store'), $this->payload())->assertRedirect(route('login'));
+        $this->assertSame(0, OutreachTemplate::where('name', 'Intro')->count());
+    }
+
+    #[Test]
+    public function non_admin_cannot_edit_or_update(): void
+    {
+        $user = User::factory()->create(['user_status_id' => UserStatus::ACTIVE]);
+        $template = OutreachTemplate::first();
+        $name = $template->name;
+
+        $this->actingAs($user)->get(route('outreach.templates.edit', ['template' => $template->id]))->assertForbidden();
+        $this->actingAs($user)->put(route('outreach.templates.update', ['template' => $template->id]), $this->payload())->assertForbidden();
+        $this->assertSame($name, $template->fresh()->name);
+    }
+
+    #[Test]
+    public function channel_outside_the_list_fails_validation(): void
+    {
+        $this->actingAs($this->admin())
+            ->post(route('outreach.templates.store'), $this->payload(['channel' => 'sms']))
+            ->assertSessionHasErrors('channel');
+        $this->assertSame(0, OutreachTemplate::where('name', 'Intro')->count());
+    }
 }
