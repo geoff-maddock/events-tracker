@@ -11,10 +11,10 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Sets an outreach message's status and does what that status means for the
- * page: a reply or an update entered by hand, or a claim, releases the hold
- * on automatic mail to its contacts; a decline marks the page do-not-contact
- * and opts an email address out of entity mail.
+ * Sets an outreach message's status and, only when the status changes, does
+ * what it means for the page: a reply or an update entered by hand, or a
+ * claim, releases the hold on automatic mail to its contacts; a decline marks
+ * the page do-not-contact and opts an email address out of entity mail.
  */
 class MessageStatus
 {
@@ -28,12 +28,17 @@ class MessageStatus
             throw new \InvalidArgumentException('Not a status a message can be set to: '.$status);
         }
 
+        // the log's form resubmits the current status with every notes edit: that
+        // is not a change, so nothing happens again (a decline lifted by "Allow
+        // contact again" stays lifted, a hold set again stays set)
+        if ($message->status === $status) {
+            return;
+        }
+
         DB::transaction(function () use ($message, $status, $byHand) {
-            if ($message->status !== $status) {
-                $message->status = $status;
-                $message->status_changed_at = now();
-                $message->save();
-            }
+            $message->status = $status;
+            $message->status_changed_at = now();
+            $message->save();
 
             $releases = $status === OutreachMessage::STATUS_CLAIMED
                 || ($byHand && in_array($status, [OutreachMessage::STATUS_REPLIED, OutreachMessage::STATUS_UPDATED], true));

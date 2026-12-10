@@ -230,6 +230,75 @@ class MessageStatusTest extends TestCase
     }
 
     #[Test]
+    public function editing_the_notes_of_a_declined_message_after_allow_contact_does_not_decline_again(): void
+    {
+        $entity = $this->page();
+        $admin = $this->admin();
+        $message = $this->message($entity);
+
+        $this->actingAs($admin)
+            ->patch(route('outreach.messages.update', $message), ['status' => 'declined'])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($admin)
+            ->post(route('outreach.entities.allow-contact', ['entity' => $entity->slug]))
+            ->assertRedirect();
+        // removed by hand here only to show that no second opt-out is made below
+        EmailOptOut::query()->delete();
+        $changed = $message->refresh()->status_changed_at;
+
+        Carbon::setTestNow(now()->addDay());
+        $this->actingAs($admin)
+            ->patch(route('outreach.messages.update', $message), ['status' => 'declined', 'notes' => 'Said no on the phone'])
+            ->assertSessionHasNoErrors();
+
+        $message->refresh();
+        $this->assertSame('Said no on the phone', $message->notes);
+        $this->assertSame(OutreachMessage::STATUS_DECLINED, $message->status);
+        $this->assertTrue($changed->equalTo($message->status_changed_at));
+        $outreach = EntityOutreach::query()->where('entity_id', $entity->id)->sole();
+        $this->assertNull($outreach->do_not_contact_at);
+        $this->assertNull($outreach->do_not_contact_note);
+        $this->assertSame(0, EmailOptOut::query()->count());
+    }
+
+    #[Test]
+    public function saving_replied_again_does_not_release_a_hold_set_since(): void
+    {
+        $entity = $this->page(held: true);
+        $contact = Contact::query()->whereKey($entity->contacts()->pluck('contacts.id'))->firstOrFail();
+        $admin = $this->admin();
+        $message = $this->message($entity);
+
+        $this->actingAs($admin)
+            ->patch(route('outreach.messages.update', $message), ['status' => 'replied'])
+            ->assertSessionHasNoErrors();
+        $this->assertFalse($contact->refresh()->auto_mail_hold);
+
+        $contact->auto_mail_hold = true;
+        $contact->save();
+
+        $this->actingAs($admin)
+            ->patch(route('outreach.messages.update', $message), ['status' => 'replied', 'notes' => 'Booked a show'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Booked a show', $message->refresh()->notes);
+        $this->assertTrue($contact->refresh()->auto_mail_hold);
+    }
+
+    #[Test]
+    public function the_status_form_asks_before_declining(): void
+    {
+        $this->message($this->page());
+
+        $this->actingAs($this->admin())
+            ->get(route('outreach.log'))
+            ->assertOk()
+            ->assertSee('data-outreach-decline-confirm=', false)
+            ->assertSee('data-outreach-status="sent"', false)
+            ->assertSee('data-confirm-button="Decline"', false);
+    }
+
+    #[Test]
     public function allow_contact_again_404s_for_an_unlisted_page(): void
     {
         $entity = $this->page(status: EntityStatus::UNLISTED);
