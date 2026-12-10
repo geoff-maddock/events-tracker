@@ -69,6 +69,12 @@
             <x-list-table.cell label="Status" muted>{{ $entity->entityStatus?->name }}</x-list-table.cell>
             <x-list-table.cell label="Popularity" muted>{{ number_format((float) $entity->popularity_score) }}</x-list-table.cell>
             <x-list-table.cell actions>
+                @if (Route::has('outreach.entities.discover'))
+                <form method="POST" action="{{ route('outreach.entities.discover', ['entity' => $entity->slug]) }}">
+                    @csrf
+                    <x-ui.button type="submit" variant="outline">Find contacts</x-ui.button>
+                </form>
+                @endif
                 <x-ui.button variant="secondary" href="{{ Route::has('outreach.entities.show') ? route('outreach.entities.show', ['entity' => $entity->slug]) : route('entities.show', ['entity' => $entity->slug]) }}">Message</x-ui.button>
             </x-list-table.cell>
         </tr>

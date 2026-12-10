@@ -28,5 +28,36 @@ return [
     // Event window used to rank entities by popularity.
     'popularity_range' => '2-years',
 
+    // Local parts (before the @, lower-cased, +tag removed) that are never a person's address.
+    'junk_local_parts' => [
+        'noreply', 'no-reply', 'donotreply', 'do-not-reply', 'mailer-daemon', 'postmaster',
+        'abuse', 'privacy', 'legal', 'dmca', 'webmaster', 'bounce', 'bounces', 'unsubscribe',
+        'example', 'test', 'user', 'username', 'email', 'name', 'yourname', 'your-email', 'you',
+    ],
+
+    // Platform, tracking and placeholder domains; subdomains match too.
+    'junk_domains' => [
+        'bandcamp.com', 'linktr.ee', 'wix.com', 'wixpress.com', 'squarespace.com',
+        'wordpress.com', 'wordpress.org', 'shopify.com', 'godaddy.com', 'secureserver.net',
+        'sentry.io', 'sentry-next.wixpress.com', 'sentry.wixpress.com', 'cloudflare.com',
+        'google.com', 'example.com', 'example.org', 'example.net', 'domain.com', 'email.com',
+        'yourdomain.com', 'mysite.com',
+    ],
+
+    // File extensions that make an address a file name (logo@2x.png).
+    'asset_extensions' => [
+        'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'css', 'js', 'bmp', 'ico', 'avif',
+        'mp3', 'mp4', 'woff', 'woff2', 'ttf', 'pdf',
+    ],
+
+    // Hosts the contact finder never requests; subdomains match too.
+    'skip_hosts' => [
+        'instagram.com', 'facebook.com', 'fb.me', 'fb.com', 'threads.net', 'twitter.com',
+        'x.com', 'tiktok.com', 'youtube.com', 'youtu.be', 'linkedin.com', 'snapchat.com',
+        'soundcloud.com', 'spotify.com', 'mixcloud.com', 'music.apple.com', 'bsky.app',
+        'tumblr.com', 'pinterest.com', 'reddit.com', 'discord.com', 'discord.gg', 'patreon.com',
+        'deezer.com', 'tidal.com', 'audiomack.com', 'last.fm', 'vimeo.com', 'twitch.tv',
+    ],
+
     'user_agent' => 'ArcaneCityBot/1.0 (+https://arcane.city/about)',
 ];
