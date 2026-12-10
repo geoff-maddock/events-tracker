@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -93,7 +94,7 @@ class OutreachMessagesController extends Controller
             'draft' => $draft,
             'ready' => $draft ? $this->ready($draft) : null,
             'doNotContact' => $entity->outreach?->do_not_contact_at !== null,
-            'claimUrl' => $draft?->claim_token ? $this->composer->claimUrl($draft->claim_token) : null,
+            'claimLinks' => Route::has('outreach.claim.show'),
         ]);
     }
 
@@ -136,7 +137,7 @@ class OutreachMessagesController extends Controller
 
         $token = null;
         $claimUrl = '';
-        if ($request->boolean('include_claim_link')) {
+        if ($request->boolean('include_claim_link') && Route::has('outreach.claim.show')) {
             $token = Str::random(40);
             $claimUrl = $this->composer->claimUrl($token);
         }

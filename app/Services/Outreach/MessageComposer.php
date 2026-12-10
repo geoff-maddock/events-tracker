@@ -6,6 +6,7 @@ use App\Models\Contact;
 use App\Models\Entity;
 use App\Models\OutreachMessage;
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
 
 /**
  * Fills in an outreach template for one page and builds the links the send
@@ -134,10 +135,10 @@ class MessageComposer
     }
 
     /**
-     * The personal claim link for a token: the /claim page it opens.
+     * The personal claim link for a token, or '' until the claim pages exist.
      */
     public function claimUrl(string $token): string
     {
-        return route('outreach.claim.show', $token);
+        return Route::has('outreach.claim.show') ? route('outreach.claim.show', $token) : '';
     }
 }

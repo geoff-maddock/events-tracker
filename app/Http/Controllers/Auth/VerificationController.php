@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
-use App\Services\Outreach\OutreachClaims;
 use Illuminate\Foundation\Auth\VerifiesEmails;
 use Illuminate\Http\Request;
 use Illuminate\Auth\Events\Verified;
@@ -60,17 +59,6 @@ class VerificationController extends Controller
     {
         $this->middleware('auth')->only(['show', 'resend']);
         $this->middleware('throttle:6,1')->only('verify', 'resend');
-    }
-
-    /**
-     * Where to go once verified: back to a personal claim link when one
-     * brought this user here, otherwise $redirectTo.
-     */
-    public function redirectPath(): string
-    {
-        $claim = app(OutreachClaims::class)->redirectAfterAuth(request());
-
-        return $claim?->getTargetUrl() ?? $this->redirectTo;
     }
 
     // Override the trait method to not rely on $request->user()

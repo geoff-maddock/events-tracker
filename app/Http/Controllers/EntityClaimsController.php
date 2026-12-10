@@ -9,10 +9,8 @@ use App\Models\Action;
 use App\Models\Activity;
 use App\Models\Entity;
 use App\Models\EntityClaim;
-use App\Models\OutreachMessage;
 use App\Models\User;
 use App\Services\BestEffortMailer;
-use App\Services\Outreach\MessageStatus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -41,7 +39,7 @@ class EntityClaimsController extends Controller
     public function index(): View
     {
         $pending = EntityClaim::pending()
-            ->with(['entity.owners', 'user', 'outreachMessage'])
+            ->with(['entity.owners', 'user'])
             ->oldest()
             ->get();
 
@@ -134,7 +132,7 @@ class EntityClaimsController extends Controller
      * Approve a claim: the claimant becomes the sole owner, every previous
      * owner loses control, and any other pending claims on the entity are denied.
      */
-    public function approve(Request $request, EntityClaim $entityClaim, BestEffortMailer $mailer, MessageStatus $messageStatus): RedirectResponse
+    public function approve(Request $request, EntityClaim $entityClaim, BestEffortMailer $mailer): RedirectResponse
     {
         $request->validate(['review_note' => ['nullable', 'string', 'max:1000']]);
 
@@ -152,7 +150,7 @@ class EntityClaimsController extends Controller
         /** @var Collection<int, EntityClaim> $competing */
         $competing = collect();
 
-        DB::transaction(function () use ($entityClaim, $entity, $reviewer, $request, $messageStatus, &$previousOwners, &$competing) {
+        DB::transaction(function () use ($entityClaim, $entity, $reviewer, $request, &$previousOwners, &$competing) {
             // lock the entity so two approvals for the same page cannot both win
             Entity::whereKey($entity->id)->lockForUpdate()->first();
 
@@ -170,13 +168,6 @@ class EntityClaimsController extends Controller
                 ->get();
             foreach ($competing as $other) {
                 $this->decide($other, EntityClaim::STATUS_DENIED, $reviewer, 'Another claim for this page was approved.');
-            }
-
-            // a claim that came from an outreach link closes that message's loop,
-            // which also lifts the hold on automatic mail to the page's contacts
-            $message = $entityClaim->outreachMessage;
-            if ($message && $message->status !== OutreachMessage::STATUS_DRAFT) {
-                $messageStatus->set($message, OutreachMessage::STATUS_CLAIMED, $reviewer, byHand: false);
             }
 
             Activity::log(

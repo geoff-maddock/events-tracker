@@ -684,11 +684,6 @@ Route::get('entities/{entity}/stats/clicks', [\App\Http\Controllers\EntityStatsC
 // ENTITY CLAIMS (#2148). Auth, verified and grant_entity_ownership are applied in the controller.
 Route::get('entities/{entity}/claim', [\App\Http\Controllers\EntityClaimsController::class, 'create'])->name('entities.claim.create');
 Route::post('entities/{entity}/claim', [\App\Http\Controllers\EntityClaimsController::class, 'store'])->name('entities.claim.store')->middleware('throttle:10,60');
-// Personal claim links from outreach messages: opening one changes nothing, the POST files a pending claim
-Route::get('claim/{token}', [\App\Http\Controllers\OutreachClaimController::class, 'show'])
-    ->name('outreach.claim.show')->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:30,1');
-Route::post('claim/{token}', [\App\Http\Controllers\OutreachClaimController::class, 'confirm'])
-    ->name('outreach.claim.confirm')->where('token', '[A-Za-z0-9]{40}')->middleware(['auth', 'verified', 'throttle:10,60']);
 Route::get('entity-claims', [\App\Http\Controllers\EntityClaimsController::class, 'index'])->name('entity-claims.index');
 Route::post('entity-claims/{entityClaim}/withdraw', [\App\Http\Controllers\EntityClaimsController::class, 'withdraw'])->name('entity-claims.withdraw');
 Route::post('entity-claims/{entityClaim}/approve', [\App\Http\Controllers\EntityClaimsController::class, 'approve'])->name('entity-claims.approve');

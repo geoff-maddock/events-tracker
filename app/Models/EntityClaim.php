@@ -19,13 +19,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $reviewed_by
  * @property \Illuminate\Support\Carbon|null $reviewed_at
  * @property string|null $review_note
- * @property int|null $outreach_message_id
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read Entity $entity
  * @property-read User $user
  * @property-read User|null $reviewer
- * @property-read OutreachMessage|null $outreachMessage
  */
 class EntityClaim extends Model
 {
@@ -39,7 +37,6 @@ class EntityClaim extends Model
 
     public const STATUS_WITHDRAWN = 'withdrawn';
 
-    // outreach_message_id is set only by OutreachClaims, never from a form
     protected $fillable = ['entity_id', 'user_id', 'message', 'evidence_url'];
 
     protected $attributes = [
@@ -63,14 +60,6 @@ class EntityClaim extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
-    }
-
-    /**
-     * The outreach message whose claim link this claim came through, if any.
-     */
-    public function outreachMessage(): BelongsTo
-    {
-        return $this->belongsTo(OutreachMessage::class);
     }
 
     public function scopePending(Builder $query): Builder

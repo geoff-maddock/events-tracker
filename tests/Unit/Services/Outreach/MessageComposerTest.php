@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\UserStatus;
 use App\Services\Outreach\MessageComposer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -157,10 +158,14 @@ class MessageComposerTest extends TestCase
     }
 
     #[Test]
-    public function claim_url_is_the_claim_page(): void
+    public function claim_url_is_empty_until_the_claim_route_exists(): void
     {
-        $token = str_repeat('aB3', 13).'x';
+        $this->assertSame('', $this->composer->claimUrl('abc'));
 
-        $this->assertSame(url('claim/'.$token), $this->composer->claimUrl($token));
+        // registered on this test's own application only
+        Route::get('claim/{token}', fn () => 'ok')->name('outreach.claim.show');
+        Route::getRoutes()->refreshNameLookups();
+
+        $this->assertSame(url('claim/abc'), $this->composer->claimUrl('abc'));
     }
 }
