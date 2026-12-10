@@ -121,4 +121,17 @@ class AutoMailHoldTest extends TestCase
     {
         $this->assertNotContains('auto_mail_hold', (new Contact())->getFillable());
     }
+
+    #[Test]
+    public function the_api_contact_payload_has_no_hold(): void
+    {
+        $entity = Entity::factory()->create(['entity_status_id' => \App\Models\EntityStatus::ACTIVE]);
+        $this->contact($entity, 'held@api.test', true);
+        $token = User::factory()->create(['user_status_id' => UserStatus::ACTIVE])->createToken('test')->plainTextToken;
+
+        $response = $this->withToken($token)->getJson('/api/entities/'.$entity->slug.'/contacts')->assertOk();
+
+        $this->assertSame('held@api.test', $response->json('0.email'));
+        $this->assertArrayNotHasKey('auto_mail_hold', $response->json('0'));
+    }
 }

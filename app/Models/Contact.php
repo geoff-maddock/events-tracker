@@ -27,6 +27,13 @@ class Contact extends Model
     protected $fillable = ['name', 'email', 'phone', 'other', 'type', 'visibility_id'];
 
     /**
+     * The hold is outreach's business: it stays out of API and JSON output.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['auto_mail_hold'];
+
+    /**
      * auto_mail_hold is left out of $fillable on purpose: only the outreach
      * review queue sets it, so the contact form and the API cannot clear it.
      */

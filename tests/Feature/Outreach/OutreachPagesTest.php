@@ -106,6 +106,17 @@ class OutreachPagesTest extends TestCase
     }
 
     #[Test]
+    public function array_filters_on_the_todo_list_are_ignored(): void
+    {
+        $this->page('Arrayed');
+
+        $this->actingAs($this->admin())
+            ->get(route('outreach.todo').'?role[]=venue&tag[]=x&channel[]=email')
+            ->assertOk()
+            ->assertSee('Arrayed');
+    }
+
+    #[Test]
     public function coverage_shows_counts_and_both_lists(): void
     {
         $this->page('Emailed');
