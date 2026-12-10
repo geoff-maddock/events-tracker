@@ -329,6 +329,40 @@ class SendHelperTest extends TestCase
     }
 
     #[Test]
+    public function a_second_prepare_replaces_the_earlier_draft(): void
+    {
+        Route::get('claim/{token}', fn () => 'ok')->name('outreach.claim.show');
+        Route::getRoutes()->refreshNameLookups();
+        $entity = $this->page();
+        $other = $this->page(['name' => 'Other Hall']);
+        $admin = $this->admin();
+        $otherDraft = OutreachMessage::factory()->create(['entity_id' => $other->id, 'status' => OutreachMessage::STATUS_DRAFT]);
+
+        $this->actingAs($admin)
+            ->post(route('outreach.messages.store', ['entity' => $entity->slug]), $this->prepare($entity, ['include_claim_link' => '1']))
+            ->assertSessionHasNoErrors();
+        $first = OutreachMessage::query()->where('entity_id', $entity->id)->sole();
+
+        $this->actingAs($admin)
+            ->post(route('outreach.messages.store', ['entity' => $entity->slug]), $this->prepare($entity, ['include_claim_link' => '1', 'body' => 'Second go '.self::MARKER]))
+            ->assertSessionHasNoErrors();
+
+        $draft = OutreachMessage::query()->where('entity_id', $entity->id)->sole();
+        $this->assertNotSame($first->id, $draft->id);
+        $this->assertStringStartsWith('Second go', $draft->body);
+        $this->assertNotSame($first->claim_token, $draft->claim_token);
+        $this->assertNull(OutreachMessage::query()->find($first->id));
+        // another page's draft is left alone
+        $this->assertNotNull($otherDraft->fresh());
+
+        // a draft is not a message to follow up (it would be deleted under the new one)
+        $this->actingAs($admin)
+            ->post(route('outreach.messages.store', ['entity' => $entity->slug]), $this->prepare($entity, ['follow_up_of_id' => $draft->id]))
+            ->assertSessionHasErrors('follow_up_of_id');
+        $this->assertNotNull($draft->fresh());
+    }
+
+    #[Test]
     public function draft_and_unlisted_pages_are_not_found(): void
     {
         $admin = $this->admin();
