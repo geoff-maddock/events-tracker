@@ -269,6 +269,12 @@ Route::get('admin/wrapped', [\App\Http\Controllers\WrappedAdminController::class
 Route::post('admin/wrapped/{user}/{year}/regenerate', [\App\Http\Controllers\WrappedAdminController::class, 'regenerate'])
     ->name('wrapped.admin.regenerate')->where(['user' => '[0-9]+', 'year' => '[0-9]+'])->middleware(['auth', 'can:admin']);
 
+// Entity outreach: who to write to next, and how reachable the pages are
+Route::get('admin/outreach', [\App\Http\Controllers\OutreachController::class, 'todo'])
+    ->name('outreach.todo')->middleware(['auth', 'can:admin']);
+Route::get('admin/outreach/coverage', [\App\Http\Controllers\OutreachController::class, 'coverage'])
+    ->name('outreach.coverage')->middleware(['auth', 'can:admin']);
+
 Route::get('profile/{user}', [\App\Http\Controllers\UsersController::class, 'show'])->name('users.profile-show');
 Route::get('profile', [\App\Http\Controllers\UsersController::class, 'profile'])->name('users.profile');
 // PHOTOS
