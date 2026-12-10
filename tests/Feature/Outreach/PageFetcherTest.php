@@ -4,10 +4,13 @@ namespace Tests\Feature\Outreach;
 
 use App\Exceptions\PageFetchException;
 use App\Services\Http\PublicAddressGuard;
+use App\Services\Outreach\CappedSink;
 use App\Services\Outreach\JunkEmailFilter;
 use App\Services\Outreach\PageFetcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Psr7\Response as PsrResponse;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -427,5 +430,86 @@ class PageFetcherTest extends TestCase
         Http::assertSentCount(2);
         Http::assertSent(fn (Request $request) => $request->url() === 'https://band.example/robots.txt' && $request->hasHeader('User-Agent', $agent));
         Http::assertSent(fn (Request $request) => $request->url() === 'https://band.example/contact' && $request->hasHeader('User-Agent', $agent));
+    }
+
+    #[Test]
+    public function every_request_is_pinned_and_capped_and_never_streamed(): void
+    {
+        // Guzzle's StreamHandler (used for 'stream' => true) ignores both the curl
+        // options and the sink, so the pin and the byte cap rely on these options.
+        $seen = [];
+        Http::fake(function (Request $request, array $options) use (&$seen) {
+            $seen[$request->url()] = $options;
+
+            return str_ends_with($request->url(), '/robots.txt') ? Http::response('', 404) : $this->html();
+        });
+
+        $this->fetcher()->fetch('https://band.example/contact');
+
+        $this->assertSame(['https://band.example/robots.txt', 'https://band.example/contact'], array_keys($seen));
+        foreach ($seen as $url => $options) {
+            $this->assertSame(['band.example:443:93.184.216.34'], $options['curl'][CURLOPT_RESOLVE] ?? null, $url);
+            $this->assertInstanceOf(CappedSink::class, $options['sink'] ?? null, $url);
+            $this->assertEmpty($options['stream'] ?? false, $url);
+            $this->assertFalse($options['allow_redirects'] ?? null, $url);
+        }
+    }
+
+    /**
+     * A fake transfer that behaves as curl does with a body over the cap: the
+     * headers callback runs, then the body goes to the sink, and an exception from
+     * either aborts the transfer as a RequestException.
+     */
+    private function oversized(int $status, array $headers, int $bytes): \Closure
+    {
+        return function (Request $request, array $options) use ($status, $headers, $bytes) {
+            try {
+                $options['on_headers'](new PsrResponse($status, $headers));
+                if ($options['sink']->write(str_repeat('x', $bytes)) < $bytes) {
+                    throw new \RuntimeException('Failed writing body');
+                }
+            } catch (\RuntimeException $e) {
+                throw new RequestException($e->getMessage(), $request->toPsrRequest(), null, $e);
+            }
+
+            return Http::response(str_repeat('x', $bytes), $status, $headers);
+        };
+    }
+
+    #[Test]
+    public function an_oversized_429_or_503_still_backs_the_host_off(): void
+    {
+        config(['outreach.max_bytes' => 2048]);
+
+        Http::fake([
+            'https://band.example/robots.txt' => Http::response('', 404),
+            'https://band.example/busy' => $this->oversized(429, ['Content-Length' => '5000000'], 10),
+            'https://venue.example/robots.txt' => Http::response('', 404),
+            'https://venue.example/busy' => $this->oversized(503, ['Content-Type' => 'text/html'], 4096),
+            '*' => $this->html(),
+        ]);
+
+        $this->assertKind('backoff', fn () => $this->fetcher()->fetch('https://band.example/busy'));
+        $this->assertKind('backoff', fn () => $this->fetcher()->fetch('https://band.example/contact'));
+        $this->assertSame(0, $this->sentTo('https://band.example/contact'));
+
+        $this->assertKind('backoff', fn () => $this->fetcher()->fetch('https://venue.example/busy'));
+        $this->assertKind('backoff', fn () => $this->fetcher()->fetch('https://venue.example/contact'));
+        $this->assertSame(0, $this->sentTo('https://venue.example/contact'));
+    }
+
+    #[Test]
+    public function an_oversized_200_is_still_too_large_through_the_transfer(): void
+    {
+        config(['outreach.max_bytes' => 2048]);
+
+        Http::fake([
+            'https://band.example/robots.txt' => Http::response('', 404),
+            'https://band.example/announced' => $this->oversized(200, ['Content-Type' => 'text/html', 'Content-Length' => '5000000'], 10),
+            'https://band.example/unannounced' => $this->oversized(200, ['Content-Type' => 'text/html'], 4096),
+        ]);
+
+        $this->assertKind('too_large', fn () => $this->fetcher()->fetch('https://band.example/announced'));
+        $this->assertKind('too_large', fn () => $this->fetcher()->fetch('https://band.example/unannounced'));
     }
 }
