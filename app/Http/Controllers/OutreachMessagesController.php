@@ -111,7 +111,7 @@ class OutreachMessagesController extends Controller
             'include_claim_link' => ['nullable', 'boolean'],
             'claim_marker' => ['nullable', 'string', 'regex:/^\[claim link [A-Za-z0-9]{12}\]$/'],
             'again' => ['nullable', 'boolean'],
-            'follow_up_of_id' => ['nullable', 'integer', Rule::exists('outreach_messages', 'id')->where('entity_id', $entity->id)],
+            'follow_up_of_id' => ['nullable', 'integer', Rule::exists('outreach_messages', 'id')->where('entity_id', $entity->id)->whereNot('status', OutreachMessage::STATUS_DRAFT)],
         ], [
             'follow_up_of_id.exists' => 'That earlier message is not one to this page.',
             'outreach_template_id.exists' => 'That template is not one for this channel.',
@@ -147,20 +147,25 @@ class OutreachMessagesController extends Controller
 
         $isEmail = $data['channel'] === OutreachMessage::CHANNEL_EMAIL;
 
-        OutreachMessage::create([
-            'entity_id' => $entity->id,
-            'channel' => $match['channel'],
-            'address' => $match['address'],
-            'contact_id' => $match['contact_id'],
-            'outreach_template_id' => $data['outreach_template_id'] ?? null,
-            'subject' => $isEmail ? $fill($data['subject'] ?? null) : null,
-            'body' => (string) $fill($data['body']),
-            'status' => OutreachMessage::STATUS_DRAFT,
-            'follow_up_of_id' => $data['follow_up_of_id'] ?? null,
-            'claim_token' => $token,
-            'claim_expires_at' => $token ? now()->addDays((int) config('outreach.claim_link_days')) : null,
-            'created_by' => $request->user()?->id,
-        ]);
+        DB::transaction(function () use ($entity, $match, $data, $isEmail, $fill, $token, $request) {
+            // one draft per page: an earlier one (and its claim token) is replaced
+            $entity->outreachMessages()->where('status', OutreachMessage::STATUS_DRAFT)->delete();
+
+            OutreachMessage::create([
+                'entity_id' => $entity->id,
+                'channel' => $match['channel'],
+                'address' => $match['address'],
+                'contact_id' => $match['contact_id'],
+                'outreach_template_id' => $data['outreach_template_id'] ?? null,
+                'subject' => $isEmail ? $fill($data['subject'] ?? null) : null,
+                'body' => (string) $fill($data['body']),
+                'status' => OutreachMessage::STATUS_DRAFT,
+                'follow_up_of_id' => $data['follow_up_of_id'] ?? null,
+                'claim_token' => $token,
+                'claim_expires_at' => $token ? now()->addDays((int) config('outreach.claim_link_days')) : null,
+                'created_by' => $request->user()?->id,
+            ]);
+        });
 
         flash()->success('Ready to send', 'Send it from your '.($isEmail ? 'mail app' : 'Instagram').', then click "I sent it".');
 
