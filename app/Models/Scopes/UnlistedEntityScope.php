@@ -26,7 +26,22 @@ class UnlistedEntityScope implements Scope
             return;
         }
 
-        $builder->where($model->qualifyColumn('entity_status_id'), '<>', EntityStatus::UNLISTED);
+        self::applyForGuest($builder);
+    }
+
+    /**
+     * The view anyone who isn't an admin gets: no unlisted rows. For code that
+     * must answer as a guest would whoever is signed in (claim links).
+     *
+     * @template TBuilder of Builder
+     *
+     * @param TBuilder $builder an Entity query
+     *
+     * @return TBuilder
+     */
+    public static function applyForGuest(Builder $builder): Builder
+    {
+        return $builder->where($builder->qualifyColumn('entity_status_id'), '<>', EntityStatus::UNLISTED);
     }
 
     /**

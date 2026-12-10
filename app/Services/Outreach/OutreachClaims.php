@@ -7,7 +7,6 @@ use App\Models\Action;
 use App\Models\Activity;
 use App\Models\Entity;
 use App\Models\EntityClaim;
-use App\Models\EntityStatus;
 use App\Models\OutreachMessage;
 use App\Models\Scopes\UnlistedEntityScope;
 use App\Models\User;
@@ -93,8 +92,12 @@ class OutreachClaims
             $locked->claim_used_at = now();
             $locked->save();
 
-            // the app saw this, not an admin: the mail hold stays until a human answers
-            $this->status->set($locked, OutreachMessage::STATUS_REPLIED, $user, byHand: false);
+            // the app saw this, not an admin: the mail hold stays until a human answers.
+            // A message already past waiting (declined, claimed, updated) keeps its status,
+            // so a decline's record isn't lost; the claim is still filed for review.
+            if (in_array($locked->status, [OutreachMessage::STATUS_DRAFT, OutreachMessage::STATUS_SENT, OutreachMessage::STATUS_NO_RESPONSE], true)) {
+                $this->status->set($locked, OutreachMessage::STATUS_REPLIED, $user, byHand: false);
+            }
 
             $message->setRawAttributes($locked->getAttributes(), true);
 
@@ -155,6 +158,6 @@ class OutreachClaims
         /** @var Builder<Entity> $query */
         $query = Entity::query()->withoutGlobalScope(UnlistedEntityScope::class);
 
-        return $query->where('entities.entity_status_id', '<>', EntityStatus::UNLISTED)->find($entityId);
+        return UnlistedEntityScope::applyForGuest($query)->find($entityId);
     }
 }

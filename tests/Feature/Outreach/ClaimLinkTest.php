@@ -10,6 +10,7 @@ use App\Models\EntityStatus;
 use App\Models\OutreachMessage;
 use App\Models\User;
 use App\Models\UserStatus;
+use App\Services\Outreach\ClaimLinkUsedException;
 use App\Services\Outreach\OutreachClaims;
 use App\Services\Signup\SignupFormToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -233,6 +234,51 @@ class ClaimLinkTest extends TestCase
 
         // a second confirm, or anyone else with the forwarded link, finds it used
         $this->post($this->link($message))->assertRedirect($this->link($message));
+        $this->assertSame(1, EntityClaim::count());
+    }
+
+    #[Test]
+    public function a_declined_message_keeps_its_status_and_the_claim_is_still_filed(): void
+    {
+        $changed = Carbon::parse('2026-12-10 09:30:00');
+        $message = $this->message([
+            'status' => OutreachMessage::STATUS_DECLINED,
+            'status_changed_at' => $changed,
+        ]);
+        $user = $this->user();
+        $this->login($user);
+
+        $this->post($this->link($message))->assertRedirect(route('entities.show', $message->entity));
+
+        $message->refresh();
+        $this->assertSame(OutreachMessage::STATUS_DECLINED, $message->status);
+        $this->assertTrue($message->status_changed_at->equalTo($changed));
+        $this->assertNotNull($message->claim_used_at);
+
+        $claim = EntityClaim::sole();
+        $this->assertSame(EntityClaim::STATUS_PENDING, $claim->status);
+        $this->assertSame($message->id, (int) $claim->outreach_message_id);
+        $this->assertSame($user->id, (int) $claim->user_id);
+    }
+
+    #[Test]
+    public function a_second_confirm_with_a_stale_message_is_refused_under_the_lock(): void
+    {
+        $message = $this->message();
+        $first = OutreachMessage::findOrFail($message->id);
+        $stale = OutreachMessage::findOrFail($message->id);
+        $claims = app(OutreachClaims::class);
+
+        $claims->confirm($first, $this->user());
+
+        // $stale still says unused: only the locked re-read inside confirm() can tell
+        $this->assertNull($stale->claim_used_at);
+        try {
+            $claims->confirm($stale, $this->user());
+            $this->fail('A used link was confirmed twice.');
+        } catch (ClaimLinkUsedException) {
+        }
+
         $this->assertSame(1, EntityClaim::count());
     }
 
