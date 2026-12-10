@@ -70,12 +70,15 @@ class NotifyEntities extends Command
         $emailedCount = 0;
 
         // Gather all entities that have at least one contact automatic mail may
-        // go to (an address, and no hold from outreach discovery)
+        // go to (an address, and no hold from outreach discovery), leaving out
+        // any that declined outreach (do not contact)
         /** @var \Illuminate\Database\Eloquent\Builder<Entity> $query */
         $query = Entity::whereHas('contacts', function ($q) {
             /** @var \Illuminate\Database\Eloquent\Builder<Contact> $q */
             $q->receivesAutoMail();
-        })->with(['contacts', 'roles']);
+        })
+            ->whereDoesntHave('outreach', fn ($q) => $q->whereNotNull('do_not_contact_at'))
+            ->with(['contacts', 'roles']);
 
         if ($singleSlug) {
             if (is_numeric($singleSlug)) {
@@ -195,6 +198,8 @@ class NotifyEntities extends Command
                 // any email contact, held or not, as OutreachQueue::withEmailContact()
                 $q->whereNotNull('email')->where('email', '!=', '');
             })
+            // a page that declined outreach is not suggested for a DM either
+            ->whereDoesntHave('outreach', fn ($q) => $q->whereNotNull('do_not_contact_at'))
             ->orderBy('name', 'ASC')
             ->get();
 

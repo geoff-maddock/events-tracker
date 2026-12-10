@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\DiscoverEntityContacts;
 use App\Models\Entity;
+use App\Models\OutreachMessage;
 use App\Models\Role;
 use App\Services\Outreach\OutreachQueue;
 use Illuminate\Http\RedirectResponse;
@@ -11,14 +12,22 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Admin pages for entity outreach: who to write to next, and how reachable
- * the pages are. The app never sends a message; these pages only show who.
+ * Admin pages for entity outreach: who to write to next, how reachable the
+ * pages are, what was sent and what needs a follow-up. The app never sends a
+ * message; these pages only show who, and log what the admin sent by hand.
  */
 class OutreachController extends Controller
 {
     protected const PER_PAGE = 50;
 
     protected const CHANNELS = ['email', 'instagram'];
+
+    /**
+     * The log's status filter: one option per status, plus claimed and updated together.
+     */
+    protected const LOG_STATUSES = [
+        'claimed_updated' => [OutreachMessage::STATUS_CLAIMED, OutreachMessage::STATUS_UPDATED],
+    ];
 
     public function __construct(private readonly OutreachQueue $queue)
     {
@@ -74,6 +83,46 @@ class OutreachController extends Controller
             'counts' => $this->queue->coverage(),
             'instagram' => $instagram,
             'nothing' => $nothing,
+        ]);
+    }
+
+    /**
+     * Every message logged, newest first, filtered by status and channel.
+     * Status and notes are edited per row.
+     */
+    public function log(Request $request): View
+    {
+        $channel = $request->query('channel');
+        $channel = is_string($channel) && in_array($channel, self::CHANNELS, true) ? $channel : null;
+
+        $status = $request->query('status');
+        $status = is_string($status) && (isset(self::LOG_STATUSES[$status]) || in_array($status, OutreachMessage::STATUSES, true)) ? $status : null;
+        $statuses = $status === null ? [] : (self::LOG_STATUSES[$status] ?? [$status]);
+
+        $messages = $this->queue->log($statuses, $channel)
+            ->with(['entity:id,name,slug', 'template:id,name'])
+            ->paginate(self::PER_PAGE)
+            ->appends($request->query());
+
+        return view('outreach.log-tw', [
+            'messages' => $messages,
+            'channel' => $channel,
+            'status' => $status,
+        ]);
+    }
+
+    /**
+     * Sent messages with no answer after follow_up_days, oldest first.
+     */
+    public function followUps(Request $request): View
+    {
+        $messages = $this->queue->followUps()
+            ->with('entity:id,name,slug')
+            ->paginate(self::PER_PAGE)
+            ->appends($request->query());
+
+        return view('outreach.follow-ups-tw', [
+            'messages' => $messages,
         ]);
     }
 
