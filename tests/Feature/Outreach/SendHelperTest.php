@@ -328,8 +328,6 @@ class SendHelperTest extends TestCase
     #[Test]
     public function a_second_prepare_replaces_the_earlier_draft(): void
     {
-        Route::get('claim/{token}', fn () => 'ok')->name('outreach.claim.show');
-        Route::getRoutes()->refreshNameLookups();
         $entity = $this->page();
         $other = $this->page(['name' => 'Other Hall']);
         $admin = $this->admin();
@@ -349,6 +347,10 @@ class SendHelperTest extends TestCase
         $this->assertStringStartsWith('Second go', $draft->body);
         $this->assertNotSame($first->claim_token, $draft->claim_token);
         $this->assertNull(OutreachMessage::query()->find($first->id));
+        // the first draft's claim link died with it
+        $claims = app(\App\Services\Outreach\OutreachClaims::class);
+        $this->assertNull($claims->find((string) $first->claim_token));
+        $this->assertSame($draft->id, $claims->find((string) $draft->claim_token)?->id);
         // another page's draft is left alone
         $this->assertNotNull($otherDraft->fresh());
 

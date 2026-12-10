@@ -308,6 +308,29 @@ class ClaimLinkTest extends TestCase
     }
 
     #[Test]
+    public function replied_saved_by_hand_after_a_claim_link_releases_the_mail_hold(): void
+    {
+        $message = $this->message();
+        $this->login($this->user());
+        $this->post($this->link($message))->assertRedirect();
+        $this->assertSame(OutreachMessage::STATUS_REPLIED, $message->fresh()->status);
+        $this->assertTrue((bool) Contact::findOrFail($message->contact_id)->auto_mail_hold);
+
+        $this->post('/logout');
+        $this->app['auth']->forgetGuards();
+        $this->login($this->admin());
+
+        // the log resubmits the same status: the admin says the owner got in touch
+        $this->patch(route('outreach.messages.update', $message), ['status' => 'replied', 'notes' => 'Spoke on the phone'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $this->assertSame('Spoke on the phone', $message->fresh()->notes);
+        $this->assertSame(OutreachMessage::STATUS_REPLIED, $message->fresh()->status);
+        $this->assertFalse((bool) Contact::findOrFail($message->contact_id)->auto_mail_hold);
+    }
+
+    #[Test]
     public function a_used_link_shows_no_longer_valid_with_the_normal_claim_link(): void
     {
         $message = $this->message(['claim_used_at' => now()->subDay()]);
