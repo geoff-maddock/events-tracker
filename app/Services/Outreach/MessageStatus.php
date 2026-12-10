@@ -11,10 +11,12 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Sets an outreach message's status and, only when the status changes, does
- * what it means for the page: a reply or an update entered by hand, or a
- * claim, releases the hold on automatic mail to its contacts; a decline marks
- * the page do-not-contact and opts an email address out of entity mail.
+ * Sets an outreach message's status and does what it means for the page: a
+ * reply or an update entered by hand releases the hold on automatic mail to
+ * its contacts (every time it is saved, so a hand-saved reply after a claim
+ * link's still releases it); a change to claimed releases it too; a change to
+ * declined marks the page do-not-contact and opts an email address out of
+ * entity mail.
  */
 class MessageStatus
 {
@@ -29,25 +31,28 @@ class MessageStatus
         }
 
         // the log's form resubmits the current status with every notes edit: that
-        // is not a change, so nothing happens again (a decline lifted by "Allow
-        // contact again" stays lifted, a hold set again stays set)
-        if ($message->status === $status) {
+        // is not a change, so the status is not written again and a decline is not
+        // made again (one lifted by "Allow contact again" stays lifted)
+        $changed = $message->status !== $status;
+        $releases = ($changed && $status === OutreachMessage::STATUS_CLAIMED)
+            || ($byHand && in_array($status, [OutreachMessage::STATUS_REPLIED, OutreachMessage::STATUS_UPDATED], true));
+
+        if (!$changed && !$releases) {
             return;
         }
 
-        DB::transaction(function () use ($message, $status, $byHand) {
-            $message->status = $status;
-            $message->status_changed_at = now();
-            $message->save();
-
-            $releases = $status === OutreachMessage::STATUS_CLAIMED
-                || ($byHand && in_array($status, [OutreachMessage::STATUS_REPLIED, OutreachMessage::STATUS_UPDATED], true));
+        DB::transaction(function () use ($message, $status, $changed, $releases) {
+            if ($changed) {
+                $message->status = $status;
+                $message->status_changed_at = now();
+                $message->save();
+            }
 
             if ($releases) {
                 $this->releaseHold($this->entityOf($message));
             }
 
-            if ($status === OutreachMessage::STATUS_DECLINED) {
+            if ($changed && $status === OutreachMessage::STATUS_DECLINED) {
                 $this->decline($message);
             }
         });

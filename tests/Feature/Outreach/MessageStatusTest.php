@@ -262,7 +262,7 @@ class MessageStatusTest extends TestCase
     }
 
     #[Test]
-    public function saving_replied_again_does_not_release_a_hold_set_since(): void
+    public function saving_replied_again_by_hand_releases_a_hold_set_since(): void
     {
         $entity = $this->page(held: true);
         $contact = Contact::query()->whereKey($entity->contacts()->pluck('contacts.id'))->firstOrFail();
@@ -273,16 +273,39 @@ class MessageStatusTest extends TestCase
             ->patch(route('outreach.messages.update', $message), ['status' => 'replied'])
             ->assertSessionHasNoErrors();
         $this->assertFalse($contact->refresh()->auto_mail_hold);
+        $changedAt = $message->refresh()->status_changed_at;
 
         $contact->auto_mail_hold = true;
         $contact->save();
+        $this->travel(1)->hours();
 
+        // an admin saving "Replied" says the owner got in touch: the hold goes,
+        // though the status itself is unchanged and is not written again
         $this->actingAs($admin)
             ->patch(route('outreach.messages.update', $message), ['status' => 'replied', 'notes' => 'Booked a show'])
             ->assertSessionHasNoErrors();
 
-        $this->assertSame('Booked a show', $message->refresh()->notes);
-        $this->assertTrue($contact->refresh()->auto_mail_hold);
+        $message->refresh();
+        $this->assertSame('Booked a show', $message->notes);
+        $this->assertFalse($contact->refresh()->auto_mail_hold);
+        $this->assertTrue($changedAt->equalTo($message->status_changed_at));
+    }
+
+    #[Test]
+    public function replied_by_the_app_then_by_hand_releases_the_hold(): void
+    {
+        $entity = $this->page(held: true);
+        $message = $this->message($entity);
+
+        app(MessageStatus::class)->set($message, OutreachMessage::STATUS_REPLIED, null, false);
+        $this->assertSame(1, $entity->contacts()->where('auto_mail_hold', true)->count());
+
+        app(MessageStatus::class)->set($message, OutreachMessage::STATUS_UPDATED, null, false);
+        app(MessageStatus::class)->set($message, OutreachMessage::STATUS_UPDATED, null, false);
+        $this->assertSame(1, $entity->contacts()->where('auto_mail_hold', true)->count());
+
+        app(MessageStatus::class)->set($message->refresh(), OutreachMessage::STATUS_UPDATED, $this->admin());
+        $this->assertSame(0, $entity->contacts()->where('auto_mail_hold', true)->count());
     }
 
     #[Test]
