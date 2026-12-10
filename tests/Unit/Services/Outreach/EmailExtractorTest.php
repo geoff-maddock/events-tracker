@@ -169,6 +169,37 @@ class EmailExtractorTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\s{2}|\n/', $snippet);
     }
 
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function largePages(): array
+    {
+        $size = 500 * 1024;
+
+        return [
+            'repeated address' => [str_repeat('ab@cd.ef ', intdiv($size, 9))],
+            'distinct addresses' => [implode(' ', array_map(fn ($i) => "u$i@spirit-hall.test", range(1, intdiv($size, 24))))],
+            'obfuscated pattern' => [str_repeat('word at a-b dot ', intdiv($size, 16))],
+            'multibyte filler' => [str_repeat('é ü hi@spirit-hall.test ', intdiv($size, 26))],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('largePages')]
+    public function a_large_page_is_read_in_linear_time(string $text): void
+    {
+        $started = microtime(true);
+        $rows = (new EmailExtractor)->extract("<p>$text</p>");
+        $elapsed = microtime(true) - $started;
+
+        $this->assertNotEmpty($rows);
+        foreach ($rows as $row) {
+            $this->assertLessThanOrEqual(200, mb_strlen($row['snippet']));
+            $this->assertTrue(mb_check_encoding($row['snippet'], 'UTF-8'));
+        }
+        $this->assertLessThan(2.0, $elapsed, sprintf('extract() took %.2f s', $elapsed));
+    }
+
     #[Test]
     public function non_utf8_or_empty_html_returns_empty_list_without_error(): void
     {
