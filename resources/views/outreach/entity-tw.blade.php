@@ -64,7 +64,7 @@
             <x-ui.button :href="$ready['mailto']">Open in mail app</x-ui.button>
             <x-ui.button type="button" variant="outline" data-outreach-copy="{{ $draft->body }}">Copy message</x-ui.button>
         @else
-            <x-ui.button type="button" data-outreach-copy="{{ $draft->body }}" data-outreach-open="{{ $ready['instagramUrl'] }}">Copy and open Instagram</x-ui.button>
+            <x-ui.button :href="$ready['instagramUrl']" target="_blank" rel="noopener noreferrer" data-outreach-copy="{{ $draft->body }}">Copy and open Instagram</x-ui.button>
         @endif
         <form method="POST" action="{{ route('outreach.messages.sent', $draft) }}">
             @csrf
@@ -170,17 +170,28 @@
             </x-ui.form-group>
             @endif
 
-            <x-ui.form-group name="body" label="Message" :error="$errors->first('body')" required
-                             help-text="Edit it as you like. What you save here is what is logged.">
+            @php
+                // after a failed submit the old text holds the old marker, so keep that one
+                $marker = old('claim_marker', $claimMarker);
+                $bodyHelp = 'Edit it as you like. What you save here is what is logged.';
+                if (!$claimLinks && str_contains((string) old('body', $body), $marker)) {
+                    $bodyHelp .= ' '.$marker.' marks where a claim link will go once claim links exist; for now it is removed.';
+                }
+            @endphp
+            <x-ui.form-group name="body" label="Message" :error="$errors->first('body')" required :help-text="$bodyHelp">
                 <x-ui.textarea name="body" id="body" rows="12" :value="old('body', $body)" required />
             </x-ui.form-group>
 
+            <input type="hidden" name="claim_marker" value="{{ $marker }}">
             @if ($claimLinks)
-            <div class="flex items-center gap-3">
-                <input type="hidden" name="include_claim_link" value="0">
-                <x-ui.checkbox name="include_claim_link" id="include_claim_link" value="1" :checked="(bool) old('include_claim_link', true)" />
-                <x-ui.label for="include_claim_link">Include a personal claim link (where the message says @{{claim_link}})</x-ui.label>
-            </div>
+            <x-ui.form-group name="include_claim_link" :error="$errors->first('include_claim_link')"
+                             :help-text="'The link goes where the message says '.$marker.'; without it, that text is removed.'">
+                <div class="flex items-center gap-3">
+                    <input type="hidden" name="include_claim_link" value="0">
+                    <x-ui.checkbox name="include_claim_link" id="include_claim_link" value="1" :checked="(bool) old('include_claim_link', true)" />
+                    <x-ui.label for="include_claim_link">Include a personal claim link</x-ui.label>
+                </div>
+            </x-ui.form-group>
             @endif
 
             @if ($lastSent || $errors->has('again'))

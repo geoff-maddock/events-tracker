@@ -108,7 +108,8 @@ class MessageComposer
         $contacts = $entity->contacts()->orderBy('contacts.id')->get();
         foreach ($contacts as $contact) {
             $email = trim((string) $contact->email);
-            if ($email === '') {
+            // one usable address only: not empty, not two pasted into one field
+            if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
                 continue;
             }
             $name = trim((string) $contact->name);

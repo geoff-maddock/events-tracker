@@ -59,13 +59,16 @@ class OutreachMessagesController extends Controller
             : collect();
         $template = $this->pickTemplate($templates, $request, $followUpOf !== null);
 
+        // The claim link's place is held by a marker made for this form: the token only
+        // exists once the message is prepared, and a page's name that happens to
+        // contain "{{claim_link}}" must not be mistaken for it.
+        $marker = '[claim link '.Str::random(12).']';
         $subject = '';
         $body = '';
         if ($current && $template) {
             $contact = $current['contact_id'] ? Contact::find($current['contact_id']) : null;
-            // {{claim_link}} stays in place: the token only exists once the message is prepared
-            $subject = $this->composer->render((string) $template->subject, $entity, $request->user(), $contact, '{{claim_link}}');
-            $body = $this->composer->render($template->body, $entity, $request->user(), $contact, '{{claim_link}}');
+            $subject = $this->composer->render((string) $template->subject, $entity, $request->user(), $contact, $marker);
+            $body = $this->composer->render($template->body, $entity, $request->user(), $contact, $marker);
         }
 
         $draft = $messages->firstWhere('status', OutreachMessage::STATUS_DRAFT);
@@ -78,6 +81,7 @@ class OutreachMessagesController extends Controller
             'template' => $template,
             'subject' => $subject,
             'body' => $body,
+            'claimMarker' => $marker,
             'messages' => $messages,
             'lastSent' => $messages
                 ->filter(fn (OutreachMessage $m) => $m->status !== OutreachMessage::STATUS_DRAFT)
@@ -98,14 +102,16 @@ class OutreachMessagesController extends Controller
         $data = $request->validate([
             'channel' => ['required', 'string', Rule::in([OutreachMessage::CHANNEL_EMAIL, OutreachMessage::CHANNEL_INSTAGRAM])],
             'address' => ['required', 'string', 'max:255'],
-            'outreach_template_id' => ['nullable', 'integer', Rule::exists('outreach_templates', 'id')],
+            'outreach_template_id' => ['nullable', 'integer', Rule::exists('outreach_templates', 'id')->where('channel', (string) $request->input('channel'))],
             'subject' => ['nullable', 'string', 'max:255', 'required_if:channel,email'],
             'body' => ['required', 'string', 'max:20000'],
             'include_claim_link' => ['nullable', 'boolean'],
+            'claim_marker' => ['nullable', 'string', 'regex:/^\[claim link [A-Za-z0-9]{12}\]$/'],
             'again' => ['nullable', 'boolean'],
             'follow_up_of_id' => ['nullable', 'integer', Rule::exists('outreach_messages', 'id')->where('entity_id', $entity->id)],
         ], [
             'follow_up_of_id.exists' => 'That earlier message is not one to this page.',
+            'outreach_template_id.exists' => 'That template is not one for this channel.',
         ]);
 
         if ($entity->outreach()->whereNotNull('do_not_contact_at')->exists()) {
@@ -132,7 +138,9 @@ class OutreachMessagesController extends Controller
             $token = Str::random(40);
             $claimUrl = $this->composer->claimUrl($token);
         }
-        $fill = fn (?string $text) => $text === null ? null : strtr($text, ['{{claim_link}}' => $claimUrl, '{{ claim_link }}' => $claimUrl]);
+        // only this form's marker is replaced; "{{claim_link}}" in the text (a page's name) stays as written
+        $marker = $data['claim_marker'] ?? null;
+        $fill = fn (?string $text) => $text === null || $marker === null ? $text : str_replace($marker, $claimUrl, $text);
 
         $isEmail = $data['channel'] === OutreachMessage::CHANNEL_EMAIL;
 
@@ -192,8 +200,8 @@ class OutreachMessagesController extends Controller
 
     private function backToEntity(OutreachMessage $message): RedirectResponse
     {
-        // the page may have gone Unlisted since, and then the global scope hides it
-        $slug = Entity::query()->whereKey($message->entity_id)->value('slug');
+        // a page that has since become Draft or Unlisted has no send helper page to go back to
+        $slug = $this->queue->candidates()->whereKey($message->entity_id)->value('slug');
 
         return $slug
             ? redirect()->route('outreach.entities.show', ['entity' => $slug])
