@@ -112,6 +112,37 @@ class DiscoverCommandTest extends TestCase
     }
 
     #[Test]
+    public function pages_with_no_instagram_either_are_searched_first(): void
+    {
+        $gram = $this->page('Aaa Gram Band');
+        $gram->update(['instagram_username' => 'aaagram']);
+        $unreachable = $this->page('Zzz Quiet Band');
+        $unreachable->update(['instagram_username' => null]);
+
+        $this->artisan('outreach:discover', ['--limit' => 1])->assertExitCode(0);
+
+        $this->assertNotNull(EntityOutreach::where('entity_id', $unreachable->id)->value('discovery_checked_at'));
+        $this->assertNull(EntityOutreach::where('entity_id', $gram->id)->value('discovery_checked_at'));
+    }
+
+    #[Test]
+    public function unreachable_option_skips_pages_with_instagram(): void
+    {
+        $gram = $this->page('Gram Band');
+        $gram->update(['instagram_username' => 'gramband']);
+        $quiet = $this->page('Quiet Band');
+        $quiet->update(['instagram_username' => null]);
+
+        $this->artisan('outreach:discover', ['--unreachable' => true])
+            ->expectsOutputToContain('Quiet Band')
+            ->doesntExpectOutputToContain('Gram Band')
+            ->assertExitCode(0);
+
+        $this->assertNotNull(EntityOutreach::where('entity_id', $quiet->id)->value('discovery_checked_at'));
+        $this->assertNull(EntityOutreach::where('entity_id', $gram->id)->value('discovery_checked_at'));
+    }
+
+    #[Test]
     public function limit_is_respected(): void
     {
         $this->page('Band One');
