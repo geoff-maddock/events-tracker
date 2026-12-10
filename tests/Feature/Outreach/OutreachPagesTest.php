@@ -127,6 +127,9 @@ class OutreachPagesTest extends TestCase
         $checked->links()->attach(Link::create(['url' => 'https://b.test', 'text' => 'b']));
         EntityOutreach::for($checked)->update(['discovery_checked_at' => now(), 'discovery_status' => EntityOutreach::DISCOVERY_NONE]);
         $this->page('Nolinks', EntityStatus::ACTIVE, [], false);
+        $failed = $this->page('Failedsearch', EntityStatus::ACTIVE, [], false);
+        $failed->links()->attach(Link::create(['url' => 'https://c.test', 'text' => 'c']));
+        EntityOutreach::for($failed)->update(['discovery_checked_at' => now(), 'discovery_status' => EntityOutreach::DISCOVERY_ERROR]);
 
         $this->actingAs($this->admin())->get(route('outreach.coverage'))
             ->assertOk()
@@ -135,6 +138,7 @@ class OutreachPagesTest extends TestCase
             ->assertSeeInOrder(['Checkednone', 'Nolinks', 'Unchecked'])
             ->assertSee('Not checked')
             ->assertSee('Checked, none found')
+            ->assertSee('Search failed')
             ->assertSee('No links')
             ->assertDontSee('Emailed')
             ->assertSee('noindex');

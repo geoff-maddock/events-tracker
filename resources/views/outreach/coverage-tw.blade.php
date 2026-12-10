@@ -61,6 +61,10 @@
             <x-list-table.cell label="Contact search">
                 @if ($entity->links_count === 0)
                     No links
+                @elseif ($entity->outreach?->discovery_checked_at && $entity->outreach->discovery_status === \App\Models\EntityOutreach::DISCOVERY_ERROR)
+                    Search failed
+                @elseif ($entity->outreach?->discovery_checked_at && $entity->outreach->discovery_status === \App\Models\EntityOutreach::DISCOVERY_BLOCKED)
+                    Site blocks searches
                 @elseif ($entity->outreach?->discovery_checked_at)
                     Checked, none found
                 @else

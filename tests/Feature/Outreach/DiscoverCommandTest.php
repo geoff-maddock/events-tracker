@@ -12,6 +12,7 @@ use App\Models\OutreachSuggestion;
 use App\Models\User;
 use App\Models\UserStatus;
 use App\Services\Http\PublicAddressGuard;
+use App\Services\Outreach\CacheWriteCheck;
 use App\Services\Outreach\JunkEmailFilter;
 use App\Services\Outreach\PageFetcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -81,6 +82,33 @@ class DiscoverCommandTest extends TestCase
         $this->assertSame(EntityOutreach::DISCOVERY_NONE, $recentRow->discovery_status);
         $this->assertTrue($recentRow->discovery_checked_at->equalTo($checkedAt));
         $this->assertFalse(OutreachSuggestion::where('entity_id', $recent->id)->exists());
+    }
+
+    #[Test]
+    public function a_failed_search_is_tried_again_inside_the_recheck_window(): void
+    {
+        $failed = $this->page('Failed Band');
+        EntityOutreach::for($failed)->update(['discovery_checked_at' => Carbon::now()->subDays(1), 'discovery_status' => EntityOutreach::DISCOVERY_ERROR]);
+
+        $this->artisan('outreach:discover', ['--recheck-days' => 30])
+            ->assertExitCode(0);
+
+        $this->assertSame(EntityOutreach::DISCOVERY_FOUND, EntityOutreach::where('entity_id', $failed->id)->value('discovery_status'));
+    }
+
+    #[Test]
+    public function it_stops_before_searching_when_the_cache_cannot_be_written(): void
+    {
+        $page = $this->page('Waiting Band');
+        $this->mock(CacheWriteCheck::class, fn ($mock) => $mock->shouldReceive('unwritableFolder')->andReturn('/tmp'));
+
+        $this->artisan('outreach:discover')
+            ->expectsOutputToContain("can't be written")
+            ->doesntExpectOutputToContain('Waiting Band')
+            ->assertExitCode(1);
+
+        $this->assertFalse(EntityOutreach::where('entity_id', $page->id)->whereNotNull('discovery_checked_at')->exists());
+        Http::assertNothingSent();
     }
 
     #[Test]
