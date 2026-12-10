@@ -96,6 +96,29 @@ class FollowUpsTest extends TestCase
     }
 
     #[Test]
+    public function a_page_claimed_since_is_not_listed(): void
+    {
+        $owned = $this->page('Owned Hall');
+        $owner = User::factory()->create(['user_status_id' => UserStatus::ACTIVE]);
+        $owned->syncOwners([$owner->id]);
+        $ownedMessage = $this->sent($owned, 15);
+
+        // an admin owner leaves the page unclaimed, as on the to-do list
+        $adminOwned = $this->page('Admin Hall');
+        $adminOwned->syncOwners([$this->admin()->id]);
+        $adminMessage = $this->sent($adminOwned, 15);
+
+        $this->assertSame([$adminMessage->id], $this->followUpIds());
+        $this->assertNotContains($ownedMessage->id, $this->followUpIds());
+
+        $this->actingAs($this->admin())
+            ->get(route('outreach.follow-ups'))
+            ->assertOk()
+            ->assertSee('Admin Hall')
+            ->assertDontSee('Owned Hall');
+    }
+
+    #[Test]
     public function a_later_message_to_the_same_entity_removes_the_earlier_one(): void
     {
         $entity = $this->page('Two Notes');

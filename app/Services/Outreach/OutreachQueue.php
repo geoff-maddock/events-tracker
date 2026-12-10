@@ -173,8 +173,8 @@ class OutreachQueue
     }
 
     /**
-     * Sent messages with no answer after follow_up_days, to pages that can be
-     * contacted and have not declined, with no later message to the same page;
+     * Sent messages with no answer after follow_up_days, to unclaimed pages that
+     * can be contacted and have not declined, with no later message to the same page;
      * oldest first.
      *
      * @return Builder<OutreachMessage>
@@ -187,7 +187,8 @@ class OutreachQueue
             ->select('outreach_messages.*')
             ->where('outreach_messages.status', OutreachMessage::STATUS_SENT)
             ->where('outreach_messages.sent_at', '<', $before)
-            ->whereIn('outreach_messages.entity_id', $this->candidates()->select('entities.id'))
+            // as on the to-do list: a page someone has claimed since needs no follow-up
+            ->whereIn('outreach_messages.entity_id', $this->unclaimed($this->candidates())->select('entities.id'))
             ->whereNotExists(function ($dnc) {
                 $dnc->selectRaw('1')->from('entity_outreach')
                     ->whereColumn('entity_outreach.entity_id', 'outreach_messages.entity_id')
