@@ -55,6 +55,11 @@
         <x-ui.textarea id="draft-body" rows="8" readonly :value="$draft->body" />
     </div>
 
+    @if ($claimUrl)
+        <p class="text-sm"><span class="text-muted-foreground">Claim link:</span> <span class="break-all">{{ $claimUrl }}</span>
+            <span class="text-muted-foreground">(works until {{ $draft->claim_expires_at?->format('j M Y') }})</span></p>
+    @endif
+
     @if ($ready['tooLong'])
         <p class="text-sm text-warning">This message is too long for a mail link: copy the text instead and paste it into the message. The link below fills in the address and subject only.</p>
     @endif
@@ -179,16 +184,12 @@
                 // after a failed submit the old text holds the old marker, so keep that one
                 $marker = old('claim_marker', $claimMarker);
                 $bodyHelp = 'Edit it as you like. What you save here is what is logged.';
-                if (!$claimLinks && str_contains((string) old('body', $body), $marker)) {
-                    $bodyHelp .= ' '.$marker.' marks where a claim link will go once claim links exist; for now it is removed.';
-                }
             @endphp
             <x-ui.form-group name="body" label="Message" :error="$errors->first('body')" required :help-text="$bodyHelp">
                 <x-ui.textarea name="body" id="body" rows="12" :value="old('body', $body)" required />
             </x-ui.form-group>
 
             <input type="hidden" name="claim_marker" value="{{ $marker }}">
-            @if ($claimLinks)
             <x-ui.form-group name="include_claim_link" :error="$errors->first('include_claim_link')"
                              :help-text="'The link goes where the message says '.$marker.'; without it, that text is removed.'">
                 <div class="flex items-center gap-3">
@@ -197,7 +198,6 @@
                     <x-ui.label for="include_claim_link">Include a personal claim link</x-ui.label>
                 </div>
             </x-ui.form-group>
-            @endif
 
             @if ($lastSent || $errors->has('again'))
             <x-ui.form-group name="again" :error="$errors->first('again')">

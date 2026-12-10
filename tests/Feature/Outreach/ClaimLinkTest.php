@@ -430,6 +430,149 @@ class ClaimLinkTest extends TestCase
         $this->assertSame([], $said);
     }
 
+    private function admin(): User
+    {
+        $admin = $this->user();
+        $admin->assignGroup('admin');
+
+        return $admin;
+    }
+
+    private function filedClaim(OutreachMessage $message, ?User $claimant = null): EntityClaim
+    {
+        $claim = EntityClaim::create([
+            'entity_id' => $message->entity_id,
+            'user_id' => ($claimant ?? $this->user())->id,
+            'message' => 'Via the outreach link sent to booking@spirit.test on 2026-12-09.',
+        ]);
+        $claim->outreach_message_id = $message->id;
+        $claim->save();
+
+        return $claim;
+    }
+
+    #[Test]
+    public function claims_queue_shows_the_outreach_badge(): void
+    {
+        $message = $this->message(['channel' => OutreachMessage::CHANNEL_INSTAGRAM, 'address' => 'spirit<b>pgh']);
+        $this->filedClaim($message);
+        $plain = EntityClaim::create([
+            'entity_id' => Entity::factory()->create()->id,
+            'user_id' => $this->user()->id,
+            'message' => 'A claim that did not come from outreach at all.',
+        ]);
+
+        $this->login($this->admin());
+
+        $this->get(route('entity-claims.index'))
+            ->assertOk()
+            ->assertSee('From your outreach')
+            ->assertSee('Instagram')
+            ->assertSee('spirit&lt;b&gt;pgh', false)
+            ->assertDontSee('spirit<b>pgh', false)
+            ->assertSee('9 Dec 2026');
+        $this->assertNull($plain->outreach_message_id);
+    }
+
+    #[Test]
+    public function the_claims_queue_does_not_query_the_message_once_per_claim(): void
+    {
+        foreach (range(1, 3) as $i) {
+            $this->filedClaim($this->message(['claim_token' => Str::random(40)], ['name' => 'Hall '.$i]));
+        }
+        $this->login($this->admin());
+
+        \DB::enableQueryLog();
+        $this->get(route('entity-claims.index'))->assertOk();
+        $queries = collect(\DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'from `outreach_messages`'))->count();
+        \DB::disableQueryLog();
+
+        $this->assertSame(1, $queries);
+    }
+
+    #[Test]
+    public function approving_marks_the_message_claimed_and_releases_the_hold(): void
+    {
+        $message = $this->message(['status' => OutreachMessage::STATUS_REPLIED]);
+        $claim = $this->filedClaim($message);
+        $this->assertTrue((bool) Contact::findOrFail($message->contact_id)->auto_mail_hold);
+        $this->login($this->admin());
+
+        $this->post(route('entity-claims.approve', $claim))->assertRedirect(route('entity-claims.index'));
+
+        $this->assertSame(EntityClaim::STATUS_APPROVED, $claim->fresh()->status);
+        $this->assertSame(OutreachMessage::STATUS_CLAIMED, $message->fresh()->status);
+        $this->assertFalse((bool) Contact::findOrFail($message->contact_id)->auto_mail_hold);
+    }
+
+    #[Test]
+    public function denying_leaves_the_message_replied_and_the_hold_on(): void
+    {
+        $message = $this->message(['status' => OutreachMessage::STATUS_REPLIED]);
+        $claim = $this->filedClaim($message);
+        $this->login($this->admin());
+
+        $this->post(route('entity-claims.deny', $claim))->assertRedirect(route('entity-claims.index'));
+
+        $this->assertSame(EntityClaim::STATUS_DENIED, $claim->fresh()->status);
+        $this->assertSame(OutreachMessage::STATUS_REPLIED, $message->fresh()->status);
+        $this->assertTrue((bool) Contact::findOrFail($message->contact_id)->auto_mail_hold);
+    }
+
+    #[Test]
+    public function approving_a_claim_without_an_outreach_message_still_works(): void
+    {
+        $entity = Entity::factory()->create();
+        $claimant = $this->user();
+        $claim = EntityClaim::create([
+            'entity_id' => $entity->id,
+            'user_id' => $claimant->id,
+            'message' => 'I book every show at this venue and run its Instagram.',
+        ]);
+        $this->login($this->admin());
+
+        $this->post(route('entity-claims.approve', $claim))->assertRedirect(route('entity-claims.index'));
+
+        $this->assertSame(EntityClaim::STATUS_APPROVED, $claim->fresh()->status);
+        $this->assertTrue($entity->fresh()->isOwnedBy($claimant));
+    }
+
+    #[Test]
+    public function prepared_message_contains_a_working_claim_url(): void
+    {
+        $entity = Entity::factory()->create([
+            'name' => 'Prepared Hall',
+            'entity_status_id' => EntityStatus::ACTIVE,
+        ]);
+        $entity->syncOwners([]);
+        $entity->contacts()->attach(Contact::create(['name' => 'Booking', 'email' => 'booking@prepared.test']));
+        $marker = '[claim link abcDEF123456]';
+
+        $this->login($this->admin());
+        $this->post(route('outreach.messages.store', ['entity' => $entity->slug]), [
+            'channel' => 'email',
+            'address' => 'booking@prepared.test',
+            'subject' => 'Your page on Arcane City',
+            'body' => "Hi,\nclaim it here: ".$marker."\nThanks",
+            'claim_marker' => $marker,
+            'include_claim_link' => '1',
+        ])->assertSessionHasNoErrors();
+
+        $stored = OutreachMessage::where('entity_id', $entity->id)->sole();
+        $this->assertSame(1, preg_match('#/claim/[A-Za-z0-9]{40}#', $stored->body, $m));
+
+        // the draft shows the link and when it stops working
+        $this->get(route('outreach.entities.show', ['entity' => $entity->slug]))
+            ->assertOk()
+            ->assertSee('Claim link')
+            ->assertSee($stored->claim_expires_at->format('j M Y'));
+
+        $this->post('/logout');
+        $this->app['auth']->forgetGuards();
+
+        $this->get($m[0])->assertOk()->assertSee('Claim Prepared Hall on Arcane City');
+    }
+
     /**
      * @param array<int, string> $pages
      *
