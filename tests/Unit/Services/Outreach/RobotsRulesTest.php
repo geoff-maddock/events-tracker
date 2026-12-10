@@ -55,6 +55,28 @@ class RobotsRulesTest extends TestCase
     }
 
     #[Test]
+    public function a_group_applies_only_when_it_names_our_whole_product_token(): void
+    {
+        // RFC 9309: the product token is matched whole, case-insensitively, not as a prefix
+        foreach (['a', 'Arcane', 'ArcaneCity', 'ArcaneCityBotX'] as $token) {
+            $rules = RobotsRules::parse("User-agent: *\nAllow: /\n\nUser-agent: {$token}\nDisallow: /\n");
+            $this->assertTrue($rules->allows('/contact'), "User-agent: {$token} must not apply to us");
+        }
+
+        foreach (['arcanecitybot', 'ArcaneCityBot', 'ArcaneCityBot/1.0', 'ARCANECITYBOT/2'] as $token) {
+            $rules = RobotsRules::parse("User-agent: *\nAllow: /\n\nUser-agent: {$token}\nDisallow: /\n");
+            $this->assertFalse($rules->allows('/contact'), "User-agent: {$token} must apply to us");
+        }
+    }
+
+    #[Test]
+    public function the_product_token_is_the_user_agent_before_the_slash(): void
+    {
+        $this->assertSame('ArcaneCityBot', RobotsRules::productToken('ArcaneCityBot/1.0 (+https://arcane.city/about)'));
+        $this->assertSame('OtherBot', RobotsRules::productToken(' OtherBot '));
+    }
+
+    #[Test]
     public function longest_match_wins(): void
     {
         $body = "User-agent: *\nDisallow: /shop\nAllow: /shop/contact\nDisallow: /a\nAllow: /a\n";

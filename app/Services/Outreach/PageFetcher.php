@@ -232,7 +232,7 @@ class PageFetcher
             $status = $response['status'];
 
             if ($status >= 200 && $status < 300) {
-                $rules = RobotsRules::parse($response['body']);
+                $rules = RobotsRules::parse($response['body'], RobotsRules::productToken($this->userAgent));
                 $crawlDelay = $rules->crawlDelay();
 
                 if ($crawlDelay !== null && $crawlDelay <= $this->maxCrawlDelay) {
@@ -317,6 +317,17 @@ class PageFetcher
                 ->accept($accept)
                 ->get($url);
         } catch (ConnectionException|RequestException|TransferException $e) {
+            // a 429 or 503 backs the host off whatever the size of its body
+            if ($headers instanceof ResponseInterface && in_array($headers->getStatusCode(), [429, 503], true)) {
+                $this->backOffOn([
+                    'status' => $headers->getStatusCode(),
+                    'location' => '',
+                    'contentType' => $headers->getHeaderLine('Content-Type'),
+                    'contentLength' => $headers->getHeaderLine('Content-Length'),
+                    'body' => '',
+                ], $target['host']);
+            }
+
             if ($announcedTooLarge || ($sink->overflowed() && !$truncate)) {
                 throw new PageFetchException('too_large');
             }

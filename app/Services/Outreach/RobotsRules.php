@@ -144,7 +144,9 @@ class RobotsRules
 
     /**
      * True when one of the group's user-agent tokens names our agent: the
-     * token (without a /version) equals it or is a prefix of it.
+     * token (without a /version) equals our product token. RFC 9309 matches
+     * the whole token, case-insensitively (both are lower-cased by now), so
+     * "User-agent: a" is not a group for us.
      *
      * @param  list<string>  $tokens
      */
@@ -153,12 +155,18 @@ class RobotsRules
         foreach ($tokens as $token) {
             $token = trim(explode('/', $token, 2)[0]);
 
-            if ($token !== '' && $token !== '*' && str_starts_with($agent, $token)) {
+            if ($token !== '' && $token !== '*' && $token === $agent) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /** The product token of a User-Agent string: the part before the first "/". */
+    public static function productToken(string $userAgent): string
+    {
+        return trim(explode('/', trim($userAgent), 2)[0]);
     }
 
     private static function matches(string $pattern, string $path): bool
