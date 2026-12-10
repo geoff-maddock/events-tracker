@@ -136,7 +136,8 @@ class MessageComposerTest extends TestCase
         $first = Contact::create(['name' => 'Booking', 'email' => ' booking@example.test ']);
         $noEmail = Contact::create(['name' => 'Phone only', 'phone' => '555-1234']);
         $second = Contact::create(['name' => 'Owner', 'email' => 'owner@example.test']);
-        $entity->contacts()->attach([$first->id, $noEmail->id, $second->id]);
+        $two = Contact::create(['name' => 'Two in one', 'email' => 'a@x.test,b@y.test']);
+        $entity->contacts()->attach([$first->id, $noEmail->id, $second->id, $two->id]);
 
         $channels = $this->composer->channels($entity->fresh());
 

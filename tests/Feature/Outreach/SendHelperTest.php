@@ -22,6 +22,8 @@ class SendHelperTest extends TestCase
 
     protected $seed = true;
 
+    private const MARKER = '[claim link abcDEF123456]';
+
     public function setUp(): void
     {
         parent::setUp();
@@ -61,7 +63,8 @@ class SendHelperTest extends TestCase
             'address' => 'booking@spirit.test',
             'outreach_template_id' => $this->emailTemplate()->id,
             'subject' => 'Your page on Arcane City',
-            'body' => "Hi Spirit Hall,\nclaim it here: {{claim_link}}\nThanks",
+            'body' => "Hi Spirit Hall,\nclaim it here: ".self::MARKER."\nThanks",
+            'claim_marker' => self::MARKER,
         ], $overrides);
     }
 
@@ -123,7 +126,7 @@ class SendHelperTest extends TestCase
         $this->assertSame(40, strlen((string) $message->claim_token));
         $this->assertTrue($message->claim_expires_at->between(now()->addDays(89), now()->addDays(91)));
         $this->assertStringContainsString(url('claim/'.$message->claim_token), $message->body);
-        $this->assertStringNotContainsString('{{claim_link}}', $message->body);
+        $this->assertStringNotContainsString(self::MARKER, $message->body);
         $this->assertNull($message->sent_at);
 
         $this->assertContains($entity->id, $this->todoIds());
@@ -237,8 +240,8 @@ class SendHelperTest extends TestCase
 
         foreach ([
             ['address' => 'someone@else.test'],
-            ['channel' => 'instagram', 'address' => 'elsewhere', 'subject' => null],
-            ['channel' => 'instagram', 'address' => 'booking@spirit.test'],
+            ['channel' => 'instagram', 'address' => 'elsewhere', 'subject' => null, 'outreach_template_id' => null],
+            ['channel' => 'instagram', 'address' => 'booking@spirit.test', 'outreach_template_id' => null],
         ] as $overrides) {
             $this->actingAs($admin)
                 ->post(route('outreach.messages.store', ['entity' => $entity->slug]), $this->prepare($entity, $overrides))
@@ -299,7 +302,9 @@ class SendHelperTest extends TestCase
         $this->actingAs($admin)
             ->get(route('outreach.entities.show', ['entity' => $entity->slug]))
             ->assertSee('Copy and open Instagram')
-            ->assertSee('data-outreach-open="https://ig.me/m/spiritpgh"', false)
+            ->assertSee('href="https://ig.me/m/spiritpgh"', false)
+            ->assertSee('target="_blank"', false)
+            ->assertSee('rel="noopener noreferrer"', false)
             ->assertSee('data-outreach-copy="Hi &lt;b&gt;Spirit Hall&lt;/b&gt;"', false)
             ->assertDontSee('<b>Spirit Hall</b>', false);
     }
@@ -337,6 +342,105 @@ class SendHelperTest extends TestCase
                 ->post(route('outreach.messages.store', ['entity' => $entity->slug]), $this->prepare($entity))
                 ->assertNotFound();
         }
+    }
+
+    #[Test]
+    public function a_name_that_looks_like_the_placeholder_is_kept_as_written(): void
+    {
+        Route::get('claim/{token}', fn () => 'ok')->name('outreach.claim.show');
+        Route::getRoutes()->refreshNameLookups();
+        $entity = $this->page(['name' => 'Hall {{claim_link}}']);
+        $admin = $this->admin();
+
+        $html = $this->actingAs($admin)
+            ->get(route('outreach.entities.show', ['entity' => $entity->slug]))
+            ->assertOk()
+            ->getContent();
+
+        // the form's marker, as the page rendered it into the hidden field and the body
+        $this->assertSame(1, preg_match('/name="claim_marker" value="(\[claim link [A-Za-z0-9]{12}\])"/', $html, $m));
+        $marker = $m[1];
+        preg_match('/<textarea[^>]*name="body"[^>]*>(.*?)<\/textarea>/s', $html, $t);
+        $body = html_entity_decode($t[1], ENT_QUOTES);
+        $this->assertStringContainsString('Hall {{claim_link}}', $body);
+        $this->assertStringContainsString($marker, $body);
+
+        $this->actingAs($admin)
+            ->post(route('outreach.messages.store', ['entity' => $entity->slug]), $this->prepare($entity, [
+                'body' => $body,
+                'claim_marker' => $marker,
+                'include_claim_link' => '1',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $message = OutreachMessage::query()->where('entity_id', $entity->id)->sole();
+        $link = url('claim/'.$message->claim_token);
+        $this->assertStringContainsString('Hall {{claim_link}}', $message->body);
+        $this->assertSame(1, substr_count($message->body, $link));
+        $this->assertSame(str_replace($marker, $link, str_replace("\r\n", "\n", $body)), str_replace("\r\n", "\n", $message->body));
+    }
+
+    #[Test]
+    public function without_the_claim_route_the_marker_is_removed_and_the_name_kept(): void
+    {
+        $entity = $this->page(['name' => 'Hall {{claim_link}}']);
+
+        $this->actingAs($this->admin())
+            ->post(route('outreach.messages.store', ['entity' => $entity->slug]), $this->prepare($entity, [
+                'body' => 'Hi Hall {{claim_link}}, here: '.self::MARKER.'.',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Hi Hall {{claim_link}}, here: .', OutreachMessage::query()->where('entity_id', $entity->id)->value('body'));
+    }
+
+    #[Test]
+    public function a_marker_of_the_wrong_shape_is_refused(): void
+    {
+        $entity = $this->page();
+
+        $this->actingAs($this->admin())
+            ->post(route('outreach.messages.store', ['entity' => $entity->slug]), $this->prepare($entity, ['claim_marker' => 'Spirit']))
+            ->assertSessionHasErrors('claim_marker');
+        $this->assertSame(0, OutreachMessage::query()->count());
+    }
+
+    #[Test]
+    public function template_must_be_one_for_the_channel(): void
+    {
+        $entity = $this->page();
+        $instagram = OutreachTemplate::query()->forChannel('instagram')->value('id');
+
+        $this->actingAs($this->admin())
+            ->post(route('outreach.messages.store', ['entity' => $entity->slug]), $this->prepare($entity, ['outreach_template_id' => $instagram]))
+            ->assertSessionHasErrors('outreach_template_id');
+        $this->assertSame(0, OutreachMessage::query()->count());
+    }
+
+    #[Test]
+    public function follow_up_and_template_query_preselect_the_template(): void
+    {
+        $entity = $this->page();
+        $admin = $this->admin();
+        $earlier = OutreachMessage::factory()->create([
+            'entity_id' => $entity->id,
+            'channel' => 'instagram',
+            'address' => 'spiritpgh',
+        ]);
+        $followUp = OutreachTemplate::query()->forChannel('instagram')->where('is_follow_up', true)->orderBy('sort')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('outreach.entities.show', ['entity' => $entity->slug, 'follow_up_of' => $earlier->id]))
+            ->assertOk()
+            ->assertSee('<option value="'.$followUp->id.'" selected>', false)
+            ->assertSee('name="follow_up_of_id" value="'.$earlier->id.'"', false);
+
+        $emailFollowUp = OutreachTemplate::query()->forChannel('email')->where('is_follow_up', true)->firstOrFail();
+        $this->actingAs($admin)
+            ->get(route('outreach.entities.show', ['entity' => $entity->slug, 'template' => $emailFollowUp->id]))
+            ->assertOk()
+            ->assertSee('<option value="'.$emailFollowUp->id.'" selected>', false)
+            ->assertDontSee('<option value="'.$this->emailTemplate()->id.'" selected>', false);
     }
 
     #[Test]
