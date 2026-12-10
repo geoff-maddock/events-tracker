@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Models\UserStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -104,8 +103,6 @@ class SendHelperTest extends TestCase
     #[Test]
     public function prepare_stores_a_draft_with_a_claim_token_and_keeps_the_entity_on_the_todo_list(): void
     {
-        Route::get('claim/{token}', fn () => 'ok')->name('outreach.claim.show');
-        Route::getRoutes()->refreshNameLookups();
         $entity = $this->page();
         $admin = $this->admin();
 
@@ -139,17 +136,17 @@ class SendHelperTest extends TestCase
     }
 
     #[Test]
-    public function without_the_claim_route_the_link_is_left_out(): void
+    public function without_the_box_ticked_the_link_is_left_out(): void
     {
         $entity = $this->page();
         $admin = $this->admin();
 
         $this->actingAs($admin)
             ->get(route('outreach.entities.show', ['entity' => $entity->slug]))
-            ->assertDontSee('Include a personal claim link');
+            ->assertSee('Include a personal claim link');
 
         $this->actingAs($admin)
-            ->post(route('outreach.messages.store', ['entity' => $entity->slug]), $this->prepare($entity, ['include_claim_link' => '1']))
+            ->post(route('outreach.messages.store', ['entity' => $entity->slug]), $this->prepare($entity))
             ->assertSessionHasNoErrors();
 
         $message = OutreachMessage::query()->where('entity_id', $entity->id)->sole();
@@ -331,8 +328,6 @@ class SendHelperTest extends TestCase
     #[Test]
     public function a_second_prepare_replaces_the_earlier_draft(): void
     {
-        Route::get('claim/{token}', fn () => 'ok')->name('outreach.claim.show');
-        Route::getRoutes()->refreshNameLookups();
         $entity = $this->page();
         $other = $this->page(['name' => 'Other Hall']);
         $admin = $this->admin();
@@ -352,6 +347,10 @@ class SendHelperTest extends TestCase
         $this->assertStringStartsWith('Second go', $draft->body);
         $this->assertNotSame($first->claim_token, $draft->claim_token);
         $this->assertNull(OutreachMessage::query()->find($first->id));
+        // the first draft's claim link died with it
+        $claims = app(\App\Services\Outreach\OutreachClaims::class);
+        $this->assertNull($claims->find((string) $first->claim_token));
+        $this->assertSame($draft->id, $claims->find((string) $draft->claim_token)?->id);
         // another page's draft is left alone
         $this->assertNotNull($otherDraft->fresh());
 
@@ -381,8 +380,6 @@ class SendHelperTest extends TestCase
     #[Test]
     public function a_name_that_looks_like_the_placeholder_is_kept_as_written(): void
     {
-        Route::get('claim/{token}', fn () => 'ok')->name('outreach.claim.show');
-        Route::getRoutes()->refreshNameLookups();
         $entity = $this->page(['name' => 'Hall {{claim_link}}']);
         $admin = $this->admin();
 
@@ -415,7 +412,7 @@ class SendHelperTest extends TestCase
     }
 
     #[Test]
-    public function without_the_claim_route_the_marker_is_removed_and_the_name_kept(): void
+    public function without_the_box_ticked_the_marker_is_removed_and_the_name_kept(): void
     {
         $entity = $this->page(['name' => 'Hall {{claim_link}}']);
 

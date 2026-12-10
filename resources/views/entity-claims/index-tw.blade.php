@@ -22,6 +22,16 @@
 				<span class="text-sm text-muted-foreground">{{ $claim->created_at->diffForHumans() }}</span>
 			</div>
 
+			@if ($claim->outreachMessage)
+			@php
+				$outreach = $claim->outreachMessage;
+				$outreachChannel = $outreach->channel === 'instagram' ? 'Instagram' : 'Email';
+			@endphp
+			<p>
+				<x-ui.badge variant="secondary">From your outreach: {{ $outreachChannel }} {{ $outreach->address }}, {{ ($outreach->sent_at ?? $outreach->created_at)->format('j M Y') }}</x-ui.badge>
+			</p>
+			@endif
+
 			<p class="text-foreground whitespace-pre-line">{{ $claim->message }}</p>
 
 			@if ($claim->evidence_url)

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Rules\NotDisposableEmail;
 use App\Rules\UntrustedLinks;
 use App\Rules\SignupFormSubmission;
+use App\Services\Outreach\OutreachClaims;
 use App\Services\Signup\SignupFormToken;
 use App\Services\Signup\SignupRiskScorer;
 use Illuminate\Foundation\Auth\RegistersUsers;
@@ -113,7 +114,8 @@ class RegisterController extends Controller
      * which gave no hint that an activation email was on its way. Flag the
      * session so the layout can surface the "check your email" modal on the
      * page they land on. Returning null keeps the trait's normal redirect /
-     * JSON response handling.
+     * JSON response handling; someone who came from a claim link is sent
+     * back to it.
      *
      * @param  \App\Models\User  $user
      */
@@ -127,6 +129,7 @@ class RegisterController extends Controller
             $request->session()->flash('show_verification_notice', $user->email);
         }
 
-        return null;
+        // signed up from a personal claim link: back to that page
+        return $request->wantsJson() ? null : app(OutreachClaims::class)->redirectAfterAuth($request);
     }
 }

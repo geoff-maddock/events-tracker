@@ -116,6 +116,7 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST api/users/filter',
             'POST api/visibilities/filter',
             'POST blogs',
+            'POST claim/{token}',
             'POST entities',
             'POST entities/following',
             'POST entities/quick-store',
