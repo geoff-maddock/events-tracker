@@ -46,14 +46,28 @@ class EmailExtractor
 
         /** @var array<string, array{email: string, found_via: string, snippet: string}> $found */
         $found = [];
-        $add = function (string $email, string $via, string $snippet) use (&$found): void {
+        // The snippet is a callback so its work is skipped for an address already
+        // found at the same or a better rank: a page can repeat one address thousands of times.
+        $add = function (string $email, string $via, \Closure $snippet) use (&$found): void {
             $email = $this->clean($email);
             if (! $this->isAddress($email)) {
                 return;
             }
             if (! isset($found[$email]) || self::RANK[$via] < self::RANK[$found[$email]['found_via']]) {
-                $found[$email] = ['email' => $email, 'found_via' => $via, 'snippet' => $snippet];
+                $found[$email] = ['email' => $email, 'found_via' => $via, 'snippet' => $snippet()];
             }
+        };
+        /** @var \SplObjectStorage<\DOMNode, string> $contexts */
+        $contexts = new \SplObjectStorage;
+        $context = function (?\DOMNode $node) use ($contexts): string {
+            if ($node === null) {
+                return '';
+            }
+            if (! $contexts->contains($node)) {
+                $contexts[$node] = $this->collapse((string) $node->textContent);
+            }
+
+            return $contexts[$node];
         };
 
         // 1. mailto: links
@@ -68,9 +82,13 @@ class EmailExtractor
             $value = rawurldecode(substr($href, 7));
             $value = explode('?', $value, 2)[0];
             $label = $this->collapse($a->textContent);
-            $context = $this->collapse((string) $a->parentNode?->textContent);
+            $parent = $a->parentNode;
             foreach (explode(',', $value) as $address) {
-                $add($address, 'mailto', $this->window($context !== '' ? $context : $label, $label));
+                $add($address, 'mailto', function () use ($context, $parent, $label) {
+                    $around = $context($parent);
+
+                    return $this->window($around !== '' ? $around : $label, $label);
+                });
             }
         }
 
@@ -85,7 +103,7 @@ class EmailExtractor
                 if (stripos($value, 'mailto:') === 0) {
                     $value = substr($value, 7);
                 }
-                $add($value, 'jsonld', $this->window($text, $this->clean($value)));
+                $add($value, 'jsonld', fn () => $this->window($text, $this->clean($value)));
             }
         }
 
@@ -98,15 +116,15 @@ class EmailExtractor
             if ($decoded === null) {
                 continue;
             }
-            $context = $this->collapse((string) $node->parentNode?->textContent);
-            $add($decoded, 'cfemail', $this->window($context, $this->collapse($node->textContent)));
+            $parent = $node->parentNode;
+            $add($decoded, 'cfemail', fn () => $this->window($context($parent), $this->collapse($node->textContent)));
         }
 
         // 4. addresses in visible text
         $plain = '/(?<![A-Za-z0-9._%+-])'.self::LOCAL.'@'.self::DOMAIN.'(?![A-Za-z0-9_-])/';
         if (preg_match_all($plain, $text, $m, PREG_OFFSET_CAPTURE)) {
-            foreach ($m[0] as [$raw]) {
-                $add($raw, 'text', $this->window($text, $raw));
+            foreach ($m[0] as [$raw, $offset]) {
+                $add($raw, 'text', fn () => $this->windowAt($text, $offset, strlen($raw)));
             }
         }
 
@@ -124,19 +142,19 @@ class EmailExtractor
             '/'.$start.'('.self::LOCAL.')\s+at\s+'.$label.'(?:'.$wordDot.$label.')+'.$end.'/i',
         ];
         foreach ($patterns as $i => $pattern) {
-            if (! preg_match_all($pattern, $text, $m)) {
+            if (! preg_match_all($pattern, $text, $m, PREG_OFFSET_CAPTURE)) {
                 continue;
             }
-            foreach ($m[0] as $n => $raw) {
+            foreach ($m[0] as $n => [$raw, $offset]) {
                 if ($i === 1) {
-                    $local = strtolower($m[1][$n]);
+                    $local = strtolower($m[1][$n][0]);
                     if (strlen($local) < 2 || in_array($local, self::NOT_A_NAME, true)) {
                         continue;
                     }
                 }
                 $normal = preg_replace('/\s*[\[(]\s*at\s*[\])]\s*|\s+at\s+/i', '@', $raw, 1);
                 $normal = preg_replace('/\s*[\[(]\s*dot\s*[\])]\s*|\s+dot\s+/i', '.', (string) $normal);
-                $add((string) $normal, 'obfuscated', $this->window($text, $raw));
+                $add((string) $normal, 'obfuscated', fn () => $this->windowAt($text, $offset, strlen($raw)));
             }
         }
 
@@ -323,19 +341,54 @@ class EmailExtractor
         return trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', $text));
     }
 
-    /** Up to SNIPPET_LENGTH characters of $text around the first occurrence of $needle. */
+    /**
+     * Up to SNIPPET_LENGTH characters of $text (already collapsed) around the first
+     * occurrence of $needle.
+     */
     private function window(string $text, string $needle): string
     {
-        $text = $this->collapse($text);
-        $length = mb_strlen($text);
-        if ($length <= self::SNIPPET_LENGTH) {
+        if (strlen($text) <= self::SNIPPET_LENGTH) {
             return $text;
         }
-        $pos = $needle === '' ? false : mb_stripos($text, $needle);
-        $pos = $pos === false ? 0 : $pos;
-        $start = max(0, $pos - intdiv(self::SNIPPET_LENGTH - mb_strlen($needle), 2));
-        $start = min($start, $length - self::SNIPPET_LENGTH);
+        $pos = $needle === '' ? false : strpos($text, $needle);
+        if ($pos === false && $needle !== '') {
+            $pos = stripos($text, $needle);
+        }
 
-        return trim(mb_substr($text, $start, self::SNIPPET_LENGTH));
+        return $this->windowAt($text, $pos === false ? 0 : $pos, strlen($needle));
+    }
+
+    /**
+     * Up to SNIPPET_LENGTH characters of $text (already collapsed, valid UTF-8) around
+     * the $length bytes at byte $offset. Only a slice near the match is measured, so a
+     * call costs the same however long the page is.
+     */
+    private function windowAt(string $text, int $offset, int $length): string
+    {
+        $bytes = strlen($text);
+        if ($bytes <= self::SNIPPET_LENGTH) {
+            return $text;
+        }
+
+        // A character is at most 4 bytes, so this slice holds every character the
+        // snippet could need. Move its edges off UTF-8 continuation bytes.
+        $reach = 4 * self::SNIPPET_LENGTH;
+        $from = max(0, $offset - $reach);
+        while ($from > 0 && (ord($text[$from]) & 0xC0) === 0x80) {
+            $from--;
+        }
+        $to = min($bytes, $offset + $length + $reach);
+        while ($to < $bytes && (ord($text[$to]) & 0xC0) === 0x80) {
+            $to++;
+        }
+        $slice = substr($text, $from, $to - $from);
+
+        $sliceLength = mb_strlen($slice);
+        $pos = mb_strlen(substr($slice, 0, $offset - $from));
+        $needleLength = mb_strlen(substr($text, $offset, $length));
+        $start = max(0, $pos - intdiv(self::SNIPPET_LENGTH - $needleLength, 2));
+        $start = max(0, min($start, $sliceLength - self::SNIPPET_LENGTH));
+
+        return trim(mb_substr($slice, $start, self::SNIPPET_LENGTH));
     }
 }
