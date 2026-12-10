@@ -1,12 +1,16 @@
 {{--
     The per-row form that sets a logged message's status and notes (the log
     and the send helper's history). Not for a draft: that is sent or
-    discarded from the send helper.
+    discarded from the send helper. Choosing "Declined" asks first: outreach.js
+    turns on the data-confirm handler for it.
 
     $message       OutreachMessage
     $statusLabels  array  status => label
 --}}
-<form method="POST" action="{{ route('outreach.messages.update', $message) }}" class="flex flex-wrap items-center gap-2 min-w-64">
+<form method="POST" action="{{ route('outreach.messages.update', $message) }}" class="flex flex-wrap items-center gap-2 min-w-64"
+      data-outreach-status="{{ $message->status }}"
+      data-outreach-decline-confirm="This hides the page from outreach and stops all automatic mail to it.{{ $message->channel === 'email' ? ' '.$message->address.' is opted out of it for good.' : '' }}"
+      data-confirm-title="Mark as declined?" data-confirm-button="Decline">
     @csrf
     @method('PATCH')
     <x-ui.label for="status-{{ $message->id }}" class="sr-only">Status</x-ui.label>
