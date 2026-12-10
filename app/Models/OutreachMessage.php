@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read Entity $entity
  * @property-read Contact|null $contact
+ * @property-read OutreachTemplate|null $template
  * @property-read OutreachMessage|null $followUpOf
  * @property-read User|null $creator
  */
@@ -100,6 +101,11 @@ class OutreachMessage extends Model
     public function contact(): BelongsTo
     {
         return $this->belongsTo(Contact::class);
+    }
+
+    public function template(): BelongsTo
+    {
+        return $this->belongsTo(OutreachTemplate::class, 'outreach_template_id');
     }
 
     public function followUpOf(): BelongsTo

@@ -274,8 +274,29 @@ Route::get('admin/outreach', [\App\Http\Controllers\OutreachController::class, '
     ->name('outreach.todo')->middleware(['auth', 'can:admin']);
 Route::get('admin/outreach/coverage', [\App\Http\Controllers\OutreachController::class, 'coverage'])
     ->name('outreach.coverage')->middleware(['auth', 'can:admin']);
+Route::get('admin/outreach/log', [\App\Http\Controllers\OutreachController::class, 'log'])
+    ->name('outreach.log')->middleware(['auth', 'can:admin']);
+Route::get('admin/outreach/follow-ups', [\App\Http\Controllers\OutreachController::class, 'followUps'])
+    ->name('outreach.follow-ups')->middleware(['auth', 'can:admin']);
 Route::post('admin/outreach/entities/{entity}/discover', [\App\Http\Controllers\OutreachController::class, 'discover'])
     ->name('outreach.entities.discover')->middleware(['auth', 'can:admin']);
+// the send helper: write to one page from your own mail app or Instagram, then log it
+Route::get('admin/outreach/entities/{entity}', [\App\Http\Controllers\OutreachMessagesController::class, 'show'])
+    ->name('outreach.entities.show')->middleware(['auth', 'can:admin']);
+Route::post('admin/outreach/entities/{entity}/messages', [\App\Http\Controllers\OutreachMessagesController::class, 'store'])
+    ->name('outreach.messages.store')->middleware(['auth', 'can:admin']);
+Route::post('admin/outreach/messages/{message}/sent', [\App\Http\Controllers\OutreachMessagesController::class, 'sent'])
+    ->name('outreach.messages.sent')->whereNumber('message')->middleware(['auth', 'can:admin']);
+Route::delete('admin/outreach/messages/{message}', [\App\Http\Controllers\OutreachMessagesController::class, 'destroy'])
+    ->name('outreach.messages.destroy')->whereNumber('message')->middleware(['auth', 'can:admin']);
+Route::patch('admin/outreach/messages/{message}', [\App\Http\Controllers\OutreachMessagesController::class, 'update'])
+    ->name('outreach.messages.update')->whereNumber('message')->middleware(['auth', 'can:admin']);
+Route::post('admin/outreach/entities/{entity}/allow-contact', [\App\Http\Controllers\OutreachMessagesController::class, 'allowContact'])
+    ->name('outreach.entities.allow-contact')->middleware(['auth', 'can:admin']);
+// the message templates the send helper fills in
+Route::resource('admin/outreach/templates', \App\Http\Controllers\OutreachTemplatesController::class)
+    ->except('show')->names('outreach.templates')->parameters(['templates' => 'template'])
+    ->middleware(['auth', 'can:admin']);
 // the review queue for discovered addresses; there is deliberately no bulk accept
 Route::get('admin/outreach/review', [\App\Http\Controllers\OutreachSuggestionsController::class, 'index'])
     ->name('outreach.review')->middleware(['auth', 'can:admin']);

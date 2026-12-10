@@ -5,10 +5,12 @@ namespace App\Services\Outreach;
 use App\Models\Entity;
 use App\Models\EntityStatus;
 use App\Models\OutreachMessage;
+use App\Models\OutreachSuggestion;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The queries behind the outreach to-do list and the coverage report.
+ * The queries behind the outreach pages: the to-do list, the coverage report,
+ * the review queue, the log and the follow-ups.
  */
 class OutreachQueue
 {
@@ -133,6 +135,79 @@ class OutreachQueue
 
         return $q->where(fn ($w) => $w->whereNull('entities.instagram_username')->orWhere('entities.instagram_username', ''))
             ->orderBy('entities.name');
+    }
+
+    /**
+     * Pending suggestions on pages that can be contacted (never Draft or Unlisted):
+     * the review queue and its tab count.
+     *
+     * @return Builder<OutreachSuggestion>
+     */
+    public function reviewable(): Builder
+    {
+        return OutreachSuggestion::query()
+            ->pending()
+            ->whereIn('outreach_suggestions.entity_id', $this->candidates()->select('entities.id'));
+    }
+
+    /**
+     * Messages to pages that can be contacted, newest first, drafts included.
+     *
+     * @param  list<string>  $statuses  empty for any
+     * @return Builder<OutreachMessage>
+     */
+    public function log(array $statuses = [], ?string $channel = null): Builder
+    {
+        $q = OutreachMessage::query()
+            ->whereIn('outreach_messages.entity_id', $this->candidates()->select('entities.id'));
+
+        if ($statuses !== []) {
+            $q->whereIn('outreach_messages.status', $statuses);
+        }
+        if ($channel !== null) {
+            $q->where('outreach_messages.channel', $channel);
+        }
+
+        return $q->orderByRaw('COALESCE(outreach_messages.sent_at, outreach_messages.created_at) DESC')
+            ->orderByDesc('outreach_messages.id');
+    }
+
+    /**
+     * Sent messages with no answer after follow_up_days, to unclaimed pages that
+     * can be contacted and have not declined, with no later message to the same page;
+     * oldest first.
+     *
+     * @return Builder<OutreachMessage>
+     */
+    public function followUps(): Builder
+    {
+        $before = now()->subDays((int) config('outreach.follow_up_days'));
+
+        return OutreachMessage::query()
+            ->select('outreach_messages.*')
+            ->where('outreach_messages.status', OutreachMessage::STATUS_SENT)
+            ->where('outreach_messages.sent_at', '<', $before)
+            // as on the to-do list: a page someone has claimed since needs no follow-up
+            ->whereIn('outreach_messages.entity_id', $this->unclaimed($this->candidates())->select('entities.id'))
+            ->whereNotExists(function ($dnc) {
+                $dnc->selectRaw('1')->from('entity_outreach')
+                    ->whereColumn('entity_outreach.entity_id', 'outreach_messages.entity_id')
+                    ->whereNotNull('entity_outreach.do_not_contact_at');
+            })
+            ->whereNotExists(function ($later) {
+                $later->selectRaw('1')->from('outreach_messages as later')
+                    ->whereColumn('later.entity_id', 'outreach_messages.entity_id')
+                    ->where('later.status', '!=', OutreachMessage::STATUS_DRAFT)
+                    ->where(function ($w) {
+                        $w->whereColumn('later.sent_at', '>', 'outreach_messages.sent_at')
+                            ->orWhere(function ($same) {
+                                $same->whereColumn('later.sent_at', 'outreach_messages.sent_at')
+                                    ->whereColumn('later.id', '>', 'outreach_messages.id');
+                            });
+                    });
+            })
+            ->orderBy('outreach_messages.sent_at')
+            ->orderBy('outreach_messages.id');
     }
 
     /**

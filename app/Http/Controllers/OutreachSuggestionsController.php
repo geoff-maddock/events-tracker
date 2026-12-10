@@ -45,7 +45,6 @@ class OutreachSuggestionsController extends Controller
             'suggestions' => $suggestions,
             'shared' => $shared,
             'reviewer' => $this->reviewer,
-            'counts' => ['review' => $suggestions->total()],
         ]);
     }
 
@@ -133,9 +132,7 @@ class OutreachSuggestionsController extends Controller
      */
     private function reviewable(): Builder
     {
-        return OutreachSuggestion::query()
-            ->pending()
-            ->whereIn('outreach_suggestions.entity_id', $this->queue->candidates()->select('entities.id'));
+        return $this->queue->reviewable();
     }
 
     /**
