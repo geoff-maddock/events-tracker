@@ -130,6 +130,6 @@ class RegisterController extends Controller
         }
 
         // signed up from a personal claim link: back to that page
-        return app(OutreachClaims::class)->redirectAfterAuth($request);
+        return $request->wantsJson() ? null : app(OutreachClaims::class)->redirectAfterAuth($request);
     }
 }
