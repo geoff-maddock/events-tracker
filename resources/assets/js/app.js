@@ -6,7 +6,8 @@
  * window.notify(), the corner messages that flash() and failed requests use;
  * share.js is the Share button of the event, series and entity pages; card-media.js
  * is the cards' missing-photo fallback and the list/grid switch; list-toolbar.js is
- * the order select of the bar above a list.
+ * the order select of the bar above a list; outreach.js is the admin send helper's
+ * copy-and-open buttons.
  */
 
 import './bootstrap';
@@ -17,6 +18,7 @@ import './toast';
 import './share';
 import './card-media';
 import './list-toolbar';
+import './outreach';
 
 // Note: Alpine.js is loaded via CDN in the layout file
 // SweetAlert2 (window.Swal) is loaded on demand by bootstrap.js (#2302)
