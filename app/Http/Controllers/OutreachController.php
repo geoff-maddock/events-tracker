@@ -33,8 +33,11 @@ class OutreachController extends Controller
     {
         $channel = $request->query('channel');
         $channel = is_string($channel) && in_array($channel, self::CHANNELS, true) ? $channel : null;
-        $role = trim((string) $request->query('role', ''));
-        $tag = trim((string) $request->query('tag', ''));
+        // a repeated parameter (?role[]=x) arrives as an array: ignore it
+        $role = $request->query('role');
+        $role = is_string($role) ? trim($role) : '';
+        $tag = $request->query('tag');
+        $tag = is_string($tag) ? trim($tag) : '';
 
         $entities = $this->queue->todo($channel, $role, $tag)
             ->with(['roles', 'contacts', 'entityStatus'])
