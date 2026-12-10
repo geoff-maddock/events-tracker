@@ -7,10 +7,12 @@ use App\Models\Entity;
 use App\Models\OutreachMessage;
 use App\Models\OutreachTemplate;
 use App\Services\Outreach\MessageComposer;
+use App\Services\Outreach\MessageStatus;
 use App\Services\Outreach\OutreachQueue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -28,6 +30,7 @@ class OutreachMessagesController extends Controller
     public function __construct(
         private readonly MessageComposer $composer,
         private readonly OutreachQueue $queue,
+        private readonly MessageStatus $status,
     ) {
         $this->middleware(['auth', 'can:admin']);
         parent::__construct();
@@ -188,6 +191,49 @@ class OutreachMessagesController extends Controller
         flash()->success('Discarded', 'The draft was discarded.');
 
         return $this->backToEntity($message);
+    }
+
+    /**
+     * The log's per-row form: set a logged message's status and notes. The
+     * status does what it means for the page (MessageStatus).
+     */
+    public function update(Request $request, OutreachMessage $message): RedirectResponse
+    {
+        abort_unless($this->queue->candidates()->whereKey($message->entity_id)->exists(), 404);
+        abort_if($message->status === OutreachMessage::STATUS_DRAFT, 422, 'A draft is sent or discarded from the send helper.');
+
+        $data = $request->validate([
+            'status' => ['required', 'string', Rule::in(array_values(array_diff(OutreachMessage::STATUSES, [OutreachMessage::STATUS_DRAFT])))],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        DB::transaction(function () use ($request, $message, $data) {
+            // the follow-up page's quick buttons send a status alone and leave the notes as they are
+            if ($request->has('notes') && $message->notes !== ($data['notes'] ?? null)) {
+                $message->notes = $data['notes'] ?? null;
+                $message->save();
+            }
+
+            $this->status->set($message, $data['status'], $request->user(), true);
+        });
+
+        flash()->success('Saved', 'The message to '.$message->address.' is marked '.str_replace('_', ' ', $data['status']).'.');
+
+        return back();
+    }
+
+    /**
+     * Lift a page's do-not-contact. An address opted out by the decline stays opted out.
+     */
+    public function allowContact(Entity $entity): RedirectResponse
+    {
+        $this->guard($entity);
+
+        $entity->outreach()->update(['do_not_contact_at' => null, 'do_not_contact_note' => null]);
+
+        flash()->success('Contact allowed', $entity->name.' can be written to again. An email address that opted out stays opted out.');
+
+        return redirect()->route('outreach.entities.show', ['entity' => $entity->slug]);
     }
 
     /**

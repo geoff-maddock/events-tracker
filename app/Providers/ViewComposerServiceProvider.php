@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Entity;
 use App\Models\Series;
 use App\Services\FeedbackPromptService;
+use App\Services\Outreach\OutreachQueue;
 use App\Services\SubjectWrappedService;
 use App\Services\UserWrappedService;
 use Illuminate\Support\ServiceProvider;
@@ -21,6 +22,23 @@ class ViewComposerServiceProvider extends ServiceProvider
     {
         $this->composeFeedbackPrompt();
         $this->composeSubjectWrapped();
+        $this->composeOutreachTabs();
+    }
+
+    /**
+     * The counts on the outreach tabs (Review, Follow-ups): two count queries,
+     * on every outreach page, so each tab says what is waiting.
+     */
+    private function composeOutreachTabs(): void
+    {
+        view()->composer('outreach.partials.tabs-tw', function ($view) {
+            $queue = app(OutreachQueue::class);
+
+            $view->with('tabCounts', [
+                'review' => $queue->reviewable()->count(),
+                'follow-ups' => $queue->followUps()->count(),
+            ]);
+        });
     }
 
     /**

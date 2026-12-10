@@ -1,0 +1,5 @@
+### Outreach: templates, send helper, log and follow-ups (#2554)
+
+Admins can write to a page from the new send helper. It fills in one of the message templates (edited on the Templates tab), then opens the message in the admin's own mail app or copies it and opens an Instagram DM. The app never sends anything: once the message has gone, "I sent it" logs it, and the page leaves the To do list.
+
+The Log tab lists every message, filtered by status and channel, with its status and notes editable on each row. Marking a message replied or updated lets automatic mail reach the page's contacts again. Marking it declined stops all automatic mail and outreach to the page, and opts an email address out of it; "Allow contact again" on the send helper lifts the first but not the opt-out. The Follow-ups tab lists messages sent more than 14 days ago with no answer and nothing sent since, each with a button that opens the send helper with a follow-up template. The Review and Follow-ups tabs show how many are waiting.

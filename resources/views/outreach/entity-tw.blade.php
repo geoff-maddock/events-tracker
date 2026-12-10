@@ -89,6 +89,11 @@
                 {{ $entity->outreach->do_not_contact_note }}
             @endif
         </p>
+        <form method="POST" action="{{ route('outreach.entities.allow-contact', ['entity' => $entity->slug]) }}" class="mt-3"
+              data-confirm="Allow writing to {{ $entity->name }} again? An email address that opted out stays opted out." data-confirm-button="Allow contact">
+            @csrf
+            <x-ui.button type="submit" variant="outline" size="sm">Allow contact again</x-ui.button>
+        </form>
     </div>
 @elseif (empty($channels))
     <x-empty-state icon="bi-send" boxed>
@@ -224,14 +229,20 @@
     @if ($messages->isEmpty())
         <x-empty-state icon="bi-clock-history" compact>Nothing written to this page yet.</x-empty-state>
     @else
-        <x-list-table :columns="['Date', 'Channel', 'Address', 'Status', 'Template', 'Actions' => 'actions']">
+        <x-list-table :columns="['Date', 'Channel', 'Address', 'Template', 'Status and notes', 'Actions' => 'actions']">
             @foreach ($messages as $message)
             <tr>
                 <x-list-table.cell label="Date" primary>{{ ($message->sent_at ?? $message->created_at)?->format('j M Y') }}</x-list-table.cell>
                 <x-list-table.cell label="Channel">{{ $channelLabels[$message->channel] ?? $message->channel }}</x-list-table.cell>
                 <x-list-table.cell label="Address"><span class="break-all">{{ $showAddress($message) }}</span></x-list-table.cell>
-                <x-list-table.cell label="Status">{{ $statusLabels[$message->status] ?? $message->status }}</x-list-table.cell>
                 <x-list-table.cell label="Template" muted>{{ $message->template?->name ?? '—' }}</x-list-table.cell>
+                <x-list-table.cell label="Status and notes">
+                    @if ($message->status === 'draft')
+                        Draft
+                    @else
+                        @include('outreach.partials.status-form-tw', ['message' => $message, 'statusLabels' => $statusLabels])
+                    @endif
+                </x-list-table.cell>
                 <x-list-table.cell actions>
                     @if ($message->status === 'draft')
                     <form method="POST" action="{{ route('outreach.messages.sent', $message) }}">

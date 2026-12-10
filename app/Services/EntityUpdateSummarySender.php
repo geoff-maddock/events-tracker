@@ -19,6 +19,15 @@ class EntityUpdateSummarySender
 {
     public function send(Entity $entity): EntitySummaryResult
     {
+        // a page that declined outreach gets no automatic mail at all
+        if ($entity->outreach()->whereNotNull('do_not_contact_at')->exists()) {
+            $email = $entity->contacts()->whereNotNull('email')->where('email', '!=', '')->value('email');
+
+            return $email
+                ? new EntitySummaryResult(EntitySummaryResult::OPTED_OUT, $email)
+                : new EntitySummaryResult(EntitySummaryResult::NO_CONTACT);
+        }
+
         // find a contact email to send to; a contact held since outreach discovery gets none
         /** @var ?Contact $contact */
         $contact = $entity->contacts()
