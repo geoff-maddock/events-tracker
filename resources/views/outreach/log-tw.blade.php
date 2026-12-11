@@ -69,7 +69,12 @@
                 <span class="break-all">{{ $message->channel === 'instagram' ? '@'.$message->address : $message->address }}</span>
             </x-list-table.cell>
             <x-list-table.cell label="Template" muted>{{ $message->template?->name ?? '—' }}</x-list-table.cell>
-            <x-list-table.cell label="Sent" muted>{{ $message->sent_at?->format('j M Y') ?? '—' }}</x-list-table.cell>
+            <x-list-table.cell label="Sent" muted>
+                {{ $message->sent_at?->format('j M Y') ?? '—' }}
+                @if ($message->sent_via === 'app')
+                    <span class="block text-xs">from the app</span>
+                @endif
+            </x-list-table.cell>
             <x-list-table.cell label="Status and notes">
                 @if ($message->status === 'draft')
                     Draft · <a href="{{ route('outreach.entities.show', ['entity' => $message->entity->slug]) }}" class="text-primary hover:underline">open in the send helper</a>

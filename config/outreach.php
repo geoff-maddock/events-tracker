@@ -19,6 +19,16 @@ return [
     'max_bytes' => 1048576,
     'max_redirects' => 3,
 
+    // Sending an outreach email from the app (the Send button on an email draft).
+    // The button is hidden until from_address and reply_to are set. Replies go
+    // to reply_to, and with bcc_reply_to a copy of each message goes there too.
+    'mail' => [
+        'from_address' => env('OUTREACH_FROM_ADDRESS'),
+        'from_name' => env('OUTREACH_FROM_NAME'),
+        'reply_to' => env('OUTREACH_REPLY_TO'),
+        'bcc_reply_to' => env('OUTREACH_BCC_REPLY_TO', true),
+    ],
+
     // Longest mailto: link, in characters, before the body is left out.
     'mailto_max_length' => 1900,
 

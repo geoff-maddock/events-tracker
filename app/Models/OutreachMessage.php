@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $body
  * @property string $status
  * @property \Illuminate\Support\Carbon|null $sent_at
+ * @property string|null $sent_via
+ * @property string|null $mail_message_id
  * @property \Illuminate\Support\Carbon|null $status_changed_at
  * @property string|null $notes
  * @property int|null $follow_up_of_id
@@ -57,6 +59,10 @@ class OutreachMessage extends Model
 
     public const STATUS_NO_RESPONSE = 'no_response';
 
+    public const SENT_VIA_APP = 'app';
+
+    public const SENT_VIA_MANUAL = 'manual';
+
     public const STATUSES = [
         self::STATUS_DRAFT,
         self::STATUS_SENT,
@@ -77,6 +83,8 @@ class OutreachMessage extends Model
         'body',
         'status',
         'sent_at',
+        'sent_via',
+        'mail_message_id',
         'status_changed_at',
         'notes',
         'follow_up_of_id',

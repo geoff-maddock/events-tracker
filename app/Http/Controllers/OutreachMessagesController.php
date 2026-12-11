@@ -8,6 +8,8 @@ use App\Models\OutreachMessage;
 use App\Models\OutreachTemplate;
 use App\Services\Outreach\MessageComposer;
 use App\Services\Outreach\MessageStatus;
+use App\Services\Outreach\OutreachMailer;
+use App\Services\Outreach\OutreachSendRefused;
 use App\Services\Outreach\OutreachQueue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,8 +23,9 @@ use Illuminate\View\View;
 /**
  * The send helper: the page for writing to one entity. It fills a template,
  * offers a mailto: link or a copy-and-open-Instagram button, and logs the
- * message. The app never sends anything; the admin presses send in their own
- * mail app or Instagram and then clicks "I sent it".
+ * message. An email draft can be sent from the app with the Send button
+ * (OutreachMailer, one draft per click); otherwise the admin sends it from their
+ * own mail app or Instagram and then clicks "I sent it".
  */
 class OutreachMessagesController extends Controller
 {
@@ -30,6 +33,7 @@ class OutreachMessagesController extends Controller
         private readonly MessageComposer $composer,
         private readonly OutreachQueue $queue,
         private readonly MessageStatus $status,
+        private readonly OutreachMailer $mailer,
     ) {
         $this->middleware(['auth', 'can:admin']);
         parent::__construct();
@@ -92,6 +96,7 @@ class OutreachMessagesController extends Controller
             'followUpOf' => $followUpOf,
             'draft' => $draft,
             'ready' => $draft ? $this->ready($draft) : null,
+            'canSend' => $draft?->channel === OutreachMessage::CHANNEL_EMAIL && $this->mailer->configured(),
             'doNotContact' => $entity->outreach?->do_not_contact_at !== null,
             'claimUrl' => $draft?->claim_token ? $this->composer->claimUrl($draft->claim_token) : null,
         ]);
@@ -177,12 +182,29 @@ class OutreachMessagesController extends Controller
             $message->update([
                 'status' => OutreachMessage::STATUS_SENT,
                 'sent_at' => now(),
+                'sent_via' => OutreachMessage::SENT_VIA_MANUAL,
                 'status_changed_at' => now(),
             ]);
             flash()->success('Logged', 'Marked as sent to '.$message->address.'.');
         } else {
             flash()->message('Already logged', 'That message was already marked as '.str_replace('_', ' ', $message->status).'.');
         }
+
+        return $this->backToEntity($message);
+    }
+
+    /** The Send button: mails one email draft from the app and logs it as sent. */
+    public function send(OutreachMessage $message): RedirectResponse
+    {
+        try {
+            $this->mailer->send($message);
+        } catch (OutreachSendRefused $e) {
+            flash()->error('Not sent', $e->getMessage());
+
+            return $this->backToEntity($message);
+        }
+
+        flash()->success('Sent', 'Sent to '.$message->address.' and logged.');
 
         return $this->backToEntity($message);
     }
