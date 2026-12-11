@@ -14,7 +14,9 @@ use Throwable;
 
 /**
  * Runs contact discovery inline, entity by entity. Without --entity it walks
- * unclaimed pages with no email contact, most popular first, skipping any
+ * unclaimed pages with no email contact, those with no Instagram account
+ * either first (a found address is the only way to reach them), then most
+ * popular first; --unreachable keeps only those. Skips any
  * checked within the recheck window (a search that failed is tried again).
  * Writes pending suggestions only.
  *
@@ -22,7 +24,7 @@ use Throwable;
  */
 class DiscoverOutreachContacts extends Command
 {
-    protected $signature = 'outreach:discover {--entity= : slug or id} {--limit=50} {--recheck-days=} {--dry-run}';
+    protected $signature = 'outreach:discover {--entity= : slug or id} {--limit=50} {--recheck-days=} {--unreachable : only pages with no Instagram account either} {--dry-run}';
 
     protected $description = 'Look for contact addresses on unclaimed pages\' own sites and queue them for review';
 
@@ -136,8 +138,13 @@ class DiscoverOutreachContacts extends Command
                 ->where('discovery_status', '!=', EntityOutreach::DISCOVERY_ERROR));
         }
 
+        if ($this->option('unreachable')) {
+            $q->where(fn ($w) => $w->whereNull('entities.instagram_username')->orWhere('entities.instagram_username', ''));
+        }
+
         return $q->select('entities.*')
             ->withPopularityScore(config('outreach.popularity_range'))
+            ->orderByRaw("(entities.instagram_username IS NULL OR entities.instagram_username = '') DESC")
             ->orderByDesc('popularity_score')
             ->orderBy('entities.name')
             ->limit($limit)
