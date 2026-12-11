@@ -300,6 +300,7 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST admin/outreach/entities/{entity}/allow-contact',
             'POST admin/outreach/entities/{entity}/discover',
             'POST admin/outreach/entities/{entity}/messages',
+            'POST admin/outreach/messages/{message}/send',
             'POST admin/outreach/messages/{message}/sent',
             'POST admin/outreach/suggestions/reject-shown',
             'POST admin/outreach/suggestions/{suggestion}/accept',

@@ -287,6 +287,8 @@ Route::post('admin/outreach/entities/{entity}/messages', [\App\Http\Controllers\
     ->name('outreach.messages.store')->middleware(['auth', 'can:admin']);
 Route::post('admin/outreach/messages/{message}/sent', [\App\Http\Controllers\OutreachMessagesController::class, 'sent'])
     ->name('outreach.messages.sent')->whereNumber('message')->middleware(['auth', 'can:admin']);
+Route::post('admin/outreach/messages/{message}/send', [\App\Http\Controllers\OutreachMessagesController::class, 'send'])
+    ->name('outreach.messages.send')->whereNumber('message')->middleware(['auth', 'can:admin']);
 Route::delete('admin/outreach/messages/{message}', [\App\Http\Controllers\OutreachMessagesController::class, 'destroy'])
     ->name('outreach.messages.destroy')->whereNumber('message')->middleware(['auth', 'can:admin']);
 Route::patch('admin/outreach/messages/{message}', [\App\Http\Controllers\OutreachMessagesController::class, 'update'])

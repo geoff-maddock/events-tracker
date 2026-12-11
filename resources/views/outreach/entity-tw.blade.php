@@ -41,7 +41,11 @@
     <h2 id="ready-heading" class="text-lg font-semibold">Ready to send</h2>
     <p class="text-sm text-muted-foreground">
         {{ $channelLabels[$draft->channel] ?? $draft->channel }} to <span class="text-foreground break-all">{{ $showAddress($draft) }}</span>.
-        Send it yourself, then click "I sent it".
+        @if ($canSend)
+            Send it from here, or send it yourself and then click "I sent it".
+        @else
+            Send it yourself, then click "I sent it".
+        @endif
     </p>
 
     @if ($draft->channel === 'email' && $draft->subject)
@@ -63,8 +67,15 @@
     @endif
 
     <div class="flex flex-wrap items-center gap-3">
+        @if ($canSend)
+            <form method="POST" action="{{ route('outreach.messages.send', $draft) }}"
+                  data-confirm="Send this email to {{ $draft->address }}?" data-confirm-button="Send">
+                @csrf
+                <x-ui.button type="submit">Send email</x-ui.button>
+            </form>
+        @endif
         @if ($draft->channel === 'email')
-            <x-ui.button :href="$ready['mailto']">Open in mail app</x-ui.button>
+            <x-ui.button :href="$ready['mailto']" :variant="$canSend ? 'outline' : 'default'">Open in mail app</x-ui.button>
             <x-ui.button type="button" variant="outline" data-outreach-copy="{{ $draft->body }}">Copy message</x-ui.button>
         @else
             <x-ui.button :href="$ready['instagramUrl']" target="_blank" rel="noopener noreferrer" data-outreach-copy="{{ $draft->body }}">Copy and open Instagram</x-ui.button>
