@@ -50,6 +50,9 @@ class JunkEmailFilterTest extends TestCase
         $this->assertTrue($filter->isSkippedHost('m.facebook.com'));
         $this->assertTrue($filter->isSkippedHost('Instagram.com.'));
         $this->assertTrue($filter->isSkippedHost('music.apple.com'));
+        $this->assertTrue($filter->isSkippedHost('www.discogs.com'));
+        $this->assertTrue($filter->isSkippedHost('legacy.reverbnation.com'));
+        $this->assertTrue($filter->isSkippedHost('web.archive.org'));
         $this->assertFalse($filter->isSkippedHost('spirit-hall.test'));
         $this->assertFalse($filter->isSkippedHost('myinstagram.com'));
         $this->assertFalse($filter->isSkippedHost('apple.com'));

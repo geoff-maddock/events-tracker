@@ -57,6 +57,12 @@ return [
         'soundcloud.com', 'spotify.com', 'mixcloud.com', 'music.apple.com', 'bsky.app',
         'tumblr.com', 'pinterest.com', 'reddit.com', 'discord.com', 'discord.gg', 'patreon.com',
         'deezer.com', 'tidal.com', 'audiomack.com', 'last.fm', 'vimeo.com', 'twitch.tv',
+        // Databases and listings that don't give a page's own contact details and
+        // mostly refuse automated requests, so a search there only ever failed.
+        // Old archive.org copies would only give addresses that are years out of date.
+        'discogs.com', 'sonicbids.com', 'metal-archives.com', 'metalmusicarchives.com',
+        'reverbnation.com', 'bandsintown.com', 'songkick.com', 'ra.co', 'residentadvisor.net',
+        'setlist.fm', 'allmusic.com', 'wikipedia.org', 'archive.org',
     ],
 
     'user_agent' => 'ArcaneCityBot/1.0 (+https://arcane.city/about)',
