@@ -294,6 +294,22 @@ class ContactDiscoveryTest extends TestCase
     }
 
     #[Test]
+    public function a_page_linked_only_to_listing_sites_has_no_links_to_check(): void
+    {
+        $this->fake([]);
+        $entity = $this->entityWithLinks([
+            'https://www.discogs.com/artist/99101-Some-Band',
+            'https://www.sonicbids.com/band/someband/',
+            'https://web.archive.org/web/2009/http://someband.test/',
+        ]);
+
+        $result = $this->discovery()->discover($entity);
+
+        Http::assertNothingSent();
+        $this->assertSame(EntityOutreach::DISCOVERY_NO_LINKS, $result->status);
+    }
+
+    #[Test]
     public function no_links_sets_no_links(): void
     {
         $this->fake([]);
