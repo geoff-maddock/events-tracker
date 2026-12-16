@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Services\Posters\Extras\Place;
+use App\Services\Posters\Extras\Placement;
 use App\Services\Posters\PosterPalettes;
 use DOMDocument;
 use DOMElement;
@@ -20,39 +22,69 @@ class PosterExtrasExtentTest extends TestCase
     private const TOLERANCE = 1.0;
 
     /**
-     * The art and its box [x1, y1, x2, y2]; a peek only counts what shows
-     * above its edge (y < 0).
+     * Each drawing, the behaviour that draws it and the side it is drawn to.
      *
-     * @return array<string, array{string, array{float, float, float, float}, bool}>
+     * @return array<string, array{string, string, string}>
      */
     public static function arts(): array
     {
-        $walk = [-50.0, -100.0, 50.0, 0.0];
-        $hang = [0.0, -15.0, 70.0, 85.0];
-        $grow = [-40.0, -100.0, 40.0, 0.0];
-        $peek = [-50.0, -45.0, 50.0, INF];
-
         return [
-            'cat' => ['cat', $walk, false],
-            'bird' => ['bird', $walk, false],
-            'snail' => ['snail', $walk, false],
-            'fishbowl' => ['fishbowl', $walk, false],
-            'vine' => ['vine', $hang, false],
-            'ivy' => ['ivy', $hang, false],
-            'cactus' => ['cactus', $grow, false],
-            'mushroom' => ['mushroom', $grow, false],
-            'cat-peek' => ['cat-peek', $peek, true],
-            'monstera' => ['monstera', $peek, true],
-            'notes' => ['notes', [-50.0, -50.0, 50.0, 50.0], false],
+            'cat' => ['cat', 'walk', 'up'],
+            'bird' => ['bird', 'walk', 'up'],
+            'snail' => ['snail', 'walk', 'up'],
+            'fishbowl' => ['fishbowl', 'walk', 'up'],
+            'vine' => ['vine', 'hang', 'right'],
+            'ivy' => ['ivy', 'hang', 'right'],
+            'cactus' => ['cactus', 'grow', 'up'],
+            'mushroom' => ['mushroom', 'grow', 'up'],
+            'cat-peek' => ['cat-peek', 'peek', 'up'],
+            'monstera' => ['monstera', 'peek', 'up'],
+            'notes' => ['notes', 'trail', 'up'],
         ];
     }
 
-    /**
-     * @param array{float, float, float, float} $box
-     */
-    #[DataProvider('arts')]
-    public function test_the_art_stays_inside_its_box(string $art, array $box, bool $peek): void
+    public function test_every_drawing_is_checked(): void
     {
+        $files = array_map(
+            fn (string $path) => basename($path, '.blade.php'),
+            glob(resource_path('views/posters/extras/art/*.blade.php')) ?: [],
+        );
+        sort($files);
+        $listed = array_keys(self::arts());
+        sort($listed);
+
+        $this->assertSame($files, $listed);
+    }
+
+    /**
+     * The art's box [x1, y1, x2, y2] in its 100-unit box, read from
+     * Placement's contract at size 100 with the place at the origin: a
+     * walker is the size of its path when the path is as long as it is,
+     * centred on it; a trail's note is one piece's box about its centre.
+     * A peek's box has no bottom (the rest is behind the part).
+     *
+     * @return array{float, float, float, float}
+     */
+    private function box(string $behaviour, string $side): array
+    {
+        $kind = 'trail' === $behaviour ? 'ring' : $behaviour;
+        $place = new Place($kind, 'part', 'on', 0, 0, 'walk' === $behaviour ? 100 : 0, 100, 1, $side);
+        $placement = new Placement('set', $behaviour, 'art', $place, 100, false, 0);
+        $r = $placement->bounds()[0];
+        [$dx, $dy] = match ($behaviour) {
+            'walk' => [50.0, 0.0],
+            'trail' => [$placement->pieces()[0]['x'], $placement->pieces()[0]['y']],
+            default => [0.0, 0.0],
+        };
+
+        return [$r->x - $dx, $r->y - $dy, $r->x + $r->w - $dx, 'peek' === $behaviour ? INF : $r->y + $r->h - $dy];
+    }
+
+    #[DataProvider('arts')]
+    public function test_the_art_stays_inside_its_box(string $art, string $behaviour, string $side): void
+    {
+        $box = $this->box($behaviour, $side);
+        $peek = 'peek' === $behaviour;
         $html = view('posters.extras.art.'.$art, ['p' => PosterPalettes::get('block-party')])->render();
         $doc = new DOMDocument();
         $this->assertTrue($doc->loadXML('<svg xmlns="http://www.w3.org/2000/svg"><g>'.$html.'</g></svg>'));
