@@ -166,7 +166,7 @@ async function posterVideo(svg, frame, onProgress) {
                 const style = getComputedStyle(element);
                 parts[i]?.setAttribute(
                     'style',
-                    `transform-box: fill-box; transform-origin: ${style.transformOrigin}; transform: ${style.transform}; opacity: ${style.opacity}`,
+                    `transform-box: fill-box; transform-origin: ${style.transformOrigin}; transform: ${style.transform}; opacity: ${style.opacity}; stroke-dashoffset: ${style.strokeDashoffset}`,
                 );
             });
             await drawSvg(ctx, copy);

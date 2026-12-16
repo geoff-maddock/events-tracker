@@ -116,3 +116,12 @@ keyed by list and date is fine but not required), and test layout.
   stepped: each frame is drawn while the recorder is paused, then recorded for
   one frame's time, and the animation time follows the recorded time. No new
   dependency (a WebCodecs muxer was considered; installing it was not done).
+- **Three more layouts:** Marquee (a sign with blinking bulbs over a
+  letterboard), Transit map (a line that draws itself, a stop per event, a
+  train riding it) and Polaroid wall (taped-up instant photos, 3 + 2).
+- **Extras** (`?deco=`, `PosterDecorations`): sets of small hand-drawn motifs
+  (fruit, animals, plants, sparkles, music), toggled on the page in any mix.
+  Each layout lists its free places, best first; the motifs take turns
+  between the sets, at most three plus two per set. They pop in after the
+  events and bob, and are in the saved image and video (the recorder also
+  bakes `stroke-dashoffset` now, for the transit line).

@@ -7,7 +7,8 @@ use Illuminate\Http\Request;
 
 /**
  * The poster page for any list: the poster in the layout and palette the
- * visitor picked (?layout=, ?palette=), or the palette the list's tags suggest.
+ * visitor picked (?layout=, ?palette=), or the palette the list's tags
+ * suggest, with any extras they turned on (?deco=fruit,plants).
  */
 class PosterPage
 {
@@ -25,6 +26,8 @@ class PosterPage
             'palette' => PosterPalettes::get($palette),
             'palettes' => PosterPalettes::all(),
             'suggested' => $suggested,
+            'decos' => PosterDecorations::parse($request->query('deco')),
+            'decorations' => PosterDecorations::all(),
         ]);
     }
 }

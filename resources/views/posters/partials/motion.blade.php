@@ -29,6 +29,12 @@
 	@keyframes pm-spin { from { transform: rotate(-10deg) } to { transform: rotate(10deg) scale(1.06) } }
 	.pm-pulse { transform-box: fill-box; transform-origin: left center; animation: pm-pulse .8s ease-in-out infinite alternate; }
 	@keyframes pm-pulse { from { transform: scale(1) } to { transform: scale(1.08) } }
+	.pm-blink { animation: pm-blink 1s steps(1, end) infinite; }
+	@keyframes pm-blink { 0% { opacity: 1 } 50% { opacity: .3 } }
+	.pm-draw { animation: pm-draw 12s ease-in-out infinite both; }
+	@keyframes pm-draw { 0% { stroke-dashoffset: 1 } 12%, 88% { stroke-dashoffset: 0 } 96%, 100% { stroke-dashoffset: -1 } }
+	.pm-ride { transform-box: fill-box; animation: pm-ride 12s linear infinite both; }
+	@keyframes pm-ride { 0%, 16% { transform: translateY(0); opacity: 0 } 19% { opacity: 1 } 80% { transform: translateY(var(--ride)); opacity: 1 } 84%, 100% { transform: translateY(var(--ride)); opacity: 0 } }
 	.pm-bob { transform-box: fill-box; transform-origin: center; animation: pm-bob 1.6s ease-in-out infinite alternate; }
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 }

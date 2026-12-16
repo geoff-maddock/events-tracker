@@ -119,6 +119,27 @@ class PosterPageTest extends TestCase
         $junk->assertViewHas('layout', PosterLayouts::DEFAULT);
     }
 
+    public function test_extras_are_drawn_on_every_layout_when_turned_on(): void
+    {
+        $this->event(['name' => 'Saturday Dance Party']);
+
+        $plain = $this->get('/posters/when/this-weekend');
+        $plain->assertOk()->assertViewHas('decos', []);
+        $plain->assertDontSee('data-motif', false);
+        // the picker offers each set, as a link that turns it on
+        $plain->assertSee('data-poster-deco="fruit"', false);
+
+        foreach (array_keys(PosterLayouts::all()) as $layout) {
+            $response = $this->get('/posters/when/this-weekend?layout='.$layout.'&deco=fruit,animals,bogus');
+
+            $response->assertOk();
+            $response->assertViewHas('decos', ['fruit', 'animals']);
+            $response->assertSee('data-motif="cherry"', false);
+            $response->assertSee('data-motif="cat"', false);
+            $response->assertDontSee('data-motif="leaf"', false);
+        }
+    }
+
     public function test_an_entity_poster_lists_its_events_and_hides_an_unlisted_venue(): void
     {
         $artist = Entity::factory()->create(['name' => 'Night Owl', 'slug' => 'night-owl']);

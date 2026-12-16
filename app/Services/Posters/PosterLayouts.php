@@ -16,6 +16,9 @@ final class PosterLayouts
         'sticker' => ['label' => 'Sticker wall', 'description' => 'Flyers, big dates and a sticker'],
         'tickets' => ['label' => 'Ticket stubs', 'description' => 'A stack of tickets, one per night out'],
         'receipt' => ['label' => 'Receipt', 'description' => 'Everything you are getting into, itemised'],
+        'marquee' => ['label' => 'Marquee', 'description' => 'Lights, a letterboard and the night\'s bill'],
+        'transit' => ['label' => 'Transit map', 'description' => 'Every night out a stop on the line'],
+        'polaroid' => ['label' => 'Polaroid wall', 'description' => 'Instant photos, taped up'],
     ];
 
     /** @return array<string, array{label: string, description: string}> */

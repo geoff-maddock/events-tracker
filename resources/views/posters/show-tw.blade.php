@@ -29,7 +29,7 @@
 			data-filename="{{ $poster->filename }}"
 			data-share-title="{{ $poster->title }} on Arcane City"
 			data-share-url="{{ url()->full() }}">
-			@include(\App\Services\Posters\PosterLayouts::view($layout), ['poster' => $poster, 'p' => $palette])
+			@include(\App\Services\Posters\PosterLayouts::view($layout), ['poster' => $poster, 'p' => $palette, 'decos' => $decos])
 		</div>
 		<div class="mt-4 flex flex-wrap gap-2">
 			<x-ui.button type="button" data-poster-save>
@@ -92,6 +92,29 @@
 						</span>
 						<span class="block text-xs text-muted-foreground">{{ $option['scene'] }}</span>
 					</span>
+				</a>
+				@endforeach
+			</div>
+		</section>
+
+		<section aria-labelledby="poster-extras">
+			<h2 id="poster-extras" class="mb-1 text-lg font-semibold">Extras</h2>
+			<p class="mb-3 text-sm text-muted-foreground">Little drawings in the corners. Turn on as many as you like.</p>
+			<div class="flex flex-wrap gap-2">
+				@foreach ($decorations as $key => $set)
+				@php $on = in_array($key, $decos, true); @endphp
+				<a href="{{ request()->fullUrlWithQuery(['deco' => \App\Services\Posters\PosterDecorations::toggled($decos, $key) ?: null]) }}"
+					data-poster-deco="{{ $key }}" data-on="{{ $on ? 'true' : 'false' }}"
+					@class([
+						'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors',
+						'border-primary bg-primary/10 font-medium' => $on,
+						'border-border hover:bg-accent' => ! $on,
+					])>
+					<svg viewBox="-50 -50 100 100" class="h-6 w-6" aria-hidden="true">@include('posters.partials.motif', ['name' => $set['motifs'][0], 'p' => $palette])</svg>
+					{{ $set['label'] }}
+					@if ($on)
+					<i class="bi bi-check-lg" aria-hidden="true"></i><span class="sr-only">(on)</span>
+					@endif
 				</a>
 				@endforeach
 			</div>

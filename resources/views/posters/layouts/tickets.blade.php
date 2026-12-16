@@ -84,4 +84,13 @@
 			<text x="980" y="{{ $footY + 68 }}" text-anchor="end" class="ph" font-size="36" fill="{{ $p['footerHighlight'] }}">ARCANE.CITY</text>
 		</g>
 	</g>
+
+	@php
+		$spots = [[66, 60, 78, -14], [1034, $footY + 108, 64, 12], [80, 258, 60, 10]];
+		for ($k = 1; $k < $count; $k++) {
+			$spots[] = [$k % 2 === 1 ? 1040 : 40, $top + $k * $rowH - 14, 56, $k % 2 === 1 ? 10 : -10];
+		}
+		$spots[] = [44, $footY + 4, 60, -8];
+	@endphp
+	@include('posters.partials.decorations', ['spots' => $spots])
 </svg>
