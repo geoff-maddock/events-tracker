@@ -149,6 +149,26 @@ class ExtrasPlannerTest extends TestCase
         $this->assertSame([], $plan->at('nowhere', 'on'));
     }
 
+    public function test_a_trail_may_share_a_ringed_shape_when_nothing_else_is_left(): void
+    {
+        $ring = new Place('ring', 'badge', 'on', 540, 700, 80, 46, 1);
+        $plan = $this->plan(['fruit', 'music'], $this->fake([$ring], [], []));
+
+        $this->assertSame('ring', $this->first($plan, 'fruit')->behaviour);
+        $trail = $this->first($plan, 'music');
+        $this->assertSame('trail', $trail->behaviour);
+        $this->assertSame($ring, $trail->place);
+        $this->assertCount(2, $plan->all());
+    }
+
+    public function test_only_a_trail_shares_a_place(): void
+    {
+        $ring = new Place('ring', 'badge', 'on', 540, 700, 80, 46, 1);
+
+        $this->assertCount(1, $this->plan(['fruit', 'sparkles'], $this->fake([$ring], [], []))->all());
+        $this->assertCount(1, $this->plan(['music'], $this->fake([$ring], [], []))->all());
+    }
+
     public function test_a_half_ring_only_has_pieces_on_its_side(): void
     {
         $place = new Place('ring', 'stop-0', 'on', 500, 600, 25, 40, 1, 'left');

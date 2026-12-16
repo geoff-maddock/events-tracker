@@ -29,6 +29,9 @@ final class TransitGeometry implements LayoutGeometry
 
     public const ROUNDEL_R = 72;
 
+    /** The smallest place worth adding in a free band. */
+    private const BAND_MIN = 80;
+
     public readonly int $count;
 
     public readonly int $rowH;
@@ -133,7 +136,50 @@ final class TransitGeometry implements LayoutGeometry
         $places[] = new Place('hang', 'header', 'on', 60, 50, 0, 240, 6, 'left');
         $places[] = new Place('hang', 'header', 'on', 1020, 50, 0, 240, 6, 'right');
 
+        return [...$places, ...$this->bandPlaces()];
+    }
+
+    /**
+     * Places in the free bands a short poster leaves: its rows are centred,
+     * so with fewer events there is room between the header (bottom 250)
+     * and the first row, and between the last row and the footer. Each is
+     * sized to its band and left out when the band can't hold it.
+     *
+     * @return list<Place>
+     */
+    private function bandPlaces(): array
+    {
+        $places = [];
+        $rowsTop = $this->top;
+        $rowsBottom = $this->top + $this->count * $this->rowH;
+
+        $this->addIfRoom($places, new Place('peek', 'header', 'behind', 640, 250, 0, min(300.0, floor(($rowsTop - 12 - 250) / 0.45)), 4, 'down'));
+
+        // The first flyer's top edge.
+        $first = $this->rows[0] ?? null;
+        if (null !== $first && ($this->poster->featured[0]['photo'] ?? null)) {
+            $top = $first['cy'] - 66;
+            [$x, $y] = Rect::turn(876, $top, $first['tilt'], 942, $first['cy']);
+            $this->addIfRoom($places, new Place('walk', 'text-0', 'on', $x, $y, 132, min(200.0, (float) ($top - 10 - 250)), 3, 'up', $first['tilt']));
+        }
+
+        // The footer's top edge.
+        $band = (float) ($this->footY - 10 - $rowsBottom);
+        $this->addIfRoom($places, new Place('peek', 'footer', 'behind', 640, $this->footY, 0, min(300.0, floor($band / 0.45)), 4, 'up'));
+        $this->addIfRoom($places, new Place('walk', 'footer', 'on', 290, $this->footY, 700, min(200.0, $band), 3));
+        $this->addIfRoom($places, new Place('grow', 'footer', 'behind', 940, $this->footY, 0, min(200.0, $band), 5));
+
         return $places;
+    }
+
+    /**
+     * @param list<Place> $places
+     */
+    private function addIfRoom(array &$places, Place $place): void
+    {
+        if ($place->max >= self::BAND_MIN) {
+            $places[] = $place;
+        }
     }
 
     public function wordZones(): array

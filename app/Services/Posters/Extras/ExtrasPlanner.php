@@ -13,8 +13,9 @@ use App\Services\Posters\PosterDecorations;
  * it at its preferred size and then smaller until it touches no word, covers
  * no more than a corner of a flyer photo, stays mostly on the poster and keeps
  * to two large extras; failing every main behaviour it takes a peek, and with
- * nothing left it drops out. One place holds one extra, and there are at most
- * three extras plus two per set. Motifs and mirroring vary only with the seed.
+ * nothing left it drops out. One place holds one extra, except that a trail
+ * with nowhere else to go may rise out of a shape another set rings; there
+ * are at most three extras plus two per set. Motifs and mirroring vary only with the seed.
  */
 final class ExtrasPlanner
 {
@@ -53,6 +54,9 @@ final class ExtrasPlanner
     /** @var array<int, true> */
     private array $used = [];
 
+    /** @var array<int, true> Ring places holding a ring, which a trail may share. */
+    private array $ringed = [];
+
     private int $large = 0;
 
     /**
@@ -72,7 +76,9 @@ final class ExtrasPlanner
 
         $ranked = array_keys($places);
         usort($ranked, fn (int $a, int $b) => [$places[$a]->priority, $a] <=> [$places[$b]->priority, $b]);
-        $limit = min(count($places), 3 + 2 * count($sets));
+        // A shared trail holds no place of its own.
+        $sharing = in_array('music', $sets, true) && [] !== array_filter($places, fn (Place $p) => 'ring' === $p->kind) ? 1 : 0;
+        $limit = min(count($places) + $sharing, 3 + 2 * count($sets));
 
         // A set left out goes first next time, until every set is in or the
         // order has had as many goes as there are sets.
@@ -106,6 +112,7 @@ final class ExtrasPlanner
     private function round(array $sets, array $places, array $ranked, int $limit): array
     {
         $this->used = [];
+        $this->ringed = [];
         $this->large = 0;
         $next = array_fill_keys($sets, 0);
         $placements = [];
@@ -115,7 +122,8 @@ final class ExtrasPlanner
                 if (count($placements) >= $limit) {
                     break 2;
                 }
-                $placement = $this->take($set, $next[$set], $places, $ranked, count($placements));
+                $first = [] === array_filter($placements, fn (Placement $p) => $p->set === $set);
+                $placement = $this->take($set, $next[$set], $places, $ranked, count($placements), $first);
                 if (null === $placement) {
                     unset($active[$k]);
 
@@ -129,12 +137,13 @@ final class ExtrasPlanner
     }
 
     /**
-     * The set's next extra: its main behaviours in turn from $next, then a peek.
+     * The set's next extra: its main behaviours in turn from $next, then a
+     * peek, then (for a trail, if the set has nothing yet) a ringed shape.
      *
      * @param list<Place> $places
      * @param list<int> $ranked
      */
-    private function take(string $set, int &$next, array $places, array $ranked, int $order): ?Placement
+    private function take(string $set, int &$next, array $places, array $ranked, int $order, bool $first): ?Placement
     {
         $main = PosterDecorations::SETS[$set]['main'];
         $tries = [];
@@ -152,10 +161,29 @@ final class ExtrasPlanner
                 $placement = $this->fit($set, $behaviour, $places[$i], $order);
                 if (null !== $placement) {
                     $this->used[$i] = true;
+                    if ('ring' === $behaviour) {
+                        $this->ringed[$i] = true;
+                    }
                     $this->large += $placement->isLarge() ? 1 : 0;
                     if (null !== $m) {
                         $next = $m + 1;
                     }
+
+                    return $placement;
+                }
+            }
+        }
+
+        // Last of all, so the set appears at all, its notes may drift out of
+        // a shape another set rings (each ring shares with one trail at most).
+        if ($first && in_array('trail', $main, true)) {
+            foreach ($ranked as $i) {
+                if (! isset($this->ringed[$i])) {
+                    continue;
+                }
+                $placement = $this->fit($set, 'trail', $places[$i], $order);
+                if (null !== $placement) {
+                    unset($this->ringed[$i]);
 
                     return $placement;
                 }

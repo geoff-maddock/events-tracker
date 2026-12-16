@@ -20,6 +20,9 @@ final class StickerGeometry implements LayoutGeometry
 
     public const FOOTER_TILT = 1.5;
 
+    /** The smallest place worth adding in a free band. */
+    private const BAND_MIN = 80;
+
     public readonly int $count;
 
     public readonly int $rowH;
@@ -121,7 +124,58 @@ final class StickerGeometry implements LayoutGeometry
         [$x, $y] = Rect::turn(300, 48, self::HEADER_TILT, 540, 130);
         $places[] = new Place('peek', 'header', 'behind', $x, $y, 0, 320, 8, 'up', self::HEADER_TILT);
 
+        return [...$places, ...$this->bandPlaces()];
+    }
+
+    /**
+     * Places in the free bands a short poster leaves: its rows are centred,
+     * so with fewer than five there is room between the header and the
+     * first row, and below the footer. Each is sized to its band and left
+     * out when the band can't hold it.
+     *
+     * @return list<Place>
+     */
+    private function bandPlaces(): array
+    {
+        $places = [];
+        $first = $this->rows[0] ?? null;
+        if (null !== $first) {
+            // The header's lowest point is its bottom-left corner, the badge's 232.
+            $headerBottom = (int) ceil(Rect::turn(60, 236, self::HEADER_TILT, 540, 130)[1]);
+            $band = $first['y'] - 10 - $headerBottom;
+
+            // Just below the panel's edge, clear of the big line's word zone.
+            [$x, $y] = Rect::turn(640, 236, self::HEADER_TILT, 540, 130);
+            foreach ($this->wordZones() as $zone) {
+                if ($x >= $zone->x && $x <= $zone->x + $zone->w && $y >= $zone->y && $y <= $zone->y + $zone->h) {
+                    $y = $zone->y + $zone->h + 1;
+                }
+            }
+            $this->addIfRoom($places, new Place('peek', 'header', 'behind', $x, $y, 0, min(300.0, floor(($first['y'] - 12 - $y) / 0.45)), 6, 'down', self::HEADER_TILT));
+
+            // The first flyer's top edge: walked along, or grown from near its right end.
+            [$x, $y] = Rect::turn(70, $first['y'], $first['tilt'], 150, $first['y'] + 80);
+            $this->addIfRoom($places, new Place('walk', 'card-0', 'on', $x, $y, 160, min(200.0, (float) $band), 2, 'up', $first['tilt']));
+            [$x, $y] = Rect::turn(200, $first['y'], $first['tilt'], 150, $first['y'] + 80);
+            $this->addIfRoom($places, new Place('grow', 'card-0', 'on', $x, $y, 0, min(200.0, (float) $band), 7, 'up', $first['tilt']));
+        }
+
+        // Below the footer, whose lowest point is its bottom-right corner.
+        $footPivotY = $this->footY + 60;
+        [$x, $y] = Rect::turn(700, $this->footY + 118, self::FOOTER_TILT, 540, $footPivotY);
+        $this->addIfRoom($places, new Place('peek', 'footer', 'behind', $x, $y, 0, min(300.0, floor((1350 - 10 - $y) / 0.45)), 6, 'down', self::FOOTER_TILT));
+
         return $places;
+    }
+
+    /**
+     * @param list<Place> $places
+     */
+    private function addIfRoom(array &$places, Place $place): void
+    {
+        if ($place->max >= self::BAND_MIN) {
+            $places[] = $place;
+        }
     }
 
     public function wordZones(): array
