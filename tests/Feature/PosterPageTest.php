@@ -75,6 +75,9 @@ class PosterPageTest extends TestCase
         $response->assertOk();
         $response->assertSee('viewBox="0 0 1080 1350"', false);
         $response->assertSee('SATURDAY DANCE PARTY');
+        $response->assertSee('data-poster-save', false);
+        $response->assertSee('data-poster-video', false);
+        $response->assertSee('data-poster-motion', false);
         $response->assertDontSee('MEMBERS ONLY GATHERING');
         $response->assertDontSee('Members Only Gathering');
     }

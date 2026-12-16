@@ -99,3 +99,20 @@ back to the site, not a restyle of the site (the visual identity stays as is,
 
 Exact copy on buttons and headings, the caching of the payload (short cache
 keyed by list and date is fine but not required), and test layout.
+
+## Later changes (at the user's request, after the first review)
+
+- **Admins only for now.** Every poster route is behind `auth` + `can:admin`,
+  and every poster link is wrapped in `@can('admin')`. The builder still puts
+  only public events on a poster.
+- **More lists:** the event list as its saved filters leave it
+  (`events/poster`), the admin's attending list (`events/attending/poster`),
+  events from what they follow (`posters/following`, `Event::recommendedFor`),
+  and one event's own poster (`posters/events?ids={id}`). Links on the event
+  list, attending, event, home (this week) and radar pages.
+- **Save video.** A 9 second recording of the animation, made in the browser
+  with MediaRecorder (MP4 where the browser records it, else WebM). An SVG
+  frame takes longer to draw than it lasts, so the animations are paused and
+  stepped: each frame is drawn while the recorder is paused, then recorded for
+  one frame's time, and the animation time follows the recorded time. No new
+  dependency (a WebCodecs muxer was considered; installing it was not done).

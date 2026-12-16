@@ -24,7 +24,7 @@
 @else
 <div class="grid gap-8 lg:grid-cols-[minmax(0,30rem)_1fr]">
 	<div>
-		<div class="overflow-hidden rounded-lg border border-border shadow"
+		<div class="relative overflow-hidden rounded-lg border border-border shadow"
 			data-poster
 			data-filename="{{ $poster->filename }}"
 			data-share-title="{{ $poster->title }} on Arcane City"
@@ -35,12 +35,15 @@
 			<x-ui.button type="button" data-poster-save>
 				<i class="bi bi-download" aria-hidden="true"></i> Save image
 			</x-ui.button>
+			<x-ui.button type="button" variant="outline" data-poster-video hidden>
+				<i class="bi bi-film" aria-hidden="true"></i> <span data-poster-video-label>Save video</span>
+			</x-ui.button>
 			<x-ui.button type="button" variant="outline" data-poster-share>
 				<i class="bi bi-share" aria-hidden="true"></i> Share
 			</x-ui.button>
 		</div>
 		<p class="mt-2 text-sm text-muted-foreground">
-			Saves a 1080 × 1350 picture, the shape of an Instagram post. Only public events are on it.
+			Saves a 1080 × 1350 picture, the shape of an Instagram post, or a 9 second video of it moving. Only public events are on it.
 		</p>
 	</div>
 
