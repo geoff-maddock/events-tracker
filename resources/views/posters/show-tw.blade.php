@@ -110,7 +110,7 @@
 						'border-primary bg-primary/10 font-medium' => $on,
 						'border-border hover:bg-accent' => ! $on,
 					])>
-					<svg viewBox="-50 -50 100 100" class="h-6 w-6" aria-hidden="true">@include('posters.partials.motif', ['name' => $set['motifs'][0], 'p' => $palette])</svg>
+					<svg viewBox="-50 -50 100 100" class="h-6 w-6" aria-hidden="true">@include('posters.partials.motif', ['name' => \App\Services\Posters\PosterDecorations::motifs([$key], 1)[0], 'p' => $palette])</svg>
 					{{ $set['label'] }}
 					@if ($on)
 					<i class="bi bi-check-lg" aria-hidden="true"></i><span class="sr-only">(on)</span>

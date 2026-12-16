@@ -32,4 +32,15 @@ class PosterDecorationsTest extends TestCase
         $this->assertCount(3, PosterDecorations::motifs(['fruit', 'animals', 'plants', 'sparkles', 'music'], 3));
         $this->assertCount(5, PosterDecorations::motifs(['fruit'], 9));
     }
+
+    public function test_each_set_names_motifs_for_its_behaviours(): void
+    {
+        foreach (PosterDecorations::all() as $key => $set) {
+            $this->assertNotEmpty($set['main'], $key);
+            foreach ([...$set['main'], 'peek'] as $behaviour) {
+                $this->assertNotEmpty($set['motifs'][$behaviour] ?? [], "$key $behaviour motifs");
+                $this->assertGreaterThan(0, $set['size'][$behaviour] ?? 0, "$key $behaviour size");
+            }
+        }
+    }
 }
