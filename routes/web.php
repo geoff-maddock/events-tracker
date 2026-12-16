@@ -264,6 +264,16 @@ Route::get('wrapped/{year?}', [\App\Http\Controllers\SubjectWrappedController::c
     ->name('wrapped.site')->where(['year' => '[0-9]+'])->middleware('throttle:30,1,wrapped-page');
 Route::get('wrapped/{wrapped}/image', [\App\Http\Controllers\SubjectWrappedController::class, 'image'])
     ->name('wrapped.image')->where(['wrapped' => '[0-9]+'])->middleware('throttle:300,1,wrapped-image');
+// Event posters: a list of upcoming events as a picture to save and share
+Route::middleware('throttle:60,1,poster-page')->group(function () {
+    Route::get('posters/when/{window}', [\App\Http\Controllers\PosterController::class, 'window'])->name('posters.window');
+    Route::get('posters/events', [\App\Http\Controllers\PosterController::class, 'events'])->name('posters.events');
+    Route::get('tags/{tag}/poster', [\App\Http\Controllers\PosterController::class, 'tag'])->name('posters.tag');
+    Route::get('entities/{entity}/poster', [\App\Http\Controllers\PosterController::class, 'entity'])->name('posters.entity');
+    Route::get('series/{series}/poster', [\App\Http\Controllers\PosterController::class, 'series'])->name('posters.series');
+});
+Route::get('posters/photo/{event:id}', [\App\Http\Controllers\PosterController::class, 'photo'])
+    ->name('posters.photo')->whereNumber('event')->middleware('throttle:300,1,poster-photo');
 Route::get('admin/wrapped', [\App\Http\Controllers\WrappedAdminController::class, 'index'])
     ->name('wrapped.admin.index')->middleware(['auth', 'can:admin']);
 Route::post('admin/wrapped/{user}/{year}/regenerate', [\App\Http\Controllers\WrappedAdminController::class, 'regenerate'])

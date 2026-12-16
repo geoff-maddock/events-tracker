@@ -25,8 +25,7 @@ back to the site, not a restyle of the site (the visual identity stays as is,
 
 ## Non-goals (this PR)
 
-- The other nine designs from the brainstorm. Designs are registered so each
-  new one is a Blade template plus a line in the registry.
+- More layouts. Each new one is a Blade view plus a line in `PosterLayouts`.
 - A server-rendered PNG and link previews with the poster as `og:image`
   (approach B). Can be added later by rendering the same templates on the
   server.
@@ -75,11 +74,16 @@ back to the site, not a restyle of the site (the visual identity stays as is,
 - `posters/photo/{event}`: serves the card-size variant of a public event's
   primary photo from the site, read straight from the photo disk; 404 for
   anything else. Throttled, cached by the browser.
-- Designs: `App\Services\Posters\PosterDesigns` maps a key to a Blade view
-  (`posters/designs/<key>`). First design: `sticker` (the reviewed sample).
-  The design view takes `$poster` and `$animated` and writes one `<svg>`
-  1080×1350 with the animation in a `<style data-poster-motion>` that the
-  saver removes.
+- Layouts and palettes, picked by the visitor (added at the user's request
+  mid-build): `PosterLayouts` (sticker wall, ticket stubs, receipt; each a
+  Blade view under `posters/layouts/`) and `PosterPalettes` (eight palettes,
+  each after a scene: Block Party, Doom, Boombox, Late Set, Basement, Xerox,
+  Warehouse, Disco). Every palette has the same colour roles, so any layout
+  draws in any palette. The first palette shown follows the list's tags
+  (the tag of a tag poster, then the featured events' tags, most used first);
+  `?layout=` and `?palette=` switch them. Each layout writes one `<svg>`
+  1080×1350, with the animation in a `<style data-poster-motion>` (under
+  `prefers-reduced-motion: no-preference`) that the saver removes.
 - Page `posters/show-tw`: `<x-page-header>` with a crumb back to the list, the
   poster, "Save image" and "Share" buttons, a short line on where it can go.
   Own Vite entry `resources/assets/js/posters.js`: inlines each `<image>` as

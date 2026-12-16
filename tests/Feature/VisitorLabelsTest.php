@@ -35,6 +35,7 @@ class VisitorLabelsTest extends TestCase
             '/', '/events', '/entities', '/venue', '/series', '/tags', '/calendar', '/threads/all', '/popular',
             '/search?keyword=zz', '/login', '/register', '/about',
             '/events/'.$event->slug, '/series/'.$series->slug, '/entities/'.$entity->slug,
+            '/entities/'.$entity->slug.'/poster', '/series/'.$series->slug.'/poster', '/posters/when/this-weekend',
         ];
 
         $said = $this->pagesSayingEntity($pages);
