@@ -2,10 +2,14 @@
 
 namespace App\Services\Posters;
 
+use App\Services\Posters\Layouts\LayoutGeometry;
+use App\Services\Posters\Layouts\StickerGeometry;
+use App\Services\Posters\Layouts\TicketsGeometry;
+
 /**
  * The layouts a poster can take. Each is a Blade view under posters/layouts
- * that draws one 1080×1350 <svg> from a Poster and a palette; a new layout is
- * a view and a line here.
+ * that draws one 1080×1350 <svg> from a Poster and a palette, with a geometry
+ * class (Layouts\*Geometry) that says where it draws things, for its extras.
  */
 final class PosterLayouts
 {
@@ -35,5 +39,17 @@ final class PosterLayouts
     public static function view(string $key): string
     {
         return 'posters.layouts.'.(self::has($key) ? $key : self::DEFAULT);
+    }
+
+    /**
+     * Where a layout draws things for a poster: its places for extras, the
+     * zones they must leave clear and its animated parts.
+     */
+    public static function geometry(string $key, Poster $poster): LayoutGeometry
+    {
+        return match (self::has($key) ? $key : self::DEFAULT) {
+            'tickets' => new TicketsGeometry($poster),
+            default => new StickerGeometry($poster),
+        };
     }
 }
