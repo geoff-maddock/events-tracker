@@ -3,8 +3,12 @@
 namespace Tests\Feature;
 
 use App\Services\Posters\Extras\Rect;
+use App\Services\Posters\Layouts\MarqueeGeometry;
+use App\Services\Posters\Layouts\PolaroidGeometry;
 use App\Services\Posters\Layouts\ReceiptGeometry;
 use App\Services\Posters\Layouts\StickerGeometry;
+use App\Services\Posters\Layouts\TicketsGeometry;
+use App\Services\Posters\Layouts\TransitGeometry;
 use App\Services\Posters\PosterLayouts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PosterFixtures;
@@ -17,8 +21,16 @@ use Tests\TestCase;
  */
 class PosterGeometryTest extends TestCase
 {
-    /** The layouts that have a geometry so far. */
-    private const LAYOUTS = ['sticker', 'tickets', 'receipt', 'marquee'];
+    private const LAYOUTS = ['sticker', 'tickets', 'receipt', 'marquee', 'transit', 'polaroid'];
+
+    private const GEOMETRIES = [
+        'sticker' => StickerGeometry::class,
+        'tickets' => TicketsGeometry::class,
+        'receipt' => ReceiptGeometry::class,
+        'marquee' => MarqueeGeometry::class,
+        'transit' => TransitGeometry::class,
+        'polaroid' => PolaroidGeometry::class,
+    ];
 
     /**
      * @return array<string, array{string, string}>
@@ -119,6 +131,15 @@ class PosterGeometryTest extends TestCase
     public function test_an_unknown_layout_gets_the_default_layouts_geometry(): void
     {
         $this->assertInstanceOf(StickerGeometry::class, PosterLayouts::geometry('nope', PosterFixtures::all()['one']));
+    }
+
+    public function test_every_layout_has_its_own_geometry(): void
+    {
+        $this->assertSame(array_keys(PosterLayouts::all()), self::LAYOUTS);
+        $poster = PosterFixtures::all()['three'];
+        foreach (PosterLayouts::all() as $key => $layout) {
+            $this->assertInstanceOf(self::GEOMETRIES[$key], PosterLayouts::geometry($key, $poster), "Layout $key");
+        }
     }
 
     #[DataProvider('layoutsAndFixtures')]

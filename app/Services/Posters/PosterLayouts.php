@@ -4,9 +4,11 @@ namespace App\Services\Posters;
 
 use App\Services\Posters\Layouts\LayoutGeometry;
 use App\Services\Posters\Layouts\MarqueeGeometry;
+use App\Services\Posters\Layouts\PolaroidGeometry;
 use App\Services\Posters\Layouts\ReceiptGeometry;
 use App\Services\Posters\Layouts\StickerGeometry;
 use App\Services\Posters\Layouts\TicketsGeometry;
+use App\Services\Posters\Layouts\TransitGeometry;
 use LogicException;
 
 /**
@@ -55,6 +57,8 @@ final class PosterLayouts
             'tickets' => new TicketsGeometry($poster),
             'receipt' => new ReceiptGeometry($poster),
             'marquee' => new MarqueeGeometry($poster),
+            'transit' => new TransitGeometry($poster),
+            'polaroid' => new PolaroidGeometry($poster),
             default => throw new LogicException("No geometry for layout $key"),
         };
     }
