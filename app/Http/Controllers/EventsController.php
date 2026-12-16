@@ -20,6 +20,8 @@ use App\Models\Series;
 use App\Models\Tag;
 use App\Models\Thread;
 use App\Models\User;
+use App\Services\Posters\PosterBuilder;
+use App\Services\Posters\PosterPage;
 use App\Services\Calendar\CalendarRange;
 use App\Services\EventDateRange;
 use App\Services\ImageHandler;
@@ -166,6 +168,50 @@ class EventsController extends Controller
             ->with($this->finishEventList($listParamSessionStore, $listResultSet, rememberSort: true))
             ->with(compact('events'))
             ->render();
+    }
+
+    /**
+     * The event list as a poster (admins): the list as its saved filters
+     * leave it, its public upcoming events only.
+     */
+    public function poster(
+        Request $request,
+        ListParameterSessionStore $listParamSessionStore,
+        ListEntityResultBuilder $listEntityResultBuilder,
+        PosterBuilder $posterBuilder,
+        PosterPage $posterPage
+    ): \Illuminate\Contracts\View\View {
+        [$query] = $this->startEventList(
+            $listParamSessionStore,
+            $listEntityResultBuilder,
+            'internal_event_index',
+            Event::query()->leftJoin('event_types', 'events.event_type_id', '=', 'event_types.id')->select('events.*'),
+            ['events.start_at' => 'asc'],
+            defaultFilters: ['start_at' => ['start' => Carbon::now()->format('Y-m-d')]],
+        );
+
+        return $posterPage->view($request, $posterBuilder->build($query, 'Upcoming', "What's on", route('events.index'), 'Events'));
+    }
+
+    /** The signed-in user's attending list as a poster (admins), as its saved filters leave it. */
+    public function posterAttending(
+        Request $request,
+        ListParameterSessionStore $listParamSessionStore,
+        ListEntityResultBuilder $listEntityResultBuilder,
+        PosterBuilder $posterBuilder,
+        PosterPage $posterPage
+    ): \Illuminate\Contracts\View\View {
+        $user = $this->user ?? abort(403);
+        [$query] = $this->startEventList(
+            $listParamSessionStore,
+            $listEntityResultBuilder,
+            'internal_event_attending',
+            $user->getAttending()->leftJoin('event_types', 'events.event_type_id', '=', 'event_types.id')->select('events.*'),
+            ['events.start_at' => 'asc'],
+            defaultFilters: ['start_at' => ['start' => Carbon::now()->format('Y-m-d')]],
+        );
+
+        return $posterPage->view($request, $posterBuilder->build($query, "I'm going", 'See you there', route('events.attending'), 'Attending'));
     }
 
     /**

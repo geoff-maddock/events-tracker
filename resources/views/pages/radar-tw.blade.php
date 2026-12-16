@@ -15,6 +15,14 @@
             @if ($attendingEvents->isNotEmpty() || $hasFollowedContent)
                 @include('player.launch-tw', ['query' => ['source' => 'radar'], 'label' => 'Play my radar'])
             @endif
+            @can('admin')
+            @if ($hasFollowedContent)
+                <a href="{{ route('posters.following') }}" class="inline-flex items-center px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors text-sm" data-poster-link>
+                    <i class="bi bi-image mr-2" aria-hidden="true"></i>
+                    Poster of what I follow
+                </a>
+            @endif
+            @endcan
             @if ($attendingEvents->isNotEmpty())
                 <a href="#attending-events" class="inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg text-sm hover:bg-accent transition-colors">
                     <i class="bi bi-calendar-check text-primary"></i>

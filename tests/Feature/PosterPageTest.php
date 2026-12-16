@@ -8,6 +8,9 @@ use App\Models\Event;
 use App\Models\Photo;
 use App\Models\Series;
 use App\Models\Tag;
+use App\Models\User;
+use App\Models\EventResponse;
+use App\Models\ResponseType;
 use App\Models\Visibility;
 use App\Services\Posters\PosterLayouts;
 use App\Services\Posters\PosterPalettes;
@@ -17,8 +20,8 @@ use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * The poster pages: any visitor can open one for a list and pick its layout
- * and palette; only public events are ever on it.
+ * The poster pages: an admin can open one for a list and pick its layout and
+ * palette (no one else, for now); only public events are ever on it.
  */
 class PosterPageTest extends TestCase
 {
@@ -26,11 +29,16 @@ class PosterPageTest extends TestCase
 
     protected bool $seed = true;
 
+    private User $admin;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->withExceptionHandling();
+        $this->admin = User::factory()->create();
+        $this->admin->assignGroup('admin');
+        $this->actingAs($this->admin);
         // a Wednesday: this weekend is Friday Dec 18 to Sunday Dec 20
         Carbon::setTestNow(Carbon::parse('2026-12-16 12:00:00'));
     }
@@ -119,24 +127,25 @@ class PosterPageTest extends TestCase
         $response->assertOk();
         $response->assertSee('OWL SHOW');
         $response->assertDontSee('Secret Basement');
-        $response->assertDontSee('entity', false);
     }
 
-    public function test_a_poster_of_an_unlisted_entity_is_404_for_a_guest(): void
+    public function test_an_admin_can_open_the_poster_of_an_unlisted_entity(): void
     {
         Entity::factory()->create(['slug' => 'hidden-band', 'entity_status_id' => EntityStatus::UNLISTED]);
-
-        $this->get('/entities/hidden-band/poster')->assertNotFound();
+        $this->actingAs(tap(User::factory()->create())->assignGroup('admin'));
+        // an admin sees unlisted pages; the poster still names no unlisted venue (PosterBuilder)
+        $this->get('/entities/hidden-band/poster')->assertOk();
     }
 
-    public function test_a_series_poster_shows_its_events_and_a_private_series_is_404(): void
+    public function test_a_series_poster_shows_its_public_events_only(): void
     {
         $series = Series::factory()->create(['slug' => 'monthly-jam', 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);
         $this->event(['name' => 'Jam Number Twelve', 'series_id' => $series->id]);
         Series::factory()->create(['slug' => 'secret-jam', 'visibility_id' => Visibility::VISIBILITY_PRIVATE]);
 
         $this->get('/series/monthly-jam/poster')->assertOk()->assertSee('JAM NUMBER TWELVE');
-        $this->get('/series/secret-jam/poster')->assertNotFound();
+        // even an admin's poster of a private series leaves its events off: they aren't public
+        $this->get('/series/secret-jam/poster')->assertOk()->assertDontSee('viewBox="0 0 1080 1350"', false);
     }
 
     public function test_a_hand_picked_poster_keeps_only_public_events(): void
@@ -170,6 +179,83 @@ class PosterPageTest extends TestCase
         $this->get('/entities/night-owl')->assertOk()->assertSee(route('posters.entity', $artist), false);
         $this->get('/series/monthly-jam')->assertOk()->assertSee(route('posters.series', $series), false);
         $this->get('/events/this-weekend')->assertOk()->assertSee(route('posters.window', ['window' => 'this-weekend']), false);
+        $this->get('/events')->assertOk()->assertSee(route('posters.list'), false);
+        $this->get('/')->assertOk()->assertSee(route('posters.window', ['window' => 'this-week']), false);
+        $event = $this->event();
+        $this->get('/events/'.$event->slug)->assertOk()->assertSee(route('posters.events', ['ids' => $event->id]), false);
+
+        // no one else sees a poster link, signed in or not
+        $member = User::factory()->create();
+        foreach ([null, $member] as $who) {
+            $who ? $this->actingAs($who) : auth()->logout();
+            foreach (['/tags/jazz', '/entities/night-owl', '/series/monthly-jam', '/events/this-weekend', '/events', '/', '/events/'.$event->slug] as $page) {
+                $this->get($page)->assertOk()->assertDontSee('data-poster-link', false);
+            }
+        }
+    }
+
+    public function test_only_admins_can_open_a_poster_or_its_photos(): void
+    {
+        $event = $this->event();
+        $pages = ['/posters/when/this-weekend', '/posters/events?ids='.$event->id, '/posters/following', '/events/poster', '/events/attending/poster', '/posters/photo/'.$event->id];
+
+        auth()->logout();
+        foreach ($pages as $page) {
+            $this->get($page)->assertRedirect(route('login'));
+        }
+
+        $this->actingAs(User::factory()->create());
+        foreach ($pages as $page) {
+            $this->get($page)->assertForbidden();
+        }
+    }
+
+    public function test_the_event_list_poster_follows_the_list(): void
+    {
+        $this->event(['name' => 'Listed Upcoming Show']);
+        $this->event(['name' => 'Long Gone Show', 'start_at' => '2026-11-01 20:00:00']);
+
+        $response = $this->get('/events/poster');
+
+        $response->assertOk();
+        $response->assertSee('LISTED UPCOMING SHOW');
+        $response->assertDontSee('LONG GONE SHOW');
+    }
+
+    public function test_the_attending_poster_shows_only_what_the_admin_is_going_to(): void
+    {
+        $going = $this->event(['name' => 'Going To This']);
+        $this->event(['name' => 'Not Going To That']);
+        EventResponse::create(['event_id' => $going->id, 'user_id' => $this->admin->id, 'response_type_id' => ResponseType::ATTENDING]);
+
+        $response = $this->get('/events/attending/poster');
+
+        $response->assertOk();
+        $response->assertSee('GOING TO THIS');
+        $response->assertDontSee('NOT GOING TO THAT');
+    }
+
+    public function test_the_following_poster_shows_events_from_followed_tags(): void
+    {
+        $tag = Tag::factory()->create(['slug' => 'jazz']);
+        $this->event(['name' => 'Followed Jazz Night'])->tags()->attach($tag->id);
+        $this->event(['name' => 'Unfollowed Night']);
+        $this->post(route('tags.follow', ['id' => $tag->id]));
+
+        $response = $this->get('/posters/following');
+
+        $response->assertOk();
+        $response->assertSee('FOLLOWED JAZZ NIGHT');
+        $response->assertDontSee('UNFOLLOWED NIGHT');
+    }
+
+    public function test_one_picked_event_is_a_poster_named_after_it(): void
+    {
+        $event = $this->event(['name' => 'Solo Spectacular']);
+
+        $this->get('/posters/events?ids='.$event->id)
+            ->assertOk()
+            ->assertViewHas('poster', fn ($poster) => 'Solo Spectacular' === $poster->title);
     }
 
     public function test_the_photo_of_a_public_event_is_served_from_the_site(): void

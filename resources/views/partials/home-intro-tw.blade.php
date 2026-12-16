@@ -18,6 +18,7 @@
 					{{ config('app.tagline')}}
 				</h1>
 			</div>
+			@include('posters.partials.link-tw', ['href' => route('posters.window', ['window' => 'this-week'])])
 			<button type="button"
 				id="home-toggle"
 				aria-controls="home-content"

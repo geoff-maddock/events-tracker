@@ -27,11 +27,13 @@
 <x-page-header>
 	<x-slot:title>{{ $window->h1() }}{{ $activeTag ? ' — ' . $activeTag->name : '' }}</x-slot:title>
 	{{ $desc }}
+	@can('admin')
 	<x-slot:actions>
 		<x-ui.button href="{{ route('posters.window', ['window' => $window->value] + ($activeTag ? ['tag' => $activeTag->slug] : [])) }}" variant="outline" size="sm" data-poster-link>
 			<i class="bi bi-image" aria-hidden="true"></i> Poster
 		</x-ui.button>
 	</x-slot:actions>
+	@endcan
 </x-page-header>
 
 <!-- Other windows -->

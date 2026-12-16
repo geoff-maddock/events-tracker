@@ -9,8 +9,7 @@ use App\Models\Series;
 use App\Models\Tag;
 use App\Services\Posters\Poster;
 use App\Services\Posters\PosterBuilder;
-use App\Services\Posters\PosterLayouts;
-use App\Services\Posters\PosterPalettes;
+use App\Services\Posters\PosterPage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -18,13 +17,13 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Event posters: a list of upcoming events drawn as a picture that anyone can
- * save and post elsewhere. Only public events and venues are ever on one
- * (PosterBuilder); the visitor picks the layout and the palette.
+ * Event posters: a list of upcoming events drawn as a picture to save and post
+ * elsewhere. Admins only for now (the routes say so). Only public events and
+ * venues are ever on one (PosterBuilder); the layout and palette are picked.
  */
 class PosterController extends Controller
 {
-    public function __construct(private readonly PosterBuilder $builder)
+    public function __construct(private readonly PosterBuilder $builder, private readonly PosterPage $page)
     {
         parent::__construct();
     }
@@ -77,12 +76,26 @@ class PosterController extends Controller
         return $this->show($request, $this->builder->build($events, (string) $series->name, 'Coming up', route('series.show', $series), (string) $series->name));
     }
 
+    /** Events from the tags, pages and series the signed-in user follows (as on Your Radar). */
+    public function following(Request $request): View
+    {
+        $events = Event::query()->recommendedFor($this->user ?? abort(403));
+
+        return $this->show($request, $this->builder->build($events, 'From pages I follow', 'Coming up', route('radar'), 'Your Radar'));
+    }
+
     /** A hand-picked list: ?ids=3,10,12 */
     public function events(Request $request): View
     {
         $ids = $this->builder->pickedIds($request->query('ids'));
 
         $events = Event::query()->whereIn('events.id', $ids);
+
+        // one event: its own poster, named after it
+        $one = 1 === count($ids) ? Event::query()->public()->find($ids[0]) : null;
+        if ($one instanceof Event) {
+            return $this->show($request, $this->builder->build($events, (string) $one->name, 'Go see', route('events.show', $one), (string) $one->name));
+        }
 
         return $this->show($request, $this->builder->build($events, 'Hand-picked', 'Go see', route('events.index'), 'Events'));
     }
@@ -112,18 +125,6 @@ class PosterController extends Controller
 
     private function show(Request $request, Poster $poster, ?string $leadTag = null): View
     {
-        $layout = PosterLayouts::has($request->query('layout')) ? (string) $request->query('layout') : PosterLayouts::DEFAULT;
-        $suggested = PosterPalettes::forTags(array_values(array_filter([$leadTag, ...$poster->tags])));
-        $palette = PosterPalettes::has($request->query('palette')) ? (string) $request->query('palette') : $suggested;
-
-        return view('posters.show-tw', [
-            'poster' => $poster,
-            'layout' => $layout,
-            'layouts' => PosterLayouts::all(),
-            'paletteKey' => $palette,
-            'palette' => PosterPalettes::get($palette),
-            'palettes' => PosterPalettes::all(),
-            'suggested' => $suggested,
-        ]);
+        return $this->page->view($request, $poster, $leadTag);
     }
 }
