@@ -40,8 +40,10 @@ Tags
 				@endif
 
 			<!-- Actions (Follow + More Menu) -->
-			@if ($signedIn && isset($tagObject))
+			@if (isset($tagObject))
 			<x-slot:actions>
+				@include('posters.partials.link-tw', ['href' => route('posters.tag', $tagObject)])
+				@if ($signedIn)
 				@php
 					$following = $user->getTagsFollowing();
 					$isFollowing = $following->contains($tagObject);
@@ -100,6 +102,7 @@ Tags
 					</div>
 				</div>
 				@endcan
+				@endif
 			</x-slot:actions>
 			@endif
 		</x-page-header>
