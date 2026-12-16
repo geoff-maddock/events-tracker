@@ -79,8 +79,8 @@
 						'border-border hover:bg-accent' => $key !== $paletteKey,
 					])>
 					<span class="flex shrink-0 -space-x-1" aria-hidden="true">
-						@foreach ([$option['bg'], $option['panel'], $option['accents'][0][0], $option['accents'][1][0]] as $swatch)
-						<span class="h-6 w-6 rounded-full border border-border" style="background-color: {{ $swatch }}"></span>
+						@foreach (['bg' => $option['bg'], 'panel' => $option['panel'], 'accent' => $option['accents'][0][0], 'accent2' => $option['accents'][1][0]] as $part => $swatch)
+						<span class="h-6 w-6 rounded-full border border-border" style="{{ \App\Services\Posters\PosterPalettes::swatchCss($swatch, $option['gradients'][$part] ?? null) }}"></span>
 						@endforeach
 					</span>
 					<span class="min-w-0">

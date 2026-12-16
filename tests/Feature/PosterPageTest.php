@@ -102,6 +102,8 @@ class PosterPageTest extends TestCase
 
     public function test_the_visitor_can_pick_a_layout_and_a_palette(): void
     {
+        // every layout in every palette is more requests than the poster pages' rate limit allows a minute
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
         $this->event(['name' => 'Saturday Dance Party']);
 
         foreach (array_keys(PosterLayouts::all()) as $layout) {
