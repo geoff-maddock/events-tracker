@@ -3,8 +3,11 @@
 namespace App\Services\Posters;
 
 use App\Services\Posters\Layouts\LayoutGeometry;
+use App\Services\Posters\Layouts\MarqueeGeometry;
+use App\Services\Posters\Layouts\ReceiptGeometry;
 use App\Services\Posters\Layouts\StickerGeometry;
 use App\Services\Posters\Layouts\TicketsGeometry;
+use LogicException;
 
 /**
  * The layouts a poster can take. Each is a Blade view under posters/layouts
@@ -47,9 +50,12 @@ final class PosterLayouts
      */
     public static function geometry(string $key, Poster $poster): LayoutGeometry
     {
-        return match (self::has($key) ? $key : self::DEFAULT) {
+        return match ($key = self::has($key) ? $key : self::DEFAULT) {
+            'sticker' => new StickerGeometry($poster),
             'tickets' => new TicketsGeometry($poster),
-            default => new StickerGeometry($poster),
+            'receipt' => new ReceiptGeometry($poster),
+            'marquee' => new MarqueeGeometry($poster),
+            default => throw new LogicException("No geometry for layout $key"),
         };
     }
 }

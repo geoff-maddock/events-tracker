@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Services\Posters\Extras\Rect;
+use App\Services\Posters\Layouts\ReceiptGeometry;
 use App\Services\Posters\Layouts\StickerGeometry;
 use App\Services\Posters\PosterLayouts;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -17,7 +18,7 @@ use Tests\TestCase;
 class PosterGeometryTest extends TestCase
 {
     /** The layouts that have a geometry so far. */
-    private const LAYOUTS = ['sticker', 'tickets'];
+    private const LAYOUTS = ['sticker', 'tickets', 'receipt', 'marquee'];
 
     /**
      * @return array<string, array{string, string}>
@@ -80,6 +81,44 @@ class PosterGeometryTest extends TestCase
         foreach ($month as $box) {
             $this->assertTrue($this->covered($box, $geometry->wordZones()));
         }
+    }
+
+    public function test_receipt_zones_follow_its_scale(): void
+    {
+        $poster = PosterFixtures::all()['five-long'];
+        $geometry = PosterLayouts::geometry('receipt', $poster);
+        $this->assertInstanceOf(ReceiptGeometry::class, $geometry);
+        $this->assertLessThan(1, $geometry->scale);
+
+        $paper = new Rect($geometry->offsetX, $geometry->offsetY, 800 * $geometry->scale, $geometry->paperH * $geometry->scale);
+        [$sx, $sy] = [$geometry->offsetX + 10 * $geometry->scale, $geometry->offsetY + 130 * $geometry->scale];
+        $zones = $geometry->wordZones();
+        $onPaper = 0;
+        foreach ($zones as $zone) {
+            // The GO OUT! stamp hangs off the paper's left edge on purpose.
+            if ($sx >= $zone->x && $sx <= $zone->x + $zone->w && $sy >= $zone->y && $sy <= $zone->y + $zone->h) {
+                continue;
+            }
+            $onPaper++;
+            $this->assertTrue(
+                $zone->x >= $paper->x && $zone->y >= $paper->y
+                    && $zone->x + $zone->w <= $paper->x + $paper->w && $zone->y + $zone->h <= $paper->y + $paper->h,
+                sprintf('Word zone (%.0f, %.0f, %.0f × %.0f) is off the paper', $zone->x, $zone->y, $zone->w, $zone->h),
+            );
+        }
+        $this->assertGreaterThan(20, $onPaper);
+
+        foreach (SvgTextBoxes::from(PosterFixtures::render('receipt', $poster)) as $box) {
+            $this->assertTrue($this->covered($box, $zones), sprintf(
+                'Text box (%.0f, %.0f, %.0f × %.0f) is not in a word zone',
+                $box->x, $box->y, $box->w, $box->h,
+            ));
+        }
+    }
+
+    public function test_an_unknown_layout_gets_the_default_layouts_geometry(): void
+    {
+        $this->assertInstanceOf(StickerGeometry::class, PosterLayouts::geometry('nope', PosterFixtures::all()['one']));
     }
 
     #[DataProvider('layoutsAndFixtures')]
