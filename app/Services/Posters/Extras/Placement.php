@@ -21,6 +21,11 @@ namespace App\Services\Posters\Extras;
  * pieces() and the boxes are laid out unturned; bounds() turns them with the
  * place's part by `turn` degrees about (x, y). $dropped lists the ring pieces
  * the planner left out (they would touch a word or fall off the poster).
+ *
+ * The art stays inside these boxes at rest, strokes included
+ * (PosterExtrasExtentTest); motion (a step's lift, a grow's overshoot, a
+ * sway, a drift) may briefly move it a little past them. A hang mirrors by
+ * its place's `side` and ignores $flip, which would take it out of its box.
  */
 final readonly class Placement
 {

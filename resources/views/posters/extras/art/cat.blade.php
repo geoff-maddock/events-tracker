@@ -4,8 +4,8 @@
 	$line = e($p['line']);
 @endphp
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-	<path d="M-28 -42 C-42 -46 -46 -62 -40 -74 C-38 -79 -32 -79 -33 -73" stroke="{{ $line }}" stroke-width="15"/>
-	<path d="M-28 -42 C-42 -46 -46 -62 -40 -74 C-38 -79 -32 -79 -33 -73" stroke="#ff922b" stroke-width="9"/>
+	<path d="M-28 -42 C-38 -46 -42 -62 -36 -74 C-34 -79 -28 -79 -29 -73" stroke="{{ $line }}" stroke-width="15"/>
+	<path d="M-28 -42 C-38 -46 -42 -62 -36 -74 C-34 -79 -28 -79 -29 -73" stroke="#ff922b" stroke-width="9"/>
 	<path d="M-18 -30 L-12 -7 M22 -30 L28 -7" stroke="{{ $line }}" stroke-width="15"/>
 	<path d="M-18 -30 L-12 -7 M22 -30 L28 -7" stroke="#e8590c" stroke-width="9"/>
 </g>
