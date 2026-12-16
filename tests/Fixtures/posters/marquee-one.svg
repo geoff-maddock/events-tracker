@@ -2,7 +2,7 @@
 	<title id="poster-title">This Week: 1 coming up on Arcane City</title>
 	<defs>
 			<pattern id="poster-texture" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.2" fill="#1b1b1b" opacity=".09"/></pattern>
-		<filter id="poster-shadow" x="-20%" y="-20%" width="140%" height="140%">
+			<filter id="poster-shadow" x="-20%" y="-20%" width="140%" height="140%">
 		<feDropShadow dx="7" dy="8" stdDeviation="0" flood-color="#1b1b1b" flood-opacity="1"/>
 	</filter>
 </defs>
@@ -46,6 +46,21 @@
 	@keyframes pm-ride { 0%, 16% { transform: translateY(0); opacity: 0 } 19% { opacity: 1 } 80% { transform: translateY(var(--ride)); opacity: 1 } 84%, 100% { transform: translateY(var(--ride)); opacity: 0 } }
 	.pm-bob { transform-box: fill-box; transform-origin: center; animation: pm-bob 1.6s ease-in-out infinite alternate; }
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
+	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
+	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
+	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
+	.pm-sway-root { transform-origin: left top; }
+	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
+	.pm-grow { transform-box: fill-box; transform-origin: bottom center; animation: pm-grow 12s cubic-bezier(.2, .9, .3, 1.2) infinite both; }
+	@keyframes pm-grow { 0% { transform: scaleY(0) } 7% { transform: scaleY(1.06) } 9%, 100% { transform: none } }
+	.pm-twinkle { transform-box: fill-box; transform-origin: center; animation: pm-twinkle 1.2s ease-in-out infinite; }
+	@keyframes pm-twinkle { 0%, 100% { transform: none; opacity: 1 } 50% { transform: scale(.72) rotate(12deg); opacity: .55 } }
+	.pm-drift { transform-box: fill-box; animation: pm-drift 3s ease-in-out infinite; }
+	@keyframes pm-drift { 0%, 15% { transform: none; opacity: 1 } 70% { transform: translateY(-30px); opacity: 0 } 71% { transform: translateY(14px); opacity: 0 } 100% { transform: none; opacity: 1 } }
+	.pm-peek { transform-box: fill-box; animation: pm-peek 12s cubic-bezier(.2, .9, .3, 1.2) infinite both; }
+	@keyframes pm-peek { 0%, 3% { transform: translateY(40%) } 10%, 100% { transform: none } }
 }
 </style>
 
@@ -219,7 +234,7 @@
 					<text x="152" y="42" text-anchor="middle" class="ph" font-size="24" fill="#1b1b1b">Fri</text>
 					<text x="152" y="104" text-anchor="middle" class="ph" font-size="58" fill="#1b1b1b" letter-spacing="-2">18</text>
 				</g>
-												<text x="244" y="76" class="ph" font-size="40" fill="#1b1b1b" letter-spacing="1" >Short Night</text>
+								<text x="244" y="76" class="ph" font-size="40" fill="#1b1b1b" letter-spacing="1" >Short Night</text>
 												<text x="246" y="126" class="pb" font-size="22" fill="#1b1b1b" opacity=".7">Dec 18  ·  The Funhouse  ·  8:00 PM  ·  21+</text>
 												<rect x="868" y="4" width="124" height="124" fill="#ffffff" stroke="#1b1b1b" stroke-width="3"/>
 				<image href="/p/1.jpg" x="872" y="8" width="116" height="116" preserveAspectRatio="xMidYMid slice"/>
