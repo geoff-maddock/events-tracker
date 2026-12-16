@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="100%" role="img" aria-labelledby="poster-title" class="block h-auto w-full">
+	<title id="poster-title">This Week: 1 coming up on Arcane City</title>
+	<defs>
+			<pattern id="poster-texture" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.2" fill="#1b1b1b" opacity=".09"/></pattern>
+		<filter id="poster-shadow" x="-20%" y="-20%" width="140%" height="140%">
+		<feDropShadow dx="7" dy="8" stdDeviation="0" flood-color="#1b1b1b" flood-opacity="1"/>
+	</filter>
+</defs>
+<style>
+	.ph { font-family: 'Arial Black', 'Archivo Black', Impact, 'Helvetica Neue', sans-serif; font-weight: 900; }
+	.pb { font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 700; }
+	.pt { font-family: 'Courier New', Courier, monospace; font-weight: 700; }
+</style>
+<rect width="1080" height="1350" fill="#f6eedb"/>
+<rect width="1080" height="1350" fill="url(#poster-texture)"/>
+	<style data-poster-motion>
+@media (prefers-reduced-motion: no-preference) {
+	.pm-slam, .pm-drop, .pm-pop, .pm-slide, .pm-slide-left, .pm-rise, .pm-print {
+		transform-box: fill-box; transform-origin: center;
+		animation-duration: 12s; animation-iteration-count: infinite; animation-fill-mode: both;
+		animation-timing-function: cubic-bezier(.2, .9, .3, 1.2);
+	}
+	.pm-slam { animation-name: pm-slam; }
+	.pm-drop { animation-name: pm-drop; }
+	.pm-pop { animation-name: pm-pop; }
+	.pm-slide { animation-name: pm-slide; }
+	.pm-slide-left { animation-name: pm-slide-left; }
+	.pm-rise { animation-name: pm-rise; }
+	.pm-print { animation-name: pm-print; animation-timing-function: steps(18, end); }
+	@keyframes pm-slam { 0% { transform: scale(2.2) rotate(-6deg); opacity: 0 } 5% { transform: scale(.96); opacity: 1 } 7%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateY(-60px); opacity: 0 } }
+	@keyframes pm-drop { 0% { transform: translateY(-260px) rotate(-14deg); opacity: 0 } 5% { transform: translateY(12px) rotate(3deg); opacity: 1 } 7%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateY(80px) rotate(8deg); opacity: 0 } }
+	@keyframes pm-pop { 0% { transform: scale(0) rotate(-20deg) } 5% { transform: scale(1.18) rotate(4deg) } 7%, 88% { transform: none } 95%, 100% { transform: scale(0) } }
+	@keyframes pm-slide { 0% { transform: translateX(160px); opacity: 0 } 5% { transform: translateX(-8px); opacity: 1 } 7%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateX(-80px); opacity: 0 } }
+	@keyframes pm-slide-left { 0% { transform: translateX(-160px); opacity: 0 } 5% { transform: translateX(8px); opacity: 1 } 7%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateX(80px); opacity: 0 } }
+	@keyframes pm-rise { 0% { transform: translateY(220px); opacity: 0 } 5% { transform: translateY(-10px); opacity: 1 } 7%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateY(160px); opacity: 0 } }
+	@keyframes pm-print { 0% { transform: translateY(1300px) } 14%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateY(-1400px); opacity: 1 } }
+	.pm-spin { transform-box: fill-box; transform-origin: center; animation: pm-spin 3s ease-in-out infinite alternate; }
+	@keyframes pm-spin { from { transform: rotate(-10deg) } to { transform: rotate(10deg) scale(1.06) } }
+	.pm-pulse { transform-box: fill-box; transform-origin: left center; animation: pm-pulse .8s ease-in-out infinite alternate; }
+	@keyframes pm-pulse { from { transform: scale(1) } to { transform: scale(1.08) } }
+	.pm-blink { animation: pm-blink 1s steps(1, end) infinite; }
+	@keyframes pm-blink { 0% { opacity: 1 } 50% { opacity: .3 } }
+	.pm-draw { animation: pm-draw 12s ease-in-out infinite both; }
+	@keyframes pm-draw { 0% { stroke-dashoffset: 1 } 12%, 88% { stroke-dashoffset: 0 } 96%, 100% { stroke-dashoffset: -1 } }
+	.pm-ride { transform-box: fill-box; animation: pm-ride 12s linear infinite both; }
+	@keyframes pm-ride { 0%, 16% { transform: translateY(0); opacity: 0 } 19% { opacity: 1 } 80% { transform: translateY(var(--ride)); opacity: 1 } 84%, 100% { transform: translateY(var(--ride)); opacity: 0 } }
+	.pm-bob { transform-box: fill-box; transform-origin: center; animation: pm-bob 1.6s ease-in-out infinite alternate; }
+	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
+}
+</style>
+
+	<g class="pm-slam" style="animation-delay: .1s">
+		<rect x="60" y="50" width="960" height="200" rx="20" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
+		<text x="262" y="118" class="ph" font-size="28" fill="#ffc93c" letter-spacing="6">ARCANE CITY</text>
+				<text x="990" y="118" text-anchor="end" class="ph" font-size="26" fill="#ffc93c">DEC 18</text>
+				<text x="258" y="204" class="ph" font-size="72" fill="#f6eedb" letter-spacing="-2">THIS WEEK</text>
+	</g>
+	<g class="pm-pop" style="animation-delay: .5s">
+		<g transform="translate(160 150)">
+			<circle r="72" fill="#ff4f8b" stroke="#1b1b1b" stroke-width="6"/>
+			<text y="14" text-anchor="middle" class="ph" font-size="60" fill="#1b1b1b">1</text>
+			<text y="44" text-anchor="middle" class="ph" font-size="18" fill="#1b1b1b" letter-spacing="2">STOPS</text>
+		</g>
+	</g>
+
+	<path d="M222 284 V1260" pathLength="1" stroke-dasharray="1" class="pm-draw" style="animation-delay: .5s" stroke="#1b1b1b" stroke-width="40" stroke-linecap="round" fill="none"/>
+	<path d="M222 284 V1260" pathLength="1" stroke-dasharray="1" class="pm-draw" style="animation-delay: .5s" stroke="#ff4f8b" stroke-width="28" stroke-linecap="round" fill="none"/>
+
+					<g class="pm-slide-left" style="animation-delay: 1.4s">
+			<text x="176" y="730" text-anchor="end" class="ph" font-size="22" fill="#1b1b1b" opacity=".75">Fri</text>
+			<text x="176" y="778" text-anchor="end" class="ph" font-size="50" fill="#1b1b1b" letter-spacing="-2">18</text>
+			<text x="176" y="802" text-anchor="end" class="ph" font-size="18" fill="#1b1b1b" opacity=".75" letter-spacing="2">Dec</text>
+		</g>
+		<g class="pm-pop" style="animation-delay: 1.4s">
+			<circle cx="222" cy="752" r="25" fill="#ffffff" stroke="#1b1b1b" stroke-width="8"/>
+		</g>
+		<g class="pm-slide" style="animation-delay: 1.5s">
+									<text x="276" y="746" class="ph" font-size="40" fill="#1b1b1b" letter-spacing="-1" >Short Night</text>
+									<text x="278" y="782" class="pb" font-size="24" fill="#1b1b1b" opacity=".75">The Funhouse  ·  8:00 PM  ·  21+</text>
+									<g transform="rotate(3 942 752)">
+				<rect x="876" y="686" width="132" height="132" rx="10" fill="#ffffff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
+				<image href="/p/1.jpg" x="882" y="692" width="120" height="120" preserveAspectRatio="xMidYMid slice"/>
+			</g>
+					</g>
+	
+	<g class="pm-ride" style="--ride: 886px">
+		<rect x="198" y="276" width="48" height="76" rx="16" fill="#ffffff" stroke="#1b1b1b" stroke-width="5"/>
+		<rect x="208" y="288" width="28" height="20" rx="5" fill="#ff4f8b"/>
+		<circle cx="212" cy="336" r="4" fill="#1b1b1b"/>
+		<circle cx="232" cy="336" r="4" fill="#1b1b1b"/>
+	</g>
+
+	<g class="pm-rise" style="animation-delay: 1.95s">
+		<rect x="60" y="1210" width="960" height="100" rx="50" fill="#2f6bff" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
+		<circle cx="222" cy="1260" r="32" fill="#ffffff" stroke="#1b1b1b" stroke-width="9"/>
+		<g class="pm-pulse">
+			<text x="290" y="1273" class="ph" font-size="34" fill="#f6eedb">END OF THE LINE</text>
+		</g>
+		<text x="986" y="1273" text-anchor="end" class="ph" font-size="34" fill="#ffc93c">ARCANE.CITY</text>
+	</g>
+
+		</svg>
