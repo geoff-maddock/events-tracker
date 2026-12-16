@@ -67,6 +67,7 @@ class PlayerPageSchema
 
         if ($subject) {
             $jsonLd['about'] = array_filter([
+                '@id' => $subject['id'],
                 '@type' => $subject['type'],
                 'name' => $subject['name'],
                 'url' => $subject['url'],
@@ -81,9 +82,14 @@ class PlayerPageSchema
      * The one event, series, artist or venue the queue is built from, if it
      * exists and the viewer can see it, so a private name never leaks.
      *
+     * An event or series is a bare reference (`@id`, no `@type`) to the
+     * markup on its own page: typed `Event` or `EventSeries` here, Google
+     * reads the player page as another Event and flags it for the missing
+     * startDate and location.
+     *
      * @param array<string, mixed> $query
      *
-     * @return array{type: string, name: string, label: string, from: string, url: string, image: ?string}|null
+     * @return array{id: ?string, type: ?string, name: string, label: string, from: string, url: string, image: ?string}|null
      */
     protected function subject(string $source, array $query, ?User $user): ?array
     {
@@ -95,7 +101,8 @@ class PlayerPageSchema
                 $event = $id ? Event::query()->visible($user)->whereKey($id)->first() : null;
 
                 return $event ? [
-                    'type' => 'Event',
+                    'id' => route('events.show', $event),
+                    'type' => null,
                     'name' => (string) $event->name,
                     'label' => $event->name.' lineup',
                     'from' => 'the lineup of '.$event->name,
@@ -106,7 +113,8 @@ class PlayerPageSchema
                 $series = $id ? Series::query()->visible($user)->whereKey($id)->first() : null;
 
                 return $series ? [
-                    'type' => 'EventSeries',
+                    'id' => route('series.show', $series).'#series',
+                    'type' => null,
                     'name' => (string) $series->name,
                     'label' => $series->name.' series',
                     'from' => 'the artists of the '.$series->name.' series',
@@ -118,6 +126,7 @@ class PlayerPageSchema
                 $entity = $slug ? Entity::where('slug', $slug)->first() : null;
 
                 return $entity ? [
+                    'id' => null,
                     'type' => EntitySchema::type($entity),
                     'name' => (string) $entity->name,
                     'label' => $source === 'venue' ? 'Shows at '.$entity->name : (string) $entity->name,
