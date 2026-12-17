@@ -67,6 +67,14 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 	@if (!empty($playerQuery))
 	@include('player.launch-tw', ['query' => $playerQuery, 'label' => 'Play this list'])
 	@endif
+	@can('admin')
+	@if (request()->routeIs('events.index', 'events.attending'))
+	<a href="{{ route(request()->routeIs('events.attending') ? 'posters.attending' : 'posters.list') }}" class="inline-flex items-center px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors" data-poster-link>
+		<i class="bi bi-image mr-2" aria-hidden="true"></i>
+		Poster of this list
+	</a>
+	@endif
+	@endcan
 	<div class="ml-auto relative" id="actions-menu-container">
 		<button id="actions-menu-btn" class="inline-flex items-center px-3 py-2 bg-card border border-border text-muted-foreground rounded-lg hover:bg-accent transition-colors text-sm" aria-haspopup="true" aria-expanded="false" aria-controls="actions-menu-dropdown" aria-label="More actions" title="More actions">
 			<i class="bi bi-three-dots" aria-hidden="true"></i>

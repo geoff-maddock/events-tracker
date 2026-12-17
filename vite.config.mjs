@@ -10,6 +10,8 @@ export default defineConfig({
                 // the Wrapped story viewer, a page of its own (#2507)
                 'resources/css/wrapped.css',
                 'resources/assets/js/wrapped.js',
+                // event posters: save or share the poster as a picture
+                'resources/assets/js/posters.js',
             ],
             refresh: true,
         }),
