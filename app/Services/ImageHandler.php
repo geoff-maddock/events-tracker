@@ -38,6 +38,18 @@ class ImageHandler
     public const LARGE_WEBP_QUALITY = 82;
 
     /**
+     * Most bytes of the uploader's own file name (before its extension) kept in
+     * the stored name. The photo's path and its tn-/lg-/md- variants are
+     * varchar(255) columns, and the name used to be kept whole, so a long one
+     * (a download name of about 240 characters on Dec 14) failed the insert. With this
+     * cap the longest path is about 130 characters.
+     */
+    public const MAX_NAME_STEM_BYTES = 100;
+
+    /** Most characters of the uploader's file extension kept; a longer one is replaced. */
+    public const MAX_EXTENSION_LENGTH = 10;
+
+    /**
      * Make a photo from an uploaded file.
      *
      * Stores the untouched original, then builds the main webp image (capped at
@@ -50,7 +62,7 @@ class ImageHandler
     public function makePhoto(UploadedFile $file): Photo
     {
         // store the file with a unique name based on time
-        $fileName = time().'_'.$file->getClientOriginalName();
+        $fileName = time().'_'.$this->storedNameFor($file);
 
         // keep the original, publicly, under its unique name and original format
         $file->storePubliclyAs('photos', $fileName, 'external');
@@ -76,6 +88,30 @@ class ImageHandler
         $disk->put($photo->thumbnail, (string) $image->toWebp(self::WEBP_QUALITY), 'public');
 
         return $photo;
+    }
+
+    /**
+     * The uploader's file name, cut short enough that the photo's path and
+     * variant paths fit their columns. A short name is kept exactly as it was,
+     * so the stored files keep a recognisable name. The cut is made on a UTF-8
+     * character boundary, and a name left empty becomes "photo".
+     */
+    public function storedNameFor(UploadedFile $file): string
+    {
+        $original = $file->getClientOriginalName();
+
+        $stem = pathinfo($original, PATHINFO_FILENAME);
+        $stem = rtrim(mb_strcut($stem, 0, self::MAX_NAME_STEM_BYTES, 'UTF-8'), ' .');
+        if ($stem === '') {
+            $stem = 'photo';
+        }
+
+        $extension = pathinfo($original, PATHINFO_EXTENSION);
+        if ($extension === '' || strlen($extension) > self::MAX_EXTENSION_LENGTH || !ctype_alnum($extension)) {
+            $extension = (string) $file->guessExtension();
+        }
+
+        return $extension === '' ? $stem : $stem.'.'.$extension;
     }
 
     /**

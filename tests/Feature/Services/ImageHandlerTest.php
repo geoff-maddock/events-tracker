@@ -113,6 +113,51 @@ class ImageHandlerTest extends TestCase
         $this->assertCount(4, Storage::disk('external')->allFiles('photos'));
     }
 
+    public function test_a_long_upload_name_is_cut_so_every_path_fits_its_column(): void
+    {
+        Storage::fake('external');
+
+        // the Dec 14 upload was named with an encoded string of about 240 characters;
+        // kept whole, its path and variant paths ran past varchar(255) and the
+        // photo insert failed (EVENTREPO-105)
+        $longStem = str_repeat('eyJ2MiI6MiwiayI6ImV2ZW50Ii', 12);
+        $file = UploadedFile::fake()->image($longStem.'.png', 3000, 1500);
+
+        $photo = (new ImageHandler())->makePhoto($file);
+
+        // large enough that the lg- and md- variants are real files too
+        $this->assertStringContainsString('/lg-', $photo->large);
+        $this->assertStringContainsString('/md-', $photo->card);
+        foreach (['name', 'path', 'thumbnail', 'large', 'card', 'caption'] as $column) {
+            $this->assertLessThanOrEqual(255, mb_strlen($photo->{$column}), "{$column} is too long for its column");
+        }
+
+        $keptStem = substr($longStem, 0, ImageHandler::MAX_NAME_STEM_BYTES);
+        $this->assertMatchesRegularExpression('#^photos/\d+_'.preg_quote($keptStem, '#').'\.webp$#', $photo->path);
+
+        $originals = array_filter(
+            Storage::disk('external')->allFiles('photos'),
+            fn ($p) => (bool) preg_match('#^photos/\d+_'.preg_quote($keptStem, '#').'\.png$#', $p)
+        );
+        $this->assertCount(1, $originals, 'Expected the original under the shortened name, extension kept.');
+    }
+
+    public function test_stored_name_keeps_short_names_and_cuts_long_ones_on_a_character_boundary(): void
+    {
+        $handler = new ImageHandler();
+
+        $this->assertSame('flyer.jpg', $handler->storedNameFor(UploadedFile::fake()->create('flyer.jpg')));
+
+        // 60 three-byte characters are 180 bytes; the cut must not split one
+        $name = $handler->storedNameFor(UploadedFile::fake()->create(str_repeat('音', 60).'.png'));
+        $this->assertSame(str_repeat('音', 33).'.png', $name);
+        $this->assertTrue(mb_check_encoding($name, 'UTF-8'));
+
+        // an absurd extension is replaced by one guessed from the file's content
+        $name = $handler->storedNameFor(UploadedFile::fake()->image('flyer.'.str_repeat('x', 40)));
+        $this->assertMatchesRegularExpression('/^flyer\.[a-z]{3,4}$/', $name);
+    }
+
     public function test_the_cover_image_can_be_generated_in_every_month(): void
     {
         // each month has its own fill colour; October's had a trailing space
