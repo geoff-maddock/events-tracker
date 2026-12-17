@@ -50,8 +50,9 @@
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
 	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
-	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
-	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step 12s ease-in-out infinite both; }
+	/* steps only while pm-walk moves (6–36%, 56–84%), still while it sits */
+	@keyframes pm-step { 0%, 6%, 10.29%, 14.57%, 18.86%, 23.14%, 27.43%, 31.71%, 36%, 56%, 60%, 64%, 68%, 72%, 76%, 80%, 84%, 100% { transform: none } 8.14%, 12.43%, 16.71%, 21%, 25.29%, 29.57%, 33.86%, 58%, 62%, 66%, 70%, 74%, 78%, 82% { transform: translateY(-5px) rotate(2deg) } }
 	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
 	.pm-sway-root { transform-origin: left top; }
 	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
@@ -66,7 +67,7 @@
 }
 </style>
 
-	<g class="pm-slam" style="animation-delay: .1s">
+		<g class="pm-slam" style="animation-delay: .1s">
 		<rect x="60" y="70" width="960" height="250" rx="20" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 		<rect x="74" y="84" width="932" height="222" rx="12" fill="none" stroke="#ffc93c" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>
 		<path d="M373 101 L376.2 108.6 L384.4 109.3 L378.1 114.7 L380.1 122.7 L373 118.4 L365.9 122.7 L367.9 114.7 L361.6 109.3 L369.8 108.6 Z" fill="#ffc93c"/>
@@ -75,8 +76,8 @@
 		<text x="540" y="250" text-anchor="middle" class="ph" font-size="122" fill="#f6eedb" letter-spacing="-3">THIS WEEK</text>
 				<text x="540" y="298" text-anchor="middle" class="ph" font-size="28" fill="#ffc93c" letter-spacing="2">DEC 18 – DEC 20</text>
 			</g>
-
-							<g class="pm-drop" style="animation-delay: .6s">
+	
+									<g class="pm-drop" style="animation-delay: .6s">
 						<g transform="rotate(5 850 517)">
 				<rect x="690" y="357" width="320" height="320" rx="6" fill="#ffffff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 				<image href="/p/1.jpg" x="700" y="367" width="300" height="300" preserveAspectRatio="xMidYMid slice"/>
@@ -89,11 +90,11 @@
 						<text x="444" y="572" text-anchor="middle" class="ph" font-size="84" fill="#1b1b1b" letter-spacing="-1">Night</text>
 									<text x="444" y="615" text-anchor="middle" class="pb" font-size="18" fill="#1b1b1b" opacity=".75" >The Funhouse  ·  8:00 PM  ·  21+</text>
 					</g>
-									<g class="pm-pop" style="animation-delay: 1.15s">
+													<g class="pm-pop" style="animation-delay: 1.15s">
 			<path d="M527 739 H593 M641 739 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
 			<path d="M617 726 L620.4 734.3 L629.4 735 L622.6 740.8 L624.6 749.5 L617 744.9 L609.4 749.5 L611.4 740.8 L604.6 735 L613.6 734.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
 		</g>
-				<g class="pm-rise" style="animation-delay: 1.3s">
+								<g class="pm-rise" style="animation-delay: 1.3s">
 						<rect x="100" y="837" width="84" height="84" rx="16" fill="#2f6bff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 			<text x="142" y="860" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">SAT</text>
 			<text x="142" y="897" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">19</text>
@@ -102,11 +103,11 @@
 						<text x="617" y="920" text-anchor="middle" class="ph" font-size="67" fill="#1b1b1b" letter-spacing="-1">With Guests</text>
 									<text x="617" y="959" text-anchor="middle" class="pb" font-size="22" fill="#1b1b1b" opacity=".75" >Mr. Smalls Theatre  ·  9:30 PM  ·  All ages</text>
 					</g>
-									<g class="pm-pop" style="animation-delay: 1.45s">
+													<g class="pm-pop" style="animation-delay: 1.45s">
 			<path d="M527 1020 H593 M641 1020 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
 			<path d="M617 1007 L620.4 1015.3 L629.4 1016 L622.6 1021.8 L624.6 1030.5 L617 1025.9 L609.4 1030.5 L611.4 1021.8 L604.6 1016 L613.6 1015.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
 		</g>
-				<g class="pm-rise" style="animation-delay: 1.6s">
+								<g class="pm-rise" style="animation-delay: 1.6s">
 						<rect x="100" y="1085" width="84" height="84" rx="16" fill="#ffc93c" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 			<text x="142" y="1108" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">SUN</text>
 			<text x="142" y="1145" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">20</text>
@@ -115,8 +116,8 @@
 						<text x="617" y="1141" text-anchor="middle" class="ph" font-size="35" fill="#1b1b1b" letter-spacing="-1">Wraps Onto Three Whole Lines</text>
 									<text x="617" y="1174" text-anchor="middle" class="pb" font-size="22" fill="#1b1b1b" opacity=".75" >Spirit Hall  ·  7:00 PM</text>
 					</g>
-	
-	<g class="pm-rise" style="animation-delay: 2.1s">
+			
+		<g class="pm-rise" style="animation-delay: 2.1s">
 		<rect x="60" y="1210" width="960" height="100" rx="50" fill="#2f6bff" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 		<g class="pm-blink">
 						<path d="M118 1242 L122.8 1253.4 L135.1 1254.4 L125.7 1262.5 L128.6 1274.6 L118 1268.1 L107.4 1274.6 L110.3 1262.5 L100.9 1254.4 L113.2 1253.4 Z" fill="#ffc93c"/>
@@ -124,5 +125,5 @@
 					</g>
 		<text x="540" y="1274" text-anchor="middle" class="ph" font-size="38" fill="#f6eedb"><tspan fill="#ffc93c">ARCANE.CITY</tspan></text>
 	</g>
-
-		</svg>
+	
+</svg>

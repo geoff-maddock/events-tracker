@@ -50,8 +50,9 @@
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
 	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
-	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
-	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step 12s ease-in-out infinite both; }
+	/* steps only while pm-walk moves (6–36%, 56–84%), still while it sits */
+	@keyframes pm-step { 0%, 6%, 10.29%, 14.57%, 18.86%, 23.14%, 27.43%, 31.71%, 36%, 56%, 60%, 64%, 68%, 72%, 76%, 80%, 84%, 100% { transform: none } 8.14%, 12.43%, 16.71%, 21%, 25.29%, 29.57%, 33.86%, 58%, 62%, 66%, 70%, 74%, 78%, 82% { transform: translateY(-5px) rotate(2deg) } }
 	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
 	.pm-sway-root { transform-origin: left top; }
 	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
@@ -66,22 +67,22 @@
 }
 </style>
 
-	<g class="pm-slam" style="animation-delay: .1s">
+		<g class="pm-slam" style="animation-delay: .1s">
 		<g transform="rotate(-1.5 540 150)">
 			<rect x="60" y="56" width="960" height="190" rx="18" fill="#1b1b1b" filter="url(#poster-shadow)"/>
 			<text x="100" y="118" class="ph" font-size="32" fill="#ffc93c" letter-spacing="6">ARCANE CITY</text>
 			<text x="96" y="206" class="ph" font-size="64" fill="#f6eedb" letter-spacing="-2">THIS WEEK</text>
 		</g>
 	</g>
-
-		<g class="pm-pop" style="animation-delay: .7s">
+	
+			<g class="pm-pop" style="animation-delay: .7s">
 		<g transform="translate(860 150) rotate(-9)">
 			<rect x="-130" y="-52" width="260" height="104" rx="10" fill="none" stroke="#ffc93c" stroke-width="6" stroke-dasharray="18 6"/>
 			<text y="14" text-anchor="middle" class="ph" font-size="28" fill="#ffc93c">DEC 18 – DEC 24</text>
 		</g>
 	</g>
-	
-					<g class="pm-slide-left" style="animation-delay: 1s">
+		
+							<g class="pm-slide-left" style="animation-delay: 1s">
 			<g transform="translate(60 290) rotate(-1.2 480 75)">
 				<g filter="url(#poster-shadow)">
 					<rect width="960" height="150" rx="14" fill="#ffffff"/>
@@ -103,7 +104,7 @@
 				<image href="/p/1.jpg" x="822" y="17" width="116" height="116" preserveAspectRatio="xMidYMid slice"/>
 							</g>
 		</g>
-					<g class="pm-slide" style="animation-delay: 1.3s">
+									<g class="pm-slide" style="animation-delay: 1.3s">
 			<g transform="translate(60 468) rotate(1.2 480 75)">
 				<g filter="url(#poster-shadow)">
 					<rect width="960" height="150" rx="14" fill="#ffffff"/>
@@ -125,7 +126,7 @@
 				<image href="/p/2.jpg" x="822" y="17" width="116" height="116" preserveAspectRatio="xMidYMid slice"/>
 							</g>
 		</g>
-					<g class="pm-slide-left" style="animation-delay: 1.6s">
+									<g class="pm-slide-left" style="animation-delay: 1.6s">
 			<g transform="translate(60 646) rotate(-1.2 480 75)">
 				<g filter="url(#poster-shadow)">
 					<rect width="960" height="150" rx="14" fill="#ffffff"/>
@@ -147,7 +148,7 @@
 				<image href="/p/3.jpg" x="822" y="17" width="116" height="116" preserveAspectRatio="xMidYMid slice"/>
 							</g>
 		</g>
-					<g class="pm-slide" style="animation-delay: 1.9s">
+									<g class="pm-slide" style="animation-delay: 1.9s">
 			<g transform="translate(60 824) rotate(1.2 480 75)">
 				<g filter="url(#poster-shadow)">
 					<rect width="960" height="150" rx="14" fill="#ffffff"/>
@@ -169,7 +170,7 @@
 				<image href="/p/4.jpg" x="822" y="17" width="116" height="116" preserveAspectRatio="xMidYMid slice"/>
 							</g>
 		</g>
-					<g class="pm-slide-left" style="animation-delay: 2.2s">
+									<g class="pm-slide-left" style="animation-delay: 2.2s">
 			<g transform="translate(60 1002) rotate(-1.2 480 75)">
 				<g filter="url(#poster-shadow)">
 					<rect width="960" height="150" rx="14" fill="#ffffff"/>
@@ -191,8 +192,8 @@
 				<image href="/p/5.jpg" x="822" y="17" width="116" height="116" preserveAspectRatio="xMidYMid slice"/>
 							</g>
 		</g>
-	
-	<g class="pm-rise" style="animation-delay: 2.8s">
+			
+		<g class="pm-rise" style="animation-delay: 2.8s">
 		<g transform="rotate(1 540 1255)">
 			<g filter="url(#poster-shadow)">
 				<rect x="60" y="1200" width="960" height="110" rx="14" fill="#2f6bff"/>
@@ -206,5 +207,5 @@
 			<text x="980" y="1268" text-anchor="end" class="ph" font-size="36" fill="#ffc93c">ARCANE.CITY</text>
 		</g>
 	</g>
-
-		</svg>
+	
+</svg>

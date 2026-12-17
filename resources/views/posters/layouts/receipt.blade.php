@@ -20,7 +20,7 @@
 		@if ($plan->at('paper', 'behind') !== [])
 		<g transform="{{ $undo }}">@include('posters.partials.extras', ['at' => $plan->at('paper', 'behind'), 'anim' => $parts['paper']])</g>
 		@endif
-		<g class="{{ $parts['paper']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['paper']['delay'], '0') }}s">
+		<g class="{{ $parts['paper']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['paper']['delay']) }}">
 			<g transform="rotate({{ $g::PAPER_TILT }} {{ $paperW / 2 }} {{ $paperH / 2 }})">
 				<path d="{{ $g->paper }}" fill="{{ $p['card'] }}" stroke="{{ $p['line'] }}" stroke-width="4" filter="url(#poster-shadow)"/>
 				@foreach ($rows as $row)
@@ -71,7 +71,7 @@
 		@if ($plan->at('stamp', 'behind') !== [])
 		<g transform="{{ $undo }}">@include('posters.partials.extras', ['at' => $plan->at('stamp', 'behind'), 'anim' => $parts['stamp']])</g>
 		@endif
-		<g class="{{ $parts['stamp']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['stamp']['delay'], '0') }}s">
+		<g class="{{ $parts['stamp']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['stamp']['delay']) }}">
 			<g transform="translate({{ $g::STAMP_X }} {{ $g::STAMP_Y }}) rotate({{ $g::STAMP_TILT }})">
 				<circle r="{{ $g::STAMP_R }}" fill="{{ $p['accents'][0][0] }}" stroke="{{ $p['line'] }}" stroke-width="6" filter="url(#poster-shadow)"/>
 				<circle r="76" fill="none" stroke="{{ $p['accents'][0][1] }}" stroke-width="3" stroke-dasharray="8 6"/>

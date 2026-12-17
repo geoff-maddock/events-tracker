@@ -42,6 +42,23 @@ class PosterPalettesTest extends TestCase
         $this->assertSame($palette, PosterPalettes::forTags($tags));
     }
 
+    public function test_a_dim_accent_gives_way_to_one_that_stands_out(): void
+    {
+        $doom = PosterPalettes::get('metal');
+        // Doom's grey on near-black barely shows; its cream does.
+        $this->assertSame('#e9e4d8', PosterPalettes::standOut($doom, '#5c5c5c'));
+        $this->assertSame('#e9e4d8', PosterPalettes::standOut($doom, '#e9e4d8'));
+
+        foreach (array_keys(PosterPalettes::all()) as $key) {
+            $palette = PosterPalettes::get($key);
+            $bg = $palette['gradients']['bg'][0] ?? $palette['bg'];
+            foreach ($palette['accents'] as [$fill]) {
+                $chosen = PosterPalettes::standOut($palette, $fill);
+                $this->assertGreaterThanOrEqual(min(3.0, PosterPalettes::contrast($fill, $bg)), PosterPalettes::contrast($chosen, $bg), "$key $fill");
+            }
+        }
+    }
+
     public function test_every_palette_has_every_colour_and_five_accents(): void
     {
         $keys = array_keys(PosterPalettes::get(PosterPalettes::DEFAULT));

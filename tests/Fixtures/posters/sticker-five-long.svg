@@ -50,8 +50,9 @@
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
 	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
-	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
-	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step 12s ease-in-out infinite both; }
+	/* steps only while pm-walk moves (6–36%, 56–84%), still while it sits */
+	@keyframes pm-step { 0%, 6%, 10.29%, 14.57%, 18.86%, 23.14%, 27.43%, 31.71%, 36%, 56%, 60%, 64%, 68%, 72%, 76%, 80%, 84%, 100% { transform: none } 8.14%, 12.43%, 16.71%, 21%, 25.29%, 29.57%, 33.86%, 58%, 62%, 66%, 70%, 74%, 78%, 82% { transform: translateY(-5px) rotate(2deg) } }
 	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
 	.pm-sway-root { transform-origin: left top; }
 	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
@@ -66,15 +67,15 @@
 }
 </style>
 
-	<g class="pm-slam" style="animation-delay: .1s">
+		<g class="pm-slam" style="animation-delay: .1s">
 		<g transform="rotate(-2 540 130)">
 			<rect x="60" y="48" width="960" height="188" rx="18" fill="#1b1b1b"/>
 			<text x="100" y="118" class="ph" font-size="40" fill="#ffc93c" letter-spacing="4">THIS WEEK</text>
 			<text x="96" y="208" class="ph" font-size="60" fill="#f6eedb" letter-spacing="-2">DEC 18 – DEC 24</text>
 		</g>
 	</g>
-
-	<g class="pm-pop" style="animation-delay: .6s">
+	
+		<g class="pm-pop" style="animation-delay: .6s">
 		<g transform="translate(918 150) rotate(12)">
 			<g class="pm-spin">
 				<circle r="82" fill="#ff4f8b" stroke="#1b1b1b" stroke-width="6"/>
@@ -83,14 +84,14 @@
 			</g>
 		</g>
 	</g>
-
-					<g class="pm-drop" style="animation-delay: 1s">
+	
+							<g class="pm-drop" style="animation-delay: 1s">
 			<g transform="translate(78 308) rotate(-3 72 72)" filter="url(#poster-shadow)">
 				<rect x="-8" y="-8" width="160" height="160" fill="#ffffff" stroke="#1b1b1b" stroke-width="4"/>
 								<image href="/p/1.jpg" x="0" y="0" width="144" height="144" preserveAspectRatio="xMidYMid slice"/>
 							</g>
 		</g>
-		<g class="pm-pop" style="animation-delay: 1.12s">
+						<g class="pm-pop" style="animation-delay: 1.12s">
 			<g transform="translate(270 304)">
 				<g class="pm-bob" style="animation-delay: 0s">
 					<rect width="130" height="150" rx="16" fill="#ff4f8b" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
@@ -99,82 +100,82 @@
 				</g>
 			</g>
 		</g>
-		<g class="pm-slide" style="animation-delay: 1.2s">
+						<g class="pm-slide" style="animation-delay: 1.2s">
 						<text x="432" y="336" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw1</text>
 						<text x="432" y="370" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw1</text>
 						<text x="432" y="404" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw…</text>
 									<text x="434" y="452" class="pb" font-size="30" fill="#1b1b1b" opacity=".75">Venue name of thirty chars xx1  ·  8:00 PM  ·  21+</text>
 					</g>
-					<g class="pm-drop" style="animation-delay: 1.35s">
+									<g class="pm-drop" style="animation-delay: 1.35s">
 			<g transform="translate(78 486) rotate(3 72 72)" filter="url(#poster-shadow)">
 				<rect x="-8" y="-8" width="160" height="160" fill="#ffffff" stroke="#1b1b1b" stroke-width="4"/>
 								<image href="/p/2.jpg" x="0" y="0" width="144" height="144" preserveAspectRatio="xMidYMid slice"/>
 							</g>
 		</g>
-		<g class="pm-pop" style="animation-delay: 1.47s">
+						<g class="pm-pop" style="animation-delay: 1.47s">
 			<g transform="translate(270 482)">
-				<g class="pm-bob" style="animation-delay: 0.3s">
+				<g class="pm-bob" style="animation-delay: .3s">
 					<rect width="130" height="150" rx="16" fill="#2f6bff" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 					<text x="65" y="46" text-anchor="middle" class="ph" font-size="30" fill="#1b1b1b">Sat</text>
 					<text x="65" y="126" text-anchor="middle" class="ph" font-size="78" fill="#1b1b1b" letter-spacing="-3">19</text>
 				</g>
 			</g>
 		</g>
-		<g class="pm-slide" style="animation-delay: 1.55s">
+						<g class="pm-slide" style="animation-delay: 1.55s">
 						<text x="432" y="514" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw2</text>
 						<text x="432" y="548" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw2</text>
 						<text x="432" y="582" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw…</text>
 									<text x="434" y="630" class="pb" font-size="30" fill="#1b1b1b" opacity=".75">Venue name of thirty chars xx2  ·  8:00 PM  ·  21+</text>
 					</g>
-					<g class="pm-drop" style="animation-delay: 1.7s">
+									<g class="pm-drop" style="animation-delay: 1.7s">
 			<g transform="translate(78 664) rotate(-3 72 72)" filter="url(#poster-shadow)">
 				<rect x="-8" y="-8" width="160" height="160" fill="#ffffff" stroke="#1b1b1b" stroke-width="4"/>
 								<image href="/p/3.jpg" x="0" y="0" width="144" height="144" preserveAspectRatio="xMidYMid slice"/>
 							</g>
 		</g>
-		<g class="pm-pop" style="animation-delay: 1.82s">
+						<g class="pm-pop" style="animation-delay: 1.82s">
 			<g transform="translate(270 660)">
-				<g class="pm-bob" style="animation-delay: 0.6s">
+				<g class="pm-bob" style="animation-delay: .6s">
 					<rect width="130" height="150" rx="16" fill="#ffc93c" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 					<text x="65" y="46" text-anchor="middle" class="ph" font-size="30" fill="#1b1b1b">Sun</text>
 					<text x="65" y="126" text-anchor="middle" class="ph" font-size="78" fill="#1b1b1b" letter-spacing="-3">20</text>
 				</g>
 			</g>
 		</g>
-		<g class="pm-slide" style="animation-delay: 1.9s">
+						<g class="pm-slide" style="animation-delay: 1.9s">
 						<text x="432" y="692" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw3</text>
 						<text x="432" y="726" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw3</text>
 						<text x="432" y="760" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw…</text>
 									<text x="434" y="808" class="pb" font-size="30" fill="#1b1b1b" opacity=".75">Venue name of thirty chars xx3  ·  8:00 PM  ·  21+</text>
 					</g>
-					<g class="pm-drop" style="animation-delay: 2.05s">
+									<g class="pm-drop" style="animation-delay: 2.05s">
 			<g transform="translate(78 842) rotate(3 72 72)" filter="url(#poster-shadow)">
 				<rect x="-8" y="-8" width="160" height="160" fill="#ffffff" stroke="#1b1b1b" stroke-width="4"/>
 								<image href="/p/4.jpg" x="0" y="0" width="144" height="144" preserveAspectRatio="xMidYMid slice"/>
 							</g>
 		</g>
-		<g class="pm-pop" style="animation-delay: 2.17s">
+						<g class="pm-pop" style="animation-delay: 2.17s">
 			<g transform="translate(270 838)">
-				<g class="pm-bob" style="animation-delay: 0.9s">
+				<g class="pm-bob" style="animation-delay: .9s">
 					<rect width="130" height="150" rx="16" fill="#19c37d" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 					<text x="65" y="46" text-anchor="middle" class="ph" font-size="30" fill="#1b1b1b">Tue</text>
 					<text x="65" y="126" text-anchor="middle" class="ph" font-size="78" fill="#1b1b1b" letter-spacing="-3">21</text>
 				</g>
 			</g>
 		</g>
-		<g class="pm-slide" style="animation-delay: 2.25s">
+						<g class="pm-slide" style="animation-delay: 2.25s">
 						<text x="432" y="870" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw4</text>
 						<text x="432" y="904" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw4</text>
 						<text x="432" y="938" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw…</text>
 									<text x="434" y="986" class="pb" font-size="30" fill="#1b1b1b" opacity=".75">Venue name of thirty chars xx4  ·  8:00 PM  ·  21+</text>
 					</g>
-					<g class="pm-drop" style="animation-delay: 2.4s">
+									<g class="pm-drop" style="animation-delay: 2.4s">
 			<g transform="translate(78 1020) rotate(-3 72 72)" filter="url(#poster-shadow)">
 				<rect x="-8" y="-8" width="160" height="160" fill="#ffffff" stroke="#1b1b1b" stroke-width="4"/>
 								<image href="/p/5.jpg" x="0" y="0" width="144" height="144" preserveAspectRatio="xMidYMid slice"/>
 							</g>
 		</g>
-		<g class="pm-pop" style="animation-delay: 2.52s">
+						<g class="pm-pop" style="animation-delay: 2.52s">
 			<g transform="translate(270 1016)">
 				<g class="pm-bob" style="animation-delay: 1.2s">
 					<rect width="130" height="150" rx="16" fill="#ff7a2f" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
@@ -183,14 +184,14 @@
 				</g>
 			</g>
 		</g>
-		<g class="pm-slide" style="animation-delay: 2.6s">
+						<g class="pm-slide" style="animation-delay: 2.6s">
 						<text x="432" y="1048" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw5</text>
 						<text x="432" y="1082" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw5</text>
 						<text x="432" y="1116" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1" >Abcdefghijklmnopqrstuvw…</text>
 									<text x="434" y="1164" class="pb" font-size="30" fill="#1b1b1b" opacity=".75">Venue name of thirty chars xx5  ·  8:00 PM  ·  21+</text>
 					</g>
-	
-	<g class="pm-rise" style="animation-delay: 3.05s">
+			
+		<g class="pm-rise" style="animation-delay: 3.05s">
 		<g transform="rotate(1.5 540 1280)">
 			<rect x="60" y="1220" width="960" height="118" rx="18" fill="#2f6bff" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 			<g class="pm-pulse">
@@ -199,5 +200,5 @@
 			<text x="980" y="1294" text-anchor="end" class="ph" font-size="40" fill="#ffc93c">ARCANE.CITY</text>
 		</g>
 	</g>
-
-		</svg>
+	
+</svg>

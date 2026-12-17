@@ -49,6 +49,9 @@ final class LineupGeometry implements LayoutGeometry
     /** Each row's top size, as a share of the first's. */
     private const SCALE = [1.0, 0.8, 0.68, 0.6, 0.55];
 
+    /** The smallest a supporting name gets: a longer one is cut short instead. */
+    private const ROW_MIN = 26;
+
     /** The fewest pixels between rows, where the star goes. */
     private const GAP = 28;
 
@@ -208,7 +211,8 @@ final class LineupGeometry implements LayoutGeometry
         $cap = PHP_INT_MAX;
         foreach ($this->poster->featured as $n => $event) {
             $size = min($cap, (int) round($top * self::SCALE[$n] * $scale));
-            $rows[$n] = $this->measure($event, $n, $size, 0 === $n ? $photoSize : 0, $stacked);
+            $min = 0 === $n ? 0 : min(self::ROW_MIN, $cap);
+            $rows[$n] = $this->measure($event, $n, max($min, $size), 0 === $n ? $photoSize : 0, $stacked, $min);
             if (0 === $n && $photoSize > 0 && ! $stacked) {
                 $rows[$n]['h'] = max($rows[$n]['h'], $photoSize + 46);
             }
@@ -224,12 +228,12 @@ final class LineupGeometry implements LayoutGeometry
      * @param array{lines: array<int, string>, venue: ?string, time: ?string, age: ?string} $event
      * @return array{lines: array<int, string>, fs: int, lh: int, cx: int, width: int, meta: string, metaFs: int, metaSqueeze: bool, badge: int, contentH: int, above: int, h: int, cut: bool}
      */
-    private function measure(array $event, int $n, int $size, int $photoSize, bool $stacked): array
+    private function measure(array $event, int $n, int $size, int $photoSize, bool $stacked, int $min = 0): array
     {
         $left = self::BILL_LEFT;
         $right = $photoSize > 0 && ! $stacked ? self::BILL_RIGHT - $photoSize - 46 : self::BILL_RIGHT;
         $width = $right - $left;
-        [$lines, $fs, $cut] = self::wrap(implode(' ', $event['lines']), $size, $width);
+        [$lines, $fs, $cut] = self::wrap(implode(' ', $event['lines']), $size, $width, $min);
         $lh = (int) round($fs * 1.06);
         $meta = implode('  ·  ', array_filter([$event['venue'], $event['time'], $event['age']]));
         $chars = max(1, mb_strlen($meta));
@@ -266,16 +270,20 @@ final class LineupGeometry implements LayoutGeometry
 
     /**
      * A name in at most two lines that fit $width (at 0.8 em a character),
-     * at $size or smaller, and whether it had to be cut: a name too long
-     * even at the smallest keeps its first two lines, the second ending in
-     * an ellipsis.
+     * at $size or smaller (not under $min), and whether it had to be cut: a
+     * name too long even at the smallest keeps its first two lines, the
+     * second ending in an ellipsis.
      *
      * @return array{array<int, string>, int, bool}
      */
-    private static function wrap(string $name, int $size, int $width): array
+    private static function wrap(string $name, int $size, int $width, int $min = 0): array
     {
         $cut = 0;
+        $fs = $size;
         foreach ([1, 0.92, 0.85, 0.78, 0.7, 0.62] as $f) {
+            if ($f < 1 && (int) round($size * $f) < $min) {
+                break;
+            }
             $fs = (int) round($size * $f);
             $cut = max(1, (int) floor($width / ($fs * 0.8)));
             $lines = explode("\n", wordwrap($name, $cut, "\n", true));
@@ -286,7 +294,7 @@ final class LineupGeometry implements LayoutGeometry
 
         $lines = explode("\n", wordwrap($name, $cut, "\n", true));
 
-        return [[$lines[0], rtrim(mb_substr($lines[1], 0, $cut - 1), ' ,.:;-–').'…'], (int) round($size * 0.62), true];
+        return [[$lines[0], rtrim(mb_substr($lines[1], 0, $cut - 1), ' ,.:;-–').'…'], $fs, true];
     }
 
     /**

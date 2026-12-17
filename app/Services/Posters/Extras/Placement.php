@@ -53,6 +53,24 @@ final readonly class Placement
     }
 
     /**
+     * The motif drawn at each of pieces(), taking turns through the set's
+     * motifs for this behaviour from $motif; just $motif for a single drawing.
+     *
+     * @return list<string>
+     */
+    public function drawn(): array
+    {
+        $count = count($this->pieces());
+        if (0 === $count) {
+            return [$this->motif];
+        }
+        $motifs = \App\Services\Posters\PosterDecorations::SETS[$this->set]['motifs'][$this->behaviour] ?? [$this->motif];
+        $first = (int) array_search($this->motif, $motifs, true);
+
+        return array_map(fn (int $i) => $motifs[($first + $i) % count($motifs)], range(0, $count - 1));
+    }
+
+    /**
      * The centres of a ring's or trail's pieces, before the part's turn.
      *
      * @return list<array{x: float, y: float}>

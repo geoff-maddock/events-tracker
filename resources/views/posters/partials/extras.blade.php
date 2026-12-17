@@ -11,7 +11,7 @@
 @endphp
 <g class="{{ $anim['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($anim['delay']) }}">
 	@foreach ($at as $x)
-	<g data-extra="{{ $x->set }}" data-motif="{{ $x->motif }}">
+	<g data-extra="{{ $x->set }}" data-motif="{{ $x->motif }}" data-motifs="{{ implode(' ', array_unique($x->drawn())) }}">
 		@include('posters.extras.' . $x->behaviour, [
 			'x' => $x,
 			'delay' => $anim['delay'] + 0.5 + $x->order * 0.12,

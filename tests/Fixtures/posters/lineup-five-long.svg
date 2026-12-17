@@ -50,8 +50,9 @@
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
 	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
-	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
-	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step 12s ease-in-out infinite both; }
+	/* steps only while pm-walk moves (6–36%, 56–84%), still while it sits */
+	@keyframes pm-step { 0%, 6%, 10.29%, 14.57%, 18.86%, 23.14%, 27.43%, 31.71%, 36%, 56%, 60%, 64%, 68%, 72%, 76%, 80%, 84%, 100% { transform: none } 8.14%, 12.43%, 16.71%, 21%, 25.29%, 29.57%, 33.86%, 58%, 62%, 66%, 70%, 74%, 78%, 82% { transform: translateY(-5px) rotate(2deg) } }
 	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
 	.pm-sway-root { transform-origin: left top; }
 	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
@@ -66,7 +67,7 @@
 }
 </style>
 
-	<g class="pm-slam" style="animation-delay: .1s">
+		<g class="pm-slam" style="animation-delay: .1s">
 		<rect x="60" y="70" width="960" height="250" rx="20" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 		<rect x="74" y="84" width="932" height="222" rx="12" fill="none" stroke="#ffc93c" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>
 		<path d="M373 101 L376.2 108.6 L384.4 109.3 L378.1 114.7 L380.1 122.7 L373 118.4 L365.9 122.7 L367.9 114.7 L361.6 109.3 L369.8 108.6 Z" fill="#ffc93c"/>
@@ -75,8 +76,8 @@
 		<text x="540" y="250" text-anchor="middle" class="ph" font-size="122" fill="#f6eedb" letter-spacing="-3">THIS WEEK</text>
 				<text x="540" y="298" text-anchor="middle" class="ph" font-size="28" fill="#ffc93c" letter-spacing="2">DEC 18 – DEC 24</text>
 			</g>
-
-							<g class="pm-drop" style="animation-delay: .6s">
+	
+									<g class="pm-drop" style="animation-delay: .6s">
 						<g transform="rotate(5 872 494)">
 				<rect x="735" y="357" width="275" height="275" rx="6" fill="#ffffff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 				<image href="/p/1.jpg" x="745" y="367" width="255" height="255" preserveAspectRatio="xMidYMid slice"/>
@@ -89,11 +90,11 @@
 						<text x="466" y="517" text-anchor="middle" class="ph" font-size="45" fill="#1b1b1b" letter-spacing="-1">nopqrstuvw1…</text>
 									<text x="466" y="552" text-anchor="middle" class="pb" font-size="15" fill="#1b1b1b" opacity=".75"  textLength="485" lengthAdjust="spacingAndGlyphs" >Venue name of thirty chars xx1  ·  8:00 PM  ·  21+</text>
 					</g>
-									<g class="pm-pop" style="animation-delay: 1.15s">
+													<g class="pm-pop" style="animation-delay: 1.15s">
 			<path d="M527 662 H593 M641 662 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
 			<path d="M617 649 L620.4 657.3 L629.4 658 L622.6 663.8 L624.6 672.5 L617 667.9 L609.4 672.5 L611.4 663.8 L604.6 658 L613.6 657.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
 		</g>
-				<g class="pm-rise" style="animation-delay: 1.3s">
+								<g class="pm-rise" style="animation-delay: 1.3s">
 						<rect x="100" y="689" width="84" height="84" rx="16" fill="#2f6bff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 			<text x="142" y="712" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">SAT</text>
 			<text x="142" y="749" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">19</text>
@@ -102,47 +103,47 @@
 						<text x="617" y="739" text-anchor="middle" class="ph" font-size="28" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw2…</text>
 									<text x="617" y="771" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx2  ·  8:00 PM  ·  21+</text>
 					</g>
-									<g class="pm-pop" style="animation-delay: 1.45s">
+													<g class="pm-pop" style="animation-delay: 1.45s">
 			<path d="M527 800 H593 M641 800 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
 			<path d="M617 787 L620.4 795.3 L629.4 796 L622.6 801.8 L624.6 810.5 L617 805.9 L609.4 810.5 L611.4 801.8 L604.6 796 L613.6 795.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
 		</g>
-				<g class="pm-rise" style="animation-delay: 1.6s">
+								<g class="pm-rise" style="animation-delay: 1.6s">
 						<rect x="100" y="825" width="84" height="84" rx="16" fill="#ffc93c" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 			<text x="142" y="848" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">SUN</text>
 			<text x="142" y="885" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">20</text>
 			<text x="142" y="902" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">DEC</text>
-						<text x="617" y="848" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw3 Abcdefghijklmnopqrstuvw3</text>
-						<text x="617" y="869" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw…</text>
-									<text x="617" y="899" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx3  ·  8:00 PM  ·  21+</text>
+						<text x="617" y="846" text-anchor="middle" class="ph" font-size="26" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw3</text>
+						<text x="617" y="874" text-anchor="middle" class="ph" font-size="26" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw3…</text>
+									<text x="617" y="905" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx3  ·  8:00 PM  ·  21+</text>
 					</g>
-									<g class="pm-pop" style="animation-delay: 1.75s">
+													<g class="pm-pop" style="animation-delay: 1.75s">
 			<path d="M527 934 H593 M641 934 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
 			<path d="M617 921 L620.4 929.3 L629.4 930 L622.6 935.8 L624.6 944.5 L617 939.9 L609.4 944.5 L611.4 935.8 L604.6 930 L613.6 929.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
 		</g>
-				<g class="pm-rise" style="animation-delay: 1.9s">
+								<g class="pm-rise" style="animation-delay: 1.9s">
 						<rect x="100" y="959" width="84" height="84" rx="16" fill="#19c37d" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 			<text x="142" y="982" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">TUE</text>
 			<text x="142" y="1019" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">21</text>
 			<text x="142" y="1036" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">DEC</text>
-						<text x="617" y="982" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw4 Abcdefghijklmnopqrstuvw4</text>
-						<text x="617" y="1003" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw…</text>
-									<text x="617" y="1033" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx4  ·  8:00 PM  ·  21+</text>
+						<text x="617" y="980" text-anchor="middle" class="ph" font-size="26" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw4</text>
+						<text x="617" y="1008" text-anchor="middle" class="ph" font-size="26" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw4…</text>
+									<text x="617" y="1039" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx4  ·  8:00 PM  ·  21+</text>
 					</g>
-									<g class="pm-pop" style="animation-delay: 2.05s">
+													<g class="pm-pop" style="animation-delay: 2.05s">
 			<path d="M527 1068 H593 M641 1068 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
 			<path d="M617 1055 L620.4 1063.3 L629.4 1064 L622.6 1069.8 L624.6 1078.5 L617 1073.9 L609.4 1078.5 L611.4 1069.8 L604.6 1064 L613.6 1063.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
 		</g>
-				<g class="pm-rise" style="animation-delay: 2.2s">
+								<g class="pm-rise" style="animation-delay: 2.2s">
 						<rect x="100" y="1093" width="84" height="84" rx="16" fill="#ff7a2f" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 			<text x="142" y="1116" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">THU</text>
 			<text x="142" y="1153" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">22</text>
 			<text x="142" y="1170" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">DEC</text>
-						<text x="617" y="1116" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw5 Abcdefghijklmnopqrstuvw5</text>
-						<text x="617" y="1137" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw…</text>
-									<text x="617" y="1167" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx5  ·  8:00 PM  ·  21+</text>
+						<text x="617" y="1114" text-anchor="middle" class="ph" font-size="26" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw5</text>
+						<text x="617" y="1142" text-anchor="middle" class="ph" font-size="26" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw5…</text>
+									<text x="617" y="1173" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx5  ·  8:00 PM  ·  21+</text>
 					</g>
-	
-	<g class="pm-rise" style="animation-delay: 2.7s">
+			
+		<g class="pm-rise" style="animation-delay: 2.7s">
 		<rect x="60" y="1210" width="960" height="100" rx="50" fill="#2f6bff" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 		<g class="pm-blink">
 						<path d="M118 1242 L122.8 1253.4 L135.1 1254.4 L125.7 1262.5 L128.6 1274.6 L118 1268.1 L107.4 1274.6 L110.3 1262.5 L100.9 1254.4 L113.2 1253.4 Z" fill="#ffc93c"/>
@@ -150,5 +151,5 @@
 					</g>
 		<text x="540" y="1274" text-anchor="middle" class="ph" font-size="38" fill="#f6eedb">+4 MORE ON <tspan fill="#ffc93c">ARCANE.CITY</tspan></text>
 	</g>
-
-		</svg>
+	
+</svg>

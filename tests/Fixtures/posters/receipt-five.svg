@@ -50,8 +50,9 @@
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
 	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
-	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
-	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step 12s ease-in-out infinite both; }
+	/* steps only while pm-walk moves (6–36%, 56–84%), still while it sits */
+	@keyframes pm-step { 0%, 6%, 10.29%, 14.57%, 18.86%, 23.14%, 27.43%, 31.71%, 36%, 56%, 60%, 64%, 68%, 72%, 76%, 80%, 84%, 100% { transform: none } 8.14%, 12.43%, 16.71%, 21%, 25.29%, 29.57%, 33.86%, 58%, 62%, 66%, 70%, 74%, 78%, 82% { transform: translateY(-5px) rotate(2deg) } }
 	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
 	.pm-sway-root { transform-origin: left top; }
 	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
@@ -67,7 +68,7 @@
 </style>
 
 	<g transform="translate(141.3 50) scale(0.9968)">
-		<g class="pm-print" style="animation-delay: .1s">
+				<g class="pm-print" style="animation-delay: .1s">
 			<g transform="rotate(-0.5 400 627)">
 				<path d="M0,0 H800 V1254 L800,1268 L776,1254 L752,1268 L728,1254 L704,1268 L680,1254 L656,1268 L632,1254 L608,1268 L584,1254 L560,1268 L536,1254 L512,1268 L488,1254 L464,1268 L440,1254 L416,1268 L392,1254 L368,1268 L344,1254 L320,1268 L296,1254 L272,1268 L248,1254 L224,1268 L200,1254 L176,1268 L152,1254 L128,1268 L104,1254 L80,1268 L56,1254 L32,1268 L8,1254 Z" fill="#ffffff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 															<text x="400" y="70" text-anchor="middle" class="ph" font-size="52" fill="#1b1b1b" letter-spacing="2">ARCANE.CITY</text>
@@ -170,7 +171,7 @@
 																					<text x="400" y="1204" text-anchor="middle" class="pt" font-size="22" fill="#1b1b1b">THANK YOU · SEE YOU OUT THERE</text>
 													</g>
 		</g>
-		<g class="pm-pop" style="animation-delay: 2.4s">
+						<g class="pm-pop" style="animation-delay: 2.4s">
 			<g transform="translate(10 130) rotate(-14)">
 				<circle r="92" fill="#ff4f8b" stroke="#1b1b1b" stroke-width="6" filter="url(#poster-shadow)"/>
 				<circle r="76" fill="none" stroke="#1b1b1b" stroke-width="3" stroke-dasharray="8 6"/>
@@ -178,6 +179,6 @@
 				<text y="34" text-anchor="middle" class="ph" font-size="36" fill="#1b1b1b">OUT!</text>
 			</g>
 		</g>
-	</g>
+			</g>
 
-	</svg>
+</svg>

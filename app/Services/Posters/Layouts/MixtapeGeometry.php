@@ -162,10 +162,13 @@ final class MixtapeGeometry implements LayoutGeometry
             $y = $this->top + self::CASS_H + self::CASS_GAP + ($n - 1) * ($this->spineH + self::SPINE_GAP);
             $cy = $y + intdiv($this->spineH, 2);
             $tall = $this->spineH >= 88;
-            $fs = $tall ? 38 : 32;
+            $max = $tall ? 38 : 32;
+            $min = $tall ? 26 : 24;
             $width = self::SPINE_TEXT_RIGHT - 262;
-            // At most squeezed to about 60% of its width.
-            $name = Str::limit(implode(' ', $event['lines']), (int) floor($width / ($fs * 0.8 * 0.6)), '…');
+            // Smaller before squeezed, and squeezed at most to 85% of its
+            // width at the smallest size (more reads as stretched type).
+            $name = Str::limit(implode(' ', $event['lines']), (int) floor($width / ($min * 0.8 * 0.85)), '…');
+            $fs = max($min, min($max, (int) floor($width / (max(1, mb_strlen($name)) * 0.8))));
             $meta = self::meta($event);
             [$metaFs, $metaSqueeze] = self::fit($meta, $tall ? 20 : 18, 14, $width);
             $rows[$n] = [
