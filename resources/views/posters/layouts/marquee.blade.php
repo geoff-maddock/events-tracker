@@ -16,11 +16,11 @@
 	@include('posters.partials.motion')
 
 	@include('posters.partials.extras', ['at' => $plan->at('sign', 'behind'), 'anim' => $parts['sign']])
-	<g class="{{ $parts['sign']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['sign']['delay'], '0') }}s">
+	<g class="{{ $parts['sign']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['sign']['delay']) }}">
 		<rect x="{{ $g::SIGN_X }}" y="{{ $g::SIGN_Y }}" width="{{ $g::SIGN_W }}" height="{{ $g::SIGN_H }}" rx="22" fill="{{ $p['panel'] }}" stroke="{{ $p['line'] }}" stroke-width="6" filter="url(#poster-shadow)"/>
 		<rect x="114" y="92" width="852" height="188" rx="12" fill="none" stroke="{{ $p['highlight'] }}" stroke-width="3" opacity=".6"/>
 		@foreach ($g->bulbs as $i => [$bx, $by])
-		<g class="pm-blink" style="animation-delay: {{ $i % 4 < 2 ? '0' : '.5' }}s">
+		<g class="pm-blink" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($i % 4 < 2 ? 0 : 0.5) }}">
 			<circle cx="{{ $bx }}" cy="{{ $by }}" r="11" fill="{{ $p['highlight'] }}" stroke="{{ $p['line'] }}" stroke-width="3"/>
 		</g>
 		@endforeach
@@ -33,7 +33,7 @@
 	@include('posters.partials.extras', ['at' => $plan->at('sign', 'on'), 'anim' => $parts['sign']])
 
 	@include('posters.partials.extras', ['at' => $plan->at('board', 'behind'), 'anim' => $parts['board']])
-	<g class="{{ $parts['board']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['board']['delay'], '0') }}s">
+	<g class="{{ $parts['board']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['board']['delay']) }}">
 		<rect x="60" y="{{ $boardY }}" width="960" height="{{ $boardH }}" rx="16" fill="{{ $p['card'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 		@for ($gy = $boardY + 22; $gy < $boardY + $boardH - 10; $gy += 30)
 		<line x1="76" y1="{{ $gy }}" x2="1004" y2="{{ $gy }}" stroke="{{ $p['cardText'] }}" stroke-width="2" opacity=".07"/>
@@ -48,10 +48,10 @@
 			$lines = $event['lines'];
 		@endphp
 		@include('posters.partials.extras', ['at' => $plan->at("card-$n", 'behind'), 'anim' => $parts["card-$n"]])
-		<g class="{{ $parts["card-$n"]['class'] }}" style="animation-delay: {{ $parts["card-$n"]['delay'] }}s">
+		<g class="{{ $parts["card-$n"]['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts["card-$n"]['delay']) }}">
 			@include('posters.partials.extras', ['at' => $plan->at("date-$n", 'behind'), 'anim' => $parts["date-$n"]])
 			<g transform="translate(0 {{ $y }})">
-				<g class="{{ $parts["date-$n"]['class'] }}" style="animation-delay: {{ $parts["date-$n"]['delay'] }}s">
+				<g class="{{ $parts["date-$n"]['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts["date-$n"]['delay']) }}">
 					<rect x="90" y="6" width="124" height="118" rx="12" fill="{{ $fill }}" stroke="{{ $p['line'] }}" stroke-width="4"/>
 					<text x="152" y="42" text-anchor="middle" class="ph" font-size="24" fill="{{ $onFill }}">{{ $event['dow'] }}</text>
 					<text x="152" y="104" text-anchor="middle" class="ph" font-size="58" fill="{{ $onFill }}" letter-spacing="-2">{{ $event['day'] }}</text>
@@ -76,7 +76,7 @@
 	@endforeach
 
 	@include('posters.partials.extras', ['at' => $plan->at('footer', 'behind'), 'anim' => $parts['footer']])
-	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ $parts['footer']['delay'] }}s">
+	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['footer']['delay']) }}">
 		<rect x="60" y="{{ $footY }}" width="960" height="100" rx="16" fill="{{ $p['footer'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 		<g class="pm-pulse">
 			<text x="100" y="{{ $footY + 64 }}" class="ph" font-size="36" fill="{{ $p['footerText'] }}">{{ $g->footText }}</text>

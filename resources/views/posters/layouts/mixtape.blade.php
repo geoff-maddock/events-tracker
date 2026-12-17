@@ -15,7 +15,7 @@
 	@include('posters.partials.motion')
 
 	@include('posters.partials.extras', ['at' => $plan->at('header', 'behind'), 'anim' => $parts['header']])
-	<g class="{{ $parts['header']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['header']['delay'], '0') }}s">
+	<g class="{{ $parts['header']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['header']['delay']) }}">
 		<g transform="rotate({{ $g::HEAD_TILT }} {{ $g::HEAD_CX }} {{ $g::HEAD_CY }})">
 			<rect x="{{ $g::HEAD_X }}" y="{{ $g::HEAD_Y }}" width="{{ $g::HEAD_W }}" height="{{ $g::HEAD_H }}" rx="10" fill="{{ $p['panel'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 			<line x1="100" y1="146" x2="980" y2="146" stroke="{{ $p['panelText'] }}" stroke-width="2" stroke-dasharray="6 8" opacity=".35"/>
@@ -31,7 +31,7 @@
 
 	@if ($first)
 	@include('posters.partials.extras', ['at' => $plan->at('cassette', 'behind'), 'anim' => $parts['cassette']])
-	<g class="{{ $parts['cassette']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['cassette']['delay'], '0') }}s">
+	<g class="{{ $parts['cassette']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['cassette']['delay']) }}">
 		<g transform="translate({{ $g::CASS_X }} {{ $top }})">
 			<rect width="{{ $g::CASS_W }}" height="{{ $g::CASS_H }}" rx="34" fill="{{ $shell }}" stroke="{{ $p['line'] }}" stroke-width="6" filter="url(#poster-shadow)"/>
 			<rect x="16" y="16" width="868" height="488" rx="24" fill="none" stroke="{{ $p['line'] }}" stroke-width="2" opacity=".3"/>
@@ -63,7 +63,7 @@
 			<circle cx="{{ $g::REEL_RIGHT }}" cy="{{ $g::REEL_Y }}" r="46" fill="{{ $p['ink'] }}" opacity=".55"/>
 			<path d="M{{ $g::REEL_LEFT }} {{ $g::REEL_Y + 60 }} H{{ $g::REEL_RIGHT }}" stroke="{{ $p['ink'] }}" stroke-width="4" opacity=".55"/>
 			@foreach (['reel-left' => $g::REEL_LEFT, 'reel-right' => $g::REEL_RIGHT] as $reel => $rx)
-			<g class="{{ $parts[$reel]['class'] }}" style="animation-delay: {{ ltrim((string) $parts[$reel]['delay'], '0') }}s">
+			<g class="{{ $parts[$reel]['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts[$reel]['delay']) }}">
 				<circle cx="{{ $rx }}" cy="{{ $g::REEL_Y }}" r="{{ $g::REEL_R }}" fill="{{ $p['card'] }}" stroke="{{ $p['line'] }}" stroke-width="4"/>
 				<circle cx="{{ $rx }}" cy="{{ $g::REEL_Y }}" r="15" fill="{{ $shell }}" stroke="{{ $p['line'] }}" stroke-width="3"/>
 				@foreach ([0, 60, 120, 180, 240, 300] as $a)
@@ -88,7 +88,7 @@
 			[$fill, $onFill] = $p['accents'][$n % count($p['accents'])];
 		@endphp
 		@include('posters.partials.extras', ['at' => $plan->at("spine-$n", 'behind'), 'anim' => $parts["spine-$n"]])
-		<g class="{{ $parts["spine-$n"]['class'] }}" style="animation-delay: {{ ltrim((string) $parts["spine-$n"]['delay'], '0') }}s">
+		<g class="{{ $parts["spine-$n"]['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts["spine-$n"]['delay']) }}">
 			<g transform="rotate({{ $tilt }} 540 {{ $cy }})">
 				<rect x="{{ $g::CASS_X }}" y="{{ $sy }}" width="{{ $g::CASS_W }}" height="{{ $sh }}" rx="8" fill="{{ $fill }}" stroke="{{ $p['line'] }}" stroke-width="4" filter="url(#poster-shadow)"/>
 				<rect x="{{ $g::CASS_X }}" y="{{ $sy }}" width="150" height="{{ $sh }}" rx="8" fill="{{ $p['card'] }}" stroke="{{ $p['line'] }}" stroke-width="4"/>
@@ -108,7 +108,7 @@
 	@endforeach
 
 	@include('posters.partials.extras', ['at' => $plan->at('footer', 'behind'), 'anim' => $parts['footer']])
-	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['footer']['delay'], '0') }}s">
+	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['footer']['delay']) }}">
 		<rect x="60" y="{{ $footY }}" width="960" height="100" rx="16" fill="{{ $p['footer'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 		<rect x="84" y="{{ $footY + 18 }}" width="600" height="64" rx="8" fill="none" stroke="{{ $p['footerText'] }}" stroke-width="3" stroke-dasharray="12 8" opacity=".55"/>
 		<g class="pm-pulse">

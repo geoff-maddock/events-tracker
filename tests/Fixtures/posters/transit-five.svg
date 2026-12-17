@@ -50,8 +50,9 @@
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
 	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
-	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
-	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step 12s ease-in-out infinite both; }
+	/* steps only while pm-walk moves (6–36%, 56–84%), still while it sits */
+	@keyframes pm-step { 0%, 6%, 10.29%, 14.57%, 18.86%, 23.14%, 27.43%, 31.71%, 36%, 56%, 60%, 64%, 68%, 72%, 76%, 80%, 84%, 100% { transform: none } 8.14%, 12.43%, 16.71%, 21%, 25.29%, 29.57%, 33.86%, 58%, 62%, 66%, 70%, 74%, 78%, 82% { transform: translateY(-5px) rotate(2deg) } }
 	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
 	.pm-sway-root { transform-origin: left top; }
 	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
@@ -66,32 +67,32 @@
 }
 </style>
 
-	<g class="pm-slam" style="animation-delay: .1s">
+		<g class="pm-slam" style="animation-delay: .1s">
 		<rect x="60" y="50" width="960" height="200" rx="20" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 		<text x="262" y="118" class="ph" font-size="28" fill="#ffc93c" letter-spacing="6">ARCANE CITY</text>
 				<text x="990" y="118" text-anchor="end" class="ph" font-size="26" fill="#ffc93c">DEC 18 – DEC 24</text>
 				<text x="258" y="204" class="ph" font-size="72" fill="#f6eedb" letter-spacing="-2">THIS WEEK</text>
 	</g>
-	<g class="pm-pop" style="animation-delay: .5s">
+			<g class="pm-pop" style="animation-delay: .5s">
 		<g transform="translate(160 150)">
 			<circle r="72" fill="#ff4f8b" stroke="#1b1b1b" stroke-width="6"/>
 			<text y="14" text-anchor="middle" class="ph" font-size="60" fill="#1b1b1b">9</text>
 			<text y="44" text-anchor="middle" class="ph" font-size="18" fill="#1b1b1b" letter-spacing="2">STOPS</text>
 		</g>
 	</g>
-
+	
 	<path d="M222 284 V1260" pathLength="1" stroke-dasharray="1" class="pm-draw" style="animation-delay: .5s" stroke="#1b1b1b" stroke-width="40" stroke-linecap="round" fill="none"/>
 	<path d="M222 284 V1260" pathLength="1" stroke-dasharray="1" class="pm-draw" style="animation-delay: .5s" stroke="#ff4f8b" stroke-width="28" stroke-linecap="round" fill="none"/>
 
-					<g class="pm-slide-left" style="animation-delay: 1.4s">
+							<g class="pm-slide-left" style="animation-delay: 1.4s">
 			<text x="176" y="378" text-anchor="end" class="ph" font-size="22" fill="#1b1b1b" opacity=".75">Fri</text>
 			<text x="176" y="426" text-anchor="end" class="ph" font-size="50" fill="#1b1b1b" letter-spacing="-2">18</text>
 			<text x="176" y="450" text-anchor="end" class="ph" font-size="18" fill="#1b1b1b" opacity=".75" letter-spacing="2">Dec</text>
 		</g>
-		<g class="pm-pop" style="animation-delay: 1.4s">
+						<g class="pm-pop" style="animation-delay: 1.4s">
 			<circle cx="222" cy="400" r="25" fill="#ffffff" stroke="#1b1b1b" stroke-width="8"/>
 		</g>
-		<g class="pm-slide" style="animation-delay: 1.5s">
+						<g class="pm-slide" style="animation-delay: 1.5s">
 						<text x="276" y="394" class="ph" font-size="40" fill="#1b1b1b" letter-spacing="-1" >Short Night</text>
 									<text x="278" y="430" class="pb" font-size="24" fill="#1b1b1b" opacity=".75">The Funhouse  ·  8:00 PM  ·  21+</text>
 									<g transform="rotate(3 942 400)">
@@ -99,15 +100,15 @@
 				<image href="/p/1.jpg" x="882" y="340" width="120" height="120" preserveAspectRatio="xMidYMid slice"/>
 			</g>
 					</g>
-					<g class="pm-slide-left" style="animation-delay: 1.65s">
+									<g class="pm-slide-left" style="animation-delay: 1.65s">
 			<text x="176" y="554" text-anchor="end" class="ph" font-size="22" fill="#1b1b1b" opacity=".75">Sat</text>
 			<text x="176" y="602" text-anchor="end" class="ph" font-size="50" fill="#1b1b1b" letter-spacing="-2">19</text>
 			<text x="176" y="626" text-anchor="end" class="ph" font-size="18" fill="#1b1b1b" opacity=".75" letter-spacing="2">Dec</text>
 		</g>
-		<g class="pm-pop" style="animation-delay: 1.65s">
+						<g class="pm-pop" style="animation-delay: 1.65s">
 			<circle cx="222" cy="576" r="25" fill="#ffffff" stroke="#1b1b1b" stroke-width="8"/>
 		</g>
-		<g class="pm-slide" style="animation-delay: 1.75s">
+						<g class="pm-slide" style="animation-delay: 1.75s">
 						<text x="276" y="549" class="ph" font-size="32" fill="#1b1b1b" letter-spacing="-1" >Two Line Night</text>
 						<text x="276" y="586" class="ph" font-size="32" fill="#1b1b1b" letter-spacing="-1" >With Guests</text>
 									<text x="278" y="622" class="pb" font-size="24" fill="#1b1b1b" opacity=".75">Mr. Smalls Theatre  ·  9:30 PM  ·  All ages</text>
@@ -116,15 +117,15 @@
 				<image href="/p/2.jpg" x="882" y="516" width="120" height="120" preserveAspectRatio="xMidYMid slice"/>
 			</g>
 					</g>
-					<g class="pm-slide-left" style="animation-delay: 1.9s">
+									<g class="pm-slide-left" style="animation-delay: 1.9s">
 			<text x="176" y="730" text-anchor="end" class="ph" font-size="22" fill="#1b1b1b" opacity=".75">Sun</text>
 			<text x="176" y="778" text-anchor="end" class="ph" font-size="50" fill="#1b1b1b" letter-spacing="-2">20</text>
 			<text x="176" y="802" text-anchor="end" class="ph" font-size="18" fill="#1b1b1b" opacity=".75" letter-spacing="2">Dec</text>
 		</g>
-		<g class="pm-pop" style="animation-delay: 1.9s">
+						<g class="pm-pop" style="animation-delay: 1.9s">
 			<circle cx="222" cy="752" r="25" fill="#ffffff" stroke="#1b1b1b" stroke-width="8"/>
 		</g>
-		<g class="pm-slide" style="animation-delay: 2s">
+						<g class="pm-slide" style="animation-delay: 2s">
 						<text x="276" y="712" class="ph" font-size="26" fill="#1b1b1b" letter-spacing="-1" >A Rather Long Name</text>
 						<text x="276" y="742" class="ph" font-size="26" fill="#1b1b1b" letter-spacing="-1" >That Wraps Onto</text>
 						<text x="276" y="772" class="ph" font-size="26" fill="#1b1b1b" letter-spacing="-1" >Three Whole Lines</text>
@@ -134,27 +135,27 @@
 				<image href="/p/3.jpg" x="882" y="692" width="120" height="120" preserveAspectRatio="xMidYMid slice"/>
 			</g>
 					</g>
-					<g class="pm-slide-left" style="animation-delay: 2.15s">
+									<g class="pm-slide-left" style="animation-delay: 2.15s">
 			<text x="176" y="906" text-anchor="end" class="ph" font-size="22" fill="#1b1b1b" opacity=".75">Tue</text>
 			<text x="176" y="954" text-anchor="end" class="ph" font-size="50" fill="#1b1b1b" letter-spacing="-2">22</text>
 			<text x="176" y="978" text-anchor="end" class="ph" font-size="18" fill="#1b1b1b" opacity=".75" letter-spacing="2">Dec</text>
 		</g>
-		<g class="pm-pop" style="animation-delay: 2.15s">
+						<g class="pm-pop" style="animation-delay: 2.15s">
 			<circle cx="222" cy="928" r="25" fill="#ffffff" stroke="#1b1b1b" stroke-width="8"/>
 		</g>
-		<g class="pm-slide" style="animation-delay: 2.25s">
+						<g class="pm-slide" style="animation-delay: 2.25s">
 						<text x="276" y="922" class="ph" font-size="40" fill="#1b1b1b" letter-spacing="-1" >Photoless Gathering</text>
 									<text x="278" y="958" class="pb" font-size="24" fill="#1b1b1b" opacity=".75">Brillobox  ·  18+</text>
 								</g>
-					<g class="pm-slide-left" style="animation-delay: 2.4s">
+									<g class="pm-slide-left" style="animation-delay: 2.4s">
 			<text x="176" y="1082" text-anchor="end" class="ph" font-size="22" fill="#1b1b1b" opacity=".75">Thu</text>
 			<text x="176" y="1130" text-anchor="end" class="ph" font-size="50" fill="#1b1b1b" letter-spacing="-2">24</text>
 			<text x="176" y="1154" text-anchor="end" class="ph" font-size="18" fill="#1b1b1b" opacity=".75" letter-spacing="2">Dec</text>
 		</g>
-		<g class="pm-pop" style="animation-delay: 2.4s">
+						<g class="pm-pop" style="animation-delay: 2.4s">
 			<circle cx="222" cy="1104" r="25" fill="#ffffff" stroke="#1b1b1b" stroke-width="8"/>
 		</g>
-		<g class="pm-slide" style="animation-delay: 2.5s">
+						<g class="pm-slide" style="animation-delay: 2.5s">
 						<text x="276" y="1077" class="ph" font-size="32" fill="#1b1b1b" letter-spacing="-1" >Fifth Event</text>
 						<text x="276" y="1114" class="ph" font-size="32" fill="#1b1b1b" letter-spacing="-1" >Of The Week</text>
 									<text x="278" y="1150" class="pb" font-size="24" fill="#1b1b1b" opacity=".75">10:00 PM</text>
@@ -163,7 +164,7 @@
 				<image href="/p/5.jpg" x="882" y="1044" width="120" height="120" preserveAspectRatio="xMidYMid slice"/>
 			</g>
 					</g>
-	
+			
 	<g class="pm-ride" style="--ride: 886px">
 		<rect x="198" y="276" width="48" height="76" rx="16" fill="#ffffff" stroke="#1b1b1b" stroke-width="5"/>
 		<rect x="208" y="288" width="28" height="20" rx="5" fill="#ff4f8b"/>
@@ -171,7 +172,7 @@
 		<circle cx="232" cy="336" r="4" fill="#1b1b1b"/>
 	</g>
 
-	<g class="pm-rise" style="animation-delay: 2.95s">
+		<g class="pm-rise" style="animation-delay: 2.95s">
 		<rect x="60" y="1210" width="960" height="100" rx="50" fill="#2f6bff" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 		<circle cx="222" cy="1260" r="32" fill="#ffffff" stroke="#1b1b1b" stroke-width="9"/>
 		<g class="pm-pulse">
@@ -179,5 +180,5 @@
 		</g>
 		<text x="986" y="1273" text-anchor="end" class="ph" font-size="34" fill="#ffc93c">ARCANE.CITY</text>
 	</g>
-
-		</svg>
+	
+</svg>

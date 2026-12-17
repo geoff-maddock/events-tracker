@@ -41,8 +41,9 @@
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
 	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
-	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
-	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step 12s ease-in-out infinite both; }
+	/* steps only while pm-walk moves (6–36%, 56–84%), still while it sits */
+	@keyframes pm-step { 0%, 6%, 10.29%, 14.57%, 18.86%, 23.14%, 27.43%, 31.71%, 36%, 56%, 60%, 64%, 68%, 72%, 76%, 80%, 84%, 100% { transform: none } 8.14%, 12.43%, 16.71%, 21%, 25.29%, 29.57%, 33.86%, 58%, 62%, 66%, 70%, 74%, 78%, 82% { transform: translateY(-5px) rotate(2deg) } }
 	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
 	.pm-sway-root { transform-origin: left top; }
 	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }

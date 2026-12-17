@@ -50,8 +50,9 @@
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
 	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
-	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
-	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step 12s ease-in-out infinite both; }
+	/* steps only while pm-walk moves (6–36%, 56–84%), still while it sits */
+	@keyframes pm-step { 0%, 6%, 10.29%, 14.57%, 18.86%, 23.14%, 27.43%, 31.71%, 36%, 56%, 60%, 64%, 68%, 72%, 76%, 80%, 84%, 100% { transform: none } 8.14%, 12.43%, 16.71%, 21%, 25.29%, 29.57%, 33.86%, 58%, 62%, 66%, 70%, 74%, 78%, 82% { transform: translateY(-5px) rotate(2deg) } }
 	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
 	.pm-sway-root { transform-origin: left top; }
 	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
@@ -66,7 +67,7 @@
 }
 </style>
 
-	<g class="pm-slam" style="animation-delay: .1s">
+		<g class="pm-slam" style="animation-delay: .1s">
 		<g transform="rotate(-1.5 540 150)">
 			<rect x="70" y="52" width="940" height="196" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 			<rect x="40" y="40" width="120" height="36" fill="#ffffff" opacity=".5" transform="rotate(-24 100 58)"/>
@@ -75,14 +76,14 @@
 			<text x="106" y="210" class="ph" font-size="76" fill="#f6eedb" letter-spacing="-2">THIS WEEK</text>
 		</g>
 	</g>
-		<g class="pm-pop" style="animation-delay: .6s">
+				<g class="pm-pop" style="animation-delay: .6s">
 		<g transform="translate(830 262) rotate(4)">
 			<rect x="-160" y="-30" width="320" height="60" fill="#2f6bff" stroke="#1b1b1b" stroke-width="4"/>
 			<text y="12" text-anchor="middle" class="ph" font-size="26" fill="#1b1b1b">DEC 18 – DEC 24</text>
 		</g>
 	</g>
-	
-					<g class="pm-drop" style="animation-delay: 1s">
+		
+							<g class="pm-drop" style="animation-delay: 1s">
 			<g transform="translate(40 315) rotate(-4 155 200)">
 				<rect width="310" height="400" fill="#fbfaf5" stroke="#1b1b1b" stroke-width="3" filter="url(#poster-shadow)"/>
 								<rect x="15" y="15" width="280" height="250" fill="#2b2b2b"/>
@@ -93,14 +94,14 @@
 								<rect x="100" y="-18" width="110" height="34" fill="#ffc93c" opacity=".6" transform="rotate(-5 155 -1)"/>
 			</g>
 		</g>
-		<g class="pm-pop" style="animation-delay: 1.3s">
+						<g class="pm-pop" style="animation-delay: 1.3s">
 			<g transform="translate(308 351) rotate(10)">
 				<circle r="40" fill="#ff4f8b" stroke="#1b1b1b" stroke-width="4"/>
 				<text y="-6" text-anchor="middle" class="ph" font-size="17" fill="#1b1b1b">Fri</text>
 				<text y="24" text-anchor="middle" class="ph" font-size="32" fill="#1b1b1b" letter-spacing="-1">18</text>
 			</g>
 		</g>
-					<g class="pm-drop" style="animation-delay: 1.3s">
+									<g class="pm-drop" style="animation-delay: 1.3s">
 			<g transform="translate(385 315) rotate(3 155 200)">
 				<rect width="310" height="400" fill="#fbfaf5" stroke="#1b1b1b" stroke-width="3" filter="url(#poster-shadow)"/>
 								<rect x="15" y="15" width="280" height="250" fill="#2b2b2b"/>
@@ -112,14 +113,14 @@
 								<rect x="100" y="-18" width="110" height="34" fill="#ffc93c" opacity=".6" transform="rotate(4 155 -1)"/>
 			</g>
 		</g>
-		<g class="pm-pop" style="animation-delay: 1.6s">
+						<g class="pm-pop" style="animation-delay: 1.6s">
 			<g transform="translate(653 351) rotate(-8)">
 				<circle r="40" fill="#2f6bff" stroke="#1b1b1b" stroke-width="4"/>
 				<text y="-6" text-anchor="middle" class="ph" font-size="17" fill="#1b1b1b">Sat</text>
 				<text y="24" text-anchor="middle" class="ph" font-size="32" fill="#1b1b1b" letter-spacing="-1">19</text>
 			</g>
 		</g>
-					<g class="pm-drop" style="animation-delay: 1.6s">
+									<g class="pm-drop" style="animation-delay: 1.6s">
 			<g transform="translate(730 315) rotate(-2 155 200)">
 				<rect width="310" height="400" fill="#fbfaf5" stroke="#1b1b1b" stroke-width="3" filter="url(#poster-shadow)"/>
 								<rect x="15" y="15" width="280" height="250" fill="#2b2b2b"/>
@@ -132,14 +133,14 @@
 								<rect x="100" y="-18" width="110" height="34" fill="#ffc93c" opacity=".6" transform="rotate(-5 155 -1)"/>
 			</g>
 		</g>
-		<g class="pm-pop" style="animation-delay: 1.9s">
+						<g class="pm-pop" style="animation-delay: 1.9s">
 			<g transform="translate(998 351) rotate(10)">
 				<circle r="40" fill="#ffc93c" stroke="#1b1b1b" stroke-width="4"/>
 				<text y="-6" text-anchor="middle" class="ph" font-size="17" fill="#1b1b1b">Sun</text>
 				<text y="24" text-anchor="middle" class="ph" font-size="32" fill="#1b1b1b" letter-spacing="-1">20</text>
 			</g>
 		</g>
-					<g class="pm-drop" style="animation-delay: 1.9s">
+									<g class="pm-drop" style="animation-delay: 1.9s">
 			<g transform="translate(212 755) rotate(4 155 200)">
 				<rect width="310" height="400" fill="#fbfaf5" stroke="#1b1b1b" stroke-width="3" filter="url(#poster-shadow)"/>
 								<rect x="15" y="15" width="280" height="250" fill="#19c37d"/>
@@ -151,14 +152,14 @@
 								<rect x="100" y="-18" width="110" height="34" fill="#ffc93c" opacity=".6" transform="rotate(4 155 -1)"/>
 			</g>
 		</g>
-		<g class="pm-pop" style="animation-delay: 2.2s">
+						<g class="pm-pop" style="animation-delay: 2.2s">
 			<g transform="translate(480 791) rotate(-8)">
 				<circle r="40" fill="#19c37d" stroke="#1b1b1b" stroke-width="4"/>
 				<text y="-6" text-anchor="middle" class="ph" font-size="17" fill="#1b1b1b">Tue</text>
 				<text y="24" text-anchor="middle" class="ph" font-size="32" fill="#1b1b1b" letter-spacing="-1">22</text>
 			</g>
 		</g>
-					<g class="pm-drop" style="animation-delay: 2.2s">
+									<g class="pm-drop" style="animation-delay: 2.2s">
 			<g transform="translate(557 755) rotate(-3 155 200)">
 				<rect width="310" height="400" fill="#fbfaf5" stroke="#1b1b1b" stroke-width="3" filter="url(#poster-shadow)"/>
 								<rect x="15" y="15" width="280" height="250" fill="#2b2b2b"/>
@@ -170,15 +171,15 @@
 								<rect x="100" y="-18" width="110" height="34" fill="#ffc93c" opacity=".6" transform="rotate(-5 155 -1)"/>
 			</g>
 		</g>
-		<g class="pm-pop" style="animation-delay: 2.5s">
+						<g class="pm-pop" style="animation-delay: 2.5s">
 			<g transform="translate(825 791) rotate(10)">
 				<circle r="40" fill="#ff7a2f" stroke="#1b1b1b" stroke-width="4"/>
 				<text y="-6" text-anchor="middle" class="ph" font-size="17" fill="#1b1b1b">Thu</text>
 				<text y="24" text-anchor="middle" class="ph" font-size="32" fill="#1b1b1b" letter-spacing="-1">24</text>
 			</g>
 		</g>
-	
-	<g class="pm-rise" style="animation-delay: 2.8s">
+			
+		<g class="pm-rise" style="animation-delay: 2.8s">
 		<g transform="rotate(1 540 1246)">
 			<rect x="130" y="1196" width="820" height="100" fill="#2f6bff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 			<rect x="480" y="1178" width="120" height="34" fill="#ffffff" opacity=".5" transform="rotate(-3 540 1196)"/>
@@ -188,5 +189,5 @@
 			<text x="914" y="1260" text-anchor="end" class="ph" font-size="36" fill="#ffc93c">ARCANE.CITY</text>
 		</g>
 	</g>
-
-	</svg>
+	
+</svg>

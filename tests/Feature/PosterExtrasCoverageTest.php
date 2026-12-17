@@ -57,8 +57,8 @@ class PosterExtrasCoverageTest extends TestCase
         }
 
         $plan = PosterLayouts::extras($layout, $poster, self::sets(), PosterLayouts::geometry($layout, $poster));
-        // SvgTextBoxes pads each word by 8 for the zone checks; here the words themselves count
-        $words = array_map(fn ($box) => $box->inflate(-8), SvgTextBoxes::from($svg));
+        // SvgTextBoxes pads each word by 8 for the zone checks; here only 4 of that counts as the word
+        $words = array_map(fn ($box) => $box->inflate(-4), SvgTextBoxes::from($svg));
         $large = 0;
         foreach ($plan->all() as $x) {
             $large += $x->isLarge() ? 1 : 0;

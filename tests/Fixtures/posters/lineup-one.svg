@@ -50,8 +50,9 @@
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
 	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
-	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
-	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step 12s ease-in-out infinite both; }
+	/* steps only while pm-walk moves (6–36%, 56–84%), still while it sits */
+	@keyframes pm-step { 0%, 6%, 10.29%, 14.57%, 18.86%, 23.14%, 27.43%, 31.71%, 36%, 56%, 60%, 64%, 68%, 72%, 76%, 80%, 84%, 100% { transform: none } 8.14%, 12.43%, 16.71%, 21%, 25.29%, 29.57%, 33.86%, 58%, 62%, 66%, 70%, 74%, 78%, 82% { transform: translateY(-5px) rotate(2deg) } }
 	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
 	.pm-sway-root { transform-origin: left top; }
 	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
@@ -66,7 +67,7 @@
 }
 </style>
 
-	<g class="pm-slam" style="animation-delay: .1s">
+		<g class="pm-slam" style="animation-delay: .1s">
 		<rect x="60" y="70" width="960" height="250" rx="20" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 		<rect x="74" y="84" width="932" height="222" rx="12" fill="none" stroke="#ffc93c" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>
 		<path d="M373 101 L376.2 108.6 L384.4 109.3 L378.1 114.7 L380.1 122.7 L373 118.4 L365.9 122.7 L367.9 114.7 L361.6 109.3 L369.8 108.6 Z" fill="#ffc93c"/>
@@ -75,8 +76,8 @@
 		<text x="540" y="250" text-anchor="middle" class="ph" font-size="122" fill="#f6eedb" letter-spacing="-3">THIS WEEK</text>
 				<text x="540" y="298" text-anchor="middle" class="ph" font-size="28" fill="#ffc93c" letter-spacing="2">DEC 18</text>
 			</g>
-
-							<g class="pm-drop" style="animation-delay: .6s">
+	
+									<g class="pm-drop" style="animation-delay: .6s">
 						<g transform="rotate(5 617 620)">
 				<rect x="437" y="440" width="360" height="360" rx="6" fill="#ffffff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 				<image href="/p/1.jpg" x="447" y="450" width="340" height="340" preserveAspectRatio="xMidYMid slice"/>
@@ -89,8 +90,8 @@
 						<text x="691" y="1039" text-anchor="middle" class="ph" font-size="104" fill="#1b1b1b" letter-spacing="-1">Night</text>
 									<text x="691" y="1086" text-anchor="middle" class="pb" font-size="22" fill="#1b1b1b" opacity=".75" >The Funhouse  ·  8:00 PM  ·  21+</text>
 					</g>
-	
-	<g class="pm-rise" style="animation-delay: 1.5s">
+			
+		<g class="pm-rise" style="animation-delay: 1.5s">
 		<rect x="60" y="1210" width="960" height="100" rx="50" fill="#2f6bff" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 		<g class="pm-blink">
 						<path d="M118 1242 L122.8 1253.4 L135.1 1254.4 L125.7 1262.5 L128.6 1274.6 L118 1268.1 L107.4 1274.6 L110.3 1262.5 L100.9 1254.4 L113.2 1253.4 Z" fill="#ffc93c"/>
@@ -98,5 +99,5 @@
 					</g>
 		<text x="540" y="1274" text-anchor="middle" class="ph" font-size="38" fill="#f6eedb"><tspan fill="#ffc93c">ARCANE.CITY</tspan></text>
 	</g>
-
-		</svg>
+	
+</svg>

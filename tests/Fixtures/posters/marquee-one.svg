@@ -50,8 +50,9 @@
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
 	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
-	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
-	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step 12s ease-in-out infinite both; }
+	/* steps only while pm-walk moves (6–36%, 56–84%), still while it sits */
+	@keyframes pm-step { 0%, 6%, 10.29%, 14.57%, 18.86%, 23.14%, 27.43%, 31.71%, 36%, 56%, 60%, 64%, 68%, 72%, 76%, 80%, 84%, 100% { transform: none } 8.14%, 12.43%, 16.71%, 21%, 25.29%, 29.57%, 33.86%, 58%, 62%, 66%, 70%, 74%, 78%, 82% { transform: translateY(-5px) rotate(2deg) } }
 	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
 	.pm-sway-root { transform-origin: left top; }
 	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
@@ -66,7 +67,7 @@
 }
 </style>
 
-	<g class="pm-slam" style="animation-delay: .1s">
+		<g class="pm-slam" style="animation-delay: .1s">
 		<rect x="60" y="40" width="960" height="290" rx="22" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="6" filter="url(#poster-shadow)"/>
 		<rect x="114" y="92" width="852" height="188" rx="12" fill="none" stroke="#ffc93c" stroke-width="3" opacity=".6"/>
 				<g class="pm-blink" style="animation-delay: 0s">
@@ -217,8 +218,8 @@
 		<text x="540" y="226" text-anchor="middle" class="ph" font-size="84" fill="#f6eedb" letter-spacing="-2">THIS WEEK</text>
 				<text x="540" y="266" text-anchor="middle" class="ph" font-size="26" fill="#ffc93c" letter-spacing="4">DEC 18</text>
 			</g>
-
-	<g class="pm-rise" style="animation-delay: .5s">
+	
+		<g class="pm-rise" style="animation-delay: .5s">
 		<rect x="60" y="657" width="960" height="240" rx="16" fill="#ffffff" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 				<line x1="76" y1="679" x2="1004" y2="679" stroke="#1b1b1b" stroke-width="2" opacity=".07"/>
 				<line x1="76" y1="709" x2="1004" y2="709" stroke="#1b1b1b" stroke-width="2" opacity=".07"/>
@@ -228,9 +229,9 @@
 				<line x1="76" y1="829" x2="1004" y2="829" stroke="#1b1b1b" stroke-width="2" opacity=".07"/>
 				<line x1="76" y1="859" x2="1004" y2="859" stroke="#1b1b1b" stroke-width="2" opacity=".07"/>
 			</g>
-
-					<g class="pm-slide" style="animation-delay: 1s">
-			<g transform="translate(0 702)">
+	
+							<g class="pm-slide" style="animation-delay: 1s">
+						<g transform="translate(0 702)">
 				<g class="pm-pop" style="animation-delay: 1.15s">
 					<rect x="90" y="6" width="124" height="118" rx="12" fill="#ff4f8b" stroke="#1b1b1b" stroke-width="4"/>
 					<text x="152" y="42" text-anchor="middle" class="ph" font-size="24" fill="#1b1b1b">Fri</text>
@@ -241,14 +242,14 @@
 												<rect x="868" y="4" width="124" height="124" fill="#ffffff" stroke="#1b1b1b" stroke-width="3"/>
 				<image href="/p/1.jpg" x="872" y="8" width="116" height="116" preserveAspectRatio="xMidYMid slice"/>
 											</g>
-		</g>
-	
-	<g class="pm-rise" style="animation-delay: 1.6s">
+					</g>
+			
+		<g class="pm-rise" style="animation-delay: 1.6s">
 		<rect x="60" y="1210" width="960" height="100" rx="16" fill="#2f6bff" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
 		<g class="pm-pulse">
 			<text x="100" y="1274" class="ph" font-size="36" fill="#f6eedb">NOW SHOWING</text>
 		</g>
 		<text x="980" y="1274" text-anchor="end" class="ph" font-size="36" fill="#ffc93c">ARCANE.CITY</text>
 	</g>
-
-	</svg>
+	
+</svg>

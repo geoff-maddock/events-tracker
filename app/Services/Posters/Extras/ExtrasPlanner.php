@@ -59,6 +59,12 @@ final class ExtrasPlanner
 
     private int $large = 0;
 
+    /** @var array<string, bool> clear() by box, for this plan's zones */
+    private array $clearCache = [];
+
+    /** @var array<string, ?Placement> fit() by its inputs, for this plan */
+    private array $fitCache = [];
+
     /**
      * @param array<int, string> $sets
      */
@@ -72,6 +78,8 @@ final class ExtrasPlanner
 
         $this->words = $geometry->wordZones();
         $this->photos = $geometry->photoZones();
+        $this->clearCache = [];
+        $this->fitCache = [];
         $this->seed = $seed;
 
         $ranked = array_keys($places);
@@ -198,6 +206,17 @@ final class ExtrasPlanner
      */
     private function fit(string $set, string $behaviour, Place $place, int $order): ?Placement
     {
+        // Each round of plan() asks again; only whether the large extras ran out changes the answer.
+        $key = $set.'|'.$behaviour.'|'.spl_object_id($place).'|'.$order.'|'.($this->large >= self::MAX_LARGE ? 1 : 0);
+        if (array_key_exists($key, $this->fitCache)) {
+            return $this->fitCache[$key];
+        }
+
+        return $this->fitCache[$key] = $this->fitNow($set, $behaviour, $place, $order);
+    }
+
+    private function fitNow(string $set, string $behaviour, Place $place, int $order): ?Placement
+    {
         $config = PosterDecorations::SETS[$set];
         $motifs = $config['motifs'][$behaviour];
         $hash = crc32($this->seed.'|'.$order);
@@ -214,12 +233,13 @@ final class ExtrasPlanner
             if ('ring' === $behaviour) {
                 $ring = new Placement($set, $behaviour, $motif, $place, $size, $flip, $order);
                 $dropped = [];
-                foreach ($ring->bounds() as $n => $box) {
+                $boxes = $ring->bounds();
+                foreach ($boxes as $n => $box) {
                     if (! $this->clear($box)) {
                         $dropped[] = $n;
                     }
                 }
-                if (count($ring->bounds()) - count($dropped) >= self::RING_MIN) {
+                if (count($boxes) - count($dropped) >= self::RING_MIN) {
                     return new Placement($set, $behaviour, $motif, $place, $size, $flip, $order, $dropped);
                 }
 
@@ -297,6 +317,12 @@ final class ExtrasPlanner
      * photo and lies mostly on the poster.
      */
     private function clear(Rect $box): bool
+    {
+        // The rounds retry the same boxes many times over.
+        return $this->clearCache[$box->x.','.$box->y.','.$box->w.','.$box->h] ??= $this->clearNow($box);
+    }
+
+    private function clearNow(Rect $box): bool
     {
         foreach ($this->words as $zone) {
             if ($box->intersects($zone)) {

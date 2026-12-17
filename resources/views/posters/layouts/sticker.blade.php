@@ -10,7 +10,7 @@
 	@include('posters.partials.motion')
 
 	@include('posters.partials.extras', ['at' => $plan->at('header', 'behind'), 'anim' => $parts['header']])
-	<g class="{{ $parts['header']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['header']['delay'], '0') }}s">
+	<g class="{{ $parts['header']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['header']['delay']) }}">
 		<g transform="rotate({{ $g::HEADER_TILT }} 540 130)">
 			<rect x="60" y="48" width="960" height="188" rx="18" fill="{{ $p['panel'] }}"/>
 			<text x="100" y="118" class="ph" font-size="40" fill="{{ $p['highlight'] }}" letter-spacing="4">{{ $g->title }}</text>
@@ -20,7 +20,7 @@
 	@include('posters.partials.extras', ['at' => $plan->at('header', 'on'), 'anim' => $parts['header']])
 
 	@include('posters.partials.extras', ['at' => $plan->at('badge', 'behind'), 'anim' => $parts['badge']])
-	<g class="{{ $parts['badge']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['badge']['delay'], '0') }}s">
+	<g class="{{ $parts['badge']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['badge']['delay']) }}">
 		<g transform="translate(918 150) rotate(12)">
 			<g class="pm-spin">
 				<circle r="82" fill="{{ $p['accents'][0][0] }}" stroke="{{ $p['line'] }}" stroke-width="6"/>
@@ -38,7 +38,7 @@
 			$lines = $event['lines'];
 		@endphp
 		@include('posters.partials.extras', ['at' => $plan->at("card-$n", 'behind'), 'anim' => $parts["card-$n"]])
-		<g class="{{ $parts["card-$n"]['class'] }}" style="animation-delay: {{ $parts["card-$n"]['delay'] }}s">
+		<g class="{{ $parts["card-$n"]['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts["card-$n"]['delay']) }}">
 			<g transform="translate(78 {{ $y + 8 }}) rotate({{ $tilt }} 72 72)" filter="url(#poster-shadow)">
 				<rect x="-8" y="-8" width="160" height="160" fill="{{ $p['card'] }}" stroke="{{ $p['line'] }}" stroke-width="4"/>
 				@if ($event['photo'])
@@ -51,9 +51,9 @@
 		</g>
 		@include('posters.partials.extras', ['at' => $plan->at("card-$n", 'on'), 'anim' => $parts["card-$n"]])
 		@include('posters.partials.extras', ['at' => $plan->at("date-$n", 'behind'), 'anim' => $parts["date-$n"]])
-		<g class="{{ $parts["date-$n"]['class'] }}" style="animation-delay: {{ $parts["date-$n"]['delay'] }}s">
+		<g class="{{ $parts["date-$n"]['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts["date-$n"]['delay']) }}">
 			<g transform="translate(270 {{ $y + 4 }})">
-				<g class="pm-bob" style="animation-delay: {{ $n * 0.3 }}s">
+				<g class="pm-bob" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($n * 0.3) }}">
 					<rect width="130" height="150" rx="16" fill="{{ $fill }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 					<text x="65" y="46" text-anchor="middle" class="ph" font-size="30" fill="{{ $onFill }}">{{ $event['dow'] }}</text>
 					<text x="65" y="126" text-anchor="middle" class="ph" font-size="78" fill="{{ $onFill }}" letter-spacing="-3">{{ $event['day'] }}</text>
@@ -62,7 +62,7 @@
 		</g>
 		@include('posters.partials.extras', ['at' => $plan->at("date-$n", 'on'), 'anim' => $parts["date-$n"]])
 		@include('posters.partials.extras', ['at' => $plan->at("text-$n", 'behind'), 'anim' => $parts["text-$n"]])
-		<g class="{{ $parts["text-$n"]['class'] }}" style="animation-delay: {{ $parts["text-$n"]['delay'] }}s">
+		<g class="{{ $parts["text-$n"]['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts["text-$n"]['delay']) }}">
 			@foreach ($lines as $k => $line)
 			<text x="432" y="{{ $ty + $k * $lh }}" class="ph" font-size="{{ $fs }}" fill="{{ $p['ink'] }}" letter-spacing="-1" @if ($squeeze[$k]) textLength="608" lengthAdjust="spacingAndGlyphs" @endif>{{ $line }}</text>
 			@endforeach
@@ -74,7 +74,7 @@
 	@endforeach
 
 	@include('posters.partials.extras', ['at' => $plan->at('footer', 'behind'), 'anim' => $parts['footer']])
-	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ $parts['footer']['delay'] }}s">
+	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['footer']['delay']) }}">
 		<g transform="rotate({{ $g::FOOTER_TILT }} 540 {{ $g->footY + 60 }})">
 			<rect x="60" y="{{ $g->footY }}" width="960" height="118" rx="18" fill="{{ $p['footer'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 			<g class="pm-pulse">

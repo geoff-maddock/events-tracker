@@ -71,6 +71,18 @@ class LineupGeometryTest extends TestCase
         }
     }
 
+    #[DataProvider('fixtures')]
+    public function test_supporting_names_stay_readable(string $fixture): void
+    {
+        $geometry = PosterLayouts::geometry('lineup', PosterFixtures::all()[$fixture]);
+        $this->assertInstanceOf(LineupGeometry::class, $geometry);
+
+        foreach (array_slice($geometry->rows, 1) as $row) {
+            $this->assertGreaterThanOrEqual(26, $row['fs'], "$fixture: a long name is cut short, not shrunk below 26");
+            $this->assertLessThanOrEqual(2, count($row['lines']));
+        }
+    }
+
     public function test_a_lone_headliners_badge_sits_beside_its_name(): void
     {
         $geometry = PosterLayouts::geometry('lineup', PosterFixtures::all()['one']);

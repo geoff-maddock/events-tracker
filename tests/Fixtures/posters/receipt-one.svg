@@ -50,8 +50,9 @@
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
 	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
-	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
-	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step 12s ease-in-out infinite both; }
+	/* steps only while pm-walk moves (6–36%, 56–84%), still while it sits */
+	@keyframes pm-step { 0%, 6%, 10.29%, 14.57%, 18.86%, 23.14%, 27.43%, 31.71%, 36%, 56%, 60%, 64%, 68%, 72%, 76%, 80%, 84%, 100% { transform: none } 8.14%, 12.43%, 16.71%, 21%, 25.29%, 29.57%, 33.86%, 58%, 62%, 66%, 70%, 74%, 78%, 82% { transform: translateY(-5px) rotate(2deg) } }
 	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
 	.pm-sway-root { transform-origin: left top; }
 	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
@@ -67,7 +68,7 @@
 </style>
 
 	<g transform="translate(140 329) scale(1)">
-		<g class="pm-print" style="animation-delay: .1s">
+				<g class="pm-print" style="animation-delay: .1s">
 			<g transform="rotate(-0.5 400 346)">
 				<path d="M0,0 H800 V692 L800,706 L776,692 L752,706 L728,692 L704,706 L680,692 L656,706 L632,692 L608,706 L584,692 L560,706 L536,692 L512,706 L488,692 L464,706 L440,692 L416,706 L392,692 L368,706 L344,692 L320,706 L296,692 L272,706 L248,692 L224,706 L200,692 L176,706 L152,692 L128,706 L104,692 L80,706 L56,692 L32,706 L8,692 Z" fill="#ffffff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 															<text x="400" y="70" text-anchor="middle" class="ph" font-size="52" fill="#1b1b1b" letter-spacing="2">ARCANE.CITY</text>
@@ -151,7 +152,7 @@
 																					<text x="400" y="642" text-anchor="middle" class="pt" font-size="22" fill="#1b1b1b">THANK YOU · SEE YOU OUT THERE</text>
 													</g>
 		</g>
-		<g class="pm-pop" style="animation-delay: 2.4s">
+						<g class="pm-pop" style="animation-delay: 2.4s">
 			<g transform="translate(10 130) rotate(-14)">
 				<circle r="92" fill="#ff4f8b" stroke="#1b1b1b" stroke-width="6" filter="url(#poster-shadow)"/>
 				<circle r="76" fill="none" stroke="#1b1b1b" stroke-width="3" stroke-dasharray="8 6"/>
@@ -159,6 +160,6 @@
 				<text y="34" text-anchor="middle" class="ph" font-size="36" fill="#1b1b1b">OUT!</text>
 			</g>
 		</g>
-	</g>
+			</g>
 
-	</svg>
+</svg>

@@ -13,7 +13,7 @@
 	@include('posters.partials.motion')
 
 	@include('posters.partials.extras', ['at' => $plan->at('header', 'behind'), 'anim' => $parts['header']])
-	<g class="{{ $parts['header']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['header']['delay'], '0') }}s">
+	<g class="{{ $parts['header']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['header']['delay']) }}">
 		<rect x="{{ $g::HEAD_X }}" y="{{ $g::HEAD_Y }}" width="{{ $g::HEAD_W }}" height="{{ $g::HEAD_H }}" rx="20" fill="{{ $p['panel'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 		<rect x="{{ $g::HEAD_X + 14 }}" y="{{ $g::HEAD_Y + 14 }}" width="{{ $g::HEAD_W - 28 }}" height="{{ $g::HEAD_H - 28 }}" rx="12" fill="none" stroke="{{ $p['highlight'] }}" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>
 		<path d="{{ $star(540 - $kickerHalf - 30, 113, 12) }}" fill="{{ $p['highlight'] }}"/>
@@ -37,14 +37,14 @@
 		@if (isset($g->dividers[$n]))
 		@php $d = $g->dividers[$n]; @endphp
 		@include('posters.partials.extras', ['at' => $plan->at("divider-$n", 'behind'), 'anim' => $parts["divider-$n"]])
-		<g class="{{ $parts["divider-$n"]['class'] }}" style="animation-delay: {{ ltrim((string) $parts["divider-$n"]['delay'], '0') }}s">
+		<g class="{{ $parts["divider-$n"]['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts["divider-$n"]['delay']) }}">
 			<path d="M{{ $d['x'] - 90 }} {{ $d['y'] }} H{{ $d['x'] - 24 }} M{{ $d['x'] + 24 }} {{ $d['y'] }} H{{ $d['x'] + 90 }}" stroke="{{ $p['highlight'] }}" stroke-width="4" stroke-linecap="round"/>
 			<path d="{{ $star($d['x'], $d['y'], 13) }}" fill="{{ $p['highlight'] }}" stroke="{{ $p['line'] }}" stroke-width="2" stroke-linejoin="round"/>
 		</g>
 		@include('posters.partials.extras', ['at' => $plan->at("divider-$n", 'on'), 'anim' => $parts["divider-$n"]])
 		@endif
 		@include('posters.partials.extras', ['at' => $plan->at($g->part($n), 'behind'), 'anim' => $part])
-		<g class="{{ $part['class'] }}" style="animation-delay: {{ ltrim((string) $part['delay'], '0') }}s">
+		<g class="{{ $part['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($part['delay']) }}">
 			@if ($n === 0 && $g->photo)
 			<g transform="rotate({{ $g::PHOTO_TILT }} {{ $g->photo['cx'] }} {{ $g->photo['cy'] }})">
 				<rect x="{{ $g->photo['x'] - 10 }}" y="{{ $g->photo['y'] - 10 }}" width="{{ $g->photoSize + 20 }}" height="{{ $g->photoSize + 20 }}" rx="6" fill="{{ $p['card'] }}" stroke="{{ $p['line'] }}" stroke-width="4" filter="url(#poster-shadow)"/>
@@ -66,7 +66,7 @@
 	@endforeach
 
 	@include('posters.partials.extras', ['at' => $plan->at('footer', 'behind'), 'anim' => $parts['footer']])
-	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['footer']['delay'], '0') }}s">
+	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ \App\Services\Posters\Extras\Delay::css($parts['footer']['delay']) }}">
 		<rect x="60" y="{{ $footY }}" width="960" height="100" rx="50" fill="{{ $p['footer'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 		<g class="pm-blink">
 			@foreach ($g::FOOT_STARS as $sx)

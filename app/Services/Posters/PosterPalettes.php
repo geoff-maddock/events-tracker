@@ -230,6 +230,50 @@ final class PosterPalettes
         return 'background-image: linear-gradient('.$angle.', '.$gradient[0].', '.$gradient[1].')';
     }
 
+    /**
+     * $colour, or, when it would barely show against the palette's background
+     * (contrast under 3), the accent fill that stands out most: sparkles in a
+     * dim accent, like Doom's grey on near-black, vanish. A gradient
+     * background counts as its first colour.
+     *
+     * @param Palette $palette
+     */
+    public static function standOut(array $palette, string $colour): string
+    {
+        $bg = $palette['gradients']['bg'][0] ?? $palette['bg'];
+        if (self::contrast($colour, $bg) >= 3) {
+            return $colour;
+        }
+        $fills = array_map(fn (array $a) => $a[0], $palette['accents']);
+        usort($fills, fn (string $a, string $b) => self::contrast($b, $bg) <=> self::contrast($a, $bg));
+
+        return $fills[0] ?? $colour;
+    }
+
+    /** WCAG contrast ratio of two #rrggbb colours, 1 to 21. */
+    public static function contrast(string $a, string $b): float
+    {
+        $l = [self::luminance($a), self::luminance($b)];
+
+        return (max($l) + 0.05) / (min($l) + 0.05);
+    }
+
+    private static function luminance(string $hex): float
+    {
+        $hex = ltrim($hex, '#');
+        if (strlen($hex) === 3) {
+            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
+        }
+        $lin = function (int $v): float {
+            $c = $v / 255;
+
+            return $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+        };
+        [$r, $g, $b] = array_map('hexdec', str_split(substr(str_pad($hex, 6, '0'), 0, 6), 2));
+
+        return 0.2126 * $lin((int) $r) + 0.7152 * $lin((int) $g) + 0.0722 * $lin((int) $b);
+    }
+
     public static function has(mixed $key): bool
     {
         return is_string($key) && isset(self::PALETTES[$key]);
