@@ -3,7 +3,9 @@
 namespace App\Services\Posters;
 
 use App\Services\Posters\Layouts\LayoutGeometry;
+use App\Services\Posters\Layouts\LineupGeometry;
 use App\Services\Posters\Layouts\MarqueeGeometry;
+use App\Services\Posters\Layouts\MixtapeGeometry;
 use App\Services\Posters\Layouts\PolaroidGeometry;
 use App\Services\Posters\Layouts\ReceiptGeometry;
 use App\Services\Posters\Layouts\StickerGeometry;
@@ -28,6 +30,8 @@ final class PosterLayouts
         'marquee' => ['label' => 'Marquee', 'description' => 'Lights, a letterboard and the night\'s bill'],
         'transit' => ['label' => 'Transit map', 'description' => 'Every night out a stop on the line'],
         'polaroid' => ['label' => 'Polaroid wall', 'description' => 'Instant photos, taped up'],
+        'mixtape' => ['label' => 'Mixtape', 'description' => 'Every night out a tape in the stack'],
+        'lineup' => ['label' => 'Lineup', 'description' => 'A festival bill, biggest name first'],
     ];
 
     /** @return array<string, array{label: string, description: string}> */
@@ -59,6 +63,8 @@ final class PosterLayouts
             'marquee' => new MarqueeGeometry($poster),
             'transit' => new TransitGeometry($poster),
             'polaroid' => new PolaroidGeometry($poster),
+            'mixtape' => new MixtapeGeometry($poster),
+            'lineup' => new LineupGeometry($poster),
             default => throw new LogicException("No geometry for layout $key"),
         };
     }

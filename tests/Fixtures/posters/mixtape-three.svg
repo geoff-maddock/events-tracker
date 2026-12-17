@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="100%" role="img" aria-labelledby="poster-title" class="block h-auto w-full">
+	<title id="poster-title">This Week: 3 coming up on Arcane City</title>
+	<defs>
+			<pattern id="poster-texture" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.2" fill="#1b1b1b" opacity=".09"/></pattern>
+			<filter id="poster-shadow" x="-20%" y="-20%" width="140%" height="140%">
+		<feDropShadow dx="7" dy="8" stdDeviation="0" flood-color="#1b1b1b" flood-opacity="1"/>
+	</filter>
+</defs>
+<style>
+	.ph { font-family: 'Arial Black', 'Archivo Black', Impact, 'Helvetica Neue', sans-serif; font-weight: 900; }
+	.pb { font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 700; }
+	.pt { font-family: 'Courier New', Courier, monospace; font-weight: 700; }
+</style>
+<rect width="1080" height="1350" fill="#f6eedb"/>
+<rect width="1080" height="1350" fill="url(#poster-texture)"/>
+	<style data-poster-motion>
+@media (prefers-reduced-motion: no-preference) {
+	.pm-slam, .pm-drop, .pm-pop, .pm-slide, .pm-slide-left, .pm-rise, .pm-print {
+		transform-box: fill-box; transform-origin: center;
+		animation-duration: 12s; animation-iteration-count: infinite; animation-fill-mode: both;
+		animation-timing-function: cubic-bezier(.2, .9, .3, 1.2);
+	}
+	.pm-slam { animation-name: pm-slam; }
+	.pm-drop { animation-name: pm-drop; }
+	.pm-pop { animation-name: pm-pop; }
+	.pm-slide { animation-name: pm-slide; }
+	.pm-slide-left { animation-name: pm-slide-left; }
+	.pm-rise { animation-name: pm-rise; }
+	.pm-print { animation-name: pm-print; animation-timing-function: steps(18, end); }
+	@keyframes pm-slam { 0% { transform: scale(2.2) rotate(-6deg); opacity: 0 } 5% { transform: scale(.96); opacity: 1 } 7%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateY(-60px); opacity: 0 } }
+	@keyframes pm-drop { 0% { transform: translateY(-260px) rotate(-14deg); opacity: 0 } 5% { transform: translateY(12px) rotate(3deg); opacity: 1 } 7%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateY(80px) rotate(8deg); opacity: 0 } }
+	@keyframes pm-pop { 0% { transform: scale(0) rotate(-20deg) } 5% { transform: scale(1.18) rotate(4deg) } 7%, 88% { transform: none } 95%, 100% { transform: scale(0) } }
+	@keyframes pm-slide { 0% { transform: translateX(160px); opacity: 0 } 5% { transform: translateX(-8px); opacity: 1 } 7%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateX(-80px); opacity: 0 } }
+	@keyframes pm-slide-left { 0% { transform: translateX(-160px); opacity: 0 } 5% { transform: translateX(8px); opacity: 1 } 7%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateX(80px); opacity: 0 } }
+	@keyframes pm-rise { 0% { transform: translateY(220px); opacity: 0 } 5% { transform: translateY(-10px); opacity: 1 } 7%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateY(160px); opacity: 0 } }
+	@keyframes pm-print { 0% { transform: translateY(1300px) } 14%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateY(-1400px); opacity: 1 } }
+	.pm-spin { transform-box: fill-box; transform-origin: center; animation: pm-spin 3s ease-in-out infinite alternate; }
+	@keyframes pm-spin { from { transform: rotate(-10deg) } to { transform: rotate(10deg) scale(1.06) } }
+	.pm-reel { transform-box: fill-box; transform-origin: center; animation: pm-reel 4s linear infinite; }
+	@keyframes pm-reel { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
+	.pm-pulse { transform-box: fill-box; transform-origin: left center; animation: pm-pulse .8s ease-in-out infinite alternate; }
+	@keyframes pm-pulse { from { transform: scale(1) } to { transform: scale(1.08) } }
+	.pm-blink { animation: pm-blink 1s steps(1, end) infinite; }
+	@keyframes pm-blink { 0% { opacity: 1 } 50% { opacity: .3 } }
+	.pm-draw { animation: pm-draw 12s ease-in-out infinite both; }
+	@keyframes pm-draw { 0% { stroke-dashoffset: 1 } 12%, 88% { stroke-dashoffset: 0 } 96%, 100% { stroke-dashoffset: -1 } }
+	.pm-ride { transform-box: fill-box; animation: pm-ride 12s linear infinite both; }
+	@keyframes pm-ride { 0%, 16% { transform: translateY(0); opacity: 0 } 19% { opacity: 1 } 80% { transform: translateY(var(--ride)); opacity: 1 } 84%, 100% { transform: translateY(var(--ride)); opacity: 0 } }
+	.pm-bob { transform-box: fill-box; transform-origin: center; animation: pm-bob 1.6s ease-in-out infinite alternate; }
+	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
+	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
+	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
+	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
+	.pm-sway-root { transform-origin: left top; }
+	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
+	.pm-grow { transform-box: fill-box; transform-origin: bottom center; animation: pm-grow 12s cubic-bezier(.2, .9, .3, 1.2) infinite both; }
+	@keyframes pm-grow { 0% { transform: scaleY(0) } 7% { transform: scaleY(1.06) } 9%, 100% { transform: none } }
+	.pm-twinkle { transform-box: fill-box; transform-origin: center; animation: pm-twinkle 1.2s ease-in-out infinite; }
+	@keyframes pm-twinkle { 0%, 100% { transform: none; opacity: 1 } 50% { transform: scale(.72) rotate(12deg); opacity: .55 } }
+	.pm-drift { transform-box: fill-box; animation: pm-drift 3s ease-in-out infinite; }
+	@keyframes pm-drift { 0%, 15% { transform: none; opacity: 1 } 70% { transform: translateY(-30px); opacity: 0 } 71% { transform: translateY(14px); opacity: 0 } 100% { transform: none; opacity: 1 } }
+	.pm-peek { transform-box: fill-box; animation: pm-peek 12s cubic-bezier(.2, .9, .3, 1.2) infinite both; }
+	@keyframes pm-peek { 0%, 3% { transform: translateY(40%) } 10%, 100% { transform: none } }
+}
+</style>
+
+	<g class="pm-slam" style="animation-delay: .1s">
+		<g transform="rotate(-2 540 162)">
+			<rect x="80" y="84" width="920" height="156" rx="10" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
+			<line x1="100" y1="146" x2="980" y2="146" stroke="#f6eedb" stroke-width="2" stroke-dasharray="6 8" opacity=".35"/>
+			<text x="112" y="132" class="ph" font-size="24" fill="#ffc93c" letter-spacing="4">ARCANE CITY</text>
+						<text x="968" y="132" text-anchor="end" class="ph" font-size="24" fill="#ffc93c">DEC 18 – DEC 20</text>
+						<text x="112" y="212" class="ph" font-size="72" fill="#f6eedb" letter-spacing="-1">THIS WEEK</text>
+			<path d="M114 226 q 40 -10 80 0 t 80 0 t 80 0 t 80 0 t 80 0" fill="none" stroke="#ffc93c" stroke-width="5" stroke-linecap="round"/>
+		</g>
+	</g>
+
+		<g class="pm-drop" style="animation-delay: .5s">
+		<g transform="translate(90 349)">
+			<rect width="900" height="520" rx="34" fill="#2f6bff" stroke="#1b1b1b" stroke-width="6" filter="url(#poster-shadow)"/>
+			<rect x="16" y="16" width="868" height="488" rx="24" fill="none" stroke="#1b1b1b" stroke-width="2" opacity=".3"/>
+						<circle cx="34" cy="34" r="9" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+			<path d="M29 34 H39" stroke="#1b1b1b" stroke-width="2"/>
+						<circle cx="866" cy="34" r="9" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+			<path d="M861 34 H871" stroke="#1b1b1b" stroke-width="2"/>
+						<circle cx="34" cy="486" r="9" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+			<path d="M29 486 H39" stroke="#1b1b1b" stroke-width="2"/>
+						<circle cx="866" cy="486" r="9" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+			<path d="M861 486 H871" stroke="#1b1b1b" stroke-width="2"/>
+			
+			<rect x="50" y="36" width="800" height="240" rx="12" fill="#ffffff" stroke="#1b1b1b" stroke-width="3"/>
+			<path d="M50 88 V48 a12 12 0 0 1 12 -12 H838 a12 12 0 0 1 12 12 V88 Z" fill="#ff4f8b" stroke="#1b1b1b" stroke-width="3"/>
+			<text x="74" y="72" class="ph" font-size="26" fill="#1b1b1b" letter-spacing="3">SIDE A</text>
+			<text x="826" y="72" text-anchor="end" class="ph" font-size="26" fill="#1b1b1b">FRI 18 DEC</text>
+						<line x1="244" y1="190" x2="826" y2="190" stroke="#1b1b1b" stroke-width="2" opacity=".18"/>
+									<text x="244" y="180" class="ph" font-size="58" fill="#1b1b1b" letter-spacing="-1" >Short Night</text>
+									<text x="244" y="254" class="pb" font-size="22" fill="#1b1b1b" opacity=".75" >The Funhouse  ·  8:00 PM  ·  21+</text>
+									<rect x="66" y="104" width="154" height="154" fill="#ffffff" stroke="#1b1b1b" stroke-width="3"/>
+			<image href="/p/1.jpg" x="70" y="108" width="146" height="146" preserveAspectRatio="xMidYMid slice"/>
+			
+			<rect x="210" y="300" width="480" height="132" rx="66" fill="#f6eedb" stroke="#1b1b1b" stroke-width="4"/>
+			<circle cx="310" cy="366" r="60" fill="#1b1b1b" opacity=".55"/>
+			<circle cx="590" cy="366" r="46" fill="#1b1b1b" opacity=".55"/>
+			<path d="M310 426 H590" stroke="#1b1b1b" stroke-width="4" opacity=".55"/>
+						<g class="pm-reel" style="animation-delay: .2s">
+				<circle cx="310" cy="366" r="40" fill="#ffffff" stroke="#1b1b1b" stroke-width="4"/>
+				<circle cx="310" cy="366" r="15" fill="#2f6bff" stroke="#1b1b1b" stroke-width="3"/>
+								<rect x="307" y="334" width="6" height="14" rx="2" fill="#1b1b1b" transform="rotate(0 310 366)"/>
+								<rect x="307" y="334" width="6" height="14" rx="2" fill="#1b1b1b" transform="rotate(60 310 366)"/>
+								<rect x="307" y="334" width="6" height="14" rx="2" fill="#1b1b1b" transform="rotate(120 310 366)"/>
+								<rect x="307" y="334" width="6" height="14" rx="2" fill="#1b1b1b" transform="rotate(180 310 366)"/>
+								<rect x="307" y="334" width="6" height="14" rx="2" fill="#1b1b1b" transform="rotate(240 310 366)"/>
+								<rect x="307" y="334" width="6" height="14" rx="2" fill="#1b1b1b" transform="rotate(300 310 366)"/>
+							</g>
+						<g class="pm-reel" style="animation-delay: .2s">
+				<circle cx="590" cy="366" r="40" fill="#ffffff" stroke="#1b1b1b" stroke-width="4"/>
+				<circle cx="590" cy="366" r="15" fill="#2f6bff" stroke="#1b1b1b" stroke-width="3"/>
+								<rect x="587" y="334" width="6" height="14" rx="2" fill="#1b1b1b" transform="rotate(0 590 366)"/>
+								<rect x="587" y="334" width="6" height="14" rx="2" fill="#1b1b1b" transform="rotate(60 590 366)"/>
+								<rect x="587" y="334" width="6" height="14" rx="2" fill="#1b1b1b" transform="rotate(120 590 366)"/>
+								<rect x="587" y="334" width="6" height="14" rx="2" fill="#1b1b1b" transform="rotate(180 590 366)"/>
+								<rect x="587" y="334" width="6" height="14" rx="2" fill="#1b1b1b" transform="rotate(240 590 366)"/>
+								<rect x="587" y="334" width="6" height="14" rx="2" fill="#1b1b1b" transform="rotate(300 590 366)"/>
+							</g>
+			
+			<path d="M180 520 L222 456 H678 L720 520" fill="#ffffff" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>
+			<circle cx="300" cy="490" r="10" fill="#1b1b1b"/>
+			<circle cx="600" cy="490" r="10" fill="#1b1b1b"/>
+			<rect x="420" y="476" width="60" height="26" rx="4" fill="none" stroke="#1b1b1b" stroke-width="3"/>
+		</g>
+	</g>
+	
+					<g class="pm-slide" style="animation-delay: 1s">
+			<g transform="rotate(1 540 943)">
+				<rect x="90" y="893" width="900" height="100" rx="8" fill="#2f6bff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
+				<rect x="90" y="893" width="150" height="100" rx="8" fill="#ffffff" stroke="#1b1b1b" stroke-width="4"/>
+				<text x="136" y="960" text-anchor="middle" class="ph" font-size="46" fill="#1b1b1b" letter-spacing="-2">19</text>
+				<text x="206" y="938" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b">SAT</text>
+				<text x="206" y="964" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b">DEC</text>
+				<text x="262" y="947" class="ph" font-size="38" fill="#1b1b1b"  textLength="656" lengthAdjust="spacingAndGlyphs" >Two Line Night With Guests</text>
+								<text x="264" y="975" class="pb" font-size="20" fill="#1b1b1b" opacity=".85" >Mr. Smalls Theatre  ·  9:30 PM  ·  All ages</text>
+								<path d="M934 901 V985" stroke="#1b1b1b" stroke-width="3" opacity=".5"/>
+				<circle cx="966" cy="943" r="13" fill="none" stroke="#1b1b1b" stroke-width="4"/>
+				<circle cx="966" cy="943" r="4" fill="#1b1b1b"/>
+			</g>
+		</g>
+					<g class="pm-slide" style="animation-delay: 1.25s">
+			<g transform="rotate(-1 540 1059)">
+				<rect x="90" y="1009" width="900" height="100" rx="8" fill="#ffc93c" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
+				<rect x="90" y="1009" width="150" height="100" rx="8" fill="#ffffff" stroke="#1b1b1b" stroke-width="4"/>
+				<text x="136" y="1076" text-anchor="middle" class="ph" font-size="46" fill="#1b1b1b" letter-spacing="-2">20</text>
+				<text x="206" y="1054" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b">SUN</text>
+				<text x="206" y="1080" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b">DEC</text>
+				<text x="262" y="1063" class="ph" font-size="38" fill="#1b1b1b"  textLength="656" lengthAdjust="spacingAndGlyphs" >A Rather Long Name That Wraps Onto…</text>
+								<text x="264" y="1091" class="pb" font-size="20" fill="#1b1b1b" opacity=".85" >Spirit Hall  ·  7:00 PM</text>
+								<path d="M934 1017 V1101" stroke="#1b1b1b" stroke-width="3" opacity=".5"/>
+				<circle cx="966" cy="1059" r="13" fill="none" stroke="#1b1b1b" stroke-width="4"/>
+				<circle cx="966" cy="1059" r="4" fill="#1b1b1b"/>
+			</g>
+		</g>
+	
+	<g class="pm-rise" style="animation-delay: 1.95s">
+		<rect x="60" y="1210" width="960" height="100" rx="16" fill="#2f6bff" stroke="#1b1b1b" stroke-width="5" filter="url(#poster-shadow)"/>
+		<rect x="84" y="1228" width="600" height="64" rx="8" fill="none" stroke="#f6eedb" stroke-width="3" stroke-dasharray="12 8" opacity=".55"/>
+		<g class="pm-pulse">
+			<text x="110" y="1273" class="ph" font-size="34" fill="#f6eedb">ARCANE.CITY</text>
+		</g>
+		<text x="990" y="1273" text-anchor="end" class="ph" font-size="34" fill="#ffc93c">PRESS PLAY</text>
+	</g>
+
+		</svg>

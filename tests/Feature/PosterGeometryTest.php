@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Services\Posters\Extras\Rect;
+use App\Services\Posters\Layouts\LineupGeometry;
 use App\Services\Posters\Layouts\MarqueeGeometry;
+use App\Services\Posters\Layouts\MixtapeGeometry;
 use App\Services\Posters\Layouts\PolaroidGeometry;
 use App\Services\Posters\Layouts\ReceiptGeometry;
 use App\Services\Posters\Layouts\StickerGeometry;
@@ -21,7 +23,7 @@ use Tests\TestCase;
  */
 class PosterGeometryTest extends TestCase
 {
-    private const LAYOUTS = ['sticker', 'tickets', 'receipt', 'marquee', 'transit', 'polaroid'];
+    private const LAYOUTS = ['sticker', 'tickets', 'receipt', 'marquee', 'transit', 'polaroid', 'mixtape', 'lineup'];
 
     private const GEOMETRIES = [
         'sticker' => StickerGeometry::class,
@@ -30,6 +32,8 @@ class PosterGeometryTest extends TestCase
         'marquee' => MarqueeGeometry::class,
         'transit' => TransitGeometry::class,
         'polaroid' => PolaroidGeometry::class,
+        'mixtape' => MixtapeGeometry::class,
+        'lineup' => LineupGeometry::class,
     ];
 
     /**

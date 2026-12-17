@@ -27,6 +27,8 @@
 	@keyframes pm-print { 0% { transform: translateY(1300px) } 14%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateY(-1400px); opacity: 1 } }
 	.pm-spin { transform-box: fill-box; transform-origin: center; animation: pm-spin 3s ease-in-out infinite alternate; }
 	@keyframes pm-spin { from { transform: rotate(-10deg) } to { transform: rotate(10deg) scale(1.06) } }
+	.pm-reel { transform-box: fill-box; transform-origin: center; animation: pm-reel 4s linear infinite; }
+	@keyframes pm-reel { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
 	.pm-pulse { transform-box: fill-box; transform-origin: left center; animation: pm-pulse .8s ease-in-out infinite alternate; }
 	@keyframes pm-pulse { from { transform: scale(1) } to { transform: scale(1.08) } }
 	.pm-blink { animation: pm-blink 1s steps(1, end) infinite; }
