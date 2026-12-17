@@ -49,6 +49,16 @@ final class PosterFixtures
         ];
     }
 
+    /** The same poster with no flyers at all, as a list of small shows often is. */
+    public static function withoutPhotos(Poster $poster): Poster
+    {
+        return new Poster(
+            $poster->title, $poster->kicker, $poster->range,
+            array_map(fn (array $event) => ['photo' => null] + $event, $poster->featured),
+            $poster->total, $poster->more, $poster->backUrl, $poster->backLabel, $poster->filename, $poster->tags,
+        );
+    }
+
     /**
      * @param array<int, string> $decos
      */

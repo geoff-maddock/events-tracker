@@ -128,6 +128,9 @@ final class TransitGeometry implements LayoutGeometry
                 $row = $this->rows[$n];
                 [$x, $y] = Rect::turn(1008, $row['cy'], $row['tilt'], 942, $row['cy']);
                 $places[] = new Place('peek', "text-$n", 'behind', $x, $y, 0, 120, 4, 'right', $row['tilt']);
+            } else {
+                // no flyer to peep round: peep in from the poster's right edge, level with the row
+                $places[] = new Place('peek', "text-$n", 'behind', 1080, $this->rows[$n]['cy'], 0, 120, 4, 'left');
             }
         }
 

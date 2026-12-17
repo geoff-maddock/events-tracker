@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Services\Posters\PosterDecorations;
+use App\Services\Posters\Poster;
 use App\Services\Posters\PosterLayouts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PosterFixtures;
@@ -24,10 +25,19 @@ class PosterExtrasCoverageTest extends TestCase
         foreach (array_keys(PosterLayouts::all()) as $layout) {
             foreach (array_keys(PosterFixtures::all()) as $fixture) {
                 $cases["$layout-$fixture"] = [$layout, $fixture];
+                $cases["$layout-$fixture-nophoto"] = [$layout, "$fixture-nophoto"];
             }
         }
 
         return $cases;
+    }
+
+    private static function poster(string $fixture): Poster
+    {
+        $bare = str_ends_with($fixture, '-nophoto');
+        $poster = PosterFixtures::all()[$bare ? substr($fixture, 0, -8) : $fixture];
+
+        return $bare ? PosterFixtures::withoutPhotos($poster) : $poster;
     }
 
     /** @return array<int, string> */
@@ -39,7 +49,7 @@ class PosterExtrasCoverageTest extends TestCase
     #[DataProvider('layoutsAndFixtures')]
     public function test_every_set_appears_and_no_extra_covers_words(string $layout, string $fixture): void
     {
-        $poster = PosterFixtures::all()[$fixture];
+        $poster = self::poster($fixture);
         $svg = PosterFixtures::render($layout, $poster, self::sets());
 
         foreach (self::sets() as $set) {
@@ -65,7 +75,7 @@ class PosterExtrasCoverageTest extends TestCase
     #[DataProvider('layoutsAndFixtures')]
     public function test_render_is_deterministic(string $layout, string $fixture): void
     {
-        $poster = PosterFixtures::all()[$fixture];
+        $poster = self::poster($fixture);
 
         $this->assertSame(
             PosterFixtures::render($layout, $poster, self::sets()),
@@ -90,6 +100,43 @@ class PosterExtrasCoverageTest extends TestCase
                 $this->assertGreaterThan(0, $riders === false ? 0 : $riders->length, "$layout: {$x->set} rides with {$x->place->part}");
             }
             $this->assertStringNotContainsString('data-poster-decorations', $svg, "$layout still draws the old stickers");
+        }
+    }
+
+    #[DataProvider('layoutsAndFixtures')]
+    public function test_each_extra_is_drawn_where_it_was_planned(string $layout, string $fixture): void
+    {
+        $poster = self::poster($fixture);
+        $svg = PosterFixtures::render($layout, $poster, self::sets());
+        $doc = new \DOMDocument();
+        $doc->loadXML((string) preg_replace('/\sdata-poster-motion(?=[\s>])/', ' data-poster-motion=""', $svg));
+        $plan = PosterLayouts::extras($layout, $poster, self::sets(), PosterLayouts::geometry($layout, $poster))->all();
+
+        $nodes = (new \DOMXPath($doc))->query('//*[@data-extra]');
+        $this->assertNotFalse($nodes);
+        foreach ($nodes as $node) {
+            $this->assertInstanceOf(\DOMElement::class, $node);
+            $first = null;
+            foreach ($node->childNodes as $child) {
+                if ($child instanceof \DOMElement) {
+                    $first = $child;
+                    break;
+                }
+            }
+            $this->assertNotNull($first);
+            // where the extra's own origin lands on the poster, through every transform above it
+            [, , , , $ax, $ay] = SvgTextBoxes::transform($first);
+            $found = false;
+            foreach ($plan as $x) {
+                // a mirrored walk starts from the far end of its (tilted) edge
+                $far = $x->behaviour === 'walk' && $x->flip ? $x->place->length : 0;
+                $px = $x->place->x + $far * cos(deg2rad($x->place->turn));
+                $py = $x->place->y + $far * sin(deg2rad($x->place->turn));
+                if ($x->set === $node->getAttribute('data-extra') && abs($px - $ax) < 2.5 && abs($py - $ay) < 2.5) {
+                    $found = true;
+                }
+            }
+            $this->assertTrue($found, sprintf('%s/%s: %s drawn at %.0f,%.0f, where nothing was planned', $layout, $fixture, $node->getAttribute('data-extra'), $ax, $ay));
         }
     }
 }

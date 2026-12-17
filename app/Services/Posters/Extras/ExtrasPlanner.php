@@ -203,7 +203,7 @@ final class ExtrasPlanner
         $hash = crc32($this->seed.'|'.$order);
         $motif = $motifs[$hash % count($motifs)];
         $flip = 1 === intdiv($hash, 16) % 2;
-        $preferred = min($place->max, $config['size'][$behaviour]);
+        $preferred = min($place->max, $config['size'][$behaviour], 'walk' === $behaviour ? $place->length : INF);
 
         foreach ('peek' === $behaviour ? self::PEEK_STEPS : self::STEPS as $step) {
             $size = $preferred * $step;
