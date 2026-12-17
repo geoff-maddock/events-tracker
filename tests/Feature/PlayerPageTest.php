@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Event;
+use App\Models\Series;
 use App\Models\Photo;
 use App\Models\User;
 use App\Models\UserStatus;
@@ -78,11 +79,25 @@ class PlayerPageTest extends TestCase
         $this->assertSame($flyer, $jsonLd['image']);
         $this->assertStringContainsString('tracks from the lineup of Night Shift', $jsonLd['description']);
         $this->assertSame('WebApplication', $jsonLd['mainEntity']['@type']);
-        $this->assertSame(['@type' => 'Event', 'name' => 'Night Shift', 'url' => route('events.show', $event), 'image' => $flyer], $jsonLd['about']);
+        // a reference to the event page's own Event markup, untyped so Google doesn't read
+        // the player page as a second Event missing its startDate
+        $this->assertSame(['@id' => route('events.show', $event), 'name' => 'Night Shift', 'url' => route('events.show', $event), 'image' => $flyer], $jsonLd['about']);
         $this->assertStringNotContainsString('utm_source', $jsonLd['url']);
 
         $this->get('/player?source=event&id='.$event->id)
             ->assertSee('<meta property="og:image" content="'.$flyer.'">', false);
+    }
+
+    public function test_json_ld_of_a_series_queue_has_no_event_typed_node(): void
+    {
+        $series = Series::factory()->create(['name' => 'Tuesday Club', 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);
+
+        $jsonLd = $this->jsonLd('/player?source=series&id='.$series->id);
+
+        $this->assertSame(route('series.show', $series).'#series', $jsonLd['about']['@id']);
+        $this->assertSame('Tuesday Club', $jsonLd['about']['name']);
+        $this->assertArrayNotHasKey('@type', $jsonLd['about']);
+        $this->assertDoesNotMatchRegularExpression('/"@type":"(Event|EventSeries)"/', (string) json_encode($jsonLd));
     }
 
     public function test_json_ld_never_names_an_event_the_viewer_cannot_see(): void
