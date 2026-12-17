@@ -81,13 +81,13 @@
 				<rect x="437" y="440" width="360" height="360" rx="6" fill="#ffffff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 				<image href="/p/1.jpg" x="447" y="450" width="340" height="340" preserveAspectRatio="xMidYMid slice"/>
 			</g>
-						<rect x="100" y="908" width="120" height="120" rx="16" fill="#ff4f8b" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
-			<text x="160" y="941" text-anchor="middle" class="ph" font-size="23" fill="#1b1b1b">FRI</text>
-			<text x="160" y="993" text-anchor="middle" class="ph" font-size="55" fill="#1b1b1b" letter-spacing="-2">18</text>
-			<text x="160" y="1018" text-anchor="middle" class="ph" font-size="23" fill="#1b1b1b">DEC</text>
-						<text x="617" y="929" text-anchor="middle" class="ph" font-size="104" fill="#1b1b1b" letter-spacing="-1">Short</text>
-						<text x="617" y="1039" text-anchor="middle" class="ph" font-size="104" fill="#1b1b1b" letter-spacing="-1">Night</text>
-									<text x="617" y="1086" text-anchor="middle" class="pb" font-size="22" fill="#1b1b1b" opacity=".75" >The Funhouse  ·  8:00 PM  ·  21+</text>
+						<rect x="332" y="908" width="120" height="120" rx="16" fill="#ff4f8b" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
+			<text x="392" y="941" text-anchor="middle" class="ph" font-size="23" fill="#1b1b1b">FRI</text>
+			<text x="392" y="993" text-anchor="middle" class="ph" font-size="55" fill="#1b1b1b" letter-spacing="-2">18</text>
+			<text x="392" y="1018" text-anchor="middle" class="ph" font-size="23" fill="#1b1b1b">DEC</text>
+						<text x="691" y="929" text-anchor="middle" class="ph" font-size="104" fill="#1b1b1b" letter-spacing="-1">Short</text>
+						<text x="691" y="1039" text-anchor="middle" class="ph" font-size="104" fill="#1b1b1b" letter-spacing="-1">Night</text>
+									<text x="691" y="1086" text-anchor="middle" class="pb" font-size="22" fill="#1b1b1b" opacity=".75" >The Funhouse  ·  8:00 PM  ·  21+</text>
 					</g>
 	
 	<g class="pm-rise" style="animation-delay: 1.5s">

@@ -10,10 +10,13 @@ use Illuminate\Support\Str;
 /**
  * The lineup's geometry: a header panel (60, 70, 960 × 250) with the title
  * huge across it, then the bill: each event a row, its name centred in a
- * stepped scale (the first biggest) with a date badge at x 100 to its left
- * and a meta line under it, a star between rows, and the first event's
- * flyer tilted 5° at the right of its row, beside its name. A footer at
- * y 1210. Rows are centred in the bill and spread out when there are few.
+ * stepped scale (the first biggest, none bigger than the one above it) with
+ * a date badge at x 100 to its left and a meta line under it, a star
+ * between rows, and the first event's flyer tilted 5° beside its name at
+ * the right of its row, or above it when beside would cost the headliner
+ * size or words. A lone or stacked headliner's badge sits beside its name.
+ * A footer at y 1210. Rows are centred in the bill and spread out when
+ * there are few.
  *
  * @phpstan-type LineupRow array{top: int, h: int, cy: int, delay: float, lines: array<int, string>, fs: int, lh: int, first: int, cx: int, width: int, meta: string, metaFs: int, metaY: int, metaSqueeze: bool, badge: array{x: int, y: int, size: int, dowY: int, dayY: int, monthY: int, small: int, big: int}}
  */
@@ -73,7 +76,7 @@ final class LineupGeometry implements LayoutGeometry
 
     public readonly int $photoSize;
 
-    /** Whether the headliner's flyer sits above its name (one or two events) rather than beside it. */
+    /** Whether the headliner's flyer sits above its name rather than beside it. */
     public readonly bool $stacked;
 
     /** @var array{x: int, y: int, cx: int, cy: int}|null The headliner's flyer, unturned. */
@@ -97,46 +100,11 @@ final class LineupGeometry implements LayoutGeometry
         $this->footText = $poster->more > 0 ? '+'.$poster->more.' MORE ON ' : '';
         $this->footLink = 'ARCANE.CITY';
 
-        $hasPhoto = (bool) ($poster->featured[0]['photo'] ?? null);
-        $top = [1 => 104, 2 => 92, 3 => 84, 4 => 76][$this->count] ?? 72;
-        $this->stacked = $hasPhoto && $this->count <= 2;
-        $photo0 = $this->stacked ? 340 : 300;
-        $avail = self::BILL_BOTTOM - self::BILL_TOP;
-
-        // Shrink everything together until the bill fits. A flyer beside the
-        // headliner's name takes what room is left, down to two thirds of its size.
-        $rows = [];
-        $total = 0;
-        $photoSize = 0;
-        foreach ([1, 0.92, 0.85, 0.78, 0.72, 0.66, 0.6, 0.55] as $f) {
-            $photoSize = $hasPhoto ? (int) round($photo0 * $f) : 0;
-            $rows = [];
-            foreach ($poster->featured as $n => $event) {
-                $rows[$n] = $this->measure($event, $n, (int) round($top * self::SCALE[$n] * $f), 0 === $n ? $photoSize : 0);
-            }
-            $total = array_sum(array_column($rows, 'h')) + max(0, $this->count - 1) * self::GAP;
-            if ($photoSize > 0 && ! $this->stacked) {
-                $room = $rows[0]['h'] + $avail - $total - 46;
-                $photoSize = (int) min($photoSize, $room);
-                $rows[0]['h'] = max($rows[0]['h'], $photoSize + 46);
-                $total = array_sum(array_column($rows, 'h')) + max(0, $this->count - 1) * self::GAP;
-                if ($photoSize >= round($photo0 * $f * 2 / 3) && $total <= $avail) {
-                    break;
-                }
-            } elseif ($total <= $avail) {
-                break;
-            }
-        }
-        if ($photoSize > 0 && ! $this->stacked) {
-            // The name takes the width a smaller flyer leaves, if the bill still fits.
-            $wider = $this->measure($poster->featured[0], 0, (int) round($top * $f), $photoSize);
-            $wider['h'] = max($wider['h'], $photoSize + 46);
-            if ($total - $rows[0]['h'] + $wider['h'] <= $avail) {
-                $total += $wider['h'] - $rows[0]['h'];
-                $rows[0] = $wider;
-            }
-        }
+        [$rows, $photoSize, $stacked] = $this->fitBill();
         $this->photoSize = $photoSize;
+        $this->stacked = $stacked;
+        $avail = self::BILL_BOTTOM - self::BILL_TOP;
+        $total = array_sum(array_column($rows, 'h')) + max(0, $this->count - 1) * self::GAP;
 
         // Few rows spread out, then the bill is centred.
         $gap = self::GAP;
@@ -153,10 +121,11 @@ final class LineupGeometry implements LayoutGeometry
             if ($n > 0) {
                 $dividers[$n] = ['x' => intdiv(self::BILL_LEFT + self::BILL_RIGHT, 2), 'y' => $y - intdiv($gap, 2), 'delay' => 1.0 + $n * 0.3 - 0.15];
             }
-            $placed[$n] = $this->place($row, $y, $n);
+            // A lone or stacked headliner's badge sits beside its name.
+            $placed[$n] = $this->place($row, $y, $n, 0 === $n && (1 === $this->count || $stacked));
             if (0 === $n && $photoSize > 0) {
-                $x = $this->stacked ? $row['cx'] - intdiv($photoSize, 2) : self::BILL_RIGHT - 10 - $photoSize;
-                $py = $this->stacked ? $y + 18 : $placed[$n]['cy'] - intdiv($photoSize, 2);
+                $x = $stacked ? $row['cx'] - intdiv($photoSize, 2) : self::BILL_RIGHT - 10 - $photoSize;
+                $py = $stacked ? $y + 18 : $placed[$n]['cy'] - intdiv($photoSize, 2);
                 $photo = ['x' => $x, 'y' => $py, 'cx' => $x + intdiv($photoSize, 2), 'cy' => $py + intdiv($photoSize, 2)];
             }
             $y += $row['h'] + $gap;
@@ -167,17 +136,100 @@ final class LineupGeometry implements LayoutGeometry
     }
 
     /**
+     * The rows' sizes and the headliner's flyer. The type shrinks only when
+     * no arrangement of the flyer lets the bill fit with the headliner whole
+     * (no ellipsis) and at least as big as the next name would be: at each
+     * size the flyer is tried beside the name, smaller and smaller, then
+     * above it (always above it for one or two events).
+     *
+     * @return array{array<int, array{lines: array<int, string>, fs: int, lh: int, cx: int, width: int, meta: string, metaFs: int, metaSqueeze: bool, badge: int, contentH: int, above: int, h: int, cut: bool}>, int, bool}
+     */
+    private function fitBill(): array
+    {
+        $hasPhoto = (bool) ($this->poster->featured[0]['photo'] ?? null);
+        $top = [1 => 104, 2 => 92, 3 => 84, 4 => 76][$this->count] ?? 72;
+        $avail = self::BILL_BOTTOM - self::BILL_TOP;
+
+        $whole = null;
+        $fitting = null;
+        $last = null;
+        foreach ([1, 0.92, 0.85, 0.78, 0.72, 0.66, 0.6, 0.55] as $scale) {
+            if (! $hasPhoto) {
+                $arrangements = [[false, 0]];
+            } elseif ($this->count <= 2) {
+                $arrangements = [[true, 340], [true, 280]];
+            } else {
+                $arrangements = [[false, 300], [false, 255], [false, 210], [false, 180], [true, 260], [true, 210]];
+            }
+            foreach ($arrangements as [$stacked, $size]) {
+                $photoSize = (int) round($size * $scale);
+                $rows = $this->measureAll($top, $scale, $stacked, $photoSize);
+                $last = [$rows, $photoSize, $stacked];
+                if (array_sum(array_column($rows, 'h')) + max(0, $this->count - 1) * self::GAP > $avail) {
+                    continue;
+                }
+                $fitting ??= $last;
+                if (! $rows[0]['cut']) {
+                    $whole ??= $last;
+                    if ($this->headlinerLeads($rows, $top, $scale)) {
+                        return $last;
+                    }
+                }
+            }
+        }
+
+        return $whole ?? $fitting ?? $last;
+    }
+
+    /**
+     * Whether the headliner is at least the size the second name gets on
+     * its own, at the full width.
+     *
+     * @param array<int, array{fs: int}> $rows
+     */
+    private function headlinerLeads(array $rows, int $top, float $scale): bool
+    {
+        if ($this->count < 2) {
+            return true;
+        }
+        [, $second] = self::wrap(implode(' ', $this->poster->featured[1]['lines']), (int) round($top * self::SCALE[1] * $scale), self::BILL_RIGHT - self::BILL_LEFT);
+
+        return $rows[0]['fs'] >= $second;
+    }
+
+    /**
+     * Every row measured at this scale, each no bigger than the one above it.
+     *
+     * @return array<int, array{lines: array<int, string>, fs: int, lh: int, cx: int, width: int, meta: string, metaFs: int, metaSqueeze: bool, badge: int, contentH: int, above: int, h: int, cut: bool}>
+     */
+    private function measureAll(int $top, float $scale, bool $stacked, int $photoSize): array
+    {
+        $rows = [];
+        $cap = PHP_INT_MAX;
+        foreach ($this->poster->featured as $n => $event) {
+            $size = min($cap, (int) round($top * self::SCALE[$n] * $scale));
+            $rows[$n] = $this->measure($event, $n, $size, 0 === $n ? $photoSize : 0, $stacked);
+            if (0 === $n && $photoSize > 0 && ! $stacked) {
+                $rows[$n]['h'] = max($rows[$n]['h'], $photoSize + 46);
+            }
+            $cap = $rows[$n]['fs'];
+        }
+
+        return $rows;
+    }
+
+    /**
      * A row's name wrapped and sized to its width, and its height.
      *
      * @param array{lines: array<int, string>, venue: ?string, time: ?string, age: ?string} $event
-     * @return array{lines: array<int, string>, fs: int, lh: int, cx: int, width: int, meta: string, metaFs: int, metaSqueeze: bool, badge: int, contentH: int, above: int, h: int}
+     * @return array{lines: array<int, string>, fs: int, lh: int, cx: int, width: int, meta: string, metaFs: int, metaSqueeze: bool, badge: int, contentH: int, above: int, h: int, cut: bool}
      */
-    private function measure(array $event, int $n, int $size, int $photoSize): array
+    private function measure(array $event, int $n, int $size, int $photoSize, bool $stacked): array
     {
         $left = self::BILL_LEFT;
-        $right = $photoSize > 0 && ! $this->stacked ? self::BILL_RIGHT - $photoSize - 46 : self::BILL_RIGHT;
+        $right = $photoSize > 0 && ! $stacked ? self::BILL_RIGHT - $photoSize - 46 : self::BILL_RIGHT;
         $width = $right - $left;
-        [$lines, $fs] = self::wrap(implode(' ', $event['lines']), $size, $width);
+        [$lines, $fs, $cut] = self::wrap(implode(' ', $event['lines']), $size, $width);
         $lh = (int) round($fs * 1.06);
         $meta = implode('  ·  ', array_filter([$event['venue'], $event['time'], $event['age']]));
         $chars = max(1, mb_strlen($meta));
@@ -186,10 +238,7 @@ final class LineupGeometry implements LayoutGeometry
         $badge = 0 === $n ? 120 : 84;
         $contentH = $fs + (count($lines) - 1) * $lh + ($meta !== '' ? 30 : 0);
         $h = max($contentH, $badge) + 16;
-        if ($photoSize > 0 && $this->stacked) {
-            // The flyer (with its frame) and a gap go above the name.
-            $h += $this->above($photoSize);
-        }
+        $above = $photoSize > 0 && $stacked ? $this->above($photoSize) : 0;
 
         return [
             'lines' => $lines,
@@ -202,8 +251,10 @@ final class LineupGeometry implements LayoutGeometry
             'metaSqueeze' => $fits < 15,
             'badge' => $badge,
             'contentH' => $contentH,
-            'above' => $this->stacked && $photoSize > 0 ? $this->above($photoSize) : 0,
-            'h' => $h,
+            // The flyer (with its frame) and a gap go above a stacked name.
+            'above' => $above,
+            'h' => $h + $above,
+            'cut' => $cut,
         ];
     }
 
@@ -215,10 +266,11 @@ final class LineupGeometry implements LayoutGeometry
 
     /**
      * A name in at most two lines that fit $width (at 0.8 em a character),
-     * at $size or smaller; a name too long even at the smallest keeps its
-     * first two lines, the second ending in an ellipsis.
+     * at $size or smaller, and whether it had to be cut: a name too long
+     * even at the smallest keeps its first two lines, the second ending in
+     * an ellipsis.
      *
-     * @return array{array<int, string>, int}
+     * @return array{array<int, string>, int, bool}
      */
     private static function wrap(string $name, int $size, int $width): array
     {
@@ -228,20 +280,20 @@ final class LineupGeometry implements LayoutGeometry
             $cut = max(1, (int) floor($width / ($fs * 0.8)));
             $lines = explode("\n", wordwrap($name, $cut, "\n", true));
             if (count($lines) <= 2) {
-                return [$lines, $fs];
+                return [$lines, $fs, false];
             }
         }
 
         $lines = explode("\n", wordwrap($name, $cut, "\n", true));
 
-        return [[$lines[0], rtrim(mb_substr($lines[1], 0, $cut - 1), ' ,.:;-–').'…'], (int) round($size * 0.62)];
+        return [[$lines[0], rtrim(mb_substr($lines[1], 0, $cut - 1), ' ,.:;-–').'…'], (int) round($size * 0.62), true];
     }
 
     /**
-     * @param array{lines: array<int, string>, fs: int, lh: int, cx: int, width: int, meta: string, metaFs: int, metaSqueeze: bool, badge: int, contentH: int, above: int, h: int} $row
+     * @param array{lines: array<int, string>, fs: int, lh: int, cx: int, width: int, meta: string, metaFs: int, metaSqueeze: bool, badge: int, contentH: int, above: int, h: int, cut: bool} $row
      * @return LineupRow
      */
-    private function place(array $row, int $top, int $n): array
+    private function place(array $row, int $top, int $n, bool $beside): array
     {
         // The name block's middle: the row's, or under a stacked flyer.
         $cy = $top + $row['above'] + intdiv($row['h'] - $row['above'], 2);
@@ -249,6 +301,23 @@ final class LineupGeometry implements LayoutGeometry
         $last = $first + (count($row['lines']) - 1) * $row['lh'];
         $b = $row['badge'];
         $k = $b / 96;
+
+        $cx = $row['cx'];
+        $bx = self::BADGE_X;
+        if ($beside) {
+            // Badge and name centred together as one group, when the name leaves
+            // room. The meta line's lighter face runs nearer 0.6 em a character.
+            $nameW = (int) ceil(max(
+                max(array_map(fn (string $line) => mb_strlen($line), $row['lines'])) * $row['fs'] * 0.8,
+                $row['metaSqueeze'] ? $row['width'] : mb_strlen($row['meta']) * $row['metaFs'] * 0.6,
+            ));
+            $groupW = $b + 28 + $nameW;
+            $groupX = $row['cx'] - intdiv($groupW, 2);
+            if ($groupX >= self::BADGE_X && $groupX + $groupW <= self::BILL_RIGHT) {
+                $bx = $groupX;
+                $cx = $groupX + $b + 28 + intdiv($nameW, 2);
+            }
+        }
 
         return [
             'top' => $top,
@@ -259,14 +328,14 @@ final class LineupGeometry implements LayoutGeometry
             'fs' => $row['fs'],
             'lh' => $row['lh'],
             'first' => $first,
-            'cx' => $row['cx'],
+            'cx' => $cx,
             'width' => $row['width'],
             'meta' => $row['meta'],
             'metaFs' => $row['metaFs'],
             'metaY' => (int) round($last + $row['fs'] * 0.2 + 26),
             'metaSqueeze' => $row['metaSqueeze'],
             'badge' => [
-                'x' => self::BADGE_X,
+                'x' => $bx,
                 'y' => $cy - intdiv($b, 2),
                 'size' => $b,
                 'dowY' => $cy - intdiv($b, 2) + (int) round(26 * $k),

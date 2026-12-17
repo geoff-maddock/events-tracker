@@ -77,69 +77,69 @@
 			</g>
 
 							<g class="pm-drop" style="animation-delay: .6s">
-						<g transform="rotate(5 873 494)">
-				<rect x="736" y="357" width="274" height="274" rx="6" fill="#ffffff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
-				<image href="/p/1.jpg" x="746" y="367" width="254" height="254" preserveAspectRatio="xMidYMid slice"/>
+						<g transform="rotate(5 872 494)">
+				<rect x="735" y="357" width="275" height="275" rx="6" fill="#ffffff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
+				<image href="/p/1.jpg" x="745" y="367" width="255" height="255" preserveAspectRatio="xMidYMid slice"/>
 			</g>
 						<rect x="100" y="434" width="120" height="120" rx="16" fill="#ff4f8b" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
 			<text x="160" y="467" text-anchor="middle" class="ph" font-size="23" fill="#1b1b1b">FRI</text>
 			<text x="160" y="519" text-anchor="middle" class="ph" font-size="55" fill="#1b1b1b" letter-spacing="-2">18</text>
 			<text x="160" y="544" text-anchor="middle" class="ph" font-size="23" fill="#1b1b1b">DEC</text>
-						<text x="467" y="469" text-anchor="middle" class="ph" font-size="45" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklm</text>
-						<text x="467" y="517" text-anchor="middle" class="ph" font-size="45" fill="#1b1b1b" letter-spacing="-1">nopqrstuvw1…</text>
-									<text x="467" y="552" text-anchor="middle" class="pb" font-size="15" fill="#1b1b1b" opacity=".75"  textLength="486" lengthAdjust="spacingAndGlyphs" >Venue name of thirty chars xx1  ·  8:00 PM  ·  21+</text>
+						<text x="466" y="469" text-anchor="middle" class="ph" font-size="45" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklm</text>
+						<text x="466" y="517" text-anchor="middle" class="ph" font-size="45" fill="#1b1b1b" letter-spacing="-1">nopqrstuvw1…</text>
+									<text x="466" y="552" text-anchor="middle" class="pb" font-size="15" fill="#1b1b1b" opacity=".75"  textLength="485" lengthAdjust="spacingAndGlyphs" >Venue name of thirty chars xx1  ·  8:00 PM  ·  21+</text>
 					</g>
 									<g class="pm-pop" style="animation-delay: 1.15s">
-			<path d="M527 658 H593 M641 658 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
-			<path d="M617 645 L620.4 653.3 L629.4 654 L622.6 659.8 L624.6 668.5 L617 663.9 L609.4 668.5 L611.4 659.8 L604.6 654 L613.6 653.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
+			<path d="M527 662 H593 M641 662 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
+			<path d="M617 649 L620.4 657.3 L629.4 658 L622.6 663.8 L624.6 672.5 L617 667.9 L609.4 672.5 L611.4 663.8 L604.6 658 L613.6 657.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
 		</g>
 				<g class="pm-rise" style="animation-delay: 1.3s">
-						<rect x="100" y="690" width="84" height="84" rx="16" fill="#2f6bff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
-			<text x="142" y="713" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">SAT</text>
-			<text x="142" y="750" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">19</text>
-			<text x="142" y="767" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">DEC</text>
-						<text x="617" y="709" text-anchor="middle" class="ph" font-size="36" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw2</text>
-						<text x="617" y="747" text-anchor="middle" class="ph" font-size="36" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw2…</text>
-									<text x="617" y="780" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx2  ·  8:00 PM  ·  21+</text>
+						<rect x="100" y="689" width="84" height="84" rx="16" fill="#2f6bff" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
+			<text x="142" y="712" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">SAT</text>
+			<text x="142" y="749" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">19</text>
+			<text x="142" y="766" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">DEC</text>
+						<text x="617" y="709" text-anchor="middle" class="ph" font-size="28" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw2</text>
+						<text x="617" y="739" text-anchor="middle" class="ph" font-size="28" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw2…</text>
+									<text x="617" y="771" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx2  ·  8:00 PM  ·  21+</text>
 					</g>
 									<g class="pm-pop" style="animation-delay: 1.45s">
-			<path d="M527 806 H593 M641 806 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
-			<path d="M617 793 L620.4 801.3 L629.4 802 L622.6 807.8 L624.6 816.5 L617 811.9 L609.4 816.5 L611.4 807.8 L604.6 802 L613.6 801.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
+			<path d="M527 800 H593 M641 800 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
+			<path d="M617 787 L620.4 795.3 L629.4 796 L622.6 801.8 L624.6 810.5 L617 805.9 L609.4 810.5 L611.4 801.8 L604.6 796 L613.6 795.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
 		</g>
 				<g class="pm-rise" style="animation-delay: 1.6s">
-						<rect x="100" y="832" width="84" height="84" rx="16" fill="#ffc93c" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
-			<text x="142" y="855" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">SUN</text>
-			<text x="142" y="892" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">20</text>
-			<text x="142" y="909" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">DEC</text>
-						<text x="617" y="852" text-anchor="middle" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw3</text>
-						<text x="617" y="884" text-anchor="middle" class="ph" font-size="30" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw3…</text>
-									<text x="617" y="916" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx3  ·  8:00 PM  ·  21+</text>
+						<rect x="100" y="825" width="84" height="84" rx="16" fill="#ffc93c" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
+			<text x="142" y="848" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">SUN</text>
+			<text x="142" y="885" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">20</text>
+			<text x="142" y="902" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">DEC</text>
+						<text x="617" y="848" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw3 Abcdefghijklmnopqrstuvw3</text>
+						<text x="617" y="869" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw…</text>
+									<text x="617" y="899" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx3  ·  8:00 PM  ·  21+</text>
 					</g>
 									<g class="pm-pop" style="animation-delay: 1.75s">
-			<path d="M527 942 H593 M641 942 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
-			<path d="M617 929 L620.4 937.3 L629.4 938 L622.6 943.8 L624.6 952.5 L617 947.9 L609.4 952.5 L611.4 943.8 L604.6 938 L613.6 937.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
+			<path d="M527 934 H593 M641 934 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
+			<path d="M617 921 L620.4 929.3 L629.4 930 L622.6 935.8 L624.6 944.5 L617 939.9 L609.4 944.5 L611.4 935.8 L604.6 930 L613.6 929.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
 		</g>
 				<g class="pm-rise" style="animation-delay: 1.9s">
-						<rect x="100" y="965" width="84" height="84" rx="16" fill="#19c37d" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
-			<text x="142" y="988" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">TUE</text>
-			<text x="142" y="1025" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">21</text>
-			<text x="142" y="1042" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">DEC</text>
-						<text x="617" y="986" text-anchor="middle" class="ph" font-size="27" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw4</text>
-						<text x="617" y="1015" text-anchor="middle" class="ph" font-size="27" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw4…</text>
-									<text x="617" y="1046" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx4  ·  8:00 PM  ·  21+</text>
+						<rect x="100" y="959" width="84" height="84" rx="16" fill="#19c37d" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
+			<text x="142" y="982" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">TUE</text>
+			<text x="142" y="1019" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">21</text>
+			<text x="142" y="1036" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">DEC</text>
+						<text x="617" y="982" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw4 Abcdefghijklmnopqrstuvw4</text>
+						<text x="617" y="1003" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw…</text>
+									<text x="617" y="1033" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx4  ·  8:00 PM  ·  21+</text>
 					</g>
 									<g class="pm-pop" style="animation-delay: 2.05s">
-			<path d="M527 1072 H593 M641 1072 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
-			<path d="M617 1059 L620.4 1067.3 L629.4 1068 L622.6 1073.8 L624.6 1082.5 L617 1077.9 L609.4 1082.5 L611.4 1073.8 L604.6 1068 L613.6 1067.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
+			<path d="M527 1068 H593 M641 1068 H707" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>
+			<path d="M617 1055 L620.4 1063.3 L629.4 1064 L622.6 1069.8 L624.6 1078.5 L617 1073.9 L609.4 1078.5 L611.4 1069.8 L604.6 1064 L613.6 1063.3 Z" fill="#ffc93c" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"/>
 		</g>
 				<g class="pm-rise" style="animation-delay: 2.2s">
-						<rect x="100" y="1094" width="84" height="84" rx="16" fill="#ff7a2f" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
-			<text x="142" y="1117" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">THU</text>
-			<text x="142" y="1154" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">22</text>
-			<text x="142" y="1171" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">DEC</text>
-						<text x="617" y="1115" text-anchor="middle" class="ph" font-size="25" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw5</text>
-						<text x="617" y="1142" text-anchor="middle" class="ph" font-size="25" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw5…</text>
-									<text x="617" y="1173" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx5  ·  8:00 PM  ·  21+</text>
+						<rect x="100" y="1093" width="84" height="84" rx="16" fill="#ff7a2f" stroke="#1b1b1b" stroke-width="4" filter="url(#poster-shadow)"/>
+			<text x="142" y="1116" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">THU</text>
+			<text x="142" y="1153" text-anchor="middle" class="ph" font-size="39" fill="#1b1b1b" letter-spacing="-2">22</text>
+			<text x="142" y="1170" text-anchor="middle" class="ph" font-size="16" fill="#1b1b1b">DEC</text>
+						<text x="617" y="1116" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw5 Abcdefghijklmnopqrstuvw5</text>
+						<text x="617" y="1137" text-anchor="middle" class="ph" font-size="20" fill="#1b1b1b" letter-spacing="-1">Abcdefghijklmnopqrstuvw…</text>
+									<text x="617" y="1167" text-anchor="middle" class="pb" font-size="20" fill="#1b1b1b" opacity=".75" >Venue name of thirty chars xx5  ·  8:00 PM  ·  21+</text>
 					</g>
 	
 	<g class="pm-rise" style="animation-delay: 2.7s">
