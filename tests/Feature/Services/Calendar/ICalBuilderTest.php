@@ -48,6 +48,42 @@ class ICalBuilderTest extends TestCase
         $this->assertStringContainsString('LOCATION:The ZZ Venue', $ics);
     }
 
+    public function test_schemeless_primary_link_does_not_crash_the_feed(): void
+    {
+        // Legacy/imported rows can hold a primary_link without a scheme, e.g.
+        // "Filmpittsburgh.org", which eluceo/ical's Uri rejected and brought
+        // down the whole feed (EVENTREPO-103).
+        $event = Event::factory()->create([
+            'name' => 'Schemeless Link ZZ Show',
+            'primary_link' => 'Filmpittsburgh.org',
+            'start_at' => Carbon::parse('2026-09-05 20:00:00'),
+            'end_at' => Carbon::parse('2026-09-05 23:00:00'),
+        ]);
+
+        $ics = @(new ICalBuilder())->buildCalendar('schemeless.ics', collect([$event]));
+
+        $this->assertStringContainsString('BEGIN:VEVENT', $ics);
+        $this->assertStringContainsString('SUMMARY:Schemeless Link ZZ Show', $ics);
+        // The schemeless host is normalised to an https URL rather than crashing.
+        $this->assertStringContainsString('https://Filmpittsburgh.org', $ics);
+    }
+
+    public function test_garbage_primary_link_falls_back_to_event_url(): void
+    {
+        $event = Event::factory()->create([
+            'name' => 'Garbage Link ZZ Show',
+            'primary_link' => 'not a url at all',
+            'start_at' => Carbon::parse('2026-10-05 20:00:00'),
+            'end_at' => Carbon::parse('2026-10-05 23:00:00'),
+        ]);
+
+        // Must not throw; the builder falls back to the event's own URL.
+        $ics = @(new ICalBuilder())->buildCalendar('garbage.ics', collect([$event]));
+
+        $this->assertStringContainsString('BEGIN:VEVENT', $ics);
+        $this->assertStringContainsString('URL', $ics);
+    }
+
     public function test_event_without_end_at_falls_back_to_four_hour_duration(): void
     {
         $event = Event::factory()->create([

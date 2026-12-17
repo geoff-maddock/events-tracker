@@ -164,11 +164,43 @@ class ICalBuilder
             'summary' => (string) $event->name,
             'description' => $event->description ? $event->description : '',
             'updated' => new DateTime($event->updated_at, true),
-            'url' => new Uri($event->primary_link ? $event->primary_link : $eventUrl),
+            'url' => new Uri($this->linkUrl($event->primary_link, $eventUrl)),
             'location' => $location,
             'organizer' => $organizer,
             'attachment' => $attachment,
         ];
+    }
+
+    /**
+     * A VEVENT URL has to pass filter_var(..., FILTER_VALIDATE_URL) or
+     * eluceo/ical's Uri constructor throws "X is no valid URI". primary_link
+     * is validated as http/https on write today, but legacy and imported rows
+     * can still hold a schemeless value like "Example.org", which crashed the
+     * whole feed (EVENTREPO-103). Use the link as given when it is already a
+     * valid URL, try it with https:// prepended when it has no scheme, and
+     * otherwise fall back to the event's own (always valid) URL.
+     */
+    private function linkUrl(?string $link, string $fallback): string
+    {
+        $link = trim((string) $link);
+
+        if ('' === $link) {
+            return $fallback;
+        }
+
+        if (false !== filter_var($link, FILTER_VALIDATE_URL)) {
+            return $link;
+        }
+
+        if (!preg_match('#^[a-z][a-z0-9+.\-]*://#i', $link)) {
+            $prefixed = 'https://'.$link;
+
+            if (false !== filter_var($prefixed, FILTER_VALIDATE_URL)) {
+                return $prefixed;
+            }
+        }
+
+        return $fallback;
     }
 
     /**
