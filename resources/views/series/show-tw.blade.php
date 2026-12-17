@@ -39,7 +39,7 @@
 					@if ($playerAvailable ?? false)
 						@include('player.launch-tw', ['query' => ['source' => 'series', 'id' => $series->id], 'mode' => 'enqueue', 'label' => 'Add to player', 'variant' => 'icon'])
 					@endif
-					@include('posters.partials.link-tw', ['href' => route('posters.series', $series)])
+					@include('posters.partials.link-tw', ['route' => 'posters.series', 'params' => $series])
 
 					<div class="relative inline-block text-left">
 						<button type="button"

@@ -46,7 +46,7 @@
 								@if ($event->entities->contains->isPlayable())
 									@include('player.launch-tw', ['query' => ['source' => 'event', 'id' => $event->id], 'mode' => 'enqueue', 'label' => 'Add to player', 'variant' => 'icon'])
 								@endif
-								@include('posters.partials.link-tw', ['href' => route('posters.events', ['ids' => $event->id])])
+								@include('posters.partials.link-tw', ['route' => 'posters.events', 'params' => ['ids' => $event->id]])
 								
 								<div class="relative inline-block text-left">
 									<button type="button"
