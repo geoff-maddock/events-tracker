@@ -10,7 +10,11 @@
 
 @section('content')
 
-@if (!empty($siteWrappedYear))
+{{-- Route::has() guards the route() call: if the compiled route cache is stale
+     during a deploy (the wrapped.site route not yet registered), the banner is
+     skipped rather than fataling the whole public home page for every visitor
+     (EVENTREPO-ZX). Entity/series banners pass a pre-built URL and aren't affected. --}}
+@if (!empty($siteWrappedYear) && Route::has('wrapped.site'))
 	@include('wrapped.subject-link-tw', [
 		'wrappedUrl' => route('wrapped.site', ['year' => $siteWrappedYear]),
 		'wrappedYear' => $siteWrappedYear,

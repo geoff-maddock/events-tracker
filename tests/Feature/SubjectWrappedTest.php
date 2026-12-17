@@ -17,7 +17,9 @@ use App\Services\SeriesWrappedBuilder;
 use App\Services\SiteWrappedBuilder;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /**
@@ -255,5 +257,30 @@ class SubjectWrappedTest extends TestCase
         $this->actingAs($user)->get(route('users.wrapped', ['user' => $user->id, 'year' => 2026]))
             ->assertOk()
             ->assertSee('data-more="'.route('wrapped.site', ['year' => 2026]).'"', false);
+    }
+
+    public function test_the_home_page_survives_a_missing_wrapped_site_route(): void
+    {
+        // Reproduces EVENTREPO-ZX: a stale compiled route cache during a deploy can
+        // leave the wrapped.site route unregistered while the home view still
+        // references it. The Route::has() guard must skip the banner rather than
+        // let route('wrapped.site') fatal the whole public home page for everyone.
+        $this->year(5);
+        $this->assertSame(2026, app(\App\Services\SubjectWrappedService::class)->offeredYear(null));
+
+        // Drop the wrapped.site route the way a stale route cache would.
+        $router = $this->app['router'];
+        $kept = new RouteCollection();
+        foreach ($router->getRoutes() as $route) {
+            if ('wrapped.site' !== $route->getName()) {
+                $kept->add($route);
+            }
+        }
+        $router->setRoutes($kept);
+        $this->assertFalse(Route::has('wrapped.site'));
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('data-wrapped-banner', false);
     }
 }
