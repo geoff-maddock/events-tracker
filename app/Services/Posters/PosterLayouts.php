@@ -2,6 +2,8 @@
 
 namespace App\Services\Posters;
 
+use App\Services\Posters\Extras\ExtrasPlan;
+use App\Services\Posters\Extras\ExtrasPlanner;
 use App\Services\Posters\Layouts\LayoutGeometry;
 use App\Services\Posters\Layouts\LineupGeometry;
 use App\Services\Posters\Layouts\MarqueeGeometry;
@@ -67,5 +69,22 @@ final class PosterLayouts
             'lineup' => new LineupGeometry($poster),
             default => throw new LogicException("No geometry for layout $key"),
         };
+    }
+
+    /**
+     * The extras a layout draws for a poster with these sets on. The seed is
+     * the poster's own (its file name, its events, the layout), so the same
+     * poster always gets the same animals in the same places.
+     *
+     * @param array<int, string> $sets
+     */
+    public static function extras(string $key, Poster $poster, array $sets, LayoutGeometry $geometry): ExtrasPlan
+    {
+        if ($sets === []) {
+            return new ExtrasPlan();
+        }
+        $seed = $poster->filename.'|'.implode(',', array_column($poster->featured, 'id')).'|'.$key;
+
+        return (new ExtrasPlanner())->plan($sets, $geometry, $seed);
     }
 }

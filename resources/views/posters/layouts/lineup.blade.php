@@ -2,6 +2,7 @@
 @php
 	$g = \App\Services\Posters\PosterLayouts::geometry('lineup', $poster);
 	$parts = $g->parts();
+	$plan = \App\Services\Posters\PosterLayouts::extras('lineup', $poster, $decos ?? [], $g);
 	$footY = $g->footY;
 	$star = fn (float $cx, float $cy, float $r) => 'M'.implode(' L', array_map(fn ($i) => round($cx + ($i % 2 ? $r * 0.45 : $r) * sin(M_PI * $i / 5), 1).' '.round($cy - ($i % 2 ? $r * 0.45 : $r) * cos(M_PI * $i / 5), 1), range(0, 9))).' Z';
 	$kickerHalf = intdiv(mb_strlen($g->kicker) * 25, 2);
@@ -11,6 +12,7 @@
 	@include('posters.partials.ground')
 	@include('posters.partials.motion')
 
+	@include('posters.partials.extras', ['at' => $plan->at('header', 'behind'), 'anim' => $parts['header']])
 	<g class="{{ $parts['header']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['header']['delay'], '0') }}s">
 		<rect x="{{ $g::HEAD_X }}" y="{{ $g::HEAD_Y }}" width="{{ $g::HEAD_W }}" height="{{ $g::HEAD_H }}" rx="20" fill="{{ $p['panel'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 		<rect x="{{ $g::HEAD_X + 14 }}" y="{{ $g::HEAD_Y + 14 }}" width="{{ $g::HEAD_W - 28 }}" height="{{ $g::HEAD_H - 28 }}" rx="12" fill="none" stroke="{{ $p['highlight'] }}" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>
@@ -22,6 +24,7 @@
 		<text x="540" y="298" text-anchor="middle" class="ph" font-size="28" fill="{{ $p['highlight'] }}" letter-spacing="2">{{ $g->range }}</text>
 		@endif
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('header', 'on'), 'anim' => $parts['header']])
 
 	@foreach ($poster->featured as $n => $event)
 		@php
@@ -33,11 +36,14 @@
 		@endphp
 		@if (isset($g->dividers[$n]))
 		@php $d = $g->dividers[$n]; @endphp
+		@include('posters.partials.extras', ['at' => $plan->at("divider-$n", 'behind'), 'anim' => $parts["divider-$n"]])
 		<g class="{{ $parts["divider-$n"]['class'] }}" style="animation-delay: {{ ltrim((string) $parts["divider-$n"]['delay'], '0') }}s">
 			<path d="M{{ $d['x'] - 90 }} {{ $d['y'] }} H{{ $d['x'] - 24 }} M{{ $d['x'] + 24 }} {{ $d['y'] }} H{{ $d['x'] + 90 }}" stroke="{{ $p['highlight'] }}" stroke-width="4" stroke-linecap="round"/>
 			<path d="{{ $star($d['x'], $d['y'], 13) }}" fill="{{ $p['highlight'] }}" stroke="{{ $p['line'] }}" stroke-width="2" stroke-linejoin="round"/>
 		</g>
+		@include('posters.partials.extras', ['at' => $plan->at("divider-$n", 'on'), 'anim' => $parts["divider-$n"]])
 		@endif
+		@include('posters.partials.extras', ['at' => $plan->at($g->part($n), 'behind'), 'anim' => $part])
 		<g class="{{ $part['class'] }}" style="animation-delay: {{ ltrim((string) $part['delay'], '0') }}s">
 			@if ($n === 0 && $g->photo)
 			<g transform="rotate({{ $g::PHOTO_TILT }} {{ $g->photo['cx'] }} {{ $g->photo['cy'] }})">
@@ -56,8 +62,10 @@
 			<text x="{{ $row['cx'] }}" y="{{ $row['metaY'] }}" text-anchor="middle" class="pb" font-size="{{ $row['metaFs'] }}" fill="{{ $p['ink'] }}" opacity=".75" @if ($row['metaSqueeze']) textLength="{{ $row['width'] }}" lengthAdjust="spacingAndGlyphs" @endif>{{ $row['meta'] }}</text>
 			@endif
 		</g>
+		@include('posters.partials.extras', ['at' => $plan->at($g->part($n), 'on'), 'anim' => $part])
 	@endforeach
 
+	@include('posters.partials.extras', ['at' => $plan->at('footer', 'behind'), 'anim' => $parts['footer']])
 	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['footer']['delay'], '0') }}s">
 		<rect x="60" y="{{ $footY }}" width="960" height="100" rx="50" fill="{{ $p['footer'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 		<g class="pm-blink">
@@ -67,14 +75,6 @@
 		</g>
 		<text x="540" y="{{ $footY + 64 }}" text-anchor="middle" class="ph" font-size="38" fill="{{ $p['footerText'] }}">{{ $g->footText }}<tspan fill="{{ $p['footerHighlight'] }}">{{ $g->footLink }}</tspan></text>
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('footer', 'on'), 'anim' => $parts['footer']])
 
-	@php
-		$spots = [[1012, 74, 78, 12], [1030, $footY + 100, 62, 14], [62, 330, 62, -10], [540, 50, 56, -6], [50, $footY - 8, 58, -10]];
-		foreach ($g->rows as $n => $row) {
-			if ($n > 0) {
-				$spots[] = [$n % 2 === 1 ? 1046 : 40, $row['cy'], 50, $n % 2 === 1 ? 10 : -8];
-			}
-		}
-	@endphp
-	@include('posters.partials.decorations', ['spots' => $spots])
 </svg>

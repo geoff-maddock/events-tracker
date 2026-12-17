@@ -99,7 +99,7 @@
 
 		<section aria-labelledby="poster-extras">
 			<h2 id="poster-extras" class="mb-1 text-lg font-semibold">Extras</h2>
-			<p class="mb-3 text-sm text-muted-foreground">Little drawings in the corners. Turn on as many as you like.</p>
+			<p class="mb-3 text-sm text-muted-foreground">Turn on as many as you like: animals walk along the edges, plants hang over, fruit and sparkles ring the dates, music drifts out.</p>
 			<div class="flex flex-wrap gap-2">
 				@foreach ($decorations as $key => $set)
 				@php $on = in_array($key, $decos, true); @endphp
@@ -110,7 +110,7 @@
 						'border-primary bg-primary/10 font-medium' => $on,
 						'border-border hover:bg-accent' => ! $on,
 					])>
-					<svg viewBox="-50 -50 100 100" class="h-6 w-6" aria-hidden="true">@include('posters.partials.motif', ['name' => \App\Services\Posters\PosterDecorations::motifs([$key], 1)[0], 'p' => $palette])</svg>
+					<svg viewBox="-50 -50 100 100" class="h-6 w-6" aria-hidden="true">@include('posters.partials.motif', ['name' => \App\Services\Posters\PosterDecorations::icon($key), 'p' => $palette])</svg>
 					{{ $set['label'] }}
 					@if ($on)
 					<i class="bi bi-check-lg" aria-hidden="true"></i><span class="sr-only">(on)</span>

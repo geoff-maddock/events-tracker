@@ -2,6 +2,7 @@
 @php
 	$g = \App\Services\Posters\PosterLayouts::geometry('mixtape', $poster);
 	$parts = $g->parts();
+	$plan = \App\Services\Posters\PosterLayouts::extras('mixtape', $poster, $decos ?? [], $g);
 	$top = $g->top;
 	$footY = $g->footY;
 	$first = $poster->featured[0] ?? null;
@@ -13,6 +14,7 @@
 	@include('posters.partials.ground')
 	@include('posters.partials.motion')
 
+	@include('posters.partials.extras', ['at' => $plan->at('header', 'behind'), 'anim' => $parts['header']])
 	<g class="{{ $parts['header']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['header']['delay'], '0') }}s">
 		<g transform="rotate({{ $g::HEAD_TILT }} {{ $g::HEAD_CX }} {{ $g::HEAD_CY }})">
 			<rect x="{{ $g::HEAD_X }}" y="{{ $g::HEAD_Y }}" width="{{ $g::HEAD_W }}" height="{{ $g::HEAD_H }}" rx="10" fill="{{ $p['panel'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
@@ -25,8 +27,10 @@
 			<path d="M114 226 q 40 -10 80 0 t 80 0 t 80 0 t 80 0 t 80 0" fill="none" stroke="{{ $p['highlight'] }}" stroke-width="5" stroke-linecap="round"/>
 		</g>
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('header', 'on'), 'anim' => $parts['header']])
 
 	@if ($first)
+	@include('posters.partials.extras', ['at' => $plan->at('cassette', 'behind'), 'anim' => $parts['cassette']])
 	<g class="{{ $parts['cassette']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['cassette']['delay'], '0') }}s">
 		<g transform="translate({{ $g::CASS_X }} {{ $top }})">
 			<rect width="{{ $g::CASS_W }}" height="{{ $g::CASS_H }}" rx="34" fill="{{ $shell }}" stroke="{{ $p['line'] }}" stroke-width="6" filter="url(#poster-shadow)"/>
@@ -74,6 +78,7 @@
 			<rect x="420" y="476" width="60" height="26" rx="4" fill="none" stroke="{{ $p['line'] }}" stroke-width="3"/>
 		</g>
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('cassette', 'on'), 'anim' => $parts['cassette']])
 	@endif
 
 	@foreach ($g->spines as $n => $spine)
@@ -82,6 +87,7 @@
 			['y' => $sy, 'cy' => $cy, 'h' => $sh, 'tilt' => $tilt] = $spine;
 			[$fill, $onFill] = $p['accents'][$n % count($p['accents'])];
 		@endphp
+		@include('posters.partials.extras', ['at' => $plan->at("spine-$n", 'behind'), 'anim' => $parts["spine-$n"]])
 		<g class="{{ $parts["spine-$n"]['class'] }}" style="animation-delay: {{ ltrim((string) $parts["spine-$n"]['delay'], '0') }}s">
 			<g transform="rotate({{ $tilt }} 540 {{ $cy }})">
 				<rect x="{{ $g::CASS_X }}" y="{{ $sy }}" width="{{ $g::CASS_W }}" height="{{ $sh }}" rx="8" fill="{{ $fill }}" stroke="{{ $p['line'] }}" stroke-width="4" filter="url(#poster-shadow)"/>
@@ -98,8 +104,10 @@
 				<circle cx="{{ $g::SPINE_HUB_X }}" cy="{{ $cy }}" r="4" fill="{{ $onFill }}"/>
 			</g>
 		</g>
+		@include('posters.partials.extras', ['at' => $plan->at("spine-$n", 'on'), 'anim' => $parts["spine-$n"]])
 	@endforeach
 
+	@include('posters.partials.extras', ['at' => $plan->at('footer', 'behind'), 'anim' => $parts['footer']])
 	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['footer']['delay'], '0') }}s">
 		<rect x="60" y="{{ $footY }}" width="960" height="100" rx="16" fill="{{ $p['footer'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 		<rect x="84" y="{{ $footY + 18 }}" width="600" height="64" rx="8" fill="none" stroke="{{ $p['footerText'] }}" stroke-width="3" stroke-dasharray="12 8" opacity=".55"/>
@@ -108,14 +116,6 @@
 		</g>
 		<text x="990" y="{{ $footY + 63 }}" text-anchor="end" class="ph" font-size="34" fill="{{ $p['footerHighlight'] }}">{{ $g->footRight }}</text>
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('footer', 'on'), 'anim' => $parts['footer']])
 
-	@php
-		$spots = [[1012, 70, 78, 12], [1030, $footY + 100, 62, 14], [62, 262, 62, -10], [1040, $top + 200, 60, 8], [44, $top + 330, 56, -8]];
-		foreach ($g->spines as $n => $spine) {
-			$spots[] = [$n % 2 === 1 ? 1044 : 46, $spine['cy'], 50, $n % 2 === 1 ? 10 : -8];
-		}
-		$spots[] = [540, 50, 56, -6];
-		$spots[] = [50, $footY - 8, 58, -10];
-	@endphp
-	@include('posters.partials.decorations', ['spots' => $spots])
 </svg>

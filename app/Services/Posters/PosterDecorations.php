@@ -49,18 +49,8 @@ final class PosterDecorations
         ],
     ];
 
-    /**
-     * The corner-sticker motifs of each set, for motifs() until the stickers go.
-     *
-     * @var array<string, list<string>>
-     */
-    private const STICKERS = [
-        'fruit' => ['cherry', 'lemon', 'strawberry', 'pear'],
-        'animals' => ['cat', 'bird', 'fish', 'snail'],
-        'plants' => ['leaf', 'flower', 'cactus', 'mushroom'],
-        'sparkles' => ['star', 'sparkle', 'heart', 'moon'],
-        'music' => ['note', 'vinyl', 'cassette', 'waves'],
-    ];
+    /** The motif the picker shows for each set. */
+    private const ICONS = ['fruit' => 'cherry', 'animals' => 'cat', 'plants' => 'leaf', 'sparkles' => 'star', 'music' => 'note'];
 
     /** @return array<string, array{label: string, main: list<string>, motifs: array<string, list<string>>, size: array<string, int>}> */
     public static function all(): array
@@ -81,32 +71,10 @@ final class PosterDecorations
         return array_values(array_filter(array_keys(self::SETS), fn (string $key) => in_array($key, $asked, true)));
     }
 
-    /**
-     * The motifs to draw for these sets, taking turns between the sets, at most
-     * $places of them: two per set and a few more, so one set isn't a crowd.
-     *
-     * @deprecated The corner stickers give way to Extras\ExtrasPlanner; this
-     *             goes with posters/partials/decorations.
-     *
-     * @param array<int, string> $sets
-     *
-     * @return array<int, string>
-     */
-    public static function motifs(array $sets, int $places): array
+    /** The motif that stands for a set in the picker. */
+    public static function icon(string $key): string
     {
-        $sets = array_values(array_filter($sets, fn (string $key) => isset(self::SETS[$key])));
-        if ([] === $sets) {
-            return [];
-        }
-
-        $count = min($places, 3 + 2 * count($sets));
-        $motifs = [];
-        for ($i = 0; $i < $count; $i++) {
-            $set = self::STICKERS[$sets[$i % count($sets)]];
-            $motifs[] = $set[intdiv($i, count($sets)) % count($set)];
-        }
-
-        return $motifs;
+        return self::ICONS[$key] ?? 'star';
     }
 
     /**

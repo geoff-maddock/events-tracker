@@ -2,6 +2,7 @@
 @php
 	$g = \App\Services\Posters\PosterLayouts::geometry('tickets', $poster);
 	$parts = $g->parts();
+	$plan = \App\Services\Posters\PosterLayouts::extras('tickets', $poster, $decos ?? [], $g);
 	$footY = $g->footY;
 @endphp
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="100%" role="img" aria-labelledby="poster-title" class="block h-auto w-full">
@@ -9,6 +10,7 @@
 	@include('posters.partials.ground')
 	@include('posters.partials.motion')
 
+	@include('posters.partials.extras', ['at' => $plan->at('header', 'behind'), 'anim' => $parts['header']])
 	<g class="{{ $parts['header']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['header']['delay'], '0') }}s">
 		<g transform="rotate({{ $g::HEADER_TILT }} 540 150)">
 			<rect x="60" y="56" width="960" height="190" rx="18" fill="{{ $p['panel'] }}" filter="url(#poster-shadow)"/>
@@ -16,14 +18,17 @@
 			<text x="96" y="{{ $g->titleY }}" class="ph" font-size="{{ $g->titleSize }}" fill="{{ $p['panelText'] }}" letter-spacing="-2">{{ $g->title }}</text>
 		</g>
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('header', 'on'), 'anim' => $parts['header']])
 
 	@if ($g->stamp !== '')
+	@include('posters.partials.extras', ['at' => $plan->at('badge', 'behind'), 'anim' => $parts['badge']])
 	<g class="{{ $parts['badge']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['badge']['delay'], '0') }}s">
 		<g transform="translate(860 150) rotate({{ $g::STAMP_TILT }})">
 			<rect x="-130" y="-52" width="260" height="104" rx="10" fill="none" stroke="{{ $p['highlight'] }}" stroke-width="6" stroke-dasharray="18 6"/>
 			<text y="14" text-anchor="middle" class="ph" font-size="{{ $g->stampSize }}" fill="{{ $p['highlight'] }}">{{ $g->stamp }}</text>
 		</g>
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('badge', 'on'), 'anim' => $parts['badge']])
 	@endif
 
 	@foreach ($poster->featured as $n => $event)
@@ -32,6 +37,7 @@
 			[$fill, $onFill] = $p['accents'][$n % count($p['accents'])];
 			$lines = $event['lines'];
 		@endphp
+		@include('posters.partials.extras', ['at' => $plan->at("card-$n", 'behind'), 'anim' => $parts["card-$n"]])
 		<g class="{{ $parts["card-$n"]['class'] }}" style="animation-delay: {{ $parts["card-$n"]['delay'] }}s">
 			<g transform="translate(60 {{ $y }}) rotate({{ $tilt }} 480 75)">
 				<g filter="url(#poster-shadow)">
@@ -58,8 +64,10 @@
 				@endif
 			</g>
 		</g>
+		@include('posters.partials.extras', ['at' => $plan->at("card-$n", 'on'), 'anim' => $parts["card-$n"]])
 	@endforeach
 
+	@include('posters.partials.extras', ['at' => $plan->at('footer', 'behind'), 'anim' => $parts['footer']])
 	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ $parts['footer']['delay'] }}s">
 		<g transform="rotate({{ $g::FOOTER_TILT }} 540 {{ $footY + 55 }})">
 			<g filter="url(#poster-shadow)">
@@ -74,13 +82,6 @@
 			<text x="980" y="{{ $footY + 68 }}" text-anchor="end" class="ph" font-size="36" fill="{{ $p['footerHighlight'] }}">ARCANE.CITY</text>
 		</g>
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('footer', 'on'), 'anim' => $parts['footer']])
 
-	@php
-		$spots = [[66, 60, 78, -14], [1034, $footY + 108, 64, 12], [80, 258, 60, 10]];
-		for ($k = 1; $k < $g->count; $k++) {
-			$spots[] = [$k % 2 === 1 ? 1040 : 40, $g->top + $k * $g->rowH - 14, 56, $k % 2 === 1 ? 10 : -10];
-		}
-		$spots[] = [44, $footY + 4, 60, -8];
-	@endphp
-	@include('posters.partials.decorations', ['spots' => $spots])
 </svg>

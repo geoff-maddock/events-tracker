@@ -25,12 +25,9 @@ class PosterDecorationsTest extends TestCase
         $this->assertSame('', PosterDecorations::toggled(['fruit'], 'fruit'));
     }
 
-    public function test_motifs_take_turns_between_sets_and_fit_the_places(): void
+    public function test_each_set_has_a_picker_icon(): void
     {
-        $this->assertSame([], PosterDecorations::motifs([], 9));
-        $this->assertSame(['cherry', 'cat', 'lemon', 'bird', 'strawberry', 'fish', 'pear'], PosterDecorations::motifs(['fruit', 'animals'], 9));
-        $this->assertCount(3, PosterDecorations::motifs(['fruit', 'animals', 'plants', 'sparkles', 'music'], 3));
-        $this->assertCount(5, PosterDecorations::motifs(['fruit'], 9));
+        $this->assertSame(['cherry', 'cat', 'leaf', 'star', 'note'], array_map(PosterDecorations::icon(...), array_keys(PosterDecorations::all())));
     }
 
     public function test_each_set_names_motifs_for_its_behaviours(): void

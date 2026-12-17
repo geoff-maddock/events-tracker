@@ -2,6 +2,7 @@
 @php
 	$g = \App\Services\Posters\PosterLayouts::geometry('receipt', $poster);
 	$parts = $g->parts();
+	$plan = \App\Services\Posters\PosterLayouts::extras('receipt', $poster, $decos ?? [], $g);
 	$rows = $g->rows;
 	$paperW = $g->paperW;
 	$paperH = $g->paperH;
@@ -14,6 +15,7 @@
 	@include('posters.partials.motion')
 
 	<g transform="translate({{ round($g->offsetX, 1) }} {{ round($g->offsetY, 1) }}) scale({{ round($g->scale, 4) }})">
+		@include('posters.partials.extras', ['at' => $plan->at('paper', 'behind'), 'anim' => $parts['paper']])
 		<g class="{{ $parts['paper']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['paper']['delay'], '0') }}s">
 			<g transform="rotate({{ $g::PAPER_TILT }} {{ $paperW / 2 }} {{ $paperH / 2 }})">
 				<path d="{{ $g->paper }}" fill="{{ $p['card'] }}" stroke="{{ $p['line'] }}" stroke-width="4" filter="url(#poster-shadow)"/>
@@ -59,6 +61,8 @@
 				@endforeach
 			</g>
 		</g>
+		@include('posters.partials.extras', ['at' => $plan->at('paper', 'on'), 'anim' => $parts['paper']])
+		@include('posters.partials.extras', ['at' => $plan->at('stamp', 'behind'), 'anim' => $parts['stamp']])
 		<g class="{{ $parts['stamp']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['stamp']['delay'], '0') }}s">
 			<g transform="translate({{ $g::STAMP_X }} {{ $g::STAMP_Y }}) rotate({{ $g::STAMP_TILT }})">
 				<circle r="{{ $g::STAMP_R }}" fill="{{ $p['accents'][0][0] }}" stroke="{{ $p['line'] }}" stroke-width="6" filter="url(#poster-shadow)"/>
@@ -67,10 +71,7 @@
 				<text y="34" text-anchor="middle" class="ph" font-size="36" fill="{{ $p['accents'][0][1] }}">OUT!</text>
 			</g>
 		</g>
+		@include('posters.partials.extras', ['at' => $plan->at('stamp', 'on'), 'anim' => $parts['stamp']])
 	</g>
 
-	@include('posters.partials.decorations', ['spots' => [
-		[1000, 140, 96, 12], [80, 480, 92, -10], [1000, 760, 92, 8], [80, 1040, 92, 10],
-		[1000, 1240, 88, -8], [80, 1260, 80, -6], [1000, 450, 76, -10], [80, 760, 76, 6], [1000, 1010, 76, 12],
-	]])
 </svg>

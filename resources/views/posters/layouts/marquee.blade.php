@@ -2,6 +2,7 @@
 @php
 	$g = \App\Services\Posters\PosterLayouts::geometry('marquee', $poster);
 	$parts = $g->parts();
+	$plan = \App\Services\Posters\PosterLayouts::extras('marquee', $poster, $decos ?? [], $g);
 	$count = $g->count;
 	$rowH = $g->rowH;
 	$pad = $g->pad;
@@ -14,6 +15,7 @@
 	@include('posters.partials.ground')
 	@include('posters.partials.motion')
 
+	@include('posters.partials.extras', ['at' => $plan->at('sign', 'behind'), 'anim' => $parts['sign']])
 	<g class="{{ $parts['sign']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['sign']['delay'], '0') }}s">
 		<rect x="{{ $g::SIGN_X }}" y="{{ $g::SIGN_Y }}" width="{{ $g::SIGN_W }}" height="{{ $g::SIGN_H }}" rx="22" fill="{{ $p['panel'] }}" stroke="{{ $p['line'] }}" stroke-width="6" filter="url(#poster-shadow)"/>
 		<rect x="114" y="92" width="852" height="188" rx="12" fill="none" stroke="{{ $p['highlight'] }}" stroke-width="3" opacity=".6"/>
@@ -28,13 +30,16 @@
 		<text x="540" y="266" text-anchor="middle" class="ph" font-size="26" fill="{{ $p['highlight'] }}" letter-spacing="4">{{ $g->range }}</text>
 		@endif
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('sign', 'on'), 'anim' => $parts['sign']])
 
+	@include('posters.partials.extras', ['at' => $plan->at('board', 'behind'), 'anim' => $parts['board']])
 	<g class="{{ $parts['board']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['board']['delay'], '0') }}s">
 		<rect x="60" y="{{ $boardY }}" width="960" height="{{ $boardH }}" rx="16" fill="{{ $p['card'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 		@for ($gy = $boardY + 22; $gy < $boardY + $boardH - 10; $gy += 30)
 		<line x1="76" y1="{{ $gy }}" x2="1004" y2="{{ $gy }}" stroke="{{ $p['cardText'] }}" stroke-width="2" opacity=".07"/>
 		@endfor
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('board', 'on'), 'anim' => $parts['board']])
 
 	@foreach ($poster->featured as $n => $event)
 		@php
@@ -42,7 +47,9 @@
 			[$fill, $onFill] = $p['accents'][$n % count($p['accents'])];
 			$lines = $event['lines'];
 		@endphp
+		@include('posters.partials.extras', ['at' => $plan->at("card-$n", 'behind'), 'anim' => $parts["card-$n"]])
 		<g class="{{ $parts["card-$n"]['class'] }}" style="animation-delay: {{ $parts["card-$n"]['delay'] }}s">
+			@include('posters.partials.extras', ['at' => $plan->at("date-$n", 'behind'), 'anim' => $parts["date-$n"]])
 			<g transform="translate(0 {{ $y }})">
 				<g class="{{ $parts["date-$n"]['class'] }}" style="animation-delay: {{ $parts["date-$n"]['delay'] }}s">
 					<rect x="90" y="6" width="124" height="118" rx="12" fill="{{ $fill }}" stroke="{{ $p['line'] }}" stroke-width="4"/>
@@ -63,9 +70,12 @@
 				<line x1="90" y1="{{ $rowH - 6 - $pad }}" x2="990" y2="{{ $rowH - 6 - $pad }}" stroke="{{ $p['cardText'] }}" stroke-width="3" stroke-dasharray="4 10" opacity=".25"/>
 				@endif
 			</g>
+			@include('posters.partials.extras', ['at' => $plan->at("date-$n", 'on'), 'anim' => $parts["date-$n"]])
 		</g>
+		@include('posters.partials.extras', ['at' => $plan->at("card-$n", 'on'), 'anim' => $parts["card-$n"]])
 	@endforeach
 
+	@include('posters.partials.extras', ['at' => $plan->at('footer', 'behind'), 'anim' => $parts['footer']])
 	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ $parts['footer']['delay'] }}s">
 		<rect x="60" y="{{ $footY }}" width="960" height="100" rx="16" fill="{{ $p['footer'] }}" stroke="{{ $p['line'] }}" stroke-width="5" filter="url(#poster-shadow)"/>
 		<g class="pm-pulse">
@@ -73,16 +83,6 @@
 		</g>
 		<text x="980" y="{{ $footY + 64 }}" text-anchor="end" class="ph" font-size="36" fill="{{ $p['footerHighlight'] }}">ARCANE.CITY</text>
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('footer', 'on'), 'anim' => $parts['footer']])
 
-	@include('posters.partials.decorations', ['spots' => [
-		[1010, 44, 78, 12],
-		[68, 336, 74, -12],
-		[1036, $boardY + $boardH - 16, 70, 10],
-		[44, $boardY + intdiv($boardH, 3), 60, -8],
-		[1030, $footY + 100, 62, 14],
-		[540, 26, 56, -6],
-		[1042, $boardY + intdiv($boardH, 3), 56, 8],
-		[52, $footY - 4, 58, -10],
-		[44, $boardY + intdiv($boardH * 2, 3), 56, 6],
-	]])
 </svg>

@@ -2,18 +2,9 @@
 @php
 	$g = \App\Services\Posters\PosterLayouts::geometry('polaroid', $poster);
 	$parts = $g->parts();
+	$plan = \App\Services\Posters\PosterLayouts::extras('polaroid', $poster, $decos ?? [], $g);
 	$w = $g::W;
 	$h = $g::H;
-	$sides = [];
-	foreach ($g->rows as $row) {
-		['x0' => $x0, 'y' => $rowY] = $row;
-		if ($x0 > 140) {
-			$sides[] = [intdiv($x0, 2), $rowY + 110, min(110, $x0 - 40), -10];
-			$sides[] = [1080 - intdiv($x0, 2), $rowY + 290, min(110, $x0 - 40), 12];
-			$sides[] = [intdiv($x0, 2) + 10, $rowY + 320, min(80, $x0 - 60), 8];
-			$sides[] = [1070 - intdiv($x0, 2), $rowY + 90, min(80, $x0 - 60), -6];
-		}
-	}
 	$paper = '#fbfaf5';
 	$pen = '#1d1d1f';
 	$footY = $g->footY;
@@ -23,6 +14,7 @@
 	@include('posters.partials.ground')
 	@include('posters.partials.motion')
 
+	@include('posters.partials.extras', ['at' => $plan->at('header', 'behind'), 'anim' => $parts['header']])
 	<g class="{{ $parts['header']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['header']['delay'], '0') }}s">
 		<g transform="rotate({{ $g::HEADER_TILT }} 540 150)">
 			<rect x="70" y="52" width="940" height="196" fill="{{ $p['panel'] }}" stroke="{{ $p['line'] }}" stroke-width="4" filter="url(#poster-shadow)"/>
@@ -32,13 +24,16 @@
 			<text x="106" y="{{ $g->titleY }}" class="ph" font-size="{{ $g->titleSize }}" fill="{{ $p['panelText'] }}" letter-spacing="-2">{{ $g->title }}</text>
 		</g>
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('header', 'on'), 'anim' => $parts['header']])
 	@if ($g->range !== '')
+	@include('posters.partials.extras', ['at' => $plan->at('range', 'behind'), 'anim' => $parts['range']])
 	<g class="{{ $parts['range']['class'] }}" style="animation-delay: {{ ltrim((string) $parts['range']['delay'], '0') }}s">
 		<g transform="translate(830 262) rotate({{ $g::RANGE_TILT }})">
 			<rect x="-160" y="-30" width="320" height="60" fill="{{ $p['accents'][1][0] }}" stroke="{{ $p['line'] }}" stroke-width="4"/>
 			<text y="12" text-anchor="middle" class="ph" font-size="{{ $g->rangeSize }}" fill="{{ $p['accents'][1][1] }}">{{ $g->range }}</text>
 		</g>
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('range', 'on'), 'anim' => $parts['range']])
 	@endif
 
 	@foreach ($poster->featured as $n => $event)
@@ -48,6 +43,7 @@
 			[$fill, $onFill] = $p['accents'][$n % count($p['accents'])];
 			$lines = $event['lines'];
 		@endphp
+		@include('posters.partials.extras', ['at' => $plan->at("photo-$n", 'behind'), 'anim' => $parts["photo-$n"]])
 		<g class="{{ $parts["photo-$n"]['class'] }}" style="animation-delay: {{ $parts["photo-$n"]['delay'] }}s">
 			<g transform="translate({{ $card['x'] }} {{ $card['y'] }}) rotate({{ $card['tilt'] }} 155 200)">
 				<rect width="{{ $w }}" height="{{ $h }}" fill="{{ $paper }}" stroke="{{ $p['line'] }}" stroke-width="3" filter="url(#poster-shadow)"/>
@@ -69,6 +65,8 @@
 				<rect x="100" y="-18" width="110" height="34" fill="{{ $p['highlight'] }}" opacity=".6" transform="rotate({{ $n % 2 === 0 ? -5 : 4 }} 155 -1)"/>
 			</g>
 		</g>
+		@include('posters.partials.extras', ['at' => $plan->at("photo-$n", 'on'), 'anim' => $parts["photo-$n"]])
+		@include('posters.partials.extras', ['at' => $plan->at("date-$n", 'behind'), 'anim' => $parts["date-$n"]])
 		<g class="{{ $parts["date-$n"]['class'] }}" style="animation-delay: {{ $parts["date-$n"]['delay'] }}s">
 			<g transform="translate({{ $card['x'] + 268 }} {{ $card['y'] + 36 }}) rotate({{ $card['stickerTilt'] }})">
 				<circle r="40" fill="{{ $fill }}" stroke="{{ $p['line'] }}" stroke-width="4"/>
@@ -76,8 +74,10 @@
 				<text y="24" text-anchor="middle" class="ph" font-size="32" fill="{{ $onFill }}" letter-spacing="-1">{{ $event['day'] }}</text>
 			</g>
 		</g>
+		@include('posters.partials.extras', ['at' => $plan->at("date-$n", 'on'), 'anim' => $parts["date-$n"]])
 	@endforeach
 
+	@include('posters.partials.extras', ['at' => $plan->at('footer', 'behind'), 'anim' => $parts['footer']])
 	<g class="{{ $parts['footer']['class'] }}" style="animation-delay: {{ $parts['footer']['delay'] }}s">
 		<g transform="rotate({{ $g::FOOTER_TILT }} 540 {{ $footY + 50 }})">
 			<rect x="130" y="{{ $footY }}" width="820" height="100" fill="{{ $p['footer'] }}" stroke="{{ $p['line'] }}" stroke-width="4" filter="url(#poster-shadow)"/>
@@ -88,13 +88,6 @@
 			<text x="914" y="{{ $footY + 64 }}" text-anchor="end" class="ph" font-size="36" fill="{{ $p['footerHighlight'] }}">ARCANE.CITY</text>
 		</g>
 	</g>
+	@include('posters.partials.extras', ['at' => $plan->at('footer', 'on'), 'anim' => $parts['footer']])
 
-	@include('posters.partials.decorations', ['spots' => array_merge($sides, [
-		[70, $footY + 50, 84, -8],
-		[1010, $footY + 50, 84, 10],
-		[1012, 58, 76, 14],
-		[70, 262, 70, -12],
-		[540, 1325, 50, 0],
-		[300, 270, 54, 8],
-	])])
 </svg>
