@@ -102,6 +102,8 @@ class PosterPageTest extends TestCase
 
     public function test_the_visitor_can_pick_a_layout_and_a_palette(): void
     {
+        // every layout in every palette is more requests than the poster pages' rate limit allows a minute
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
         $this->event(['name' => 'Saturday Dance Party']);
 
         foreach (array_keys(PosterLayouts::all()) as $layout) {
@@ -125,7 +127,7 @@ class PosterPageTest extends TestCase
 
         $plain = $this->get('/posters/when/this-weekend');
         $plain->assertOk()->assertViewHas('decos', []);
-        $plain->assertDontSee('data-motif', false);
+        $plain->assertDontSee('data-extra', false);
         // the picker offers each set, as a link that turns it on
         $plain->assertSee('data-poster-deco="fruit"', false);
 
@@ -134,9 +136,9 @@ class PosterPageTest extends TestCase
 
             $response->assertOk();
             $response->assertViewHas('decos', ['fruit', 'animals']);
-            $response->assertSee('data-motif="cherry"', false);
-            $response->assertSee('data-motif="cat"', false);
-            $response->assertDontSee('data-motif="leaf"', false);
+            $response->assertSee('data-extra="fruit"', false);
+            $response->assertSee('data-extra="animals"', false);
+            $response->assertDontSee('data-extra="plants"', false);
         }
     }
 

@@ -23,6 +23,11 @@ class PosterPalettesTest extends TestCase
             'hip-hop' => [['hip-hop'], 'boombox'],
             'house' => [['house'], 'disco'],
             'jazz' => [['jazz'], 'jazz'],
+            'synthwave' => [['synthwave'], 'vapor'],
+            'reggae' => [['reggae'], 'sunset'],
+            'darkwave' => [['darkwave'], 'afterglow'],
+            'psych' => [['psych'], 'aurora'],
+            'soul stays disco' => [['soul'], 'disco'],
             'first tag that names a scene wins' => [['comedy', 'jazz', 'techno'], 'jazz'],
             'no scene' => [['comedy', 'workshop'], PosterPalettes::DEFAULT],
             'no tags' => [[], PosterPalettes::DEFAULT],
@@ -45,5 +50,21 @@ class PosterPalettesTest extends TestCase
             $this->assertCount(5, $palette['accents'], $name);
         }
         $this->assertSame(PosterPalettes::DEFAULT, array_key_first(PosterPalettes::all()));
+    }
+
+    public function test_a_gradient_palette_draws_its_gradients_and_keeps_text_solid(): void
+    {
+        $vapor = PosterPalettes::get('vapor');
+
+        $this->assertSame('url(#pg-bg)', $vapor['bg']);
+        $this->assertSame('url(#pg-panel)', $vapor['panel']);
+        $this->assertSame('url(#pg-footer)', $vapor['footer']);
+        foreach (['ink', 'panelText', 'highlight', 'cardText', 'footerText', 'footerHighlight', 'line'] as $solid) {
+            $this->assertMatchesRegularExpression('/^#[0-9a-f]{6}$/', $vapor[$solid], $solid);
+        }
+        // the plain colour stays for the picker
+        $this->assertSame('#2d1b69', PosterPalettes::all()['vapor']['bg']);
+        $this->assertStringContainsString('linear-gradient(180deg, #2d1b69, #b5179e)', PosterPalettes::swatchCss('#2d1b69', PosterPalettes::all()['vapor']['gradients']['bg']));
+        $this->assertSame('background-color: #ffffff', PosterPalettes::swatchCss('#ffffff', null));
     }
 }

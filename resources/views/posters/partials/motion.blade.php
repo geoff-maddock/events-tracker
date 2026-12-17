@@ -27,6 +27,8 @@
 	@keyframes pm-print { 0% { transform: translateY(1300px) } 14%, 88% { transform: none; opacity: 1 } 95%, 100% { transform: translateY(-1400px); opacity: 1 } }
 	.pm-spin { transform-box: fill-box; transform-origin: center; animation: pm-spin 3s ease-in-out infinite alternate; }
 	@keyframes pm-spin { from { transform: rotate(-10deg) } to { transform: rotate(10deg) scale(1.06) } }
+	.pm-reel { transform-box: fill-box; transform-origin: center; animation: pm-reel 4s linear infinite; }
+	@keyframes pm-reel { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
 	.pm-pulse { transform-box: fill-box; transform-origin: left center; animation: pm-pulse .8s ease-in-out infinite alternate; }
 	@keyframes pm-pulse { from { transform: scale(1) } to { transform: scale(1.08) } }
 	.pm-blink { animation: pm-blink 1s steps(1, end) infinite; }
@@ -37,5 +39,20 @@
 	@keyframes pm-ride { 0%, 16% { transform: translateY(0); opacity: 0 } 19% { opacity: 1 } 80% { transform: translateY(var(--ride)); opacity: 1 } 84%, 100% { transform: translateY(var(--ride)); opacity: 0 } }
 	.pm-bob { transform-box: fill-box; transform-origin: center; animation: pm-bob 1.6s ease-in-out infinite alternate; }
 	@keyframes pm-bob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
+	.pm-walk { animation: pm-walk 12s ease-in-out infinite both; }
+	@keyframes pm-walk { 0%, 6% { transform: translateX(0) } 36%, 56% { transform: translateX(var(--walk)) } 84%, 100% { transform: translateX(0) } }
+	.pm-step { transform-box: fill-box; transform-origin: bottom center; animation: pm-step .5s ease-in-out infinite; }
+	@keyframes pm-step { 0%, 100% { transform: none } 50% { transform: translateY(-5px) rotate(2deg) } }
+	.pm-sway { transform-box: fill-box; transform-origin: top center; animation: pm-sway 3s ease-in-out infinite alternate; }
+	.pm-sway-root { transform-origin: left top; }
+	@keyframes pm-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
+	.pm-grow { transform-box: fill-box; transform-origin: bottom center; animation: pm-grow 12s cubic-bezier(.2, .9, .3, 1.2) infinite both; }
+	@keyframes pm-grow { 0% { transform: scaleY(0) } 7% { transform: scaleY(1.06) } 9%, 100% { transform: none } }
+	.pm-twinkle { transform-box: fill-box; transform-origin: center; animation: pm-twinkle 1.2s ease-in-out infinite; }
+	@keyframes pm-twinkle { 0%, 100% { transform: none; opacity: 1 } 50% { transform: scale(.72) rotate(12deg); opacity: .55 } }
+	.pm-drift { transform-box: fill-box; animation: pm-drift 3s ease-in-out infinite; }
+	@keyframes pm-drift { 0%, 15% { transform: none; opacity: 1 } 70% { transform: translateY(-30px); opacity: 0 } 71% { transform: translateY(14px); opacity: 0 } 100% { transform: none; opacity: 1 } }
+	.pm-peek { transform-box: fill-box; animation: pm-peek 12s cubic-bezier(.2, .9, .3, 1.2) infinite both; }
+	@keyframes pm-peek { 0%, 3% { transform: translateY(40%) } 10%, 100% { transform: none } }
 }
 </style>

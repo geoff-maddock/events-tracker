@@ -23,6 +23,14 @@
 		@default
 		<pattern id="poster-texture" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.2" fill="{{ $p['ink'] }}" opacity=".09"/></pattern>
 	@endswitch
+	@foreach ($p['gradients'] as $part => [$from, $to, $direction])
+	@php $v = \App\Services\Posters\PosterPalettes::gradientVector($direction); @endphp
+	@if ($part === 'bg')
+	<linearGradient id="{{ \App\Services\Posters\PosterPalettes::gradientId($part) }}" gradientUnits="userSpaceOnUse" x1="{{ $v['x1'] * 1080 }}" y1="{{ $v['y1'] * 1350 }}" x2="{{ $v['x2'] * 1080 }}" y2="{{ $v['y2'] * 1350 }}">
+	@else
+	<linearGradient id="{{ \App\Services\Posters\PosterPalettes::gradientId($part) }}" x1="{{ $v['x1'] }}" y1="{{ $v['y1'] }}" x2="{{ $v['x2'] }}" y2="{{ $v['y2'] }}">
+	@endif<stop offset="0" stop-color="{{ $from }}"/><stop offset="1" stop-color="{{ $to }}"/></linearGradient>
+	@endforeach
 	<filter id="poster-shadow" x="-20%" y="-20%" width="140%" height="140%">
 		<feDropShadow dx="7" dy="8" stdDeviation="0" flood-color="{{ $p['shadow'] }}" flood-opacity="1"/>
 	</filter>
