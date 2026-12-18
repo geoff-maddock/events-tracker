@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Event;
+use App\Models\User;
 use App\Models\Visibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -78,6 +79,30 @@ class PostersViewTest extends TestCase
         foreach (['/entities', '/series'] as $url) {
             $this->get($url)->assertOk()->assertDontSee('data-card-view-set="posters"', false);
         }
+    }
+
+    /**
+     * The "make a poster" link is admin-only. It sits on public pages (home,
+     * event, series, entity, tag), so its route() must be evaluated inside the
+     * admin guard, never on every visit — a stale route cache after a deploy
+     * once turned that unconditional route() into site-wide fatals for guests
+     * (EVENTREPO-107 / -106 / -109). A guest must load the page and not see it.
+     */
+    public function test_the_poster_link_on_a_public_event_page_is_admin_only(): void
+    {
+        $event = Event::factory()->create([
+            'visibility_id' => Visibility::VISIBILITY_PUBLIC,
+            'start_at' => now()->addDays(2),
+        ]);
+
+        // a guest (and any non-admin) loads the page fine and sees no poster link
+        $this->get('/events/'.$event->slug)->assertOk()->assertDontSee('data-poster-link', false);
+
+        // an admin gets the link
+        $admin = User::factory()->create();
+        $admin->assignGroup('admin');
+        $this->actingAs($admin)
+            ->get('/events/'.$event->slug)->assertOk()->assertSee('data-poster-link', false);
     }
 
     public function test_a_list_in_date_order_names_each_day_on_its_first_card(): void

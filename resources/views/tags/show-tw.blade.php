@@ -42,7 +42,7 @@ Tags
 			<!-- Actions (Follow + More Menu) -->
 			@if (isset($tagObject))
 			<x-slot:actions>
-				@include('posters.partials.link-tw', ['href' => route('posters.tag', $tagObject)])
+				@include('posters.partials.link-tw', ['route' => 'posters.tag', 'params' => $tagObject])
 				@if ($signedIn)
 				@php
 					$following = $user->getTagsFollowing();

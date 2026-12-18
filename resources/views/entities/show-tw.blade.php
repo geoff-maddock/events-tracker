@@ -42,7 +42,7 @@
 					@if ($entity->hasAudioLinks())
 						@include('player.launch-tw', ['query' => ['source' => 'entity', 'slug' => $entity->slug], 'mode' => 'enqueue', 'label' => 'Add to player', 'variant' => 'icon'])
 					@endif
-					@include('posters.partials.link-tw', ['href' => route('posters.entity', $entity)])
+					@include('posters.partials.link-tw', ['route' => 'posters.entity', 'params' => $entity])
 					
 					<div class="relative inline-block text-left">
 						<button type="button"
