@@ -271,7 +271,7 @@ class SubjectWrappedTest extends TestCase
         // Drop the wrapped.site route the way a stale route cache would.
         $router = $this->app['router'];
         $kept = new RouteCollection();
-        foreach ($router->getRoutes() as $route) {
+        foreach ($router->getRoutes()->getRoutes() as $route) {
             if ('wrapped.site' !== $route->getName()) {
                 $kept->add($route);
             }
