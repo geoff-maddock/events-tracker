@@ -13,6 +13,7 @@
     <x-page-header title="Add a New Event" />
 
     @include('partials.image-analyze-panel', [
+        'helpVideo' => 'add-event',
         'context' => 'event',
         'title' => 'Event Image',
         'help' => 'Upload a primary event image here and optionally use the "Analyze Image" button to automatically pre-fill the event form with details extracted from the flyer.',

@@ -267,6 +267,7 @@ curl -G -u 'you&#64;example.com:your-password' \
 						<li><a href="https://github.com/geoff-maddock/events-tracker" class="text-primary hover:underline" target="_blank" rel="noopener">github.com/geoff-maddock/events-tracker</a>: the source code. Report API bugs in <a href="https://github.com/geoff-maddock/events-tracker/issues" class="text-primary hover:underline" target="_blank" rel="noopener">GitHub issues</a>.</li>
 						<li><a href="{{ url('/help') }}" class="text-primary hover:underline">Help &amp; Tutorials</a>: how the site works (events, entities, series, tags).</li>
 					</ul>
+					<x-help-video key="api" embed />
 				</div>
 			</section>
 

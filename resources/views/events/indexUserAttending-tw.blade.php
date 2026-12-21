@@ -202,7 +202,11 @@
                 :limit-options="$limitOptions" :sort-options="$sortOptions" />
         @else
             <div class="card-tw">
-                <x-empty-state icon="bi-calendar-x" compact>No matching events found.</x-empty-state>
+                <x-empty-state icon="bi-calendar-x" compact>No matching events found.
+                    @if (config('help_videos.follow.id'))
+                    <x-slot:actions><x-help-video key="follow" /></x-slot:actions>
+                    @endif
+                </x-empty-state>
             </div>
         @endif
     @endif
