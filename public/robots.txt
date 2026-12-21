@@ -9,6 +9,7 @@ Disallow: /*filters
 Disallow: /search
 Disallow: /go/
 Disallow: /sign-in-to/
+Disallow: /filter-options/
 Disallow: /users/
 Disallow: /events/add/
 Disallow: /events/grid

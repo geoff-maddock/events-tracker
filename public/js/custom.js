@@ -181,6 +181,59 @@ var App = (function () {
         return select2Loading;
     };
 
+    // A long list is not in the page: fetch it the first time its dropdown is
+    // opened, then open it (#2593). Until then the select holds what is chosen.
+    var loadOptionsOnOpen = function ($select) {
+        var url = $select.attr('data-options-url');
+        var state = 'waiting';
+
+        // set-up can run twice on one field; one listener is enough
+        if (!url || $select.data('optionsOnOpen')) {
+            return;
+        }
+        $select.data('optionsOnOpen', true);
+
+        $select.on('select2:opening', function (e) {
+            if (state === 'loaded') {
+                return;
+            }
+            e.preventDefault();
+            if (state === 'loading') {
+                return;
+            }
+            state = 'loading';
+            var $box = $select.next('.select2-container').attr('aria-busy', 'true');
+
+            $.ajax({ url: url, dataType: 'json' }).done(function (rows) {
+                var chosen = [].concat($select.val() || []);
+                var listed = Object.create(null);
+                var options = document.createDocumentFragment();
+
+                rows.forEach(function (row) {
+                    listed[row[0]] = true;
+                    options.appendChild(new Option(row[1], row[0], false, chosen.indexOf(row[0]) !== -1));
+                });
+                // keep the blank option, and a chosen one the list doesn't have
+                $select.find('option').filter(function () {
+                    return listed[this.value];
+                }).remove();
+                $select.append(options);
+
+                state = 'loaded';
+                $select.select2('open');
+                // a multi-select is typed into while closed: search for what is there
+                $box.find('.select2-search__field').filter(function () {
+                    return this.value !== '';
+                }).trigger('input');
+            }).fail(function (xhr) {
+                state = 'waiting';
+                showRequestFailure(xhr, 'The list could not be loaded. Open it again to retry.');
+            }).always(function () {
+                $box.removeAttr('aria-busy');
+            });
+        });
+    };
+
     var setupSelect2 = function ($elements) {
         $elements.each(function () {
             var $this = $(this);
@@ -191,6 +244,7 @@ var App = (function () {
                 width: '100%',
                 theme: $this.data('theme') || 'tailwind',
             });
+            loadOptionsOnOpen($this);
         });
     };
 

@@ -51,32 +51,17 @@
 
                     <div>
                         <label class="block text-sm font-medium text-foreground mb-1">Venue</label>
-                        <x-ui.select name="filters[venue]" class="select2" data-placeholder="Select a venue" data-theme="tailwind">
-                            <option value=""></option>
-                            @foreach($venueOptions as $value => $label)
-                                <option value="{{ $value }}" {{ ($filters['venue'] ?? '') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                            @endforeach
-                        </x-ui.select>
+                        <x-ui.select-field name="filters[venue]" load="venues/slug" :options="$venueOptions" :selected="$filters['venue'] ?? null" class="form-select-tw select2" data-placeholder="Select a venue" data-theme="tailwind" />
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-foreground mb-1">Tag</label>
-                        <x-ui.select name="filters[tag]" class="select2" data-placeholder="Select a tag" data-theme="tailwind">
-                            <option value=""></option>
-                            @foreach($tagOptions as $value => $label)
-                                <option value="{{ $value }}" {{ ($filters['tag'] ?? '') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                            @endforeach
-                        </x-ui.select>
+                        <x-ui.select-field name="filters[tag]" load="tags/slug" :options="$tagOptions" :selected="$filters['tag'] ?? null" class="form-select-tw select2" data-placeholder="Select a tag" data-theme="tailwind" />
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-foreground mb-1">Related artist or venue</label>
-                        <x-ui.select name="filters[related]" class="select2" data-placeholder="Select an artist or venue" data-theme="tailwind">
-                            <option value=""></option>
-                            @foreach($relatedOptions as $value => $label)
-                                <option value="{{ $value }}" {{ ($filters['related'] ?? '') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                            @endforeach
-                        </x-ui.select>
+                        <x-ui.select-field name="filters[related]" load="entities/slug" :options="$relatedOptions" :selected="$filters['related'] ?? null" class="form-select-tw select2" data-placeholder="Select an artist or venue" data-theme="tailwind" />
                     </div>
 
                     <div>

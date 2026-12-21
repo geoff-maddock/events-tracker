@@ -16,14 +16,14 @@
 <!-- Promoter Filter -->
 <div class="min-w-0">
 	<label for="filter_promoter" class="block text-sm font-medium text-muted-foreground mb-1">Promoter</label>
-	<x-ui.select-field name="filters[promoter]" :options="$promoterOptions ?? ['' => '']" :selected="$filters['promoter'] ?? null"
+	<x-ui.select-field name="filters[promoter]" load="promoters/slug" :options="$promoterOptions ?? ['' => '']" :selected="$filters['promoter'] ?? null"
 		data-theme="tailwind" class="form-select-tw select2" data-placeholder="Select a promoter" id="filter_promoter" />
 </div>
 
 <!-- Series Filter -->
 <div class="min-w-0">
 	<label for="filter_series" class="block text-sm font-medium text-muted-foreground mb-1">Series</label>
-	<x-ui.select-field name="filters[series]" :options="$seriesOptions ?? ['' => '']" :selected="$filters['series'] ?? null"
+	<x-ui.select-field name="filters[series]" load="series/slug" :options="$seriesOptions ?? ['' => '']" :selected="$filters['series'] ?? null"
 		data-theme="tailwind" class="form-select-tw select2" data-placeholder="Select a series" id="filter_series" />
 </div>
 
