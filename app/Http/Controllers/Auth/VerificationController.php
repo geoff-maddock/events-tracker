@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use App\Services\Outreach\OutreachClaims;
+use App\Services\PendingActions;
 use Illuminate\Foundation\Auth\VerifiesEmails;
 use Illuminate\Http\Request;
 use Illuminate\Auth\Events\Verified;
@@ -111,6 +112,11 @@ class VerificationController extends Controller
 
         // Optional: auto-login after verification
         Auth::login($user);
+
+        // a Follow or "I'm going" clicked before signing up is done now, back on that page (#2578)
+        if ($done = app(PendingActions::class)->complete($request, $user)) {
+            return $done->with('verified', true);
+        }
 
         return redirect($this->redirectPath())->with('verified', true);
     }

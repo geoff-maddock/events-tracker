@@ -10,6 +10,19 @@
         <div class="bg-card rounded-lg border border-border shadow-sm p-5 sm:p-8">
             <x-page-header title="Create Account" center>Join our community today</x-page-header>
 
+            {{-- a guest clicked Follow or "I'm going" (#2578): done once the email is verified --}}
+            @if (!empty($pendingPrompt))
+                <div class="mb-6 p-4 bg-primary/10 border border-primary/20 rounded-lg" data-pending-action>
+                    <div class="flex items-start gap-3">
+                        <i class="bi bi-star text-primary mt-0.5" aria-hidden="true"></i>
+                        <div class="space-y-1">
+                            <p class="font-medium text-foreground">{{ $pendingPrompt }}</p>
+                            <p class="text-sm text-muted-foreground">We'll do it as soon as you verify your email, and bring you back to the page.</p>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             {{-- what an account adds: browsing needs none (#2511) --}}
             <ul class="mb-8 space-y-2 text-sm text-foreground" aria-label="With an account you can">
                 <li class="flex items-start gap-2"><i class="bi bi-bell text-primary mt-0.5" aria-hidden="true"></i><span>Follow artists, venues and series, and get their new dates by email</span></li>

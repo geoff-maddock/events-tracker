@@ -12,6 +12,21 @@
 
             @include('partials.session-messages')
 
+            {{-- a guest clicked Follow or "I'm going" (#2578): it happens once they're signed in --}}
+            @if (!empty($pendingPrompt))
+                <div class="mb-6 p-4 bg-primary/10 border border-primary/20 rounded-lg" data-pending-action>
+                    <div class="flex items-start gap-3">
+                        <i class="bi bi-star text-primary mt-0.5" aria-hidden="true"></i>
+                        <div class="space-y-1">
+                            <p class="font-medium text-foreground">{{ $pendingPrompt }}</p>
+                            <p class="text-sm text-muted-foreground">
+                                New here? <a href="{{ route('register') }}" class="text-primary hover:underline font-medium">Create a free account</a> and it's done once you verify your email.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             @if (session('sign_in_reason'))
                 <div class="mb-6 p-4 bg-primary/10 border border-primary/20 rounded-lg">
                     <div class="flex items-center gap-3">

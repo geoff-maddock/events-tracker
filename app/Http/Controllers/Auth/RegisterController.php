@@ -11,6 +11,7 @@ use App\Rules\NotDisposableEmail;
 use App\Rules\UntrustedLinks;
 use App\Rules\SignupFormSubmission;
 use App\Services\Outreach\OutreachClaims;
+use App\Services\PendingActions;
 use App\Services\Signup\SignupFormToken;
 use App\Services\Signup\SignupRiskScorer;
 use Illuminate\Foundation\Auth\RegistersUsers;
@@ -38,9 +39,13 @@ class RegisterController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function showRegistrationForm()
+    public function showRegistrationForm(Request $request)
     {
-        return view('auth.register-tw', ['formToken' => SignupFormToken::issue()]);
+        return view('auth.register-tw', [
+            'formToken' => SignupFormToken::issue(),
+            // a guest's Follow or "I'm going" brought them here (#2578)
+            'pendingPrompt' => app(PendingActions::class)->prompt($request, 'Sign up'),
+        ]);
     }
 
     /**
@@ -129,7 +134,16 @@ class RegisterController extends Controller
             $request->session()->flash('show_verification_notice', $user->email);
         }
 
+        if ($request->wantsJson()) {
+            return null;
+        }
+
         // signed up from a personal claim link: back to that page
-        return $request->wantsJson() ? null : app(OutreachClaims::class)->redirectAfterAuth($request);
+        if ($claim = app(OutreachClaims::class)->redirectAfterAuth($request)) {
+            return $claim;
+        }
+
+        // signed up to follow or RSVP (#2578): back to that page; it is done once they verify
+        return app(PendingActions::class)->complete($request, $user);
     }
 }

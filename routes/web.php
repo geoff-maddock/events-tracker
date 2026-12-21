@@ -55,6 +55,13 @@ Route::get('email/verify/{id}/{hash}', [\App\Http\Controllers\Auth\VerificationC
 Route::post('email/resend', [\App\Http\Controllers\Auth\VerificationController::class, 'resend'])
     ->name('verification.resend');
 
+// A guest's Follow or "I'm going" (#2578): only stores the intent, then sign in; the action
+// itself is done after sign-in or verification (PendingActions)
+Route::get('sign-in-to/{action}/{type}/{id}', [\App\Http\Controllers\PendingActionController::class, 'start'])
+    ->where(['action' => 'follow|attend', 'type' => 'entity|series|tag|event', 'id' => '[0-9]+'])
+    ->middleware('throttle:30,1')
+    ->name('pending-action.start');
+
 Route::view('/api/docs', 'docs.swagger');
 
 

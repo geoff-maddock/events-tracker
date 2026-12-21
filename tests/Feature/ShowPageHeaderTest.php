@@ -85,15 +85,18 @@ class ShowPageHeaderTest extends TestCase
         $this->assertLessThan(strpos($html, '<!-- Event Details Card -->'), strpos($html, 'data-event-facts'));
     }
 
-    public function test_a_guest_gets_tickets_as_the_one_filled_button(): void
+    public function test_a_guest_is_asked_if_they_are_going_and_tickets_step_back(): void
     {
         $event = $this->event();
 
         $html = $this->get(route('events.show', $event))->assertOk()->getContent();
         $actions = $this->section($html, 'data-event-actions', '</div>');
 
-        $this->assertStringNotContainsString("I'm going", $actions);
-        $this->assertMatchesRegularExpression('/href="'.preg_quote(route('clicktrack.event', ['id' => $event->id]), '/').'"[^>]*class="[^"]*bg-primary[^"]*"[^>]*>\s*<i[^>]*><\/i>\s*Tickets/s', $actions);
+        // a guest's "I'm going" goes to sign in, then is done (#2578)
+        $this->assertMatchesRegularExpression('/href="'.preg_quote(route('pending-action.start', ['action' => 'attend', 'type' => 'event', 'id' => $event->id]), '/').'"[^>]*class="[^"]*bg-primary[^"]*"/s', $actions);
+        $this->assertStringContainsString("I'm going", $actions);
+        $this->assertStringNotContainsString('data-method="post"', $actions);
+        $this->assertMatchesRegularExpression('/href="'.preg_quote(route('clicktrack.event', ['id' => $event->id]), '/').'"[^>]*>\s*<i[^>]*><\/i>\s*Tickets/s', $actions);
         $this->assertStringContainsString('Add to calendar', $actions);
         $this->assertSame(1, substr_count($actions, ' bg-primary text-primary-foreground'));
     }
