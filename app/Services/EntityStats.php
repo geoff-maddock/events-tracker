@@ -19,12 +19,17 @@ use Illuminate\Support\Facades\DB;
  */
 class EntityStats
 {
+    /** Request attribute naming the entity whose page this is, for a page served from CacheGuestPages. */
+    public const VIEWED_ENTITY = 'viewed_entity_id';
+
     /**
      * Count one page view of an entity, unless it came from a bot, a browser
      * prefetch, or someone who manages the entity.
      */
     public function recordView(Entity $entity, Request $request, ?User $user): void
     {
+        $request->attributes->set(self::VIEWED_ENTITY, $entity->id);
+
         if (!$this->isCountableView($entity, $request, $user)) {
             return;
         }

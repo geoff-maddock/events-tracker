@@ -12,6 +12,7 @@ use App\Listeners\LogSuccessfulLogin;
 use App\Listeners\QueueDiscordEventPost;
 use App\Listeners\RouterMatchedListener;
 use App\Listeners\SendCustomEmailVerificationNotification;
+use App\Services\GuestPageCache;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
@@ -19,9 +20,26 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Routing\Events\RouteMatched;
+use Illuminate\Support\Facades\Event;
 
 class EventServiceProvider extends ServiceProvider
 {
+    /** Models whose own fields appear on the pages CacheGuestPages keeps. */
+    private const ON_GUEST_PAGES = [
+        \App\Models\Blog::class,
+        \App\Models\Contact::class,
+        \App\Models\Entity::class,
+        \App\Models\Event::class,
+        \App\Models\EventShowing::class,
+        \App\Models\Link::class,
+        \App\Models\Location::class,
+        \App\Models\Photo::class,
+        \App\Models\Post::class,
+        \App\Models\Series::class,
+        \App\Models\Tag::class,
+        \App\Models\Thread::class,
+    ];
+
     /**
      * The event handler mappings for the application.
      *
@@ -75,5 +93,21 @@ class EventServiceProvider extends ServiceProvider
     public function boot()
     {
         parent::boot();
+        $this->dropGuestPagesOnChange();
+    }
+
+    /**
+     * A change to anything the public pages show drops the pages kept for
+     * signed-out visitors (#1862). By event name, so no model is loaded just
+     * to listen to it. Counts and pivot-only changes wait for the page to expire.
+     */
+    private function dropGuestPagesOnChange(): void
+    {
+        foreach (self::ON_GUEST_PAGES as $model) {
+            Event::listen(
+                ['eloquent.saved: '.$model, 'eloquent.deleted: '.$model],
+                fn () => GuestPageCache::flush()
+            );
+        }
     }
 }

@@ -55,6 +55,7 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\TrackPreviousUrl::class,
             \App\Http\Middleware\CheckBanned::class,
+            \App\Http\Middleware\CacheGuestPages::class,
         ],
         'api' => [
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
