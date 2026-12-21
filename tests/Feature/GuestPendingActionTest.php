@@ -15,6 +15,7 @@ use App\Models\UserStatus;
 use App\Models\Visibility;
 use App\Services\PendingActions;
 use App\Services\Signup\SignupFormToken;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -250,6 +251,38 @@ class GuestPendingActionTest extends TestCase
         $this->assertFalse($this->follows($member, 'entity', $entity->id));
 
         $this->get($this->verificationUrl($member))->assertRedirect($page);
+        $this->assertTrue($this->follows($member, 'entity', $entity->id));
+    }
+
+    #[Test]
+    public function a_member_who_resets_their_password_still_follows(): void
+    {
+        $member = $this->member();
+        $entity = $this->entity(['name' => 'Shred Shed']);
+        $page = route('entities.show', $entity);
+
+        $this->start('follow', 'entity', $entity->id, $page);
+        $this->get(route('login'))->assertSee('Sign in to follow Shred Shed');
+
+        // "Forgot password?" in the same browser
+        $this->post('/password/email', ['email' => $member->email])->assertSessionHasNoErrors();
+        $token = null;
+        Notification::assertSentTo($member, ResetPassword::class, function (ResetPassword $notification) use (&$token) {
+            $token = $notification->token;
+
+            return true;
+        });
+
+        $this->post('/password/reset', [
+            'token' => $token,
+            'email' => $member->email,
+            'password' => 'a-new-password-1234',
+            'password_confirmation' => 'a-new-password-1234',
+        ])->assertSessionHasNoErrors()
+            ->assertRedirect($page)
+            ->assertSessionHas('flash_message.message', "You're following Shred Shed");
+        $this->app['auth']->forgetGuards();
+
         $this->assertTrue($this->follows($member, 'entity', $entity->id));
     }
 

@@ -7,6 +7,7 @@ use App\Models\Action;
 use App\Models\Activity;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
+use App\Services\PendingActions;
 use Illuminate\Foundation\Auth\ResetsPasswords;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -61,6 +62,14 @@ class ResetPasswordController extends Controller
         $activity->message = 'Password reset for ' . $request->input('email');
         $activity->ip_address = $request->ip();
         $activity->save();
+
+        // the reset signs them in: finish a Follow or "I'm going" clicked before
+        // "Forgot password?", back on that page (#2578)
+        $signedIn = Auth::user();
+        if ($signedIn instanceof User && !$request->wantsJson()
+            && ($done = app(PendingActions::class)->complete($request, $signedIn))) {
+            return $done->with('status', trans($response));
+        }
 
         return redirect($this->redirectPath())
             ->with('status', trans($response));
