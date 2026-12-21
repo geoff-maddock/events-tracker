@@ -219,9 +219,14 @@
 								<i class="bi bi-star" aria-hidden="true"></i> I'm going
 							</x-ui.button>
 							@endif
+						@else
+							{{-- signed out: sign in, then they're on the list (#2578) --}}
+							<x-ui.button variant="primary" :href="route('pending-action.start', ['action' => 'attend', 'type' => 'event', 'id' => $event->id])" rel="nofollow" title="Sign in to save {{ $event->name }} to your list">
+								<i class="bi bi-star" aria-hidden="true"></i> I'm going
+							</x-ui.button>
 						@endif
 						@if ($ticket)
-						<x-ui.button :variant="($signedIn && !$attending) ? 'outline' : 'primary'" :href="$ticket" target="_blank" rel="noopener noreferrer">
+						<x-ui.button :variant="$attending ? 'primary' : 'outline'" :href="$ticket" target="_blank" rel="noopener noreferrer">
 							<i class="bi bi-ticket-perforated" aria-hidden="true"></i> Tickets
 						</x-ui.button>
 						@endif

@@ -142,8 +142,7 @@
 				$following = $signedIn ? $series->followedBy($user) : null;
 				$ticket = $series->ticket_link ? $series->getTicketTrackingLink() : null;
 			@endphp
-			{{-- One filled button: Follow until it is answered, then tickets. Guests get neither
-			     filled when there is no ticket link. --}}
+			{{-- One filled button: Follow until it is answered, then tickets. --}}
 			<div class="mt-5 flex flex-wrap items-center gap-2" data-series-actions>
 				@if ($signedIn)
 					@if ($following)
@@ -155,9 +154,14 @@
 						<i class="bi bi-star" aria-hidden="true"></i> Follow
 					</x-ui.button>
 					@endif
+				@else
+					{{-- signed out: sign in, then it is followed (#2578) --}}
+					<x-ui.button variant="primary" :href="route('pending-action.start', ['action' => 'follow', 'type' => 'series', 'id' => $series->id])" rel="nofollow" title="Sign in to follow {{ $series->name }}">
+						<i class="bi bi-star" aria-hidden="true"></i> Follow
+					</x-ui.button>
 				@endif
 				@if ($ticket)
-				<x-ui.button :variant="($signedIn && !$following) ? 'outline' : 'primary'" :href="$ticket" target="_blank" rel="noopener noreferrer">
+				<x-ui.button :variant="$following ? 'primary' : 'outline'" :href="$ticket" target="_blank" rel="noopener noreferrer">
 					<i class="bi bi-ticket-perforated" aria-hidden="true"></i> Tickets
 				</x-ui.button>
 				@endif

@@ -43,6 +43,17 @@ Tags
 			@if (isset($tagObject))
 			<x-slot:actions>
 				@include('posters.partials.link-tw', ['route' => 'posters.tag', 'params' => $tagObject])
+				@if (!$signedIn)
+				{{-- signed out: sign in, then it is followed (#2578). Labelled, since a lone
+				     star means nothing to a first-time visitor (most arrive here from search). --}}
+				<a href="{{ route('pending-action.start', ['action' => 'follow', 'type' => 'tag', 'id' => $tagObject->id]) }}"
+					rel="nofollow"
+					class="inline-flex items-center gap-1.5 p-2 rounded-lg hover:bg-accent transition-colors text-sm font-medium text-foreground"
+					title="Sign in to follow {{ $tagObject->name }}">
+					<i class="bi bi-star text-muted-foreground text-xl" aria-hidden="true"></i>
+					<span>Follow</span>
+				</a>
+				@endif
 				@if ($signedIn)
 				@php
 					$following = $user->getTagsFollowing();

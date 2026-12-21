@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Providers\RouteServiceProvider;
+use App\Services\PendingActions;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -31,9 +33,21 @@ class LoginController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function showLoginForm()
+    public function showLoginForm(Request $request)
     {
-        return view('auth.login-tw');
+        // a guest's Follow or "I'm going" brought them here: say what signing in will do (#2578)
+        return view('auth.login-tw', ['pendingPrompt' => app(PendingActions::class)->prompt($request, 'Sign in')]);
+    }
+
+    /**
+     * Signed in: finish a Follow or "I'm going" clicked while signed out, and go
+     * back to that page. Null keeps the normal redirect.
+     *
+     * @param  User  $user
+     */
+    protected function authenticated(Request $request, $user): ?RedirectResponse
+    {
+        return app(PendingActions::class)->complete($request, $user);
     }
 
     /**
