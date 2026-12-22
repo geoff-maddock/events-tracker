@@ -67,7 +67,14 @@
     @endif
 
     <div class="flex flex-wrap items-center gap-3">
-        @if ($canSend)
+        {{-- Route::has guard: outreach.messages.send was added in #2567, and a
+             stale route cache in the window just after a deploy left this admin
+             page calling an unregistered route and fataling with "Route
+             [outreach.messages.send] not defined" (EVENTREPO-104). Hide the
+             Send button until the route resolves; the mail-app and copy
+             alternatives below don't depend on it, so the page survives. Mirrors
+             the public-page guard added for wrapped.site in #2577. --}}
+        @if ($canSend && Route::has('outreach.messages.send'))
             <form method="POST" action="{{ route('outreach.messages.send', $draft) }}"
                   data-confirm="Send this email to {{ $draft->address }}?" data-confirm-button="Send">
                 @csrf
