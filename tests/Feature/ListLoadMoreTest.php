@@ -11,6 +11,7 @@ use App\Models\Tag;
 use App\Models\Thread;
 use App\Models\User;
 use App\Models\Visibility;
+use App\Services\EventDateRange;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
@@ -69,6 +70,36 @@ class ListLoadMoreTest extends TestCase
     public function test_a_list_on_one_page_has_nothing_to_load(): void
     {
         $this->get('/events')->assertOk()->assertDontSee('data-list-more', false);
+    }
+
+    public function test_the_home_page_loads_the_days_after_its_last_one(): void
+    {
+        $this->events(1);
+        Event::factory()->create(['start_at' => now()->addDays(30), 'end_at' => null]);
+        EventDateRange::forget();
+
+        $home = $this->page('/');
+        $this->assertStringContainsString('/events/upcoming/', $home['next']);
+
+        // no day is on both
+        $days = fn (string $url): array => preg_match_all('/<section id="(day-[\d-]+)"/', (string) $this->get($url)->getContent(), $found) ? $found[1] : [];
+        $this->assertCount($home['rows'], $days('/'));
+        $this->assertSame([], array_intersect($days('/'), $days($home['next'])));
+        $this->assertSame($home['rows'], $this->page($home['next'])['rows']);
+    }
+
+    public function test_the_last_days_have_nothing_after_them(): void
+    {
+        Event::query()->delete();
+        $this->events(1);
+
+        EventDateRange::forget();
+        $url = '/';
+        for ($step = 0; $url !== '' && $step < 300; $step++) {
+            $url = $this->page($url)['next'];
+        }
+
+        $this->assertSame('', $url);
     }
 
     public function test_the_last_page_has_no_next_page(): void

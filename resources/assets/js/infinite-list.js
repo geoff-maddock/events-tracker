@@ -9,11 +9,13 @@
  *
  * Coming back from an event, most browsers show the page as it was left. One that
  * builds it anew gets the same pages loaded again and the row that was on top.
+ *
+ * The page links after the list go while this runs. Those above it stay on a wide
+ * screen, to jump far into a long list, and go on a phone (tailwind.css).
  */
 
-// where lists load on scroll: up to the width where the layout has its sidebar.
-// 'all' turns it on everywhere.
-const ENABLED = window.matchMedia('(max-width: 1023.98px)');
+// where the layout gets its sidebar, and <main> scrolls in place of the window
+const WIDE = window.matchMedia('(min-width: 1024px)');
 const AUTO_LOADS = 5;
 const TIMEOUT = 20000;
 // don't rebuild an endless list row by row for someone who presses Back
@@ -83,10 +85,12 @@ function startList(items, more) {
         loaded += 1;
 
         const { to, total } = sourceMore.dataset;
-        document.querySelectorAll('[data-list-to]').forEach((count) => {
-            count.textContent = to;
-        });
-        status.textContent = `More loaded, showing ${total ? `${to} of ${total}` : `the first ${to}`}.`;
+        if (to) {
+            document.querySelectorAll('[data-list-to]').forEach((count) => {
+                count.textContent = to;
+            });
+        }
+        status.textContent = to ? `More loaded, showing ${total ? `${to} of ${total}` : `the first ${to}`}.` : 'More loaded.';
 
         // the new cards' players (custom.js)
         window.App?.loadEmbeds?.();
@@ -144,7 +148,7 @@ function startList(items, more) {
     function watch() {
         observer?.disconnect();
         observer = null;
-        if (!ENABLED.matches || !next || stopped || autoLeft <= 0) return;
+        if (!next || stopped || autoLeft <= 0) return;
 
         observer = new IntersectionObserver(async (entries) => {
             if (loading || !entries.some((entry) => entry.isIntersecting)) return;
@@ -155,13 +159,16 @@ function startList(items, more) {
         observer.observe(more);
     }
 
-    function toggle() {
-        more.hidden = !ENABLED.matches;
-        // a list opened on a later page keeps its links: they lead to what is before it
-        if (more.dataset.page === '1') {
-            document.documentElement.toggleAttribute('data-list-loads', ENABLED.matches);
-        }
-        watch();
+    /** Mark which page links this makes redundant; the rules are in tailwind.css. */
+    function markPageLinks() {
+        const links = [...document.querySelectorAll('[data-list-pages]')];
+        const above = links.filter((nav) => nav.compareDocumentPosition(items) & Node.DOCUMENT_POSITION_FOLLOWING);
+        // a list opened on a later page keeps a set: they lead to what is before it
+        const first = more.dataset.page === '1';
+        links.forEach((nav) => {
+            if (!above.includes(nav)) nav.hidden = first || above.length > 0;
+            else if (first) nav.dataset.listPages = 'wide';
+        });
     }
 
     /** The row at the top of the screen, and how far from it. */
@@ -224,11 +231,13 @@ function startList(items, more) {
     });
 
     window.addEventListener('pagehide', remember);
-    ENABLED.addEventListener('change', toggle);
+    // the other box scrolls now
+    WIDE.addEventListener('change', watch);
 
     render();
-    more.hidden = !ENABLED.matches;
-    (ENABLED.matches ? restore() : Promise.resolve()).then(toggle);
+    markPageLinks();
+    more.hidden = false;
+    restore().then(watch);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

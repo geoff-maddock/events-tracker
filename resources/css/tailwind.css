@@ -1068,7 +1068,9 @@ html[data-card-view="posters"] .card-date-bar-empty-tw {
   background: transparent;
 }
 
-/* The page links of a list that loads its next page on scroll (infinite-list.js sets the mark, #2592). */
-html[data-list-loads] [data-list-pages] {
-  display: none;
+/* The page links above a list that loads its next page on scroll (infinite-list.js marks them, #2592). */
+@media (max-width: 1023.98px) {
+  [data-list-pages="wide"] {
+    display: none;
+  }
 }
