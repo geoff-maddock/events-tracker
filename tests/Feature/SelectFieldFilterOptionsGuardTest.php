@@ -6,6 +6,8 @@ use Illuminate\Events\Dispatcher;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Tests\TestCase;
 
 /**
@@ -38,8 +40,16 @@ class SelectFieldFilterOptionsGuardTest extends TestCase
         // Simulate the post-deploy window: swap in a router that has no named
         // routes, so Route::has('filter-options') is false just as a stale
         // compiled route cache would make it.
-        $this->app->instance('router', new Router(new Dispatcher($this->app), $this->app));
+        Route::swap(new Router(new Dispatcher($this->app), $this->app));
+        URL::setRoutes(Route::getRoutes());
         $this->assertFalse(Route::has('filter-options'));
+
+        try {
+            route('filter-options', ['venues', 'slug']);
+            $this->fail('The stale route collection should not generate a filter-options URL.');
+        } catch (RouteNotFoundException $exception) {
+            $this->assertStringContainsString('filter-options', $exception->getMessage());
+        }
 
         $html = Blade::render(
             '<x-ui.select-field name="filters[venue]" load="venues/slug" :options="[]" />'
