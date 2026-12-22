@@ -45,8 +45,11 @@ Tags
 				@include('posters.partials.link-tw', ['route' => 'posters.tag', 'params' => $tagObject])
 				@if (!$signedIn)
 				{{-- signed out: sign in, then it is followed (#2578). Labelled, since a lone
-				     star means nothing to a first-time visitor (most arrive here from search). --}}
-				<a href="{{ route('pending-action.start', ['action' => 'follow', 'type' => 'tag', 'id' => $tagObject->id]) }}"
+				     star means nothing to a first-time visitor (most arrive here from search).
+				     Route::has guard: a stale route cache just after a deploy left
+				     pending-action.start unregistered and this page fataled (EVENTREPO-10E);
+				     fall back to plain sign-in until the route resolves. --}}
+				<a href="{{ Route::has('pending-action.start') ? route('pending-action.start', ['action' => 'follow', 'type' => 'tag', 'id' => $tagObject->id]) : route('login') }}"
 					rel="nofollow"
 					class="inline-flex items-center gap-1.5 p-2 rounded-lg hover:bg-accent transition-colors text-sm font-medium text-foreground"
 					title="Sign in to follow {{ $tagObject->name }}">
