@@ -82,6 +82,18 @@ abstract class InstagramPoster
     }
 
     /**
+     * The URL a (primary) photo is posted to Stories from: the whole photo
+     * framed at 9:16, so Instagram doesn't zoom in and cut off its edges. When
+     * the framed image can't be made, the photo itself.
+     */
+    protected function storyPhotoUrl(?Photo $photo): string
+    {
+        $framed = $photo ? app(InstagramStoryImage::class)->url($photo) : null;
+
+        return $framed ?? $this->photoUrl($photo);
+    }
+
+    /**
      * Upload one image as a carousel item and return its container id.
      */
     protected function uploadCarouselItem(string $imageUrl): int

@@ -1,0 +1,3 @@
+### Instagram stories show the whole flyer (#1649)
+
+A story fills a 9:16 frame, and the flyer used to be sent as it was, so Instagram zoomed a square or 4:5 flyer until it filled the frame and cut off its edges (most visible on desktop). Stories of events and of artists and venues, including the today, weekend and tag story batches, are now posted with a 1080×1920 JPEG: the whole flyer, scaled to fit clear of Instagram's top and bottom bars, on a dark shade of its own average colour. The image is made the first time a photo is posted as a story, stored beside it as `ig-story-<name>.jpg`, and reused after that. If it can't be made, the story is posted with the photo as before. Feed and carousel posts are unchanged.

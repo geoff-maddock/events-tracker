@@ -70,7 +70,7 @@ class InstagramEntityPoster extends InstagramPoster
     {
         $this->assertCredentials();
 
-        $imageUrl = $this->photoUrl($entity->getPrimaryPhoto());
+        $imageUrl = $this->storyPhotoUrl($entity->getPrimaryPhoto());
         $result = $this->publishStoryPhoto($imageUrl, urlEncode($this->caption($entity)));
 
         Activity::log($entity, $user, 16);

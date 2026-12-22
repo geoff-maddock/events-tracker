@@ -130,7 +130,7 @@ class InstagramEventPoster extends InstagramPoster
     {
         $this->assertCredentials();
 
-        $imageUrl = $this->photoUrl($event->getPrimaryPhoto());
+        $imageUrl = $this->storyPhotoUrl($event->getPrimaryPhoto());
         $caption = urlEncode(InstagramCaption::forEvent($event));
         $result = $this->publishStoryPhoto($imageUrl, $caption, route('events.show', $event->id));
 
