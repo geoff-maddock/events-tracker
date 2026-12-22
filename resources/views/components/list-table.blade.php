@@ -18,9 +18,10 @@
     columns     a label, or label => 'admin' (a column only admins see: an id, a
                 slug) or label => 'actions' (the buttons, on the right). A cell
                 marked `admin` or `actions` must match its column.
+    items       the page's $listState, on a list that has an <x-list-more>
     empty       true when there are no rows: shows empty-text instead
 --}}
-@props(['columns', 'empty' => false, 'emptyText' => 'Nothing listed.'])
+@props(['columns', 'empty' => false, 'emptyText' => 'Nothing listed.', 'items' => null])
 @php
     $isAdmin = (bool) auth()->user()?->isAdmin();
     $shown = collect($columns)
@@ -37,7 +38,7 @@
 				@endforeach
 			</tr>
 		</thead>
-		<tbody>
+		<tbody @if ($items !== null) data-list-items="{{ $items }}" @endif>
 			@if ($empty)
 			<tr>
 				<td colspan="{{ $shown->count() }}" class="list-table-empty-tw">{{ $emptyText }}</td>

@@ -73,12 +73,13 @@
 		<div class="w-4 flex-shrink-0"></div>
 	</div>
 	<!-- Rows -->
-	<div class="divide-y divide-border">
+	<div class="divide-y divide-border" data-list-items="{{ $listState ?? '' }}">
 		@foreach ($threads as $thread)
 		@include('threads.card-tw', ['thread' => $thread])
 		@endforeach
 	</div>
 </div>
+<x-list-more :paginator="$threads" />
 @else
 <x-empty-state icon="bi-chat-dots">No threads found.</x-empty-state>
 @endif

@@ -182,6 +182,7 @@
     @if (isset($events))
         @if (count($events) > 0)
             @include('events.list-tw', ['events' => $events])
+            <x-list-more :paginator="$events" />
 
             <x-list-toolbar class="mt-6" :paginator="$events ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'events.start_at'" :direction="$direction ?? 'asc'"
                 :limit-options="$limitOptions" :sort-options="$sortOptions" />

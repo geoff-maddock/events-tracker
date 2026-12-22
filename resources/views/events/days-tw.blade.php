@@ -30,6 +30,8 @@
 		<div class="hidden sm:block flex-shrink-0"><x-card-view-switch /></div>
 	</div>
 
+	{{-- the next days load here as the end scrolls near, out of the page the link below leads to (#2592) --}}
+	<div class="flex flex-col gap-4 sm:gap-6 min-w-0" data-list-items>
 	@for ($offset = 0; $offset < $window; $offset++)
 	@php
 		$day = $firstDay->copy()->addDays($offset);
@@ -76,9 +78,11 @@
 		@endif
 	</section>
 	@endfor
+	</div>
+	<x-list-more class="!mt-0" :next="($hasNextWindow ?? true) ? route('events.upcoming', ['date' => $next_day_window->format('Ymd')]) : null" />
 
 	@if ($hasNextWindow ?? true)
-	<div class="flex justify-center">
+	<div class="flex justify-center" data-list-pages>
 		<a href="{{ route('events.upcoming', ['date' => $next_day_window->format('Ymd')]) }}" rel="nofollow"
 			class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border bg-card text-foreground font-medium hover:bg-accent transition-colors">
 			{{ $next_day_window->format('l, M j') }} and later

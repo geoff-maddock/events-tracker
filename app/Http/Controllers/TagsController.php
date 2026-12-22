@@ -143,7 +143,8 @@ class TagsController extends Controller
             ->when(!empty($search), fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
             ->withGridThumbnail()
             ->when($sort === 'events_count', fn ($q) => $q->withCount(['events' => fn ($e) => $e->where('events.visibility_id', Visibility::VISIBILITY_PUBLIC)]))
-            ->orderBy($sort, $direction);
+            ->orderBy($sort, $direction)
+            ->orderBy('tags.id');
 
         $tags = $tagFilters->applyFilters($query, $filters)
             ->paginate($limit)

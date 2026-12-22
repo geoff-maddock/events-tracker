@@ -1067,3 +1067,10 @@ html[data-card-view="posters"] .card-date-bar-weekend-tw {
 html[data-card-view="posters"] .card-date-bar-empty-tw {
   background: transparent;
 }
+
+/* The page links above a list that loads its next page on scroll (infinite-list.js marks them, #2592). */
+@media (max-width: 1023.98px) {
+  [data-list-pages="wide"] {
+    display: none;
+  }
+}

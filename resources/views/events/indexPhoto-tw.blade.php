@@ -112,11 +112,12 @@
 
     <!-- Photo Grid -->
     @if (isset($events) && count($events) > 0)
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4" data-list-items="{{ $listState ?? '' }}">
             @foreach ($events as $event)
                 @include('events.photo-tw', ['event' => $event])
             @endforeach
         </div>
+        <x-list-more :paginator="$events" />
 
         <!-- Pagination (bottom) -->
         <x-list-toolbar class="mt-6" :paginator="$events ?? null" :limit="$limit ?? 24" :sort="$sort ?? 'events.start_at'" :direction="$direction ?? 'desc'"

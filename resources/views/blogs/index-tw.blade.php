@@ -68,6 +68,7 @@
 
 	<!-- Blogs List -->
 	@include('blogs.list-tw', ['blogs' => $blogs])
+	<x-list-more :paginator="$blogs" />
 
 	<x-list-toolbar :paginator="$blogs ?? null" :limit="$limit ?? 10" :sort="$sort ?? ''" :direction="$direction ?? 'asc'"
 		:limit-options="$limitOptions" :sort-options="$sortOptions" />

@@ -134,11 +134,12 @@
 @if (isset($series) && count($series) > 0)
 <x-list-toolbar heading="Series" view-switch :posters="false" :paginator="$series ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'series.name'" :direction="$direction ?? 'asc'"
 	:limit-options="$limitOptions" :sort-options="$sortOptions" />
-<div class="card-rows-tw grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
+<div class="card-rows-tw grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6" data-list-items="{{ $listState ?? '' }}">
 	@foreach ($series as $s)
 	@include('series.card-tw', ['series' => $s])
 	@endforeach
 </div>
+<x-list-more :paginator="$series" />
 <br>
 <x-list-toolbar :paginator="$series ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'series.name'" :direction="$direction ?? 'asc'"
 	:limit-options="$limitOptions" :sort-options="$sortOptions" />

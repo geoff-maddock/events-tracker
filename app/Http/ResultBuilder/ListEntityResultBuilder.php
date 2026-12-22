@@ -207,6 +207,7 @@ class ListEntityResultBuilder implements ListResultBuilderInterface
 
         // adds multi-sort options after the selected sort
         $this->addMultiSort();
+        $this->addTieBreaker();
 
         // DEBUG uncomment to see the raw SQL
         // dump($this->queryBuilder->toSql());
@@ -235,6 +236,20 @@ class ListEntityResultBuilder implements ListResultBuilderInterface
                 }
             }
         }
+    }
+
+    /**
+     * Rows that sort alike (two shows at 8 PM) have no order of their own, and
+     * MySQL may give them a different one for each page: one then shows twice
+     * and another never. The key settles it (#2592). It follows the direction of
+     * the sort, so an index on the sorted column still serves both.
+     */
+    private function addTieBreaker(): void
+    {
+        $this->queryBuilder->orderBy(
+            $this->queryBuilder->getModel()->getQualifiedKeyName(),
+            $this->appliedSortDirection ?? 'asc'
+        );
     }
 
     private function addSort(): void

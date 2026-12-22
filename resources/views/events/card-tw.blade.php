@@ -3,7 +3,7 @@
 {{-- the day, above the first poster of each day in the posters view (#2533); only a
      list in date order passes one, and '' is the empty bar that keeps a row level --}}
 @isset($dateBar)
-<div @class(['card-date-bar-tw', 'card-date-bar-weekend-tw' => $dateBar !== '' && ($dateBarWeekend ?? false), 'card-date-bar-empty-tw' => $dateBar === ''])>@if ($dateBar !== ''){{ $dateBar }}@else&nbsp;@endif</div>
+<div data-list-heading @class(['card-date-bar-tw', 'card-date-bar-weekend-tw' => $dateBar !== '' && ($dateBarWeekend ?? false), 'card-date-bar-empty-tw' => $dateBar === ''])>@if ($dateBar !== ''){{ $dateBar }}@else&nbsp;@endif</div>
 @endisset
 <div class="event-card-layout-tw">
     <!-- Event Image: the whole flyer, never cropped -->

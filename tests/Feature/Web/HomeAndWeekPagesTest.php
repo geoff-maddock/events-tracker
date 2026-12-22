@@ -144,7 +144,7 @@ class HomeAndWeekPagesTest extends TestCase
         $this->assertStringContainsString('href="#day-'.$key.'"', $html);
         $this->assertStringContainsString(route('events.upcoming', ['date' => $today->copy()->addDays(4)->format('Ymd')]), $html);
 
-        // nothing is fetched after the page loads
+        // the old day fragments are gone; later days load as a list's next page does (#2592)
         $this->assertStringNotContainsString('Home.init', $html);
         $this->assertStringNotContainsString('/events/day/', $html);
     }

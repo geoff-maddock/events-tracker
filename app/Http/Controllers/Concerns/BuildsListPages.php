@@ -121,12 +121,29 @@ trait BuildsListPages
                 'direction' => $listResultSet->getSortDirection(),
                 'hasFilter' => $hasFilter,
                 'filters' => $listResultSet->getFilters(),
+                'listState' => $this->listState($listResultSet),
             ],
             $this->getFilterOptions(),
             $this->getListControlOptions(),
             // last, so a caller's value always wins
             $extra
         );
+    }
+
+    /**
+     * A short mark of what the list shows and in what order. A page link carries
+     * only ?page=, the rest is in the session, so a list that loads its next page
+     * on scroll compares this to notice that another tab changed it (#2592).
+     */
+    private function listState(ListResultSet $listResultSet): string
+    {
+        return substr(md5(serialize([
+            $listResultSet->getFilters(),
+            $listResultSet->getIsEmptyFilter(),
+            $listResultSet->getSort(),
+            $listResultSet->getSortDirection(),
+            $listResultSet->getLimit(),
+        ])), 0, 12);
     }
 
     /**

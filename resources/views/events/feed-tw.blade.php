@@ -7,12 +7,12 @@
     <x-page-header title="Event Feed" />
 
     @if (count($events) > 0)
-        <div class="space-y-6">
+        <div class="space-y-6" data-list-items="{{ $listState ?? '' }}">
             @php $month = ''; @endphp
             @foreach ($events as $event)
                 @if ($month != $event->start_at->format('F Y'))
                     @php $month = $event->start_at->format('F Y'); @endphp
-                    <h2 class="text-xl font-semibold text-primary border-b border-border pb-2 mt-8 first:mt-0">
+                    <h2 data-list-heading class="text-xl font-semibold text-primary border-b border-border pb-2 mt-8 first:mt-0">
                         {{ $month }}
                     </h2>
                 @endif
@@ -87,6 +87,7 @@
                 </div>
             @endforeach
         </div>
+        <x-list-more :paginator="$events" />
 
     @else
         <x-empty-state icon="bi-calendar-x" boxed compact>No events listed.</x-empty-state>
@@ -94,7 +95,7 @@
 
     {{-- outside the list: a page past the end still needs its way back --}}
     @if ($events->previousPageUrl() || $events->hasMorePages())
-        <nav aria-label="Pages" class="flex items-center justify-between mt-8">
+        <nav aria-label="Pages" data-list-pages class="flex items-center justify-between mt-8">
             @if ($events->previousPageUrl())
                 <x-ui.button variant="secondary" href="{{ $events->previousPageUrl() }}" rel="prev">
                     <i class="bi bi-chevron-left mr-1"></i>Previous

@@ -38,6 +38,7 @@ class EventTimeWindowController extends Controller
                 });
             })
             ->with(EventsController::cardEventEagerLoad($this->user))
+            ->orderBy('events.id')
             ->paginate(48);
 
         if ($activeTag) {

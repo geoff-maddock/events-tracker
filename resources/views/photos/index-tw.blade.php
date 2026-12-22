@@ -67,11 +67,12 @@
 
 	<!-- Grid Content -->
 	@if (isset($photos) && count($photos) > 0)
-		<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+		<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4" data-list-items="{{ $listState ?? '' }}">
 			@foreach ($photos as $photo)
 				@include('photos.cell-tw', ['photo' => $photo])
 			@endforeach
 		</div>
+		<x-list-more :paginator="$photos" />
 
 		<x-list-toolbar :paginator="$photos ?? null" :limit="$limit ?? 24" :sort="$sort ?? 'photos.created_at'" :direction="$direction ?? 'desc'"
 			:limit-options="$limitOptions" :sort-options="$sortOptions" />

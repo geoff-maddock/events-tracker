@@ -172,6 +172,7 @@
 <div class="mb-6">
 	@include('entities.grid-tw', ['entities' => $entities])
 </div>
+<x-list-more :paginator="$entities" />
 
 <br>
 <x-list-toolbar :paginator="$entities ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'entities.name'" :direction="$direction ?? 'asc'"

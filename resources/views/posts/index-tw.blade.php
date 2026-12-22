@@ -72,7 +72,7 @@
 	@if (count($posts) > 0)
 		<div class="rounded-lg border bg-card shadow overflow-hidden">
 			<div class="overflow-x-auto">
-				<table class="w-full">
+				<table class="w-full" data-list-items="{{ $listState ?? '' }}">
 					<thead class="bg-primary/10 border-b border-border">
 						<tr class="text-sm font-semibold text-muted-foreground">
 							<th class="px-4 py-3 text-left">User</th>
@@ -174,6 +174,8 @@
 			</div>
 
 		</div>
+		<x-list-more :paginator="$posts" />
+
 		<x-list-toolbar :paginator="$posts ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'posts.created_at'" :direction="$direction ?? 'desc'"
 			:limit-options="$limitOptions" :sort-options="$sortOptions" />
 	@else

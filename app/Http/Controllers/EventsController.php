@@ -318,6 +318,7 @@ class EventsController extends Controller
             })
             ->orderByNextStart($start_at_from)
             ->orderBy('name', 'ASC')
+            ->orderBy('events.id')
             ->with(self::cardEventEagerLoad($this->user))
             ->paginate($listResultSet->getLimit());
 
@@ -775,7 +776,7 @@ class EventsController extends Controller
     public function feedTags(string $tag): View
     {
         // set number of results per page
-        $events = Event::getByTag(ucfirst($tag))->future()->visible($this->user)->with(self::FEED_EAGER_LOAD)->simplePaginate(self::FEED_PAGE_SIZE)->withQueryString();
+        $events = Event::getByTag(ucfirst($tag))->future()->visible($this->user)->orderBy('events.id')->with(self::FEED_EAGER_LOAD)->simplePaginate(self::FEED_PAGE_SIZE)->withQueryString();
 
         return view('events.feed-tw', compact('events'));
     }
@@ -1307,6 +1308,8 @@ class EventsController extends Controller
     ): View {
         $tag = Tag::where('slug', '=', $slug)->firstOrFail();
 
+        // shows at the same time go by name; before the builder's last order, the id (#2592)
+        $listEntityResultBuilder->setMultiSort([['events.start_at', 'DESC'], ['events.name', 'ASC']]);
         [$query, $listResultSet] = $this->startEventList(
             $listParamSessionStore,
             $listEntityResultBuilder,
@@ -1318,8 +1321,6 @@ class EventsController extends Controller
 
         $events = $query
             ->with(self::cardEventEagerLoad($this->user))
-            ->orderBy('events.start_at', 'DESC')
-            ->orderBy('events.name', 'ASC')
             ->paginate($listResultSet->getLimit());
 
         return view('events.index-tw')
@@ -1341,6 +1342,8 @@ class EventsController extends Controller
     ) {
         $related = Entity::where('slug', '=', $slug)->firstOrFail();
 
+        // shows at the same time go by name; before the builder's last order, the id (#2592)
+        $listEntityResultBuilder->setMultiSort([['events.start_at', 'ASC'], ['events.name', 'ASC']]);
         [$query, $listResultSet] = $this->startEventList(
             $listParamSessionStore,
             $listEntityResultBuilder,
@@ -1352,8 +1355,6 @@ class EventsController extends Controller
 
         $events = $query
             ->with(self::cardEventEagerLoad($this->user))
-            ->orderBy('events.start_at', 'ASC')
-            ->orderBy('events.name', 'ASC')
             ->paginate($listResultSet->getLimit());
 
         return view('events.index-tw')
@@ -1405,6 +1406,7 @@ class EventsController extends Controller
             })
             ->orderByNextStart($cdate_yesterday->copy()->startOfDay())
             ->orderBy('events.name', 'ASC')
+            ->orderBy('events.id')
             ->paginate($listResultSet->getLimit());
 
         return view('events.index-tw')
@@ -1449,6 +1451,7 @@ class EventsController extends Controller
             })
             ->orderBy('events.start_at', 'ASC')
             ->orderBy('events.name', 'ASC')
+            ->orderBy('events.id')
             ->paginate($this->limit);
 
         $past_events = Event::getByVenue(strtolower($slug))
@@ -1460,6 +1463,7 @@ class EventsController extends Controller
             })
             ->orderBy('events.start_at', 'ASC')
             ->orderBy('events.name', 'ASC')
+            ->orderBy('events.id')
             ->paginate($this->limit);
 
         return view('events.index-tw')
@@ -1482,6 +1486,8 @@ class EventsController extends Controller
         ListEntityResultBuilder $listEntityResultBuilder,
         string $type
     ) {
+        // shows at the same time go by name; before the builder's last order, the id (#2592)
+        $listEntityResultBuilder->setMultiSort([['events.start_at', 'ASC'], ['events.name', 'ASC']]);
         [$query, $listResultSet] = $this->startEventList(
             $listParamSessionStore,
             $listEntityResultBuilder,
@@ -1494,8 +1500,6 @@ class EventsController extends Controller
         $events = $query
             ->select('events.*')
             ->with(self::cardEventEagerLoad($this->user))
-            ->orderBy('events.start_at', 'ASC')
-            ->orderBy('events.name', 'ASC')
             ->paginate($listResultSet->getLimit());
 
         return view('events.index-tw')
@@ -1517,6 +1521,8 @@ class EventsController extends Controller
     ) {
         $slug = Str::title(str_replace('-', ' ', $slug));
 
+        // shows at the same time go by name; before the builder's last order, the id (#2592)
+        $listEntityResultBuilder->setMultiSort([['events.start_at', 'ASC'], ['events.name', 'ASC']]);
         [$pastQuery, $listResultSet] = $this->startEventList(
             $listParamSessionStore,
             $listEntityResultBuilder,
@@ -1530,15 +1536,11 @@ class EventsController extends Controller
         $events = $futureQuery
             ->with(self::cardEventEagerLoad($this->user))
             ->scopes('future')
-            ->orderBy('events.start_at', 'ASC')
-            ->orderBy('events.name', 'ASC')
             ->paginate($listResultSet->getLimit());
 
         $past_events = $pastQuery
             ->with(self::cardEventEagerLoad($this->user))
             ->scopes('past')
-            ->orderBy('events.start_at', 'ASC')
-            ->orderBy('events.name', 'ASC')
             ->paginate($listResultSet->getLimit());
 
         return view('events.index-tw')
