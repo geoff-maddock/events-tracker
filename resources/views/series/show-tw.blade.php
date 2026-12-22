@@ -155,8 +155,10 @@
 					</x-ui.button>
 					@endif
 				@else
-					{{-- signed out: sign in, then it is followed (#2578) --}}
-					<x-ui.button variant="primary" :href="route('pending-action.start', ['action' => 'follow', 'type' => 'series', 'id' => $series->id])" rel="nofollow" title="Sign in to follow {{ $series->name }}">
+					{{-- signed out: sign in, then it is followed (#2578). Route::has guard: a stale
+					     route cache just after a deploy left pending-action.start unregistered and
+					     this page fataled (EVENTREPO-10E); fall back to plain sign-in until it resolves. --}}
+					<x-ui.button variant="primary" :href="Route::has('pending-action.start') ? route('pending-action.start', ['action' => 'follow', 'type' => 'series', 'id' => $series->id]) : route('login')" rel="nofollow" title="Sign in to follow {{ $series->name }}">
 						<i class="bi bi-star" aria-hidden="true"></i> Follow
 					</x-ui.button>
 				@endif

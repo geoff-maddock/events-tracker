@@ -43,8 +43,13 @@
                 </a>
                 @endif
             @else
-                {{-- sign in, then they're on the list and back on this page (#2578) --}}
-                <a href="{!! route('pending-action.start', ['action' => 'attend', 'type' => 'event', 'id' => $event->id]) !!}"
+                {{-- sign in, then they're on the list and back on this page (#2578).
+                     Route::has guard: pending-action.start was added in #2578, so in the
+                     window just after a deploy — before the compiled route cache is rebuilt
+                     — it was not yet registered and these high-traffic cards fataled with
+                     "Route [pending-action.start] not defined" (EVENTREPO-10E). Fall back to
+                     plain sign-in until the route resolves; the CTA still works. --}}
+                <a href="{!! Route::has('pending-action.start') ? route('pending-action.start', ['action' => 'attend', 'type' => 'event', 'id' => $event->id]) : route('login') !!}"
                     rel="nofollow"
                     class="p-2 pointer-coarse:p-3 bg-background/80 rounded-full hover:bg-background transition-colors"
                     title="Sign in to mark as attending"

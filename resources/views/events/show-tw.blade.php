@@ -220,8 +220,11 @@
 							</x-ui.button>
 							@endif
 						@else
-							{{-- signed out: sign in, then they're on the list (#2578) --}}
-							<x-ui.button variant="primary" :href="route('pending-action.start', ['action' => 'attend', 'type' => 'event', 'id' => $event->id])" rel="nofollow" title="Sign in to save {{ $event->name }} to your list">
+							{{-- signed out: sign in, then they're on the list (#2578). Route::has guard:
+							     a stale route cache just after a deploy left pending-action.start
+							     unregistered and this page fataled (EVENTREPO-10E); fall back to plain
+							     sign-in until the route resolves. --}}
+							<x-ui.button variant="primary" :href="Route::has('pending-action.start') ? route('pending-action.start', ['action' => 'attend', 'type' => 'event', 'id' => $event->id]) : route('login')" rel="nofollow" title="Sign in to save {{ $event->name }} to your list">
 								<i class="bi bi-star" aria-hidden="true"></i> I'm going
 							</x-ui.button>
 						@endif
