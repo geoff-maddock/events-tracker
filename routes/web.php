@@ -46,6 +46,11 @@ Route::get('csrf-token', function () {
     return response()->json(['token' => csrf_token()]);
 })->name('csrf.token');
 
+// The options of a long filter dropdown, fetched when it is opened (#2593)
+Route::get('filter-options/{list}/{by}', \App\Http\Controllers\FilterOptionsController::class)
+    ->middleware('throttle:60,1')
+    ->name('filter-options');
+
 // Email verification routes — `verification.verify` MUST be signed.
 Route::get('email/verify', [\App\Http\Controllers\Auth\VerificationController::class, 'show'])
     ->name('verification.notice');

@@ -44,7 +44,7 @@
 		<!-- Tag Filter -->
 		<div>
 			<label for="filter_tag" class="block text-sm font-medium text-muted-foreground mb-1">Tag</label>
-			<x-ui.select-field name="filters[tag]" :options="$tagOptions" :selected="$filters['tag'] ?? null"
+			<x-ui.select-field name="filters[tag]" load="tags/slug" :options="$tagOptions" :selected="$filters['tag'] ?? null"
 				class="form-select-tw select2" data-placeholder="Select a tag" data-theme="tailwind" data-allow-clear="true" id="filter_tag" />
 		</div>
 

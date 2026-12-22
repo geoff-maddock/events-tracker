@@ -38,14 +38,14 @@
 			<!-- Tag Filter -->
 			<div>
 				<label for="filter_tag" class="block text-sm font-medium text-muted-foreground mb-1">Tag</label>
-				<x-ui.select-field name="filters[tag]" :options="$tagOptions" :selected="$filters['tag'] ?? null"
+				<x-ui.select-field name="filters[tag]" load="tags/slug" :options="$tagOptions" :selected="$filters['tag'] ?? null"
 					data-theme="bootstrap-5" class="form-select-tw select2" data-placeholder="Select a tag" id="filter_tag" />
 			</div>
 
 			<!-- Related Entity Filter -->
 			<div>
 				<label for="filter_related" class="block text-sm font-medium text-muted-foreground mb-1">Related artist or venue</label>
-				<x-ui.select-field name="filters[related]" :options="$relatedOptions" :selected="$filters['related'] ?? null"
+				<x-ui.select-field name="filters[related]" load="entities/name" :options="$relatedOptions" :selected="$filters['related'] ?? null"
 					data-theme="bootstrap-5" class="form-select-tw select2" data-placeholder="Select an artist or venue" id="filter_related" />
 			</div>
 

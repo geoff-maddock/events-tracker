@@ -269,3 +269,9 @@ body > .select2-container {
 .select2+.select2-container {
     display: block !important;
 }
+
+/* its options are being fetched (#2593) */
+.select2-container[aria-busy="true"] {
+    cursor: progress;
+    opacity: 0.6;
+}
