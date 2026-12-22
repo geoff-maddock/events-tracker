@@ -68,7 +68,7 @@
 <div {{ $attributes->class(['flex flex-wrap items-center gap-x-2 gap-y-3 mb-6']) }}>
 	<div class="text-sm text-muted-foreground w-full lg:w-auto lg:mr-auto whitespace-nowrap">
 		@if($paginator)
-		<span class="sr-only">Showing</span> {{ number_format($paginator->firstItem() ?? 0) }}–{{ number_format($paginator->lastItem() ?? 0) }} of {{ number_format($paginator->total()) }}<span class="sr-only"> results</span>
+		<span class="sr-only">Showing</span> {{ number_format($paginator->firstItem() ?? 0) }}–<span data-list-to>{{ number_format($paginator->lastItem() ?? 0) }}</span> of {{ number_format($paginator->total()) }}<span class="sr-only"> results</span>
 		@endif
 	</div>
 
@@ -100,7 +100,7 @@
 	@endif
 
 	@if($paginator && $paginator->hasPages())
-	<nav aria-label="Pages" class="flex items-center justify-center lg:justify-end gap-0.5 w-full lg:w-auto">
+	<nav aria-label="Pages" data-list-pages class="flex items-center justify-center lg:justify-end gap-0.5 w-full lg:w-auto">
 		@if($paginator->onFirstPage())
 		<span class="px-1 py-1 text-muted-foreground/40" aria-hidden="true"><i class="bi bi-chevron-left"></i></span>
 		@else

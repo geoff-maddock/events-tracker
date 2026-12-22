@@ -233,7 +233,7 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 
 <!-- Events Grid -->
 @if (isset($events) && count($events) > 0)
-<div class="event-grid-tw">
+<div class="event-grid-tw" data-list-items="{{ $listState ?? '' }}">
 	{{-- In the posters view of a list in date order, the first poster of each day
 	     carries the day above it, and the others an empty bar to line up (#2533).
 	     Inside the card, so a new day doesn't start a new row. --}}
@@ -250,6 +250,7 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 	@include('events.card-tw', ['event' => $event, 'dateBar' => $dateBar, 'dateBarWeekend' => $day && ($day->isFriday() || $day->isWeekend())])
 	@endforeach
 </div>
+<x-list-more :paginator="$events" />
 @else
 <x-empty-state icon="bi-calendar-x">
 	No matching events found.

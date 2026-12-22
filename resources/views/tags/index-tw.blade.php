@@ -61,11 +61,12 @@
 		:limit-options="$limitOptions" :sort-options="$sortOptions" :carry="$toolbarCarry" />
 
 	<!-- Tags Grid -->
-	<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+	<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4" data-list-items="{{ $listState ?? '' }}">
 		@foreach ($tags as $tag)
 			@include('tags.grid-card-tw')
 		@endforeach
 	</div>
+	<x-list-more :paginator="$tags" />
 
 	<x-list-toolbar class="mt-6" :paginator="$tags ?? null" :limit="$limit ?? 25" :sort="$sort ?? 'name'" :direction="$direction ?? 'asc'"
 		:limit-options="$limitOptions" :sort-options="$sortOptions" :carry="$toolbarCarry" />

@@ -1,4 +1,4 @@
-<x-list-table :columns="['ID' => 'admin', 'Name', 'Slug' => 'admin', 'Created', 'Actions' => 'actions']" :empty="!isset($blogs) || count($blogs) === 0" empty-text="No blogs listed.">
+<x-list-table :columns="['ID' => 'admin', 'Name', 'Slug' => 'admin', 'Created', 'Actions' => 'actions']" :empty="!isset($blogs) || count($blogs) === 0" empty-text="No blogs listed." :items="$listState ?? ''">
 	@foreach ($blogs ?? [] as $blog)
 	<tr>
 		<x-list-table.cell label="ID" admin>{{ $blog->id }}</x-list-table.cell>

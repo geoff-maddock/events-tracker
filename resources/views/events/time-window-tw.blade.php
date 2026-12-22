@@ -81,11 +81,12 @@
 	<x-card-view-switch class="ml-auto" />
 </div>
 
-<div class="event-grid-tw">
+<div class="event-grid-tw" data-list-items>
 	@foreach ($events as $event)
 	@include('events.card-tw', ['event' => $event])
 	@endforeach
 </div>
+<x-list-more :paginator="$events" />
 
 <div class="mt-4">
 	{!! $events->onEachSide(2)->links('vendor.pagination.tailwind') !!}

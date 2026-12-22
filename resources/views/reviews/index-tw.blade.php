@@ -49,6 +49,7 @@
 			<!-- Reviews -->
 			<h2 class="sr-only">Reviews</h2>
 			@include('reviews.list-tw', ['reviews' => $reviews])
+			<x-list-more :paginator="$reviews" />
 
 			<x-list-toolbar class="mt-6" :paginator="$reviews ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'name'" :direction="$direction ?? 'asc'"
 				:limit-options="$limitOptions" :sort-options="$sortOptions" />
