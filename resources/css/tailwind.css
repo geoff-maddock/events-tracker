@@ -1082,16 +1082,22 @@ html[data-card-view="posters"] .card-date-bar-empty-tw {
 
 /*
  * The audio player (#2607): resources/assets/js/player/view.js builds it, after
- * <body>. --player-height is the bar's one height, whatever is playing, and the
+ * <body>. --player-height is the bar's height, whatever is playing, and the
  * room the page leaves for it. Outside the layers, like the card view rules.
  */
 :root {
-  --player-height: calc(112px + env(safe-area-inset-bottom, 0px));
+  /* the player's own part of it: 42px, or 120px at the larger size */
+  --player-middle: 42px;
+  --player-height: calc(70px + var(--player-middle) + env(safe-area-inset-bottom, 0px));
+}
+
+html[data-player-large] {
+  --player-middle: 120px;
 }
 
 @media (min-width: 1024px) {
   :root {
-    --player-height: 72px;
+    --player-height: calc(30px + var(--player-middle));
   }
 }
 
@@ -1153,7 +1159,7 @@ html[data-player] body {
   align-items: center;
   gap: 4px 8px;
   grid-template-columns: 40px minmax(0, 1fr) auto auto;
-  grid-template-rows: 44px 48px;
+  grid-template-rows: 44px calc(6px + var(--player-middle));
   grid-template-areas: 'art title links tools' 'controls controls controls controls';
 }
 
@@ -1221,7 +1227,7 @@ html[data-player] body {
 
 .player-middle-tw {
   position: relative;
-  height: 42px;
+  height: var(--player-middle);
   min-width: 0;
 }
 
@@ -1282,7 +1288,7 @@ html[data-player] body {
   top: 0;
   left: -200vw;
   width: 100%;
-  height: 42px;
+  height: 100%;
   visibility: hidden;
 }
 
@@ -1422,6 +1428,21 @@ html[data-player] body {
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.player-phone-only-tw {
+  display: none;
+}
+
+/* four buttons leave no room for the title here: this one is in the playlist panel instead */
+@media (max-width: 639px) {
+  .player-dock-tw .player-tools-tw [data-act='popout'] {
+    display: none;
+  }
+
+  .player-phone-only-tw {
+    display: block;
+  }
 }
 
 .player-panel-tw li {

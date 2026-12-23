@@ -1,5 +1,7 @@
 /**
- * Bandcamp's own small player (42px). It has no API: only its own button starts
+ * Bandcamp's own player: a 42px strip with a play button, or 120px with a position
+ * bar and its tracks. The size is part of its address, so changing it starts the
+ * player again. It has no API: only its own button starts
  * it, and nothing says when a track ends. A press inside it is all that shows
  * from here, as this window losing focus to the frame.
  *
@@ -14,23 +16,23 @@ export function createBandcamp(slot, on) {
     });
 
     /** The same release at the bar's size and colours, whatever size the address was for. */
-    function smallPlayer(src) {
+    function sized(src, large) {
         const release = src.match(/(album|track)=\d+/g) ?? [];
         if (!release.length) return src;
         const dark = document.documentElement.classList.contains('dark');
         const colours = dark ? 'bgcol=000000/linkcol=ffffff' : 'bgcol=ffffff/linkcol=18181b';
-        return `https://bandcamp.com/EmbeddedPlayer/${release.join('/')}/size=small/${colours}/artwork=none/transparent=true/`;
+        return `https://bandcamp.com/EmbeddedPlayer/${release.join('/')}/size=${large ? 'large/tracklist=false' : 'small'}/${colours}/artwork=none/transparent=true/`;
     }
 
     return {
         controls: false,
 
-        load(source) {
+        load(source, { large }) {
             frame = document.createElement('iframe');
             frame.title = 'Bandcamp player';
             frame.allow = 'autoplay; encrypted-media';
             frame.addEventListener('load', () => on.loaded());
-            frame.src = smallPlayer(source.src);
+            frame.src = sized(source.src, large);
             slot.replaceChildren(frame);
         },
         stop() {

@@ -36,6 +36,8 @@ const me = Math.random().toString(36).slice(2);
 const state = {
     open: mode === 'window',
     expanded: false,
+    // the provider's own full player in the bar, with its position bar, instead of the small one
+    large: false,
     // the player's own window is open, and has the music
     away: false,
     query: '',
@@ -102,9 +104,9 @@ const session = () => window.sessionStorage;
 
 let builtAt = Date.now();
 function save() {
-    const { open, query, index, nextOffset, volume } = state;
+    const { open, large, query, index, nextOffset, volume } = state;
     write(local, STORE, {
-        open, query, index, nextOffset, volume, builtAt,
+        open, large, query, index, nextOffset, volume, builtAt,
         user: config().user,
         items: state.items.map(({ entity, event, providers, sources_url, source, added, all }) => ({ entity, event, providers, sources_url, source, added, all })),
     });
@@ -122,6 +124,7 @@ function load() {
     const current = saved.items[saved.index];
 
     state.open = state.open || saved.open;
+    state.large = Boolean(saved.large);
     state.volume = saved.volume ?? 100;
     state.query = theirs ? '' : saved.query;
     state.name = state.query ? describeQuery(state.query) : 'Playlist';
@@ -280,7 +283,7 @@ async function goTo(index, { step = 1, position = 0 } = {}) {
         // its own button starts it; there is nothing to say whether it plays
         skips = 0;
         state.waiting = true;
-        bandcamp.load(item.source);
+        bandcamp.load(item.source, { large: state.large });
         tell('playing');
         describeToSystem();
     }
@@ -504,6 +507,17 @@ const actions = {
         state.expanded = !state.expanded;
         draw();
     },
+    size() {
+        state.large = !state.large;
+        if (state.mounted === 'bandcamp') {
+            const { playing } = state;
+            Object.assign(state, { waiting: true, playing: false });
+            bandcamp.load(current().source, { large: state.large });
+            if (playing) say('Press play to start again. Bandcamp’s player can’t change size while it plays.');
+        }
+        draw();
+        save();
+    },
     up(id) {
         move(id, -1);
         draw();
@@ -672,7 +686,7 @@ if ('mediaSession' in navigator) {
 
 // ---- start -----------------------------------------------------------------
 
-if (!channel) view.part(mode === 'dock' ? 'popout' : 'return').hidden = true;
+if (!channel) view.root.querySelectorAll('[data-act="popout"], [data-act="return"]').forEach((node) => { node.hidden = true; });
 
 if (mode === 'window') {
     view.root.addEventListener('click', (event) => {

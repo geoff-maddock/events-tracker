@@ -2,7 +2,8 @@
  * What the player looks like. It is built once, after <body>, and `render(state)`
  * brings it up to date; `act(name, value)` is told about every press. The rules
  * are under .player-tw in resources/css/tailwind.css. The bar is one height
- * whatever is playing: only its middle differs between sources.
+ * whatever is playing (small, or large if the listener chose that): only its
+ * middle differs between sources.
  */
 import { describeEvent } from './queue';
 
@@ -25,6 +26,7 @@ const markup = (mode) => `
                         <i class="bi bi-volume-up" aria-hidden="true"></i><span class="sr-only">Volume</span>
                         <input type="range" min="0" max="100" data-part="volume">
                     </label>
+                    ${mode === 'dock' ? '<button type="button" class="player-chip-tw player-phone-only-tw" data-act="popout">Open in its own window</button>' : ''}
                 </div>
             </div>
         </div>
@@ -64,6 +66,7 @@ const markup = (mode) => `
         </div>
         <div class="player-tools-tw">
             ${mode === 'dock' ? button('expand', 'bi-music-note-list', 'Playlist', 'data-part="expand" aria-expanded="false" aria-controls="player-panel"') : ''}
+            ${button('size', 'bi-arrows-angle-expand', 'Larger player', 'data-part="size"')}
             ${mode === 'dock' ? button('popout', 'bi-box-arrow-up-right', 'Open in its own window', 'data-part="popout"') : button('return', 'bi-box-arrow-in-down-left', 'Put back in the page', 'data-part="return"')}
             ${mode === 'dock' ? button('close', 'bi-x-lg', 'Close the player') : ''}
         </div>
@@ -174,9 +177,11 @@ export function createView(mode, act) {
         const item = state.items[state.index];
         const source = item?.source;
         const bandcamp = state.mounted === 'bandcamp';
+        const ownPlayer = state.refused || (state.large && state.mounted === 'soundcloud');
 
         root.hidden = !state.open;
         document.documentElement.toggleAttribute('data-player', state.open && mode === 'dock');
+        document.documentElement.toggleAttribute('data-player-large', state.large && !state.away);
         part('bar').hidden = state.away;
         part('away').hidden = !state.away;
         part('status').textContent = state.status;
@@ -196,12 +201,15 @@ export function createView(mode, act) {
         toggle.title = state.playing ? 'Pause' : 'Play';
         toggle.setAttribute('aria-label', toggle.title);
         toggle.firstElementChild.className = `bi ${state.playing ? 'bi-pause-fill' : 'bi-play-fill'}`;
-        part('controls').hidden = bandcamp || state.refused;
-        part('soundcloud').classList.toggle('is-shown', state.refused);
+        part('controls').hidden = bandcamp || ownPlayer;
+        part('soundcloud').classList.toggle('is-shown', ownPlayer);
         part('bandcamp').hidden = !bandcamp;
         part('wait').hidden = !(bandcamp && state.waiting);
         part('previous').disabled = state.index <= 0;
         part('next').disabled = !item || (state.index >= state.items.length - 1 && state.nextOffset === null);
+        part('size').title = state.large ? 'Smaller player' : 'Larger player';
+        part('size').setAttribute('aria-label', part('size').title);
+        part('size').firstElementChild.className = `bi ${state.large ? 'bi-arrows-angle-contract' : 'bi-arrows-angle-expand'}`;
         part('seek').disabled = !state.duration;
         if (!seeking) part('seek').value = String(state.duration ? Math.round((state.position / state.duration) * 1000) : 0);
         part('seek').setAttribute('aria-valuetext', `${clock(state.position)} of ${clock(state.duration)}`);

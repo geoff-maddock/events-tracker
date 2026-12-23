@@ -19,7 +19,7 @@ class PageHeaderTest extends TestCase
         'components/page-header.blade.php' => 'the component itself',
         'partials/home-intro-tw.blade.php' => 'the landing page intro, which grows when it is opened',
         'player/show-tw.blade.php'         => 'the pop-out player, a small window with its own bar',
-        'player/window-tw.blade.php'         => 'the pop-out player, a small window with its own bar',
+        'player/window-tw.blade.php'       => 'the pop-out player, a small window with its own bar',
         'wrapped/show.blade.php'           => 'Wrapped, a standalone full-screen page',
     ];
 
