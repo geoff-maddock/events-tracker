@@ -6,6 +6,7 @@
  * middle differs between sources.
  */
 import { describeEvent } from './queue';
+import { SOUNDCLOUD_LOGO } from './soundcloud-logo';
 
 const PROVIDERS = { soundcloud: 'SoundCloud', bandcamp: 'Bandcamp' };
 
@@ -62,6 +63,7 @@ const markup = (mode) => `
         ${button('next', 'bi-skip-end-fill', 'Next', 'data-part="next"')}
         <div class="player-links-tw">
             <a class="player-source-tw" data-part="source" target="_blank" rel="noopener"></a>
+            <a class="player-logo-tw" data-part="logo" target="_blank" rel="noopener" aria-label="Listen on SoundCloud" title="Listen on SoundCloud" hidden>${SOUNDCLOUD_LOGO}</a>
             <a class="player-buy-tw" data-part="buy" target="_blank" rel="noopener">Buy</a>
         </div>
         <div class="player-tools-tw">
@@ -216,8 +218,11 @@ export function createView(mode, act) {
         part('position').textContent = clock(state.position);
         part('duration').textContent = clock(state.duration);
 
-        link('source', source ? PROVIDERS[source.provider] : '', state.sound?.url ?? source?.url);
-        part('source').dataset.provider = source?.provider ?? '';
+        const provider = source?.provider ?? '';
+        link('source', provider === 'bandcamp' ? PROVIDERS.bandcamp : '', state.sound?.url ?? source?.url);
+        part('source').dataset.provider = provider;
+        part('logo').hidden = provider !== 'soundcloud';
+        part('logo').href = state.sound?.url ?? source?.url ?? '';
         const buy = source?.provider === 'soundcloud' ? state.sound?.buy ?? source.buy_url : source?.buy_url;
         link('buy', buy ? 'Buy' : '', buy);
 

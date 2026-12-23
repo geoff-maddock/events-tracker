@@ -1326,6 +1326,21 @@ html[data-player] body {
   color: hsl(var(--muted-foreground));
 }
 
+/* SoundCloud allows its mark in black or white only */
+.player-logo-tw {
+  color: #000;
+}
+
+.dark .player-logo-tw {
+  color: #fff;
+}
+
+.player-logo-tw svg {
+  display: block;
+  width: 38px;
+  height: 17px;
+}
+
 .player-buy-tw,
 .player-chip-tw {
   padding: 4px 12px;
@@ -1489,7 +1504,7 @@ html[data-player] body {
   font-weight: 600;
 }
 
-/* no room for it on a phone, and Bandcamp's player carries its name. SoundCloud's stays: ours is all that credits it */
+/* no room for it on a phone, and Bandcamp's player carries its name */
 @media (max-width: 1023px) {
   .player-source-tw[data-provider='bandcamp'] {
     display: none;
