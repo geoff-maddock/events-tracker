@@ -1430,6 +1430,16 @@ html[data-player] body {
   white-space: nowrap;
 }
 
+.player-spin-tw {
+  animation: spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-spin-tw {
+    animation: none;
+  }
+}
+
 .player-phone-only-tw {
   display: none;
 }

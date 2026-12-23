@@ -28,6 +28,7 @@ const RESUME_AGE = 20 * 1000;
 const MAX_SKIPS = 10;
 const NEXT_PAGE_WITHIN = 2;
 const STATUS_FOR = 6000;
+const RESTART_AFTER = 3000;
 
 const config = () => JSON.parse(document.querySelector('meta[name="player"]').content);
 const { mode } = config();
@@ -52,6 +53,8 @@ const state = {
     // the browser wouldn't start SoundCloud for us: its own player shows until it is pressed
     refused: false,
     playing: false,
+    // asked for and not heard yet: being looked up or loading
+    starting: false,
     position: 0,
     duration: 0,
     sound: null,
@@ -120,10 +123,12 @@ function load() {
     const personal = /source=(radar|attending)/.test(saved.query);
     const theirs = personal && saved.user !== config().user;
     const old = Date.now() - saved.builtAt > LIST_AGE;
-    const kept = theirs || old ? saved.items.filter((item) => item.added) : saved.items;
     const current = saved.items[saved.index];
+    // what was playing stays in a list that is too old, or it would stop on the next page
+    const kept = theirs || old ? saved.items.filter((item) => item.added || (item === current && !theirs)) : saved.items;
+    if (saved.user !== config().user) kept.forEach((item) => { item.entity.followed = false; });
 
-    state.open = state.open || saved.open;
+    state.open = mode === 'window' || saved.open;
     state.large = Boolean(saved.large);
     state.volume = saved.volume ?? 100;
     state.query = theirs ? '' : saved.query;
@@ -157,6 +162,7 @@ const soundcloud = createSoundcloud(view.part('soundcloud'), {
         state.duration = duration || state.duration;
         state.playing = true;
         skips = 0;
+        state.starting = false;
         if (state.refused) {
             state.refused = false;
             say('');
@@ -166,6 +172,7 @@ const soundcloud = createSoundcloud(view.part('soundcloud'), {
     playing(playing) {
         if (playing) tell('playing');
         state.playing = playing;
+        state.starting = false;
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
         draw();
     },
@@ -175,6 +182,7 @@ const soundcloud = createSoundcloud(view.part('soundcloud'), {
     },
     refused() {
         state.playing = false;
+        state.starting = false;
         if (resuming) {
             soundcloud.pause();
             say('Press play to carry on.', true);
@@ -203,7 +211,7 @@ function silence() {
     turn += 1;
     soundcloud.stop();
     bandcamp.stop();
-    Object.assign(state, { mounted: null, waiting: false, refused: false, playing: false, position: 0, duration: 0, sound: null });
+    Object.assign(state, { mounted: null, waiting: false, refused: false, playing: false, starting: false, position: 0, duration: 0, sound: null });
 }
 
 function skip(why) {
@@ -221,10 +229,12 @@ function skip(why) {
 function setSources(item, sources) {
     item.state = sources.length ? 'ready' : 'unavailable';
     item.source = sources[0] ?? null;
-    if (!item.all) return;
+    const at = state.items.indexOf(item);
+    if (!item.all || at < 0) return;
     item.all = false;
     const others = sources.slice(1).map((source) => entry(item, { source, added: item.added, state: 'ready' }));
-    state.items.splice(state.items.indexOf(item) + 1, 0, ...others);
+    state.items.splice(at + 1, 0, ...others);
+    if (at < state.index) state.index += others.length;
 }
 
 async function lookUp(item) {
@@ -246,10 +256,17 @@ async function lookUp(item) {
 }
 
 async function goTo(index, { step = 1, position = 0 } = {}) {
-    if (index >= state.items.length && state.nextOffset !== null) {
-        const mine = turn;
+    // a page can hold only artists already in the playlist, so there may be more than one to fetch
+    while (index >= state.items.length && state.nextOffset !== null) {
+        const [mine, offset] = [turn, state.nextOffset];
         await loadMore();
         if (mine !== turn) return;
+        if (state.nextOffset === offset) {
+            // it didn't load, and the message says so
+            silence();
+            draw();
+            return;
+        }
     }
     if (index < 0 || index >= state.items.length) {
         silence();
@@ -264,7 +281,7 @@ async function goTo(index, { step = 1, position = 0 } = {}) {
     soundcloud.stop();
     bandcamp.stop();
     const item = state.items[index];
-    Object.assign(state, { index, mounted: null, waiting: false, refused: false, playing: false, position, duration: 0, sound: null });
+    Object.assign(state, { index, mounted: null, waiting: false, refused: false, playing: false, starting: true, position, duration: 0, sound: null });
     draw();
     save();
 
@@ -282,6 +299,7 @@ async function goTo(index, { step = 1, position = 0 } = {}) {
     } else {
         // its own button starts it; there is nothing to say whether it plays
         skips = 0;
+        state.starting = false;
         state.waiting = true;
         bandcamp.load(item.source, { large: state.large });
         tell('playing');
@@ -289,8 +307,9 @@ async function goTo(index, { step = 1, position = 0 } = {}) {
     }
     draw();
 
-    if (index >= state.items.length - NEXT_PAGE_WITHIN) loadMore();
-    const following = state.items[index + 1];
+    // the item may have been moved while it was looked up
+    if (state.index >= state.items.length - NEXT_PAGE_WITHIN) loadMore();
+    const following = state.items[state.index + 1];
     if (following && !following.source && following.state !== 'unavailable') lookUp(following).then(draw);
 }
 
@@ -316,7 +335,7 @@ function explain(error) {
 function keepForUndo() {
     if (!state.items.length) return;
     const { items, index, query, name, nextOffset } = state;
-    undo = { items: [...items], index, query, name, nextOffset };
+    undo = { list: { items: [...items], index, query, name, nextOffset }, builtAt };
     state.canUndo = true;
 }
 
@@ -399,16 +418,18 @@ async function add(query) {
     else if (!fresh.length) say('Already in the playlist.');
     else {
         say(fresh.length === 1 ? `Added ${fresh[0].entity.name}.` : `Added ${fresh.length} artists.`);
-        if (!state.mounted) goTo(at);
+        if (!state.mounted && !state.starting) goTo(at);
     }
 }
 
 function launch({ mode: how, query }) {
     if (state.away) {
         tell('launch', { how, query });
+        say(how === 'enqueue' ? 'Sent to the player’s window.' : 'Playing in the player’s window.');
         return;
     }
     resuming = false;
+    skips = 0;
     state.open = true;
     if (how === 'enqueue') add(query);
     else replace(query);
@@ -426,10 +447,11 @@ function move(id, by) {
 
 // ---- between windows -------------------------------------------------------
 
+let gone = null;
 const popOutSource = () => ({ position: state.mounted === 'soundcloud' ? state.position : 0, playing: state.mounted === 'soundcloud' && state.playing, at: Date.now() });
 
 function pickUp(from) {
-    if (!from || Date.now() - from.at > RESUME_AGE) return;
+    if (!from || state.index < 0 || Date.now() - from.at > RESUME_AGE) return;
     state.position = from.position;
     if (from.playing) {
         resuming = true;
@@ -439,7 +461,10 @@ function pickUp(from) {
 
 channel?.addEventListener('message', ({ data }) => {
     const dock = mode === 'dock';
-    if (data.type === 'playing' && state.mounted) {
+    if (data.type === 'playing' && state.starting) {
+        silence();
+        draw();
+    } else if (data.type === 'playing' && state.mounted) {
         // one at a time. Bandcamp can't be paused from here, only taken away
         if (state.mounted === 'soundcloud') soundcloud.pause();
         else silence();
@@ -456,11 +481,32 @@ channel?.addEventListener('message', ({ data }) => {
     } else if (data.type === 'bring-back' && !dock) {
         actions.return(data.from);
     } else if ((data.type === 'window-closed' || data.type === 'handover') && dock && state.away) {
+        window.clearTimeout(gone);
         state.away = false;
         load();
         draw();
         if (data.type === 'handover' && data.to === me) pickUp(read(local, HANDOVER));
     }
+});
+
+// another tab changed the playlist: one that isn't playing follows, so that it can't put an old list back
+window.addEventListener('storage', (event) => {
+    if (event.key !== STORE || mode !== 'dock' || state.away || state.mounted || state.starting) return;
+    load();
+    undo = null;
+    state.canUndo = false;
+    draw();
+});
+
+// back to a page the browser had kept as it was: the music has been elsewhere since
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted || mode !== 'dock') return;
+    silence();
+    state.away = false;
+    load();
+    pickUp(read(session, RESUME));
+    tell('ping');
+    draw();
 });
 
 // ---- presses ---------------------------------------------------------------
@@ -470,7 +516,11 @@ const byId = (id) => state.items.findIndex((item) => item.id === id);
 const actions = {
     toggle() {
         resuming = false;
-        if (state.mounted === 'soundcloud') {
+        skips = 0;
+        if (state.starting) {
+            silence();
+            say('');
+        } else if (state.mounted === 'soundcloud') {
             if (state.playing) soundcloud.pause();
             else soundcloud.play();
             say('');
@@ -481,12 +531,15 @@ const actions = {
     next() {
         resuming = false;
         skips = 0;
-        goTo(state.index + 1);
+        // a keyboard's Next key at the end shouldn't stop the last track
+        if (state.index < state.items.length - 1 || state.nextOffset !== null) goTo(state.index + 1);
     },
     previous() {
         resuming = false;
         skips = 0;
-        goTo(state.index - 1, { step: -1 });
+        // like any player: back to the start of the track first, then to the one before
+        if (state.mounted === 'soundcloud' && (state.position > RESTART_AFTER || state.index === 0)) actions.seek(0);
+        else if (state.index > 0) goTo(state.index - 1, { step: -1 });
     },
     pick(id) {
         resuming = false;
@@ -531,7 +584,7 @@ const actions = {
     remove(id) {
         const index = byId(id);
         const playing = current();
-        const wasPlaying = index === state.index && state.mounted;
+        const wasPlaying = index === state.index && (state.mounted || state.starting);
         state.items.splice(index, 1);
         if (index === state.index) {
             silence();
@@ -564,7 +617,8 @@ const actions = {
     },
     undo() {
         silence();
-        Object.assign(state, undo, { canUndo: false });
+        Object.assign(state, undo.list, { canUndo: false });
+        builtAt = undo.builtAt;
         undo = null;
         draw();
         save();
@@ -594,12 +648,12 @@ const actions = {
     },
     'bring-back'() {
         // the window may have gone without a word (a crash, a killed tab)
-        const gone = window.setTimeout(() => {
+        window.clearTimeout(gone);
+        gone = window.setTimeout(() => {
             state.away = false;
             load();
             draw();
         }, 1500);
-        channel.addEventListener('message', ({ data }) => { if (data.type === 'handover') window.clearTimeout(gone); });
         tell('bring-back');
     },
     // in the window: hand the music to the page that asks for it
@@ -667,14 +721,19 @@ let handedOver = false;
 window.addEventListener('pagehide', () => {
     if (state.away) return;
     if (!handedOver) {
-        save();
+        // the playlist was saved as it changed; saving it here could undo another tab's
         write(session, RESUME, popOutSource());
     }
     if (mode === 'window' && !handedOver) tell('window-closed');
 });
 
 if ('mediaSession' in navigator) {
-    const system = { play: actions.toggle, pause: actions.toggle, nexttrack: actions.next, previoustrack: actions.previous };
+    const system = {
+        play: () => { if (!state.playing) actions.toggle(); },
+        pause: () => { if (state.playing) actions.toggle(); },
+        nexttrack: actions.next,
+        previoustrack: actions.previous,
+    };
     Object.entries(system).forEach(([name, action]) => {
         try {
             navigator.mediaSession.setActionHandler(name, () => action());

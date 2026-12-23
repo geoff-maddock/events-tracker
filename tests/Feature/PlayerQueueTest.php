@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Models\UserStatus;
 use App\Models\Visibility;
 use App\Services\Embeds\Provider;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -420,6 +421,40 @@ class PlayerQueueTest extends TestCase
         $this->assertSame([], $this->queueEntityIds($query));
         $this->assertSame([], $this->queueEntityIds($query, User::factory()->create()));
         $this->assertSame([$artist->id], $this->queueEntityIds($query, $admin));
+    }
+
+    public function test_window_source_plays_the_shows_of_its_page(): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-07 12:00')); // a Wednesday
+        $tag = Tag::factory()->create(['slug' => 'goth-'.Str::random(6)]);
+        [$tonight, $weekend, $later] = [$this->artist('https://soundcloud.com/a'), $this->artist('https://soundcloud.com/b'), $this->artist('https://soundcloud.com/c')];
+        $this->eventWith([$tonight], ['start_at' => '2026-10-07 21:00']);
+        $this->eventWith([$weekend], ['start_at' => '2026-10-09 21:00'])->tags()->attach($tag);
+        $this->eventWith([$later], ['start_at' => '2026-10-20 21:00']);
+
+        $this->assertSame([$tonight->id], $this->queueEntityIds('?source=window&window=tonight'));
+        $this->assertSame([$weekend->id], $this->queueEntityIds('?source=window&window=this-weekend'));
+        $this->assertSame([$tonight->id, $weekend->id], $this->queueEntityIds('?source=window&window=this-week'));
+        $this->assertSame([$weekend->id], $this->queueEntityIds('?source=window&window=this-week&tag='.$tag->slug));
+
+        $this->getJson('/player/queue?source=window&window=this-week&tag=no-such-tag')->assertNotFound();
+        $this->getJson('/player/queue?source=window')->assertUnprocessable();
+        $this->getJson('/player/queue?source=window&window=someday')->assertUnprocessable();
+    }
+
+    public function test_a_run_already_under_way_is_dated_by_its_next_showing(): void
+    {
+        $run = $this->artist('https://soundcloud.com/run');
+        $soon = $this->artist('https://soundcloud.com/soon');
+        $event = $this->eventWith([$run], ['start_at' => now()->subDays(2)->setTime(20, 0)]);
+        $next = now()->addDays(2)->setTime(20, 0);
+        $event->syncShowings([['start_at' => $next->toDateTimeString()]]);
+        $this->eventWith([$soon], ['start_at' => now()->addDay()]);
+
+        $this->assertSame([$soon->id, $run->id], $this->queueEntityIds());
+        $item = $this->getJson('/player/queue')->json('items.1.event');
+        $this->assertFalse($item['past']);
+        $this->assertStringStartsWith($next->toDateString(), $item['start_at']);
     }
 
     public function test_invalid_sources_are_rejected(): void

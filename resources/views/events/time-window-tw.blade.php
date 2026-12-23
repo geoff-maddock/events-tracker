@@ -27,13 +27,18 @@
 <x-page-header>
 	<x-slot:title>{{ $window->h1() }}{{ $activeTag ? ' — ' . $activeTag->name : '' }}</x-slot:title>
 	{{ $desc }}
-	@can('admin')
+	@if ($playerQuery || auth()->user()?->can('admin'))
 	<x-slot:actions>
+		@if ($playerQuery)
+		@include('player.launch-tw', ['query' => $playerQuery, 'label' => 'Play '.strtolower($window->label())])
+		@endif
+		@can('admin')
 		<x-ui.button href="{{ route('posters.window', ['window' => $window->value] + ($activeTag ? ['tag' => $activeTag->slug] : [])) }}" variant="outline" size="sm" data-poster-link>
 			<i class="bi bi-image" aria-hidden="true"></i> Poster
 		</x-ui.button>
+		@endcan
 	</x-slot:actions>
-	@endcan
+	@endif
 </x-page-header>
 
 <!-- Other windows -->

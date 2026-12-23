@@ -2,6 +2,7 @@
 
 namespace App\Services\Player;
 
+use App\Enums\EventTimeWindow;
 use App\Filters\EntityFilters;
 use App\Filters\EventFilters;
 use App\Models\Entity;
@@ -9,6 +10,7 @@ use App\Models\Event;
 use App\Models\Follow;
 use App\Models\Link;
 use App\Models\Series;
+use App\Models\Tag;
 use App\Models\User;
 use App\Services\Embeds\OembedExtractor;
 use Carbon\Carbon;
@@ -65,6 +67,30 @@ class PlayerQueueBuilder
         }
 
         return $items;
+    }
+
+    /**
+     * The shows of a time window page (/events/tonight, this-week, this-weekend),
+     * all with one tag when given.
+     *
+     * @return list<array<string, mixed>>|null null when there's no such tag
+     */
+    public function window(EventTimeWindow $window, ?User $user, ?string $tag = null): ?array
+    {
+        $range = $window->range();
+        $events = Event::query()->visible($user)->occurringBetween($range['start'], $range['end']);
+
+        if ($tag !== null) {
+            $tagId = Tag::where('slug', $tag)->value('id');
+
+            if ($tagId === null) {
+                return null;
+            }
+
+            $events->whereHas('tags', fn (Builder $q) => $q->where('tags.id', $tagId));
+        }
+
+        return $this->fromEvents($events, $range['start']);
     }
 
     /**
@@ -291,31 +317,38 @@ class PlayerQueueBuilder
      *
      * @return list<array<string, mixed>>
      */
-    protected function fromEvents(Builder $events): array
+    protected function fromEvents(Builder $events, ?string $from = null): array
     {
         $items = [];
         $seen = [];
 
-        $this->collect($events, $items, $seen);
+        $this->collect($events, $items, $seen, 'asc', $from);
 
         return $items;
     }
 
     /**
      * Append the audio entities of $events (by start time, $direction) to $items.
+     * Soonest first, a short run goes by its next date on or after $from (today).
      *
      * @param Builder<Event> $events
      * @param list<array<string, mixed>> $items
      * @param array<int, true> $seen
      */
-    protected function collect(Builder $events, array &$items, array &$seen, string $direction = 'asc'): void
+    protected function collect(Builder $events, array &$items, array &$seen, string $direction = 'asc', ?string $from = null): void
     {
         if (count($items) >= self::MAX_ITEMS) {
             return;
         }
 
+        if ($direction === 'desc') {
+            $events->reorder('events.start_at', 'desc');
+        } else {
+            $from ??= Carbon::today()->toDateTimeString();
+            $events->reorder()->withNextStart($from)->orderByNextStart($from);
+        }
+
         $events = $events
-            ->reorder('events.start_at', $direction)
             ->orderBy('events.id')
             ->with(['venue', 'entities' => fn (Relation $q) => $this->withAudioLinks($q)])
             ->take(self::MAX_EVENTS)
@@ -362,6 +395,7 @@ class PlayerQueueBuilder
         }
 
         $seen[$entity->id] = true;
+        $startAt = $event ? ($event->display_start_at ?? $event->start_at) : null;
 
         $items[] = [
             'entity' => [
@@ -375,8 +409,8 @@ class PlayerQueueBuilder
                 'id' => $event->id,
                 'name' => $event->name,
                 'slug' => $event->slug,
-                'start_at' => $event->start_at?->toIso8601String(),
-                'past' => $event->start_at !== null && $event->start_at->lt(Carbon::today()->startOfDay()),
+                'start_at' => $startAt?->toIso8601String(),
+                'past' => $startAt !== null && $startAt->lt(Carbon::today()->startOfDay()),
                 // null for a viewer who can't see the venue (unlisted); the queue is cached per user
                 'venue' => $event->venue?->name,
                 'url' => route('events.show', ['event' => $event->slug]),

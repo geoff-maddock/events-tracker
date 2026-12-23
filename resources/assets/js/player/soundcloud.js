@@ -32,6 +32,8 @@ export function createSoundcloud(slot, on) {
     // each load has a number, so what is said about the last track isn't taken for this one
     let load = 0;
     let live = false;
+    // the frame has loaded once, and can be told what to do
+    let framed = false;
     let wanted = false;
     let startAt = 0;
     let duration = 0;
@@ -47,24 +49,44 @@ export function createSoundcloud(slot, on) {
         waitFor(START_TIMEOUT, () => { if (live && wanted) on.refused(); });
     }
 
+    function describe(token) {
+        widget.getDuration((value) => { if (token === load) duration = value; });
+        widget.getCurrentSound((sound) => { if (token === load && sound) on.ready(sound); });
+    }
+
     function ready(token) {
         if (token !== load) return;
         live = true;
         widget.setVolume(volume);
-        widget.getDuration((value) => { if (token === load) duration = value; });
-        widget.getCurrentSound((sound) => { if (token === load && sound) on.ready(sound); });
+        describe(token);
         if (wanted) {
             expectSound();
             widget.play();
         } else {
+            // paused before it was ready, and it would start by itself
             window.clearTimeout(timer);
+            widget.pause();
         }
     }
 
     function listen(SC) {
+        const own = widget;
         const { READY, PLAY, PAUSE, PLAY_PROGRESS, FINISH, ERROR } = SC.Widget.Events;
-        widget.bind(READY, () => ready(load));
-        widget.bind(PLAY, () => { if (live) on.playing(true); });
+        widget.bind(READY, () => {
+            if (own !== widget) return;
+            framed = true;
+            ready(load);
+        });
+        widget.bind(PLAY, () => {
+            if (live) {
+                on.playing(true);
+                // SoundCloud's own player can move on within a profile or a set
+                describe(load);
+            } else if (!wanted) {
+                // stopped while it was still loading
+                widget.pause();
+            }
+        });
         widget.bind(PAUSE, () => { if (live) on.playing(false); });
         widget.bind(PLAY_PROGRESS, (event) => {
             if (!live) return;
@@ -84,6 +106,7 @@ export function createSoundcloud(slot, on) {
             on.ended();
         });
         widget.bind(ERROR, () => {
+            if (own !== widget) return;
             window.clearTimeout(timer);
             live = false;
             on.failed();
@@ -102,7 +125,7 @@ export function createSoundcloud(slot, on) {
             waitFor(READY_TIMEOUT, () => { if (token === load) on.failed(); });
 
             const src = new URL(source.src);
-            if (widget) {
+            if (widget && framed) {
                 widget.load(src.searchParams.get('url'), { auto_play: play, visual: false, callback: () => ready(token) });
                 return;
             }
@@ -124,6 +147,7 @@ export function createSoundcloud(slot, on) {
             frame.allow = 'autoplay; encrypted-media';
             frame.src = src.toString();
             slot.replaceChildren(frame);
+            framed = false;
             widget = SC.Widget(frame);
             listen(SC);
         },

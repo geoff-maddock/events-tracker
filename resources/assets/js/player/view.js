@@ -198,14 +198,14 @@ export function createView(mode, act) {
 
         const toggle = part('toggle');
         toggle.disabled = !state.items.length;
-        toggle.title = state.playing ? 'Pause' : 'Play';
+        toggle.title = state.starting ? 'Loading, press to stop' : state.playing ? 'Pause' : 'Play';
         toggle.setAttribute('aria-label', toggle.title);
-        toggle.firstElementChild.className = `bi ${state.playing ? 'bi-pause-fill' : 'bi-play-fill'}`;
+        toggle.firstElementChild.className = `bi ${state.starting ? 'bi-arrow-repeat player-spin-tw' : state.playing ? 'bi-pause-fill' : 'bi-play-fill'}`;
         part('controls').hidden = bandcamp || ownPlayer;
         part('soundcloud').classList.toggle('is-shown', ownPlayer);
         part('bandcamp').hidden = !bandcamp;
         part('wait').hidden = !(bandcamp && state.waiting);
-        part('previous').disabled = state.index <= 0;
+        part('previous').disabled = !item || (state.index === 0 && state.mounted !== 'soundcloud');
         part('next').disabled = !item || (state.index >= state.items.length - 1 && state.nextOffset === null);
         part('size').title = state.large ? 'Smaller player' : 'Larger player';
         part('size').setAttribute('aria-label', part('size').title);

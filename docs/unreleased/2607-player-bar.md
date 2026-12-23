@@ -6,3 +6,4 @@
 - The playlist opens above the bar: pick, reorder, remove, shuffle, clear (with Undo), follow the artist, and a Buy link where there is one.
 - It can move to its own window and back, and only one tab or window plays at a time. The playlist is remembered in the browser.
 - Off by default. Set `PLAYER_BAR_ENABLED=true`, and `PAGE_VISITS_ENABLED=true` so music goes on between pages. With it off, the Listen buttons open the player window as before.
+- Tonight, This Week and This Weekend have a play button for their own shows (and the chosen tag), when someone on them has music linked.

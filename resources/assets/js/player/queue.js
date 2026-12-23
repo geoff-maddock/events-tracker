@@ -54,14 +54,21 @@ export function describeQuery(query) {
         event: 'Event lineup',
         series: 'Series',
         entity: 'Artist',
+        window: `Shows ${[(params.get('window') ?? '').replace(/-/g, ' '), params.get('tag')?.replace(/-/g, ' ')].filter(Boolean).join(' · ')}`,
         venue: `Shows at ${(params.get('slug') ?? 'a venue').replace(/-/g, ' ')}`,
     }[source];
     if (named) return named;
 
     const filters = [...params]
         .filter(([name, value]) => name.startsWith('filters[') && value !== '' && !name.includes('entity_status') && !name.includes('display_type'))
-        .map(([name, value]) => `${name.slice(8).split(']')[0].replace(/_/g, ' ')}: ${value}`);
-    const what = source === 'entities' ? 'Artists' : filters.length ? 'Shows' : 'Upcoming shows';
+        .map(([name, value]) => {
+            const [field, end] = name.slice(8, -1).split('][');
+            // a date range: "from 2026-12-23 until 2026-12-24"
+            if (end === 'start' || end === 'end') return `${end === 'start' ? 'from' : 'until'} ${value.slice(0, 10)}`;
+            return `${field.replace(/_/g, ' ')}: ${value}`;
+        });
+    const artists = params.get('filters[display_type]') === 'following' ? 'Artists you follow' : 'Artists';
+    const what = source === 'entities' ? artists : filters.length ? 'Shows' : 'Upcoming shows';
     return [what, filters.join(', ')].filter(Boolean).join(' · ');
 }
 

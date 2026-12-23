@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\EventTimeWindow;
+use App\Models\Entity;
 use App\Models\Event;
 use App\Models\Tag;
 use App\Services\EventTimeWindowStats;
@@ -29,14 +30,20 @@ class EventTimeWindowController extends Controller
 
         $activeTag = $this->activeTag($request);
 
-        $events = Event::query()
+        $inWindow = Event::query()
             ->visible($this->user)
             ->between($range['start'], $range['end'])
             ->when($activeTag, function ($query) use ($activeTag) {
                 $query->whereHas('tags', function ($q) use ($activeTag) {
                     $q->where('tags.id', $activeTag->id);
                 });
-            })
+            });
+
+        $playable = (clone $inWindow)->reorder()
+            ->whereHas('entities', fn ($query) => $query->whereIn('entities.id', Entity::query()->playable()->select('entities.id')))
+            ->exists();
+
+        $events = $inWindow
             ->with(EventsController::cardEventEagerLoad($this->user))
             ->orderBy('events.id')
             ->paginate(48);
@@ -50,6 +57,10 @@ class EventTimeWindowController extends Controller
             'events' => $events,
             'stats' => $stats->stats($timeWindow),
             'activeTag' => $activeTag,
+            // the page's own list for the audio player, when someone on it has music linked
+            'playerQuery' => $playable
+                ? array_filter(['source' => 'window', 'window' => $timeWindow->value, 'tag' => $activeTag?->slug])
+                : null,
         ]);
     }
 

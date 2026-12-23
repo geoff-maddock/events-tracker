@@ -2,6 +2,7 @@
 
 namespace App\Services\Player;
 
+use App\Enums\EventTimeWindow;
 use App\Models\Entity;
 use App\Models\Event;
 use App\Models\Photo;
@@ -147,7 +148,10 @@ class PlayerPageSchema
         $filters = is_array($query['filters'] ?? null) ? $query['filters'] : [];
         $tag = is_string($filters['tag'] ?? null) && $filters['tag'] !== '' ? $filters['tag'] : null;
 
+        $window = is_string($query['window'] ?? null) ? EventTimeWindow::tryFrom($query['window']) : null;
+
         return match ($source) {
+            'window' => $window ? 'Shows '.strtolower($window->label()) : 'Upcoming shows',
             'radar' => 'Your radar',
             'attending' => 'Shows you\'re attending',
             'entities' => $tag ? 'Artists tagged '.$tag : 'Artists',
@@ -165,7 +169,7 @@ class PlayerPageSchema
     protected function canonicalQuery(array $query): array
     {
         return array_filter(
-            array_intersect_key($query, array_flip(['source', 'id', 'slug', 'filters', 'sort', 'direction'])),
+            array_intersect_key($query, array_flip(['source', 'id', 'slug', 'window', 'tag', 'filters', 'sort', 'direction'])),
             fn ($value) => $value !== null && $value !== '' && $value !== []
         );
     }
