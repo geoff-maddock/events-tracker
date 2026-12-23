@@ -13,8 +13,10 @@
 import '@hotwired/turbo';
 
 const TRACKS_WANTED = 3;
-// queue items looked up at most, so a list with no SoundCloud doesn't fetch them all
+// queue items looked up at most in each list, so one with nothing playable doesn't fetch them all
 const LOOKUP_LIMIT = 12;
+// upcoming shows first, then any artist: a copy of the site can have few upcoming shows
+const QUEUES = ['source=upcoming', 'source=entities&sort=popularity_score&direction=desc'];
 const START_TIMEOUT_MS = 6000;
 const API_URL = 'https://w.soundcloud.com/player/api.js';
 
@@ -27,7 +29,7 @@ const state = {
     duration: 0,
     position: 0,
     playing: false,
-    startTimer: null,
+    start: null,
     pages: 0,
     loads: { soundcloud: 0, bandcamp: 0 },
     log: [],
@@ -40,7 +42,7 @@ function note(message) {
     const time = new Date().toTimeString().slice(0, 8);
     // what the visitor can't see for themselves: was the page hidden or locked at the time
     state.log.push(`${time}${document.hidden ? ' (hidden)' : ''} ${message}`);
-    part('log').textContent = state.log.slice(-30).join('\n');
+    part('log').textContent = state.log.slice(-60).join('\n');
     part('log').scrollTop = part('log').scrollHeight;
 }
 
@@ -61,31 +63,43 @@ async function getJson(url) {
     return response.json();
 }
 
-// real tracks from the site's own upcoming shows, through the player's endpoints (#2366)
+// real tracks from the site's own lists, through the player's endpoints (#2366)
 async function findTracks(queueUrl) {
-    const { items } = await getJson(`${queueUrl}?source=upcoming`);
+    const seen = new Set();
+    for (const query of QUEUES) {
+        const { items } = await getJson(`${queueUrl}?${query}`);
+        note(`${query.split('&')[0]}: ${items.length} artists`);
+        await lookUp(items, seen);
+    }
+    note(`Found ${state.soundcloud.length} SoundCloud and ${state.bandcamp.length} Bandcamp.`);
+    ['play', 'next', 'next-new', 'end'].forEach((name) => { part(name).disabled = !state.soundcloud.length; });
+    part('bandcamp').disabled = !state.bandcamp.length;
+}
+
+async function lookUp(items, seen) {
     let lookups = 0;
     for (const item of items) {
-        const wanted = item.providers.some((provider) => state[provider].length < TRACKS_WANTED);
-        if (!wanted || lookups >= LOOKUP_LIMIT) {
+        const wanted = item.providers.filter((provider) => state[provider].length < TRACKS_WANTED);
+        if (!wanted.length || seen.has(item.sources_url) || lookups >= LOOKUP_LIMIT) {
             continue;
         }
+        seen.add(item.sources_url);
         lookups++;
         try {
             const { sources } = await getJson(item.sources_url);
-            for (const provider of ['soundcloud', 'bandcamp']) {
+            for (const provider of wanted) {
                 const source = sources.find((candidate) => candidate.provider === provider);
-                if (source && state[provider].length < TRACKS_WANTED) {
+                if (source) {
                     state[provider].push({ ...source, artist: item.entity.name });
+                } else {
+                    // the site couldn't read the link: worth knowing if it is every Bandcamp one
+                    note(`No ${provider} track from ${item.entity.name}'s link`);
                 }
             }
         } catch (error) {
             note(`Lookup failed for ${item.entity.name}: ${error.message}`);
         }
     }
-    note(`Found ${state.soundcloud.length} SoundCloud and ${state.bandcamp.length} Bandcamp.`);
-    ['play', 'next', 'next-new', 'end'].forEach((name) => { part(name).disabled = !state.soundcloud.length; });
-    part('bandcamp').disabled = !state.bandcamp.length;
 }
 
 let api = null;
@@ -122,21 +136,36 @@ function makeFrame(provider, src, height) {
 
 // did it start by itself? A phone may refuse a start that no tap asked for
 function expectStart(how) {
-    window.clearTimeout(state.startTimer);
-    state.startTimer = window.setTimeout(() => {
-        state.startTimer = null;
+    window.clearTimeout(state.start?.timer);
+    const start = { how, ready: false, from: null };
+    start.timer = window.setTimeout(() => {
+        state.start = null;
         note(`NOT started: ${how}`);
     }, START_TIMEOUT_MS);
-    state.how = how;
+    state.start = start;
 }
 
-function started() {
-    state.playing = true;
-    if (state.startTimer) {
-        window.clearTimeout(state.startTimer);
-        state.startTimer = null;
-        note(`Started: ${state.how}`);
+// SoundCloud can say "play" for the old track while the new one loads, so a start
+// only counts once the new track is ready and its position moves
+function checkStarted(position) {
+    const start = state.start;
+    if (!start?.ready) {
+        return;
     }
+    if (start.from === null || position < start.from) {
+        start.from = position;
+    } else if (position > start.from) {
+        window.clearTimeout(start.timer);
+        state.start = null;
+        note(`Playing: ${start.how}`);
+    }
+}
+
+function trackReady(widget) {
+    if (state.start) {
+        state.start.ready = true;
+    }
+    describeSound(widget);
 }
 
 function describeSound(widget) {
@@ -147,7 +176,7 @@ function describeSound(widget) {
         }
         part('title').textContent = `${sound.title} (${state.soundcloud[state.index].artist})`;
         const fields = ['title', 'artwork_url', 'permalink_url', 'purchase_url', 'purchase_title', 'duration'];
-        note(`Track fields: ${fields.map((field) => `${field}=${sound[field] ? 'yes' : 'no'}`).join(', ')}`);
+        note(`Track fields: ${fields.map((field) => `${field}=${sound[field] ? 'yes' : field in sound ? 'empty' : 'missing'}`).join(', ')}`);
     });
 }
 
@@ -162,14 +191,15 @@ async function mountSoundcloud(how) {
     const current = (fn) => (data) => { if (state.widget === widget) { fn(data); } };
 
     state.widget = widget;
-    widget.bind(events.READY, current(() => describeSound(widget)));
+    widget.bind(events.READY, current(() => trackReady(widget)));
     widget.bind(events.PLAY, current(() => {
-        started();
+        state.playing = true;
         widget.getDuration((duration) => { state.duration = duration; });
     }));
     widget.bind(events.PAUSE, current(() => { state.playing = false; }));
     widget.bind(events.PLAY_PROGRESS, current((data) => {
         state.position = data.currentPosition;
+        checkStarted(state.position);
         part('time').textContent = `${clock(state.position)} / ${clock(state.duration)}`;
         if (state.duration && document.activeElement !== part('seek')) {
             part('seek').value = String(Math.round((state.position / state.duration) * 1000));
@@ -189,7 +219,7 @@ function next(how) {
     expectStart(how);
     widget.load(new URL(state.soundcloud[state.index].src).searchParams.get('url'), {
         auto_play: true,
-        callback: () => describeSound(widget),
+        callback: () => trackReady(widget),
     });
 }
 
@@ -229,8 +259,8 @@ const actions = {
     bandcamp() {
         state.widget = null;
         state.playing = false;
-        window.clearTimeout(state.startTimer);
-        state.startTimer = null;
+        window.clearTimeout(state.start?.timer);
+        state.start = null;
         const source = state.bandcamp[0];
         part('title').textContent = `${source.title ?? 'Bandcamp'} (${source.artist})`;
         makeFrame('bandcamp', source.src, '120');
