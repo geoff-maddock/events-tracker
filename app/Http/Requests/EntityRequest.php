@@ -4,11 +4,20 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\NormalizesSlug;
 use App\Models\EntityStatus;
+use App\Rules\InstagramHandle;
 use Illuminate\Validation\Rule;
 
 class EntityRequest extends Request
 {
-    use NormalizesSlug;
+    use NormalizesSlug {
+        prepareForValidation as normalizeSlug;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeSlug();
+        InstagramHandle::normalizeInput($this);
+    }
 
     /**
      * Determine if the user is authorized to make this request.
@@ -46,7 +55,7 @@ class EntityRequest extends Request
             'owner_list.*' => 'integer|exists:users,id',
             // the rest of the form's fields, so controllers can save validated() alone (#2180)
             'facebook_username' => 'nullable|string|max:64',
-            'instagram_username' => 'nullable|string|max:64',
+            'instagram_username' => ['nullable', 'string', new InstagramHandle()],
             'twitter_username' => 'nullable|string|max:64',
             'role_list' => 'nullable|array',
             'role_list.*' => 'integer|exists:roles,id',

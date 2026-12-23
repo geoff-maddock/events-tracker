@@ -6,6 +6,7 @@ use App\Models\Contact;
 use App\Models\Entity;
 use App\Models\OutreachMessage;
 use App\Models\User;
+use App\Rules\InstagramHandle;
 
 /**
  * Fills in an outreach template for one page and builds the links the send
@@ -44,12 +45,7 @@ class MessageComposer
      */
     public function instagramHandle(?string $raw): ?string
     {
-        $handle = trim((string) $raw);
-        $handle = (string) preg_replace('#^(?:https?://)?(?:www\.)?instagram\.com/#i', '', $handle);
-        $handle = ltrim($handle, '@');
-        $handle = (string) preg_replace('#[/?\#].*$#s', '', $handle);
-
-        return preg_match('/^[A-Za-z0-9._]{1,30}$/', $handle) ? $handle : null;
+        return InstagramHandle::parse($raw);
     }
 
     /**

@@ -2,12 +2,18 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\InstagramHandle;
 use App\Rules\VisibleEntity;
 use App\Http\Requests\Request;
 use Illuminate\Validation\Rule;
 
 class SeriesRequest extends Request
 {
+    protected function prepareForValidation(): void
+    {
+        InstagramHandle::normalizeInput($this);
+    }
+
    // Define constant for the occurrence type
     const OCCURRENCE_TYPE_NO_SCHEDULE = 1;
     const OCCURRENCE_TYPE_WEEKLY = 2;
@@ -67,7 +73,7 @@ class SeriesRequest extends Request
             'min_age' => 'nullable|integer|min:0|max:99',
             'hold_date' => 'nullable|boolean',
             'facebook_username' => 'nullable|string|max:64',
-            'instagram_username' => 'nullable|string|max:64',
+            'instagram_username' => ['nullable', 'string', new InstagramHandle()],
             'twitter_username' => 'nullable|string|max:64',
             'created_by' => 'nullable|integer|exists:users,id',
             'entity_list' => 'nullable|array',

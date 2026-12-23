@@ -4,12 +4,18 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Request;
 use App\Models\User;
+use App\Rules\InstagramHandle;
 use App\Rules\NotDisposableEmail;
 use App\Rules\UntrustedLinks;
 use Closure;
 
 class ProfileRequest extends Request
 {
+    protected function prepareForValidation(): void
+    {
+        InstagramHandle::normalizeInput($this);
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -42,7 +48,7 @@ class ProfileRequest extends Request
             'default_theme' => 'nullable|in:dark,light',
             'facebook_username' => 'nullable|string|max:255',
             'twitter_username' => 'nullable|string|max:255',
-            'instagram_username' => 'nullable|string|max:255',
+            'instagram_username' => ['nullable', 'string', new InstagramHandle()],
             // checkboxes: present means on (the controller stores 1/0)
             'setting_weekly_update' => 'nullable',
             'setting_daily_update' => 'nullable',

@@ -4,11 +4,20 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\NormalizesSlug;
 use App\Models\EntityStatus;
+use App\Rules\InstagramHandle;
 use Illuminate\Validation\Rule;
 
 class EntityPatchRequest extends Request
 {
-    use NormalizesSlug;
+    use NormalizesSlug {
+        prepareForValidation as normalizeSlug;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeSlug();
+        InstagramHandle::normalizeInput($this);
+    }
 
     public function authorize(): bool
     {
@@ -39,7 +48,7 @@ class EntityPatchRequest extends Request
             'entity_status_id' => ['sometimes', 'required', ...EntityStatus::assignableRule($this->user())],
             'started_at' => ['sometimes', 'nullable', 'date', 'after_or_equal:1971-01-01', 'before_or_equal:2037-12-31'],
             'facebook_username' => ['sometimes', 'nullable', 'string', 'max:64'],
-            'instagram_username' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'instagram_username' => ['sometimes', 'nullable', 'string', new InstagramHandle()],
             'twitter_username' => ['sometimes', 'nullable', 'string', 'max:64'],
             'role_list' => ['sometimes', 'nullable', 'array'],
             'role_list.*' => ['integer', 'exists:roles,id'],

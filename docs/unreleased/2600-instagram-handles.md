@@ -1,0 +1,5 @@
+### Instagram handles are saved bare (#2600)
+
+The Instagram field on artist and venue pages, series and profiles took any text, and some pages had a profile link, `@name` or `name/` saved there. That broke their Instagram links (`https://instagram.com/https://www.instagram.com/…`), the JSON-LD `sameAs`, and the `@` tags in automatic Instagram captions. The web forms and the API now take the link, a leading `@` (or `＠`), a trailing `/` and a share query off before saving, and refuse anything that still isn't a handle with "Enter just the Instagram name, like arcanecity, without the @ or the link." The outreach send helper uses the same cleaning.
+
+To clean the handles saved before this, run `php artisan instagram:clean-handles --dry-run`, check the list, then run it without `--dry-run`. It changes only that column (not `updated_at`, and no notifications or reposts), includes unlisted pages, and lists values with no handle in them for a person to correct. On Dec 23 production had 22 to fix and 3 to correct by hand (a street address on `creative-chem-co`, and two profiles).

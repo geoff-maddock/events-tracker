@@ -2,11 +2,17 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\InstagramHandle;
 use App\Rules\VisibleEntity;
 use Illuminate\Validation\Rule;
 
 class SeriesPatchRequest extends Request
 {
+    protected function prepareForValidation(): void
+    {
+        InstagramHandle::normalizeInput($this);
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -58,7 +64,7 @@ class SeriesPatchRequest extends Request
             'min_age' => 'sometimes|nullable|integer|min:0|max:99',
             'hold_date' => 'sometimes|nullable|boolean',
             'facebook_username' => 'sometimes|nullable|string|max:64',
-            'instagram_username' => 'sometimes|nullable|string|max:64',
+            'instagram_username' => ['sometimes', 'nullable', 'string', new InstagramHandle()],
             'twitter_username' => 'sometimes|nullable|string|max:64',
             'created_by' => 'sometimes|nullable|integer|exists:users,id',
             'entity_list' => 'sometimes|nullable|array',
