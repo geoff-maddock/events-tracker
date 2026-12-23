@@ -106,6 +106,8 @@ class CalendarControllerTest extends TestCase
         $this->assertStringContainsString('eventSourceFailure', $html);
         $this->assertStringContainsString("return 'listWeek'", $html);
         $this->assertStringContainsString('dayMaxEvents: 3', $html);
+        // a date opens its day view
+        $this->assertStringContainsString('navLinks: true', $html);
         // no styles of its own in the page
         $this->assertStringNotContainsString('.fc .fc-button-primary', $html);
 

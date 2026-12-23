@@ -13,6 +13,7 @@
     /series/ url) or an event the viewer is going to (`attending`); the dot in
     front of each title and the legend say which. Month view shows the title
     first and a short time after it, three to a day and "+N more" past that.
+    Clicking a date opens that day's view.
     Under 640px it opens as a list of the week.
 --}}
 <div class="calendar-tw bg-card rounded-lg border border-border shadow-sm p-3 sm:p-4">
@@ -134,6 +135,8 @@
             // a list row gives the start only: "9:00pm - 12:00am" takes three lines of a phone's time column
             views: { list: { displayEventEnd: false } },
             dayMaxEvents: 3,
+            // a date (a month cell's number, a week or list heading) is a link that opens the day view
+            navLinks: true,
             // Require an event to run until at least 6 AM of the next day before it
             // renders on that day, so late-night events that spill past midnight
             // don't appear duplicated on the following calendar cell.
