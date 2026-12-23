@@ -28,6 +28,8 @@
 	<meta name="theme-color" content="#0f172a"/>
 	<meta name="csrf-token" content="{{ csrf_token() }}">
 	<title>@yield('title','Event Guide') | {{ config('app.app_name')}}</title>
+	@include('partials.page-visits')
+	@include('partials.player', ['mode' => 'dock'])
 
 	<!-- Theme initialization script - must run before page renders to prevent flash -->
 	<script>
@@ -62,10 +64,10 @@
 	@yield('select2.include')
 
 	<!-- Icons (deferred to avoid render-blocking) -->
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.2/font/bootstrap-icons.css" media="print" onload="this.onload=null;this.removeAttribute('media');">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.2/font/bootstrap-icons.css" media="print" onload="applyDeferredStyles(this)">
 	<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.2/font/bootstrap-icons.css"></noscript>
 	<!-- Lightbox -->
-	<link href="{{ asset('/css/lightbox.min.css') }}" rel="stylesheet" type="text/css" media="print" onload="this.onload=null;this.removeAttribute('media');">
+	<link href="{{ asset('/css/lightbox.min.css') }}" rel="stylesheet" type="text/css" media="print" onload="applyDeferredStyles(this)">
 
 	<!-- Full Calendar -->
 	@yield('calendar.include')
@@ -100,7 +102,7 @@
 
 	@include('partials.toasts')
 
-	<div class="flex min-h-screen lg:h-screen bg-background">
+	<div class="layout-shell-tw flex min-h-screen lg:h-screen bg-background">
 		<!-- Sidebar -->
 		@include('partials.sidebar-tw')
 
@@ -135,19 +137,26 @@
 		</div>
 	</div>
 
+	{{-- data-turbo-eval="false": these run once and stay for the pages that follow, when a page change
+	     only swaps the body (partials/page-visits). A page's own inline scripts run each time. --}}
 	<!-- Alpine.js for reactive components; pinned, so a new release can't change the site unannounced -->
-	<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.4/dist/cdn.min.js" integrity="sha384-5/joNqFnRyVWzXp99bHot6RHG+EksGp+USSgZwPar7T9SD9PKKER37n/8bXBAZGd" crossorigin="anonymous"></script>
+	<script defer data-turbo-eval="false" src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.4/dist/cdn.min.js" integrity="sha384-5/joNqFnRyVWzXp99bHot6RHG+EksGp+USSgZwPar7T9SD9PKKER37n/8bXBAZGd" crossorigin="anonymous"></script>
 
-	<script src="{{ asset('/js/jquery-3.5.1.min.js') }}"></script>
+	<script data-turbo-eval="false" src="{{ asset('/js/jquery-3.5.1.min.js') }}"></script>
 	{{-- select2 loads up front only on pages that declare it; custom.js fetches it for any other page with a .select2 field --}}
 	@hasSection('select2.include')
-	<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js" integrity="sha384-HCjW0//bc6Gu9bS3OISjenLhzVqjRipLVVj9LZtzKu+FYXXOZVCN7WDv2TYxCfmo" crossorigin="anonymous"></script>
+	<script data-turbo-eval="false" src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js" integrity="sha384-HCjW0//bc6Gu9bS3OISjenLhzVqjRipLVVj9LZtzKu+FYXXOZVCN7WDv2TYxCfmo" crossorigin="anonymous"></script>
 	@endif
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.10.0/js/lightbox.min.js"></script>
+	<script data-turbo-eval="false" src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.10.0/js/lightbox.min.js"></script>
 	<script>
 		// the lightbox builds its own markup with no names: label its arrows, and give the picture the alt
 		// text of the thumbnail that opened it
 		$(function () {
+			// its markup and its click handler went with the last page's body
+			if (window.lightbox && !document.getElementById('lightbox')) {
+				lightbox.enable();
+				lightbox.build();
+			}
 			$('.lb-prev').attr({ 'aria-label': 'Previous image', role: 'button' });
 			$('.lb-next').attr({ 'aria-label': 'Next image', role: 'button' });
 			$('.lb-close').attr({ 'aria-label': 'Close', role: 'button', tabindex: '0' });
@@ -167,11 +176,11 @@
 			$('main iframe:not([title])').attr('title', 'Embedded media');
 		});
 	</script>
-	<script src="{{ asset('/js/auto-submit.js') }}"></script>
-	<script src="{{ asset('/js/embed-cache.js') }}?v={{ @filemtime(public_path('js/embed-cache.js')) }}"></script>
-	<script src="{{ asset('/js/custom.js') }}?v={{ @filemtime(public_path('js/custom.js')) }}"></script>
-	<script src="{{ asset('/js/player-launcher.js') }}?v={{ @filemtime(public_path('js/player-launcher.js')) }}"></script>
-	<script src="{{ asset('/js/password-toggle.js') }}"></script>
+	<script data-turbo-eval="false" src="{{ asset('/js/auto-submit.js') }}"></script>
+	<script data-turbo-eval="false" src="{{ asset('/js/embed-cache.js') }}?v={{ @filemtime(public_path('js/embed-cache.js')) }}"></script>
+	<script data-turbo-eval="false" src="{{ asset('/js/custom.js') }}?v={{ @filemtime(public_path('js/custom.js')) }}"></script>
+	<script data-turbo-eval="false" src="{{ asset('/js/player-launcher.js') }}?v={{ @filemtime(public_path('js/player-launcher.js')) }}"></script>
+	<script data-turbo-eval="false" src="{{ asset('/js/password-toggle.js') }}"></script>
 	
 	@yield('scripts.footer')
 	@yield('footer')

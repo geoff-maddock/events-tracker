@@ -58,7 +58,7 @@ document.addEventListener('click', (event) => {
     if (view === 'grid') window.App?.loadEmbeds?.();
 });
 
-document.addEventListener('DOMContentLoaded', () => {
+window.everyPage(() => {
     // images that failed before this script was listening
     document.querySelectorAll('img[data-card-image]').forEach((image) => {
         if (image.complete && image.naturalWidth === 0) showFallback(image);

@@ -510,7 +510,7 @@ $(document).ready(function(){
 
 <script type="text/javascript">
     // Series actions dropdown toggle
-    document.addEventListener('DOMContentLoaded', function() {
+    onPage(function (signal) {
         const menuButton = document.getElementById('series-menu-button');
         const menu = document.getElementById('series-actions-menu');
 
@@ -524,7 +524,7 @@ $(document).ready(function(){
                 if (!menu.contains(e.target) && !menuButton.contains(e.target)) {
                     menu.classList.add('hidden');
                 }
-            });
+            }, { signal });
         }
 
         // Invalidate embed cache when returning from a save

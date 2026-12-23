@@ -78,6 +78,25 @@ class PlayerLaunchTest extends TestCase
         $this->assertMatchesRegularExpression('#data-player-query="[^"]*filters%5Btag%5D=goth#', $html);
     }
 
+    public function test_time_window_pages_play_their_shows_when_someone_has_music(): void
+    {
+        $this->travelTo(\Carbon\Carbon::parse('2026-10-09 12:00')); // a Friday, in all three windows
+        $event = Event::factory()->create(['start_at' => '2026-10-09 21:00', 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);
+
+        $this->get('/events/tonight')->assertOk()->assertDontSee('data-player-query="source=window', false);
+
+        $event->entities()->attach($this->entityWithLink('https://soundcloud.com/someone'));
+        $tag = Tag::factory()->create(['slug' => 'goth', 'name' => 'goth']);
+        $event->tags()->attach($tag);
+
+        foreach (['tonight' => 'Play tonight', 'this-week' => 'Play this week', 'this-weekend' => 'Play this weekend'] as $window => $label) {
+            $this->get('/events/'.$window)->assertOk()->assertSee($label)
+                ->assertSee('href="'.$this->launchHref(['source' => 'window', 'window' => $window]).'"', false);
+        }
+        $this->get('/events/tonight?tag=goth')->assertOk()
+            ->assertSee('href="'.$this->launchHref(['source' => 'window', 'window' => 'tonight', 'tag' => 'goth']).'"', false);
+    }
+
     public function test_radar_offers_to_play_when_there_is_something_on_it(): void
     {
         $user = User::factory()->create(['user_status_id' => UserStatus::ACTIVE]);

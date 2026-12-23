@@ -69,6 +69,8 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST permissions/all',
             'POST permissions/filter',
             'POST photos/filter',
+            // trial pages (#2607): saves nothing, redirects, and a 404 unless switched on
+            'POST player-trial/{page}',
             'POST posts/all',
             'POST posts/filter',
             'POST register',

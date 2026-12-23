@@ -11,5 +11,6 @@ document.addEventListener('change', (event) => {
     const [sort, direction] = select.value.split('|');
     form.elements.sort.value = sort;
     form.elements.direction.value = direction;
-    form.submit();
+    // not submit(), which goes past the page changes without a reload (#2607)
+    form.requestSubmit();
 });

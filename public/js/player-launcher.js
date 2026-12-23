@@ -6,6 +6,7 @@
  * is sent to it over BroadcastChannel ('load' replaces the queue, 'enqueue'
  * adds to it) instead of reloading it; otherwise the window is pointed at the
  * link's URL. If popups are blocked, the player opens in this tab.
+ * With the docked player on (PLAYER_BAR_ENABLED), the link goes to that instead.
  */
 (function () {
     'use strict';
@@ -50,6 +51,12 @@
             return;
         }
         event.preventDefault();
+
+        // the player docked to this page (#2607), where that is on
+        if (window.arcanePlayer) {
+            window.arcanePlayer.launch({ mode: link.dataset.playerMode, query: link.dataset.playerQuery || '' });
+            return;
+        }
 
         var url = link.href;
         var query = link.dataset.playerQuery || '';

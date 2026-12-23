@@ -7,7 +7,8 @@
  * share.js is the Share button of the event, series and entity pages; card-media.js
  * is the cards' missing-photo fallback and the list/grid switch; list-toolbar.js is
  * the order select of the bar above a list; infinite-list.js loads a list's next page on
- * scroll; outreach.js is the admin send helper's copy-and-open buttons.
+ * scroll; outreach.js is the admin send helper's copy-and-open buttons;
+ * page-visits.js changes pages without a full reload, where the layout allows it.
  */
 
 import './bootstrap';
@@ -46,6 +47,18 @@ window.loadLibrary = (name) => {
 };
 
 // start fetching Dropzone as soon as a page has an upload form
-if (document.querySelector('form.dropzone')) {
-    window.loadLibrary('Dropzone');
+window.everyPage(() => {
+    if (document.querySelector('form.dropzone')) {
+        window.loadLibrary('Dropzone');
+    }
+});
+
+// the player docked to the bottom of the page (#2607)
+if (document.querySelector('meta[name="player"]')) {
+    import('./player');
+}
+
+// page changes without a full reload, on the pages that allow it (#2607)
+if (document.querySelector('meta[name="page-visits"]')) {
+    import('./page-visits');
 }

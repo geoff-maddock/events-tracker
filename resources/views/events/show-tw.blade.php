@@ -556,23 +556,23 @@ $(document).ready(function(){
 @endif
 
 <script type="text/javascript">
-	const fireAlert = function(options) {
-		if (window.Swal && typeof window.Swal.fire === 'function') {
-			return window.Swal.fire(options);
-		}
+    onPage(function (signal) {
+        const fireAlert = function(options) {
+            if (window.Swal && typeof window.Swal.fire === 'function') {
+                return window.Swal.fire(options);
+            }
 
-		const message = options.text || options.title || 'Alert';
-		if (options.showCancelButton) {
-			const confirmed = window.confirm(message);
-			return Promise.resolve({ value: confirmed, isConfirmed: confirmed });
-		}
+            const message = options.text || options.title || 'Alert';
+            if (options.showCancelButton) {
+                const confirmed = window.confirm(message);
+                return Promise.resolve({ value: confirmed, isConfirmed: confirmed });
+            }
 
-		window.alert(message);
-		return Promise.resolve({ value: true, isConfirmed: true });
-	};
+            window.alert(message);
+            return Promise.resolve({ value: true, isConfirmed: true });
+        };
 
-    // Event actions dropdown toggle
-    document.addEventListener('DOMContentLoaded', function() {
+        // Event actions dropdown toggle
         const menuButton = document.getElementById('event-menu-button');
         const menu = document.getElementById('event-actions-menu');
 
@@ -586,7 +586,7 @@ $(document).ready(function(){
                 if (!menu.contains(e.target) && !menuButton.contains(e.target)) {
                     menu.classList.add('hidden');
                 }
-            });
+            }, { signal });
         }
 
         // Queue-only actions (the Instagram posts) post via fetch and show the

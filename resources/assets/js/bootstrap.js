@@ -60,13 +60,15 @@ window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
  * a simple convenience so we don't have to attach every token manually.
  */
 
-let token = document.head.querySelector('meta[name="csrf-token"]');
+window.everyPage(() => {
+    const token = document.head.querySelector('meta[name="csrf-token"]');
 
-if (token) {
-    window.axios.defaults.headers.common['X-CSRF-TOKEN'] = token.content;
-} else {
-    console.error('CSRF token not found: https://laravel.com/docs/csrf#csrf-x-csrf-token');
-}
+    if (token) {
+        window.axios.defaults.headers.common['X-CSRF-TOKEN'] = token.content;
+    } else {
+        console.error('CSRF token not found: https://laravel.com/docs/csrf#csrf-x-csrf-token');
+    }
+});
 
 /**
  * Global confirm-modal handler: the one place a SweetAlert2 confirmation is
@@ -142,7 +144,7 @@ document.addEventListener('click', function (e) {
         if (link.dataset.method) {
             postTo(link.href);
         } else {
-            window.location.href = link.href;
+            window.visitPage(link.href);
         }
     });
 }, true);

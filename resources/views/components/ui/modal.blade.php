@@ -65,9 +65,11 @@ $sizeClass = $sizeClasses[$size] ?? $sizeClasses['md'];
     });
 
     // Close modal on Escape key
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            document.getElementById('{{ $id }}')?.classList.add('hidden');
-        }
+    onPage(function (signal) {
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.getElementById('{{ $id }}')?.classList.add('hidden');
+            }
+        }, { signal });
     });
 </script>

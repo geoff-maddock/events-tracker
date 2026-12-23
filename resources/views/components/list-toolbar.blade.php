@@ -72,7 +72,7 @@
 		@endif
 	</div>
 
-	<form action="{{ url()->current() }}" method="GET" class="flex items-center gap-2 flex-1 lg:flex-initial min-w-0" data-list-toolbar>
+	<form action="{{ url()->current() }}" method="GET" class="flex items-center gap-2 flex-1 lg:flex-initial min-w-0" data-list-toolbar data-turbo="true">
 		@foreach($carry as $name => $value)
 		<input type="hidden" name="{{ $name }}" value="{{ $value }}">
 		@endforeach

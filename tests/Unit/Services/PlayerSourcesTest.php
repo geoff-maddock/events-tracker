@@ -22,6 +22,7 @@ class PlayerSourcesTest extends TestCase
     {
         $provider = new CannedPageProvider();
         $provider->pages['https://artist.bandcamp.com/album/x'] = '<meta property="og:title" content="Album X, by Artist">'
+            .'<meta property="og:site_name" content="Artist"><meta property="og:image" content="https://f4.bcbits.com/img/a1_5.jpg">'
             .'<meta property="og:video" content="https://bandcamp.com/EmbeddedPlayer/v=2/album=1/">';
 
         $sources = (new OembedExtractor($provider))->getSourcesForUrl('https://artist.bandcamp.com/album/x');
@@ -31,6 +32,8 @@ class PlayerSourcesTest extends TestCase
             'url' => 'https://artist.bandcamp.com/album/x',
             'src' => 'https://bandcamp.com/EmbeddedPlayer/v=2/album=1//size=large/bgcol=333333/linkcol=0f91ff/tracklist=false/artwork=small/transparent=true/',
             'title' => 'Album X, by Artist',
+            'artist' => 'Artist',
+            'artwork' => 'https://f4.bcbits.com/img/a1_5.jpg',
         ]], $sources);
     }
 

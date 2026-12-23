@@ -3,7 +3,7 @@
 @section('title','Event Calendar')
 
 @section('calendar.include')
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js" onerror="this.dataset.failed = 1"></script>
 @endsection
 
 @section('select2.include')
@@ -142,7 +142,7 @@
 @section('footer')
 <script>
     // Actions menu toggle
-    (function() {
+    onPage(function (signal) {
         const btn = document.getElementById('actions-menu-btn');
         const dropdown = document.getElementById('actions-menu-dropdown');
         if (!btn || !dropdown) return;
@@ -157,8 +157,8 @@
         document.addEventListener('click', function() {
             dropdown.classList.add('hidden');
             btn.setAttribute('aria-expanded', 'false');
-        });
-    })();
+        }, { signal });
+    });
 
     // Copy filter URL functionality
     document.getElementById('copy-filter-url-btn')?.addEventListener('click', function() {

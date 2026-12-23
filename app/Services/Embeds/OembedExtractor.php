@@ -256,9 +256,10 @@ class OembedExtractor
      * Playable sources for one SoundCloud or Bandcamp URL, for the audio player (#2366).
      *
      * Each source is ['provider' => 'soundcloud'|'bandcamp', 'url' => page URL,
-     * 'src' => iframe src at the medium layout, 'title' => ?string].
+     * 'src' => iframe src at the medium layout, 'title' => ?string, 'artist' => who
+     * the page credits, 'artwork' => ?string].
      *
-     * @return list<array{provider: string, url: string, src: string, title: ?string}>
+     * @return list<array{provider: string, url: string, src: string, title: ?string, artist: ?string, artwork: ?string}>
      */
     public function getSourcesForUrl(string $url): array
     {
@@ -269,6 +270,8 @@ class OembedExtractor
             'url' => $source['url'],
             'src' => $source['provider'] === 'soundcloud' ? $source['raw'] : $source['raw'].$config['bandcamp'],
             'title' => $source['title'],
+            'artist' => $source['artist'],
+            'artwork' => $source['artwork'],
         ], $this->getRawSourcesForUrl($url));
     }
 
@@ -278,11 +281,12 @@ class OembedExtractor
      * resolves to nothing is cached for a shorter time so a broken link isn't
      * fetched on every view.
      *
-     * @return list<array{provider: string, url: string, raw: string, title: ?string}>
+     * @return list<array{provider: string, url: string, raw: string, title: ?string, artist: ?string, artwork: ?string}>
      */
     protected function getRawSourcesForUrl(string $url): array
     {
-        $key = 'audio-sources:'.sha1($url);
+        // v2: entries carry the artist and artwork (#2607)
+        $key = 'audio-sources:v2:'.sha1($url);
         $cached = Cache::get($key);
 
         if (is_array($cached)) {
@@ -308,7 +312,7 @@ class OembedExtractor
      * Unsized sources for one URL: the SoundCloud widget src from oEmbed, or the
      * Bandcamp og:video embed URL(s), each with its page URL and title.
      *
-     * @return list<array{provider: string, url: string, raw: string, title: ?string}>
+     * @return list<array{provider: string, url: string, raw: string, title: ?string, artist: ?string, artwork: ?string}>
      */
     protected function resolveRawSources(string $url): array
     {
@@ -331,7 +335,7 @@ class OembedExtractor
     /**
      * Get the widget src for a SoundCloud URL using the oEmbed API
      *
-     * @return array{provider: string, url: string, raw: string, title: ?string}|null
+     * @return array{provider: string, url: string, raw: string, title: ?string, artist: ?string, artwork: ?string}|null
      */
     protected function resolveSoundcloudSource(string $url): ?array
     {
@@ -371,7 +375,15 @@ class OembedExtractor
             'url' => $url,
             'raw' => $matches[1],
             'title' => isset($data['title']) && is_string($data['title']) ? $data['title'] : null,
+            'artist' => isset($data['author_name']) && is_string($data['author_name']) ? $data['author_name'] : null,
+            'artwork' => self::imageUrl($data['thumbnail_url'] ?? null),
         ];
+    }
+
+    /** An image address another site gave us, if it is one a page can show. */
+    private static function imageUrl(mixed $url): ?string
+    {
+        return is_string($url) && str_starts_with($url, 'https://') ? $url : null;
     }
 
     /**
@@ -411,7 +423,7 @@ class OembedExtractor
      * og:video is treated as a container and up to CONTAINER_LIMIT of its albums
      * and tracks are resolved instead.
      *
-     * @return list<array{provider: string, url: string, raw: string, title: ?string}>
+     * @return list<array{provider: string, url: string, raw: string, title: ?string, artist: ?string, artwork: ?string}>
      */
     protected function resolveBandcampSources(string $url, int $depth = 1): array
     {
@@ -435,6 +447,8 @@ class OembedExtractor
                     'url' => $url,
                     'raw' => $content,
                     'title' => $this->provider->query('//meta[@property="og:title"]/@content'),
+                    'artist' => $this->provider->query('//meta[@property="og:site_name"]/@content'),
+                    'artwork' => self::imageUrl($this->provider->query('//meta[@property="og:image"]/@content')),
                 ];
             } elseif (null === $content) {
                 $containerUrls = $this->getUrlsFromContainer($url, (string) $this->provider->getResponse());

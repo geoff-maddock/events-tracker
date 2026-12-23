@@ -114,6 +114,10 @@
         if (labels[source]) {
             return labels[source];
         }
+        if (source === 'window') {
+            var tagged = params.get('tag') ? ' · tag: ' + params.get('tag').replace(/-/g, ' ') : '';
+            return 'Shows ' + (params.get('window') || '').replace(/-/g, ' ') + tagged;
+        }
         if (source === 'venue') {
             return 'Shows at ' + (params.get('slug') || 'a venue').replace(/-/g, ' ');
         }

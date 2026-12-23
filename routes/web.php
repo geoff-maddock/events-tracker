@@ -84,6 +84,11 @@ Route::get('player', [\App\Http\Controllers\PlayerController::class, 'show'])->n
 Route::get('player/queue', [\App\Http\Controllers\PlayerController::class, 'queue'])->name('player.queue')->middleware('throttle:30,1');
 Route::get('player/entities/{entity}/sources', [\App\Http\Controllers\PlayerController::class, 'sources'])->name('player.sources')->middleware('throttle:120,1');
 
+// Trial of a player that survives page changes (#2607); a 404 unless PLAYER_TRIAL_ENABLED is set
+Route::get('player-trial/{page?}', [\App\Http\Controllers\PlayerTrialController::class, 'show'])->name('player.trial')->whereNumber('page');
+Route::get('player-trial/bandcamp', [\App\Http\Controllers\PlayerTrialController::class, 'bandcamp'])->name('player.trial.bandcamp')->middleware('throttle:30,1');
+Route::post('player-trial/{page}', [\App\Http\Controllers\PlayerTrialController::class, 'store'])->name('player.trial.store')->whereNumber('page');
+
 // Post-signup "Getting To Know You" onboarding (issue #901)
 Route::middleware('auth')->group(function () {
     Route::get('onboarding/data', [\App\Http\Controllers\OnboardingController::class, 'data'])->name('onboarding.data');

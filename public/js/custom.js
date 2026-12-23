@@ -1,4 +1,4 @@
-/* global EmbedLoader */
+/* global EmbedLoader, everyPage */
 /* exported App */
 // toast.js (in the Vite bundle) defines window.notify; a top-level name here
 // is a property of window too, hence the different one
@@ -27,12 +27,17 @@ var showRequestFailure = function (xhr, fallback) {
 
 // App - some basic app functions for interactions
 var App = (function () {
+    // once: these listen on document, which stays when the page changes without a reload (#2607)
     var init = function () {
-        this.setupControls();
-        this.setupAjaxAction('body');
+        this.setupAjaxAction(document);
         this.setupPostLinks();
-        $('.auto-submit').autoSubmit();
         this.setupNameToSlug();
+    };
+
+    // for each page
+    var initPage = function () {
+        this.setupControls();
+        $('.auto-submit').autoSubmit();
         this.loadEmbeds();
     };
 
@@ -305,7 +310,9 @@ var App = (function () {
         token.value = csrfToken();
         form.appendChild(token);
         document.body.appendChild(form);
-        form.submit();
+        // the page a follow leads back to can change without a reload (#2607)
+        form.dataset.turbo = 'true';
+        form.requestSubmit();
     };
 
     // <a href="..." data-method="post"> links (follow, attend, like, lock, admin user
@@ -328,7 +335,7 @@ var App = (function () {
 
     // when a value is typed in a name input, update the slug input with the kebab-case-name
     var setupNameToSlug = function () {
-        $('body').on('keyup', '#name', function (e) {
+        $(document).on('keyup', '#name', function (e) {
             var content = kebabCase(e.target.value)
             // if content starts with a number, prepend a letter
             if (content.match(/^[0-9]/)) {
@@ -341,6 +348,7 @@ var App = (function () {
 
     return {
         init: init,
+        initPage: initPage,
         setupControls: setupControls,
         setupAjaxAction: setupAjaxAction,
         setupPostLinks: setupPostLinks,
@@ -351,6 +359,7 @@ var App = (function () {
 })();
 
 // init app module on document load
-$(function () {
-    App.init();
+App.init();
+everyPage(function () {
+    App.initPage();
 });

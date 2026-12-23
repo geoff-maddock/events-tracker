@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EventTimeWindow;
 use App\Filters\EntityFilters;
 use App\Filters\EventFilters;
 use App\Models\Entity;
@@ -9,8 +10,9 @@ use App\Services\Player\PlayerPageSchema;
 use App\Services\Player\PlayerQueueBuilder;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -26,7 +28,7 @@ class PlayerController extends Controller
      */
     public function show(Request $request, PlayerPageSchema $schema): View
     {
-        return view('player.show-tw', [
+        return view(config('player.bar') ? 'player.window-tw' : 'player.show-tw', [
             'meta' => $schema->describe($request->query(), $request->user()),
         ]);
     }
@@ -34,16 +36,18 @@ class PlayerController extends Controller
     /**
      * The player queue for a source: upcoming (optionally filtered with the same
      * filters[...] as event lists), an entity list (entity list filters[...],
-     * sort and direction), radar, attending, a venue, or one
-     * event/series/entity, a page
-     * of PlayerQueueBuilder::PAGE_SIZE items from `offset`.
+     * sort and direction), radar, attending, a venue, a time window
+     * (tonight, this-week, this-weekend; optionally one tag), or one event/series/entity, a page of
+     * PlayerQueueBuilder::PAGE_SIZE items from `offset`.
      */
     public function queue(Request $request, PlayerQueueBuilder $builder, EventFilters $eventFilters, EntityFilters $entityFilters): JsonResponse
     {
         $validated = $request->validate([
-            'source' => ['nullable', 'string', 'in:upcoming,radar,attending,venue,event,series,entity,entities'],
+            'source' => ['nullable', 'string', 'in:upcoming,window,radar,attending,venue,event,series,entity,entities'],
             'id' => ['required_if:source,event,series', 'integer'],
             'slug' => ['required_if:source,entity,venue', 'string', 'max:255'],
+            'window' => ['required_if:source,window', Rule::enum(EventTimeWindow::class)],
+            'tag' => ['nullable', 'string', 'max:255'],
             'filters' => ['nullable', 'array'],
             'sort' => ['nullable', 'string', 'max:64'],
             'direction' => ['nullable', 'string', 'in:asc,desc'],
@@ -60,17 +64,24 @@ class PlayerController extends Controller
         // Built once and cached briefly, so paging through a queue doesn't rebuild it
         // for every page and offsets stay stable between pages. Keyed by viewer
         // (visibility differs per user) and day (upcoming/past flips at midnight).
-        $key = 'player-queue:'.sha1((string) json_encode([
+        $window = $source === 'window' ? EventTimeWindow::from($validated['window']) : null;
+        $key = 'player-queue:v2:'.sha1((string) json_encode([
             $source,
             $validated['id'] ?? null,
             $validated['slug'] ?? null,
             in_array($source, ['upcoming', 'entities'], true) ? ($validated['filters'] ?? []) : [],
             $source === 'entities' ? [$validated['sort'] ?? null, $validated['direction'] ?? null] : null,
+            // tonight turns over at 3am, not midnight
+            $window ? [$window->value, $window->range()['start'], $validated['tag'] ?? null] : null,
             $user?->id,
             Carbon::today()->toDateString(),
         ]));
 
-        $items = Cache::remember($key, self::QUEUE_CACHE_SECONDS, function () use ($source, $validated, $user, $builder, $eventFilters, $entityFilters) {
+        $items = Cache::remember($key, self::QUEUE_CACHE_SECONDS, function () use ($source, $validated, $window, $user, $builder, $eventFilters, $entityFilters) {
+            if ($window) {
+                return $builder->window($window, $user, $validated['tag'] ?? null);
+            }
+
             switch ($source) {
                 // guests got a 401 above
                 case 'radar':

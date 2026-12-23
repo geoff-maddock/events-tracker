@@ -272,7 +272,7 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 @section('footer')
 <script>
 	// Actions menu toggle
-	(function() {
+	onPage(function (signal) {
 		const btn = document.getElementById('actions-menu-btn');
 		const dropdown = document.getElementById('actions-menu-dropdown');
 		if (!btn || !dropdown) return;
@@ -287,8 +287,8 @@ Pittsburgh Events Calendar — Concerts, Shows & More
 		document.addEventListener('click', function() {
 			dropdown.classList.add('hidden');
 			btn.setAttribute('aria-expanded', 'false');
-		});
-	})();
+		}, { signal });
+	});
 
 	// Queue-only admin actions (the Instagram previews) post via fetch and show the
 	// JSON reply in a popup, so the page doesn't reload. A redirect-and-flash
