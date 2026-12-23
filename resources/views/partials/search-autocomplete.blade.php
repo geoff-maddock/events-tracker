@@ -35,7 +35,7 @@
      x-on:click.outside="overlay ? null : close()">
 
     {{-- Inline trigger input (always rendered, sits in nav/sidebar/topbar) --}}
-    <form role="search" action="/search"
+    <form role="search" action="/search" data-turbo="true"
           x-on:submit="onSubmit($event)"
           class="flex flex-1 min-w-0">
             @if($variant === 'tw-mobile')
@@ -93,7 +93,7 @@
              data-focus-return="false"
              class="fixed inset-0 z-[2000] bg-background flex flex-col">
             <div class="flex items-center gap-2 px-3 py-2 border-b border-border bg-card">
-                <form role="search" action="/search" x-on:submit="onSubmit($event)" class="flex-1">
+                <form role="search" action="/search" data-turbo="true" x-on:submit="onSubmit($event)" class="flex-1">
                     <div class="relative w-full">
                         <input type="text"
                             x-ref="overlayInput"
@@ -254,7 +254,7 @@
                     const item = (this.results[this.activeKey] || [])[this.activeIdx];
                     if (item && item.url) {
                         event.preventDefault();
-                        window.location.href = item.url;
+                        window.visitPage(item.url);
                     }
                 }
                 // Otherwise let the form submit normally to /search.

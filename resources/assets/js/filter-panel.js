@@ -12,7 +12,7 @@
  * for that path is remembered and wins, except that a page with a filter applied
  * and no badges to show it stays open.
  */
-document.addEventListener('DOMContentLoaded', () => {
+window.everyPage(() => {
     const button = document.getElementById('filters-toggle-btn');
     const panel = document.getElementById('filter-panel');
     if (!button || !panel) return;

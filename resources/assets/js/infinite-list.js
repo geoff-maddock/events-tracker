@@ -37,7 +37,7 @@ function scrollBox() {
     return main && main.scrollHeight > main.clientHeight + 1 ? main : null;
 }
 
-function startList(items, more) {
+function startList(items, more, signal) {
     const button = more.querySelector('[data-list-more-button]');
     const error = more.querySelector('[data-list-more-error]');
     const end = more.querySelector('[data-list-more-end]');
@@ -148,7 +148,7 @@ function startList(items, more) {
     function watch() {
         observer?.disconnect();
         observer = null;
-        if (!next || stopped || autoLeft <= 0) return;
+        if (!next || stopped || autoLeft <= 0 || signal.aborted) return;
 
         observer = new IntersectionObserver(async (entries) => {
             if (loading || !entries.some((entry) => entry.isIntersecting)) return;
@@ -189,7 +189,7 @@ function startList(items, more) {
     }
 
     async function restore() {
-        if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+        if (!window.cameBack()) return;
         let saved;
         try {
             saved = JSON.parse(sessionStorage.getItem(store));
@@ -206,7 +206,8 @@ function startList(items, more) {
         });
 
         const pages = Math.min(saved.loaded, MAX_RESTORED_PAGES);
-        while (!moved && loaded < pages && (await load()));
+        while (!moved && !signal.aborted && loaded < pages && (await load()));
+        if (signal.aborted) return;
 
         const row = document.getElementById(saved.place?.id || '') ?? rowsOf(items)[saved.place?.index];
         if (!moved && row) {
@@ -230,9 +231,14 @@ function startList(items, more) {
         watch();
     });
 
-    window.addEventListener('pagehide', remember);
+    window.addEventListener('pagehide', remember, { signal });
+    // the page is about to change without a reload (#2607): this list is still on screen
+    signal.addEventListener('abort', () => {
+        remember();
+        observer?.disconnect();
+    });
     // the other box scrolls now
-    WIDE.addEventListener('change', watch);
+    WIDE.addEventListener('change', watch, { signal });
 
     render();
     markPageLinks();
@@ -240,8 +246,8 @@ function startList(items, more) {
     restore().then(watch);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+window.everyPage((signal) => {
     const items = document.querySelector('[data-list-items]');
     const more = document.querySelector('[data-list-more]');
-    if (items && more) startList(items, more);
+    if (items && more) startList(items, more, signal);
 });

@@ -36,7 +36,7 @@ function focusField(field) {
     target.focus({ preventScroll: true });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+window.everyPage(() => {
     const summary = document.getElementById('form-error-summary');
     if (!summary) return;
 

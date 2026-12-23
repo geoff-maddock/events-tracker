@@ -154,7 +154,7 @@
      its links are out of the tab order and hidden from screen readers (#2411).
      Focus moving in and back out is resources/assets/js/dialog-focus.js. --}}
 <script>
-    (function () {
+    onPage(function (signal) {
         const drawer = document.getElementById('mobile-sidebar');
         const overlay = document.getElementById('mobile-sidebar-overlay');
         const isOpen = () => !drawer.inert;
@@ -173,12 +173,12 @@
             } else if (event.target.closest('#mobile-sidebar-close') || event.target === overlay) {
                 setOpen(false);
             }
-        });
+        }, { signal });
 
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape' && isOpen()) {
                 setOpen(false);
             }
-        });
-    })();
+        }, { signal });
+    });
 </script>

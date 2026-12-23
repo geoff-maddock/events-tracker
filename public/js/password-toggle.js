@@ -31,10 +31,5 @@
         });
     }
 
-    // Initialize on DOM ready
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initPasswordToggle);
-    } else {
-        initPasswordToggle();
-    }
+    window.everyPage(initPasswordToggle);
 })();

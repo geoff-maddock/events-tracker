@@ -1074,3 +1074,8 @@ html[data-card-view="posters"] .card-date-bar-empty-tw {
     display: none;
   }
 }
+
+/* shown while a page is on its way, when it changes without a full reload (#2607) */
+.turbo-progress-bar {
+  background: hsl(var(--primary));
+}

@@ -600,7 +600,7 @@ $(document).ready(function(){
 @endif
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    onPage(function (signal) {
         const menuButton = document.getElementById('entity-menu-button');
         const menu = document.getElementById('entity-actions-menu');
 
@@ -616,7 +616,7 @@ $(document).ready(function(){
                     menu.classList.add('hidden');
                     menuButton.setAttribute('aria-expanded', 'false');
                 }
-            });
+            }, { signal });
         }
 
         // Invalidate embed cache when returning from a save

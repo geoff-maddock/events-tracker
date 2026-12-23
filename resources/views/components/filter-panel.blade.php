@@ -55,7 +55,7 @@
 </div>
 
 <div id="filter-panel" class="{{ $open ? '' : 'hidden' }} bg-card border border-border rounded-lg p-4 mb-6 overflow-hidden">
-	<form method="{{ $method === 'GET' ? 'GET' : 'POST' }}" action="{{ $action }}" accept-charset="UTF-8" name="filters">
+	<form method="{{ $method === 'GET' ? 'GET' : 'POST' }}" action="{{ $action }}" accept-charset="UTF-8" name="filters" data-turbo="true">
 		@if($method !== 'GET')
 		@csrf
 		@endif

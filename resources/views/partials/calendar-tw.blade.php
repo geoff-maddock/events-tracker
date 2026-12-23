@@ -102,7 +102,7 @@
         return { domNodes: [frame] };
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
+    function start(signal) {
         var calendarEl = document.getElementById('calendar');
         if (!calendarEl) return;
         // the library comes from a CDN: say so when it didn't arrive, in the box and as a toast
@@ -149,6 +149,13 @@
             eventSourceSuccess: function () { feedFailed = false; },
             eventClassNames: function (info) { return ['calendar-kind-' + kindOf(info.event)]; },
             eventContent: eventContent,
+            // a plain click is a page change like any other link's (#2607); a new tab stays the browser's to open
+            eventClick: function (info) {
+                var click = info.jsEvent;
+                if (!info.event.url || click.defaultPrevented || click.metaKey || click.ctrlKey || click.shiftKey) return;
+                click.preventDefault();
+                visitPage(info.event.url);
+            },
             eventDidMount: function (info) {
                 // the whole title, for a bar that cuts it short
                 info.el.setAttribute('title', info.event.title);
@@ -168,6 +175,7 @@
         }
 
         calendar.render();
+        signal.addEventListener('abort', function () { calendar.destroy(); });
 
         var width = window.innerWidth, resizeTimeout;
         window.addEventListener('resize', function () {
@@ -183,6 +191,18 @@
                 width = window.innerWidth;
                 fitHeight(calendar.view.type);
             }, 150);
+        }, { signal: signal });
+    }
+
+    onPage(function (signal) {
+        // after a page change without a reload (#2607) the library can still be on its way
+        var library = document.querySelector('script[src*="fullcalendar"]');
+        if (window.FullCalendar || !library || library.dataset.failed) {
+            start(signal);
+            return;
+        }
+        ['load', 'error'].forEach(function (outcome) {
+            library.addEventListener(outcome, function () { start(signal); }, { once: true, signal: signal });
         });
     });
 })();

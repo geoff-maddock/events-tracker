@@ -77,7 +77,7 @@ function notify({ title = '', message = '', level = 'info', persistent = null } 
 
 window.notify = notify;
 
-document.addEventListener('DOMContentLoaded', () => {
+window.everyPage(() => {
     const data = document.getElementById('flash-data');
     if (!data) return;
     try {
