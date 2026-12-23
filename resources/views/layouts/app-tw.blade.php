@@ -29,6 +29,7 @@
 	<meta name="csrf-token" content="{{ csrf_token() }}">
 	<title>@yield('title','Event Guide') | {{ config('app.app_name')}}</title>
 	@include('partials.page-visits')
+	@include('partials.player', ['mode' => 'dock'])
 
 	<!-- Theme initialization script - must run before page renders to prevent flash -->
 	<script>
@@ -101,7 +102,7 @@
 
 	@include('partials.toasts')
 
-	<div class="flex min-h-screen lg:h-screen bg-background">
+	<div class="layout-shell-tw flex min-h-screen lg:h-screen bg-background">
 		<!-- Sidebar -->
 		@include('partials.sidebar-tw')
 

@@ -4,6 +4,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Player bar (#2607, phase 2)
+    |--------------------------------------------------------------------------
+    |
+    | When on, the Listen buttons open a player docked to the bottom of the page,
+    | and /player is the same player in its own window. When off, they open the
+    | older pop-out player. Music carries on across page changes only with
+    | PAGE_VISITS_ENABLED on too (config/page_visits.php).
+    |
+    */
+
+    'bar' => (bool) env('PLAYER_BAR_ENABLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Docked player trial (#2607, phase 0)
     |--------------------------------------------------------------------------
     |

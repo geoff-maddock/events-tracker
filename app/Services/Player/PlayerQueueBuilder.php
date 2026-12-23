@@ -257,12 +257,18 @@ class PlayerQueueBuilder
      * the player can start, seek and auto-advance those, while Bandcamp's embed
      * only plays from its own button. Link order within each provider.
      *
-     * @return list<array{provider: string, url: string, src: string, title: ?string}>
+     * `buy_url` is where the music can be bought: a release's own Bandcamp page, or
+     * for SoundCloud the artist's Bandcamp page when they have one linked.
+     *
+     * @return list<array{provider: string, url: string, src: string, title: ?string, artist: ?string, artwork: ?string, buy_url: ?string}>
      */
     public function sourcesFor(Entity $entity): array
     {
         $sources = [];
         $seen = [];
+        $bandcamp = $this->audioLinks($entity)
+            ->map(fn (Link $link) => OembedExtractor::bandcampUrl((string) $link->url))
+            ->filter()->first();
 
         foreach ($this->audioLinks($entity) as $link) {
             foreach ($this->extractor->getSourcesForUrl((string) $link->url) as $source) {
@@ -270,7 +276,7 @@ class PlayerQueueBuilder
                     continue;
                 }
                 $seen[$source['src']] = true;
-                $sources[] = $source;
+                $sources[] = $source + ['buy_url' => $source['provider'] === 'bandcamp' ? $source['url'] : $bandcamp];
             }
         }
 

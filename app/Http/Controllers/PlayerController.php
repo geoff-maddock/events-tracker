@@ -26,7 +26,7 @@ class PlayerController extends Controller
      */
     public function show(Request $request, PlayerPageSchema $schema): View
     {
-        return view('player.show-tw', [
+        return view(config('player.bar') ? 'player.window-tw' : 'player.show-tw', [
             'meta' => $schema->describe($request->query(), $request->user()),
         ]);
     }

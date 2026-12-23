@@ -1079,3 +1079,430 @@ html[data-card-view="posters"] .card-date-bar-empty-tw {
 .turbo-progress-bar {
   background: hsl(var(--primary));
 }
+
+/*
+ * The audio player (#2607): resources/assets/js/player/view.js builds it, after
+ * <body>. --player-height is the bar's one height, whatever is playing, and the
+ * room the page leaves for it. Outside the layers, like the card view rules.
+ */
+:root {
+  --player-height: calc(112px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --player-height: 72px;
+  }
+}
+
+html[data-player] body {
+  padding-bottom: var(--player-height);
+}
+
+@media (min-width: 1024px) {
+  html[data-player] .layout-shell-tw,
+  html[data-player] .sidebar-desktop-tw {
+    height: calc(100vh - var(--player-height));
+    min-height: 0;
+  }
+}
+
+.player-tw {
+  color: hsl(var(--foreground));
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.player-tw [hidden] {
+  display: none !important;
+}
+
+.player-dock-tw {
+  position: fixed;
+  inset: auto 0 0;
+  /* under the navigation drawer, dialogs and toasts */
+  z-index: 35;
+}
+
+.player-window-tw {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.player-bar-tw,
+.player-away-tw {
+  box-sizing: border-box;
+  height: var(--player-height);
+  padding: 8px 12px env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+}
+
+.player-away-tw {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* two rows on a phone: what is playing, then the controls */
+.player-bar-tw {
+  display: grid;
+  align-items: center;
+  gap: 4px 8px;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  grid-template-rows: 44px 48px;
+  grid-template-areas: 'art title links tools' 'controls controls controls controls';
+}
+
+.player-bar-tw > [data-act='previous'],
+.player-bar-tw > .player-middle-tw,
+.player-bar-tw > [data-act='next'] {
+  grid-area: controls;
+}
+
+.player-bar-tw > [data-act='next'] {
+  justify-self: end;
+}
+
+.player-bar-tw > .player-middle-tw {
+  margin: 0 44px;
+}
+
+.player-art-tw {
+  grid-area: art;
+  width: 40px;
+  height: 40px;
+}
+
+.player-art-tw,
+.player-cover-tw {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+}
+
+.player-art-tw img,
+.player-cover-tw img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.player-title-tw {
+  grid-area: title;
+  min-width: 0;
+}
+
+.player-title-tw > a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-title-tw > a:first-child {
+  font-weight: 600;
+}
+
+.player-tw a[href]:hover {
+  text-decoration: underline;
+}
+
+.player-muted-tw {
+  color: hsl(var(--muted-foreground));
+}
+
+.player-middle-tw {
+  position: relative;
+  height: 42px;
+  min-width: 0;
+}
+
+.player-controls-tw {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-tw input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  accent-color: hsl(var(--foreground));
+}
+
+.player-button-tw {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  font-size: 1.25rem;
+}
+
+.player-tw button {
+  cursor: pointer;
+}
+
+.player-tw button:hover:not(:disabled) {
+  background: hsl(var(--accent));
+}
+
+.player-tw button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.player-tw :focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+
+.player-tw iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* SoundCloud's widget makes the sound behind our controls. It is out of view, not display: none, which
+   can stop a frame, and shows in their place when the browser wants its own button pressed first */
+.player-soundcloud-tw {
+  position: absolute;
+  top: 0;
+  left: -200vw;
+  width: 100%;
+  height: 42px;
+  visibility: hidden;
+}
+
+.player-soundcloud-tw.is-shown {
+  left: 0;
+  visibility: visible;
+}
+
+.player-bandcamp-tw {
+  position: absolute;
+  inset: 0;
+}
+
+.player-wait-tw {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: hsl(var(--card));
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+}
+
+.player-links-tw {
+  grid-area: links;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.player-source-tw {
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.player-buy-tw,
+.player-chip-tw {
+  padding: 4px 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.player-buy-tw {
+  border-color: hsl(var(--foreground));
+  font-weight: 600;
+}
+
+.player-tools-tw {
+  grid-area: tools;
+  display: flex;
+}
+
+.player-tools-tw .player-button-tw {
+  width: 36px;
+  font-size: 1rem;
+}
+
+.player-status-tw:not(:empty) {
+  position: relative;
+  padding: 6px 12px;
+  border-top: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  text-align: center;
+}
+
+.player-panel-tw {
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  background: hsl(var(--card));
+}
+
+.player-dock-tw .player-panel-tw {
+  max-height: calc(100vh - var(--player-height));
+  max-height: calc(100dvh - var(--player-height));
+  border-top: 1px solid hsl(var(--border));
+}
+
+.player-window-tw .player-panel-tw {
+  flex: 1;
+}
+
+.player-now-tw {
+  display: flex;
+  gap: 16px;
+}
+
+.player-cover-tw {
+  flex-shrink: 0;
+  width: 120px;
+  height: 120px;
+  font-size: 2rem;
+}
+
+.player-details-tw {
+  min-width: 0;
+}
+
+.player-details-tw > a:first-child {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.player-details-tw > a {
+  display: block;
+}
+
+.player-row-tw,
+.player-volume-tw,
+.player-list-head-tw {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-row-tw {
+  margin-top: 8px;
+}
+
+.player-volume-tw input {
+  width: 100px;
+}
+
+.player-list-head-tw {
+  margin: 16px 0 8px;
+}
+
+.player-list-head-tw h2 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-panel-tw li {
+  display: flex;
+  align-items: center;
+}
+
+.player-panel-tw li .player-button-tw {
+  width: 32px;
+  font-size: 1rem;
+}
+
+.player-panel-tw li[data-state='unavailable'] .player-pick-tw {
+  opacity: 0.6;
+}
+
+.player-pick-tw {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 0.5rem;
+  text-align: left;
+}
+
+.player-pick-tw > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-pick-tw[aria-current='true'] {
+  background: hsl(var(--accent));
+  font-weight: 600;
+}
+
+/* no room for it on a phone, and Bandcamp's player carries its name. SoundCloud's stays: ours is all that credits it */
+@media (max-width: 1023px) {
+  .player-source-tw[data-provider='bandcamp'] {
+    display: none;
+  }
+}
+
+/* everything in line where there is room for it */
+@media (min-width: 1024px) {
+  .player-bar-tw {
+    gap: 12px;
+    grid-template-columns: 48px minmax(0, 1.2fr) auto minmax(0, 2fr) auto 140px auto;
+    grid-template-rows: 1fr;
+    grid-template-areas: 'art title previous middle next links tools';
+  }
+
+  .player-bar-tw > [data-act='previous'] {
+    grid-area: previous;
+  }
+
+  .player-bar-tw > .player-middle-tw {
+    grid-area: middle;
+    margin: 0;
+  }
+
+  .player-bar-tw > [data-act='next'] {
+    grid-area: next;
+  }
+
+  /* a set width, so the controls stay put whether or not there is a Buy link */
+  .player-links-tw {
+    justify-content: flex-end;
+  }
+
+  .player-art-tw {
+    width: 48px;
+    height: 48px;
+  }
+
+  .player-dock-tw .player-panel-tw {
+    width: 480px;
+    max-height: min(640px, calc(100vh - var(--player-height)));
+    margin-left: auto;
+    border: 1px solid hsl(var(--border));
+    border-bottom: 0;
+    border-radius: 0.5rem 0.5rem 0 0;
+  }
+}

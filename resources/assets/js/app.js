@@ -53,6 +53,11 @@ window.everyPage(() => {
     }
 });
 
+// the player docked to the bottom of the page (#2607)
+if (document.querySelector('meta[name="player"]')) {
+    import('./player');
+}
+
 // page changes without a full reload, on the pages that allow it (#2607)
 if (document.querySelector('meta[name="page-visits"]')) {
     import('./page-visits');
