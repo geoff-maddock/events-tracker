@@ -669,6 +669,32 @@
   color: hsl(var(--primary-foreground));
   font-weight: 600;
 }
+/* a date is a link to its day */
+.calendar-tw .fc a[data-navlink]:hover {
+  text-decoration: underline;
+}
+.calendar-tw .fc a[data-navlink]:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
+}
+.calendar-tw .fc .fc-daygrid-day-number[data-navlink]:hover {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+  text-decoration: none;
+}
+.calendar-tw .fc .fc-day-today .fc-daygrid-day-number[data-navlink]:hover {
+  background-color: hsl(var(--primary) / 0.85);
+  color: hsl(var(--primary-foreground));
+}
+@media (pointer: coarse) {
+  .calendar-tw .fc .fc-daygrid-day-number[data-navlink] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+  }
+}
 .calendar-tw .fc .fc-timegrid-slot-label-cushion,
 .calendar-tw .fc .fc-timegrid-axis-cushion {
   color: hsl(var(--muted-foreground));
