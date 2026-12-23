@@ -19,7 +19,16 @@
             fn ($value) => (string) $value === '' || in_array((string) $value, $selectedValues, true),
             ARRAY_FILTER_USE_KEY
         );
-        $attributes = $attributes->merge(['data-options-url' => route('filter-options', explode('/', $load))]);
+        // Route::has guard: just after a deploy the compiled route cache can still lack the
+        // recently-added filter-options route (#2593). This select renders on the events,
+        // entities and series list pages, so an unguarded route() turned that short window
+        // into site-wide fatals ("Route [filter-options] not defined", EVENTREPO-10J). Skip
+        // the lazy-load URL until the route resolves; the select still renders with its blank
+        // and selected options, so the page loads. Mirrors the pending-action.start
+        // (EVENTREPO-10E) and poster-link (EVENTREPO-107) guards.
+        if (Route::has('filter-options')) {
+            $attributes = $attributes->merge(['data-options-url' => route('filter-options', explode('/', $load))]);
+        }
     }
 @endphp
 <select name="{{ $name }}" {{ $attributes }}>

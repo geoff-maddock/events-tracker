@@ -1,0 +1,5 @@
+### Filter dropdowns survive a stale route cache after deploy (EVENTREPO-10J)
+
+The `<x-ui.select-field load="…">` control on the events, entities and series list pages asks `custom.js` to fetch the rest of a long filter list from the `filter-options` route when its dropdown is opened (#2593). That route was added recently, so in the short window just after a deploy — before the compiled route cache is rebuilt — it is not yet registered, and the unconditional `route('filter-options', …)` call fataled the whole list page with "Route [filter-options] not defined" (Sentry EVENTREPO-10J).
+
+The call is now guarded with `Route::has('filter-options')`: during that window the select renders with just its blank and selected options (no `data-options-url`, so the dropdown simply does not lazy-load the rest), and the page loads instead of fataling; once the route cache is rebuilt the on-demand fetch returns. This mirrors the `pending-action.start` guard (EVENTREPO-10E) and the admin-only poster-link guard (EVENTREPO-107). Normal operation is unchanged.
