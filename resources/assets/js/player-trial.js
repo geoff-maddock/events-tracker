@@ -18,7 +18,8 @@ const LOOKUP_LIMIT = 12;
 // upcoming shows first, then any artist: a copy of the site can have few upcoming shows
 const QUEUES = ['source=upcoming', 'source=entities&sort=popularity_score&direction=desc'];
 const START_TIMEOUT_MS = 6000;
-const EMBED_TIMEOUT_MS = 8000;
+// Bandcamp took 30 seconds in Safari once, so a slow load isn't a failed one
+const EMBED_TIMEOUT_MS = 45000;
 // an album known to work, in Bandcamp's plainest embed address
 const SET_ALBUM = 'https://bandcamp.com/EmbeddedPlayer/album=1450821438/size=large/tracklist=false/artwork=small/';
 const API_URL = 'https://w.soundcloud.com/player/api.js';
@@ -131,9 +132,10 @@ function makeFrame(provider, src, height) {
     frame.allow = 'autoplay; encrypted-media';
     frame.height = height;
     frame.src = src;
+    const from = performance.now();
     frame.addEventListener('load', () => {
         state.loads[provider]++;
-        note(`${provider} embed loaded (${state.loads[provider]})`);
+        note(`${provider} embed loaded (${state.loads[provider]}) in ${((performance.now() - from) / 1000).toFixed(1)} s`);
         status();
     });
     part('frame').replaceChildren(frame);
@@ -313,7 +315,7 @@ const actions = {
         const page = document.getElementById('trial-page');
         const src = state.bandcamp[0]?.src ?? SET_ALBUM;
         part('check').disabled = true;
-        note('Checking Bandcamp, about half a minute at most');
+        note('Checking Bandcamp: seconds if it is quick, up to four minutes if it is slow');
         try {
             await fetch(SET_ALBUM, { mode: 'no-cors', signal: AbortSignal.timeout(EMBED_TIMEOUT_MS) });
             note('Check: bandcamp.com can be reached');
