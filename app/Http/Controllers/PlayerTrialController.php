@@ -22,6 +22,18 @@ class PlayerTrialController extends Controller
 
     public const BANDCAMP_RELEASES = 3;
 
+    /**
+     * Played when none of the site's own links could be read. The browser loads
+     * the embed itself, so whether Bandcamp serves our server doesn't matter.
+     */
+    public const BANDCAMP_FALLBACK = [
+        'provider' => 'bandcamp',
+        'url' => 'https://kwata.bandcamp.com/album/give-u-space',
+        'src' => 'https://bandcamp.com/EmbeddedPlayer/v=2/album=1450821438/size=large/tracklist=false/artwork=small/transparent=true/',
+        'title' => 'Give U Space',
+        'artist' => 'K Wata',
+    ];
+
     public function show(int $page = 1): View
     {
         $this->abortUnlessAvailable($page);
@@ -77,7 +89,11 @@ class PlayerTrialController extends Controller
             }
         }
 
-        return response()->json(['links' => $links->count(), 'sources' => $sources]);
+        return response()->json([
+            'links' => $links->count(),
+            'readable' => count($sources),
+            'sources' => $sources ?: [self::BANDCAMP_FALLBACK],
+        ]);
     }
 
     private function abortUnlessAvailable(int $page): void

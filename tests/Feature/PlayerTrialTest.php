@@ -49,9 +49,22 @@ class PlayerTrialTest extends TestCase
         $this->getJson('/player-trial/bandcamp')
             ->assertOk()
             ->assertJsonPath('links', 2)
+            ->assertJsonPath('readable', 1)
             ->assertJsonCount(1, 'sources')
             ->assertJsonPath('sources.0.artist', 'Release Act')
             ->assertJsonPath('sources.0.title', 'One');
+    }
+
+    public function test_a_set_album_plays_when_no_link_is_readable(): void
+    {
+        config(['player.trial' => true]);
+        Link::query()->delete();
+
+        $this->getJson('/player-trial/bandcamp')
+            ->assertOk()
+            ->assertJsonPath('links', 0)
+            ->assertJsonPath('readable', 0)
+            ->assertJsonCount(1, 'sources');
     }
 
     public function test_its_pages_show_when_it_is_on(): void

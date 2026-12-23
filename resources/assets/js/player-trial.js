@@ -67,9 +67,9 @@ async function getJson(url) {
 async function findTracks({ queueUrl, bandcampUrl }) {
     // Bandcamp comes first and separately: it refuses our server the artist pages most links go to
     try {
-        const { links, sources } = await getJson(bandcampUrl);
+        const { links, readable, sources } = await getJson(bandcampUrl);
         state.bandcamp = sources;
-        note(`Bandcamp album and track links tried: ${links}`);
+        note(`Bandcamp album and track links: ${links} tried, ${readable} readable${readable ? '' : ', using a set album'}`);
     } catch (error) {
         note(`Bandcamp lookup failed: ${error.message}`);
     }
