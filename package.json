@@ -29,6 +29,7 @@
         "js-yaml": "^4.3.2"
     },
     "dependencies": {
+        "@hotwired/turbo": "^8.0.23",
         "chart.js": "^4.4.3",
         "dropzone": "^6.3.5",
         "sweetalert2": "^11.22"

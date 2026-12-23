@@ -12,6 +12,8 @@ export default defineConfig({
                 'resources/assets/js/wrapped.js',
                 // event posters: save or share the poster as a picture
                 'resources/assets/js/posters.js',
+                // trial of a player that survives page changes (#2607)
+                'resources/assets/js/player-trial.js',
             ],
             refresh: true,
         }),
