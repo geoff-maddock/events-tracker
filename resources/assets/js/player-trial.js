@@ -18,6 +18,9 @@ const LOOKUP_LIMIT = 12;
 // upcoming shows first, then any artist: a copy of the site can have few upcoming shows
 const QUEUES = ['source=upcoming', 'source=entities&sort=popularity_score&direction=desc'];
 const START_TIMEOUT_MS = 6000;
+const EMBED_TIMEOUT_MS = 8000;
+// an album known to work, in Bandcamp's plainest embed address
+const SET_ALBUM = 'https://bandcamp.com/EmbeddedPlayer/album=1450821438/size=large/tracklist=false/artwork=small/';
 const API_URL = 'https://w.soundcloud.com/player/api.js';
 
 const state = {
@@ -69,7 +72,7 @@ async function findTracks({ queueUrl, bandcampUrl }) {
     try {
         const { links, readable, sources } = await getJson(bandcampUrl);
         state.bandcamp = sources;
-        note(`Bandcamp album and track links: ${links} tried, ${readable} readable${readable ? '' : ', using a set album'}`);
+        note(`Bandcamp album and track links: ${links} found, ${readable} used${readable ? '' : ', using a set album'}`);
     } catch (error) {
         note(`Bandcamp lookup failed: ${error.message}`);
     }
@@ -135,7 +138,36 @@ function makeFrame(provider, src, height) {
     });
     part('frame').replaceChildren(frame);
     state.provider = provider;
+    // nothing out here can start Bandcamp, so don't offer a Play that would swap it for SoundCloud
+    const bandcamp = provider === 'bandcamp';
+    part('hint').hidden = !bandcamp;
+    part('play').textContent = bandcamp ? 'Back to SoundCloud' : 'Play / pause';
+    ['next', 'next-new', 'end'].forEach((name) => { part(name).disabled = bandcamp || !state.soundcloud.length; });
     return frame;
+}
+
+// one embed on trial: how long it took to load, or that it didn't
+function tryEmbed(name, src, parent, plain) {
+    return new Promise((resolve) => {
+        const frame = document.createElement('iframe');
+        const from = performance.now();
+        const finish = (result) => {
+            window.clearTimeout(timer);
+            note(`Check: ${name}: ${result}`);
+            frame.remove();
+            resolve();
+        };
+        const timer = window.setTimeout(() => finish('did NOT load'), EMBED_TIMEOUT_MS);
+        frame.title = `Bandcamp check: ${name}`;
+        frame.height = '120';
+        frame.style.width = '100%';
+        if (!plain) {
+            frame.allow = 'autoplay; encrypted-media';
+        }
+        frame.addEventListener('load', () => finish(`loaded in ${Math.round(performance.now() - from)} ms`));
+        frame.src = src;
+        parent.append(frame);
+    });
 }
 
 // did it start by itself? A phone may refuse a start that no tap asked for
@@ -144,7 +176,7 @@ function expectStart(how) {
     const start = { how, ready: false, from: null };
     start.timer = window.setTimeout(() => {
         state.start = null;
-        note(`NOT started: ${how}`);
+        note(`NOT started: ${how}. Press play inside SoundCloud's own player`);
     }, START_TIMEOUT_MS);
     state.start = start;
 }
@@ -267,7 +299,33 @@ const actions = {
         state.start = null;
         const source = state.bandcamp[0];
         part('title').textContent = `${source.title ?? 'Bandcamp'} (${source.artist})`;
+        note(`Bandcamp pressed: ${source.url}`);
+        const loads = state.loads.bandcamp;
         makeFrame('bandcamp', source.src, '120');
+        window.setTimeout(() => {
+            if (state.loads.bandcamp === loads) {
+                note('bandcamp embed did NOT load');
+            }
+        }, EMBED_TIMEOUT_MS);
+    },
+    // the bar, the address and the browser each ruled in or out, one at a time
+    async check() {
+        const page = document.getElementById('trial-page');
+        const src = state.bandcamp[0]?.src ?? SET_ALBUM;
+        part('check').disabled = true;
+        note('Checking Bandcamp, about half a minute at most');
+        try {
+            await fetch(SET_ALBUM, { mode: 'no-cors', signal: AbortSignal.timeout(EMBED_TIMEOUT_MS) });
+            note('Check: bandcamp.com can be reached');
+        } catch (error) {
+            note(`Check: bandcamp.com can NOT be reached (${error.name})`);
+        }
+        await tryEmbed("this site's address, in the bar", src, bar, false);
+        await tryEmbed("this site's address, in the page", src, page, true);
+        await tryEmbed('plain address, in the bar', SET_ALBUM, bar, false);
+        await tryEmbed('plain address, in the page', SET_ALBUM, page, true);
+        note('Check finished');
+        part('check').disabled = false;
     },
     async copy() {
         part('report').value = report();
@@ -288,6 +346,7 @@ function build() {
     bar.setAttribute('aria-label', 'Player');
     bar.innerHTML = `
         <strong data-part="title">Finding tracks…</strong>
+        <div data-part="hint" hidden>Press the play button inside Bandcamp's player below.</div>
         <div data-part="frame"></div>
         <div class="row">
             <button type="button" data-part="play" disabled>Play / pause</button>
@@ -295,6 +354,7 @@ function build() {
             <button type="button" data-part="next-new" disabled>Next, new embed</button>
             <button type="button" data-part="end" disabled>Jump to the end</button>
             <button type="button" data-part="bandcamp" disabled>Bandcamp</button>
+            <button type="button" data-part="check">Check Bandcamp</button>
             <button type="button" data-part="copy">Copy results</button>
         </div>
         <div class="row">

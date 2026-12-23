@@ -38,6 +38,7 @@
 			<li>Use your browser's Back button, then Save.</li>
 			<li>Press "Jump to the end" and wait for the next track. On a phone, do it again and lock the screen straight away.</li>
 			<li>Press "Bandcamp", start it with its own button, and change pages again.</li>
+			<li>If Bandcamp stays blank, press "Check Bandcamp" and wait for "Check finished" in the log.</li>
 			<li>Press "Copy results" and send them back, with a word on what you heard.</li>
 		</ol>
 	</main>
