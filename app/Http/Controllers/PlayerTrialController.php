@@ -2,6 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Entity;
+use App\Models\Link;
+use App\Services\Embeds\OembedExtractor;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -14,6 +19,8 @@ use Illuminate\View\View;
 class PlayerTrialController extends Controller
 {
     public const PAGES = 4;
+
+    public const BANDCAMP_RELEASES = 3;
 
     public function show(int $page = 1): View
     {
@@ -33,6 +40,44 @@ class PlayerTrialController extends Controller
         $this->abortUnlessAvailable($page);
 
         return redirect()->route('player.trial', ['page' => $page % self::PAGES + 1]);
+    }
+
+    /**
+     * A few Bandcamp releases to play, from links that name an album or track.
+     * Bandcamp answers our request for an artist's front page, which most links
+     * are, with a 403; it does serve the release pages.
+     */
+    public function bandcamp(OembedExtractor $extractor): JsonResponse
+    {
+        $this->abortUnlessAvailable(1);
+
+        $links = Link::query()
+            ->where(fn (Builder $q) => $q
+                ->where('url', 'like', '%bandcamp.com/album/%')
+                ->orWhere('url', 'like', '%bandcamp.com/track/%'))
+            ->whereHas('entities')
+            ->with('entities')
+            ->latest('id')
+            ->take(self::BANDCAMP_RELEASES * 3)
+            ->get();
+
+        $sources = [];
+
+        foreach ($links as $link) {
+            $source = $extractor->getSourcesForUrl((string) $link->url)[0] ?? null;
+
+            if ($source !== null) {
+                /** @var Entity|null $entity */
+                $entity = $link->entities->first();
+                $sources[] = $source + ['artist' => $entity?->name];
+            }
+
+            if (count($sources) >= self::BANDCAMP_RELEASES) {
+                break;
+            }
+        }
+
+        return response()->json(['links' => $links->count(), 'sources' => $sources]);
     }
 
     private function abortUnlessAvailable(int $page): void

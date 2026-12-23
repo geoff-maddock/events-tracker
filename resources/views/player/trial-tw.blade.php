@@ -21,7 +21,7 @@
 	</style>
 </head>
 <body class="bg-background text-foreground">
-	<main id="trial-page" data-page="{{ $page }}" data-queue-url="{{ route('player.queue') }}" class="max-w-2xl mx-auto p-4 space-y-4">
+	<main id="trial-page" data-page="{{ $page }}" data-queue-url="{{ route('player.queue') }}" data-bandcamp-url="{{ route('player.trial.bandcamp') }}" class="max-w-2xl mx-auto p-4 space-y-4">
 		<x-page-header :title="'Player trial, page '.$page" />
 		<nav class="flex flex-wrap gap-2" aria-label="Trial pages">
 			@for ($i = 1; $i <= \App\Http\Controllers\PlayerTrialController::PAGES; $i++)

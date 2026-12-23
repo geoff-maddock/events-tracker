@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Entity;
+use App\Models\Link;
+use App\Services\Embeds\OembedExtractor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -24,6 +27,31 @@ class PlayerTrialTest extends TestCase
     {
         $this->get('/player-trial')->assertNotFound();
         $this->post('/player-trial/1')->assertNotFound();
+        $this->get('/player-trial/bandcamp')->assertNotFound();
+    }
+
+    public function test_bandcamp_releases_come_from_album_and_track_links_only(): void
+    {
+        config(['player.trial' => true]);
+        Link::query()->delete();
+
+        $entity = Entity::factory()->create(['name' => 'Release Act']);
+        foreach (['https://act.bandcamp.com/', 'https://act.bandcamp.com/album/one', 'https://act.bandcamp.com/track/gone'] as $url) {
+            $entity->links()->attach(Link::create(['text' => 'Bandcamp', 'url' => $url]));
+        }
+
+        $this->mock(OembedExtractor::class)
+            ->shouldReceive('getSourcesForUrl')->twice()
+            ->andReturnUsing(fn (string $url) => str_ends_with($url, '/one')
+                ? [['provider' => 'bandcamp', 'url' => $url, 'src' => 'https://bandcamp.com/EmbeddedPlayer/album=1/', 'title' => 'One']]
+                : []);
+
+        $this->getJson('/player-trial/bandcamp')
+            ->assertOk()
+            ->assertJsonPath('links', 2)
+            ->assertJsonCount(1, 'sources')
+            ->assertJsonPath('sources.0.artist', 'Release Act')
+            ->assertJsonPath('sources.0.title', 'One');
     }
 
     public function test_its_pages_show_when_it_is_on(): void

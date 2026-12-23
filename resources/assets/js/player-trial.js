@@ -64,7 +64,16 @@ async function getJson(url) {
 }
 
 // real tracks from the site's own lists, through the player's endpoints (#2366)
-async function findTracks(queueUrl) {
+async function findTracks({ queueUrl, bandcampUrl }) {
+    // Bandcamp comes first and separately: it refuses our server the artist pages most links go to
+    try {
+        const { links, sources } = await getJson(bandcampUrl);
+        state.bandcamp = sources;
+        note(`Bandcamp album and track links tried: ${links}`);
+    } catch (error) {
+        note(`Bandcamp lookup failed: ${error.message}`);
+    }
+    part('bandcamp').disabled = !state.bandcamp.length;
     const seen = new Set();
     for (const query of QUEUES) {
         const { items } = await getJson(`${queueUrl}?${query}`);
@@ -73,28 +82,23 @@ async function findTracks(queueUrl) {
     }
     note(`Found ${state.soundcloud.length} SoundCloud and ${state.bandcamp.length} Bandcamp.`);
     ['play', 'next', 'next-new', 'end'].forEach((name) => { part(name).disabled = !state.soundcloud.length; });
-    part('bandcamp').disabled = !state.bandcamp.length;
 }
 
 async function lookUp(items, seen) {
     let lookups = 0;
     for (const item of items) {
-        const wanted = item.providers.filter((provider) => state[provider].length < TRACKS_WANTED);
-        if (!wanted.length || seen.has(item.sources_url) || lookups >= LOOKUP_LIMIT) {
+        if (!item.providers.includes('soundcloud') || state.soundcloud.length >= TRACKS_WANTED || seen.has(item.sources_url) || lookups >= LOOKUP_LIMIT) {
             continue;
         }
         seen.add(item.sources_url);
         lookups++;
         try {
             const { sources } = await getJson(item.sources_url);
-            for (const provider of wanted) {
-                const source = sources.find((candidate) => candidate.provider === provider);
-                if (source) {
-                    state[provider].push({ ...source, artist: item.entity.name });
-                } else {
-                    // the site couldn't read the link: worth knowing if it is every Bandcamp one
-                    note(`No ${provider} track from ${item.entity.name}'s link`);
-                }
+            const source = sources.find((candidate) => candidate.provider === 'soundcloud');
+            if (source) {
+                state.soundcloud.push({ ...source, artist: item.entity.name });
+            } else {
+                note(`No SoundCloud track from ${item.entity.name}'s link`);
             }
         } catch (error) {
             note(`Lookup failed for ${item.entity.name}: ${error.message}`);
@@ -335,7 +339,7 @@ document.addEventListener('turbo:load', () => {
     status();
 });
 
-findTracks(document.getElementById('trial-page').dataset.queueUrl)
+findTracks(document.getElementById('trial-page').dataset)
     .then(() => { part('title').textContent = 'Ready'; })
     .catch((error) => {
         part('title').textContent = 'No tracks could be loaded';
