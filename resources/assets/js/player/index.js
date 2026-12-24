@@ -221,6 +221,13 @@ function skip(why) {
         say(`${why}. Stopped after ${MAX_SKIPS} in a row that wouldn’t play.`, true);
         return;
     }
+    const next = state.index + heading;
+    if (next < 0 || (next >= state.items.length && state.nextOffset === null)) {
+        // nothing to skip to: stay on it, with the reason and the link to its page
+        silence();
+        say(`${why}.`, true);
+        return;
+    }
     say(`${why}, skipping.`);
     goTo(state.index + heading, { step: heading });
 }
@@ -242,17 +249,18 @@ async function lookUp(item) {
     item.state = 'loading';
     draw();
     item.lookup ??= getSources(item.sources_url);
-    const sources = await item.lookup;
+    const found = await item.lookup;
     item.lookup = null;
     if (item.source) return true;
-    if (sources === null) {
+    if (found === null) {
         // not kept against the artist: it is tried again next time
         item.state = 'idle';
         return false;
     }
-    setSources(item, sources);
+    item.page = found.page;
+    setSources(item, found.sources);
     save();
-    return sources.length > 0;
+    return found.sources.length > 0;
 }
 
 async function goTo(index, { step = 1, position = 0 } = {}) {
@@ -288,7 +296,7 @@ async function goTo(index, { step = 1, position = 0 } = {}) {
     const found = await lookUp(item);
     if (mine !== turn) return;
     if (!found) {
-        skip(item.state === 'unavailable' ? `Nothing to play from ${item.entity.name}` : `Couldn’t look up ${item.entity.name}`);
+        skip(item.state === 'unavailable' ? `${item.entity.name} can’t be played here` : `Couldn’t look up ${item.entity.name}`);
         return;
     }
 

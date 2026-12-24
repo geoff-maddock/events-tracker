@@ -338,7 +338,7 @@ Everything registered in `app/Console/Kernel::schedule()` — the daily and week
 notification emails, entity notifications, the Instagram autopost, the Discord reminder
 and digest commands, user cleanup, export cleanup, feedback invitations, the admin activity
 summary and weekly admin test email, the entity stats roll-up, the nightly housekeeping,
-the sitemap and `monitor:check` — runs from a **single** cron entry
+the Bandcamp lookups, the sitemap and `monitor:check` — runs from a **single** cron entry
 (`php artisan schedule:list` prints the exact list):
 
 ```crontab

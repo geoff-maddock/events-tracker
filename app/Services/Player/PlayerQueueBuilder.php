@@ -313,6 +313,27 @@ class PlayerQueueBuilder
     }
 
     /**
+     * Where to hear $entity when nothing can be played here: its Bandcamp page, or
+     * its SoundCloud page.
+     *
+     * @return array{provider: string, url: string}|null
+     */
+    public function pageFor(Entity $entity): ?array
+    {
+        $links = $this->audioLinks($entity);
+
+        foreach (['bandcamp' => OembedExtractor::bandcampUrl(...), 'soundcloud' => OembedExtractor::soundcloudUrl(...)] as $provider => $normalise) {
+            $url = $links->map(fn (Link $link) => $normalise((string) $link->url))->filter()->first();
+
+            if ($url !== null) {
+                return ['provider' => $provider, 'url' => $url];
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @param Builder<Event> $events
      *
      * @return list<array<string, mixed>>

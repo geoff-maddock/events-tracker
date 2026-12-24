@@ -2,12 +2,14 @@
 
 namespace App\Services\Embeds;
 
+use App\Models\BandcampSource;
 use App\Models\Entity;
 use App\Models\Event;
 use App\Models\Series;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Sleep;
 
 /**
  * Extracts embed data using oEmbed APIs
@@ -28,6 +30,12 @@ class OembedExtractor
 
     protected array $config = [];
     protected string $size = "medium";
+
+    // seconds to leave before each request to Bandcamp; a visitor doesn't wait for this
+    protected int $bandcampPause = 0;
+
+    // the status that got in the way of the current Bandcamp lookup: 0 for no answer, null for nothing
+    protected ?int $bandcampProblem = null;
 
     public function __construct(Provider $provider)
     {
@@ -276,15 +284,19 @@ class OembedExtractor
     }
 
     /**
-     * resolveRawSources(), cached per URL and shared by the page embeds and the
-     * player, so a Bandcamp container is resolved once for both. A URL that
-     * resolves to nothing is cached for a shorter time so a broken link isn't
-     * fetched on every view.
+     * What a URL can play, shared by the page embeds and the player. Bandcamp's
+     * comes from the database (savedBandcampSources()). SoundCloud's is cached per
+     * URL, for a shorter time when there is nothing, so a broken link isn't fetched
+     * on every view.
      *
      * @return list<array{provider: string, url: string, raw: string, title: ?string, artist: ?string, artwork: ?string}>
      */
     protected function getRawSourcesForUrl(string $url): array
     {
+        if (($bandcampUrl = self::bandcampUrl($url)) !== null) {
+            return $this->savedBandcampSources($url, $bandcampUrl);
+        }
+
         // v2: entries carry the artist and artwork (#2607)
         $key = 'audio-sources:v2:'.sha1($url);
         $cached = Cache::get($key);
@@ -301,6 +313,68 @@ class OembedExtractor
     }
 
     /**
+     * What a Bandcamp address can play, from the database (#1645). Bandcamp is only
+     * asked here about an address nobody has looked up before; after that, looking it
+     * up again is left to `bandcamp:refresh`, whether or not anything was found.
+     *
+     * @return list<array{provider: string, url: string, raw: string, title: ?string, artist: ?string, artwork: ?string}>
+     */
+    protected function savedBandcampSources(string $link, string $bandcampUrl): array
+    {
+        $row = BandcampSource::findFor($bandcampUrl) ?? $this->importCachedBandcamp($link);
+
+        if ($row === null) {
+            if (BandcampSource::isPaused()) {
+                return [];
+            }
+
+            $row = $this->refreshBandcamp($bandcampUrl);
+        }
+
+        return $row->sources ?? [];
+    }
+
+    /**
+     * Save what the cache still holds for a Bandcamp link from before results were
+     * kept in the database. Null when it holds nothing.
+     */
+    public function importCachedBandcamp(string $link): ?BandcampSource
+    {
+        $url = self::bandcampUrl($link);
+
+        foreach (['audio-sources:v2:', 'audio-sources:'] as $prefix) {
+            $cached = Cache::get($prefix.sha1($link));
+
+            if ($url !== null && is_array($cached) && $cached !== []) {
+                return BandcampSource::import($url, array_map(
+                    fn (array $source) => $source + ['title' => null, 'artist' => null, 'artwork' => null],
+                    array_values($cached)
+                ));
+            }
+        }
+
+        return null;
+    }
+
+    /** Ask Bandcamp what an address (from bandcampUrl()) can play, and save the answer. */
+    public function refreshBandcamp(string $bandcampUrl): BandcampSource
+    {
+        $this->bandcampProblem = null;
+        $sources = $this->resolveBandcampSources($bandcampUrl);
+
+        if ($this->bandcampProblem === 429) {
+            BandcampSource::pause($this->provider->getRetryAfter() ?? 3600);
+        }
+
+        return BandcampSource::record($bandcampUrl, $sources, $this->bandcampProblem);
+    }
+
+    public function pauseBetweenRequests(int $seconds): void
+    {
+        $this->bandcampPause = max(0, $seconds);
+    }
+
+    /**
      * Whether $url is a link the player and embeds can resolve.
      */
     public static function isAudioUrl(string $url): bool
@@ -309,8 +383,8 @@ class OembedExtractor
     }
 
     /**
-     * Unsized sources for one URL: the SoundCloud widget src from oEmbed, or the
-     * Bandcamp og:video embed URL(s), each with its page URL and title.
+     * Unsized sources for one SoundCloud URL: the widget src from oEmbed, with its
+     * page URL and title. Bandcamp's come from savedBandcampSources().
      *
      * @return list<array{provider: string, url: string, raw: string, title: ?string, artist: ?string, artwork: ?string}>
      */
@@ -323,10 +397,6 @@ class OembedExtractor
             if ($source !== null) {
                 $sources[] = $source;
             }
-        }
-
-        if ($bandcampUrl = self::bandcampUrl($url)) {
-            $sources = array_merge($sources, $this->resolveBandcampSources($bandcampUrl));
         }
 
         return $sources;
@@ -424,6 +494,8 @@ class OembedExtractor
      * and tracks are resolved instead.
      *
      * @return list<array{provider: string, url: string, raw: string, title: ?string, artist: ?string, artwork: ?string}>
+     *
+     * @phpstan-impure
      */
     protected function resolveBandcampSources(string $url, int $depth = 1): array
     {
@@ -436,9 +508,10 @@ class OembedExtractor
 
         $sources = [];
         $containerCount = 1;
+        $tried = 0;
 
         // only https pages on bandcamp.com or a subdomain are fetched, and every redirect hop is re-checked
-        if (($url = self::bandcampUrl($url)) && $this->requestBandcampPage($url)) {
+        if (($url = self::bandcampUrl($url)) && $this->requestBandcampPage(self::bandcampListing($url), $depth)) {
             $content = $this->provider->query('//meta[@property="og:video"]/@content');
 
             if (null !== $content && self::bandcampUrl($content) !== null) {
@@ -454,7 +527,11 @@ class OembedExtractor
                 $containerUrls = $this->getUrlsFromContainer($url, (string) $this->provider->getResponse());
 
                 foreach ($containerUrls as $containerUrl) {
-                    if ($containerCount > $this::CONTAINER_LIMIT) {
+                    // once Bandcamp refuses one, asking for the rest would only make it worse
+                    if ($containerCount > $this::CONTAINER_LIMIT
+                        || $tried++ >= 2 * $this::CONTAINER_LIMIT
+                        || in_array($this->bandcampProblem, [403, 429], true)
+                    ) {
                         break;
                     }
                     $temp = $this->resolveBandcampSources($containerUrl, $depth + 1);
@@ -526,22 +603,55 @@ class OembedExtractor
     }
 
     /**
-     * Load a Bandcamp page into the provider, following up to MAX_REDIRECTS redirects that stay on Bandcamp.
+     * The page that lists an artist's releases. Bandcamp answers our requests for an
+     * artist's bare address (name.bandcamp.com) with a 403 and serves the same list at
+     * /music, so that is the one to ask for. Any other address is returned as it is.
      */
-    protected function requestBandcampPage(string $url): bool
+    protected static function bandcampListing(string $url): string
+    {
+        $parts = parse_url($url);
+        $host = (string) ($parts['host'] ?? '');
+        $bare = in_array($parts['path'] ?? '', ['', '/'], true);
+
+        return $bare && str_ends_with($host, '.bandcamp.com') ? 'https://'.$host.'/music' : $url;
+    }
+
+    /**
+     * Load a Bandcamp page into the provider, following up to MAX_REDIRECTS redirects that
+     * stay on Bandcamp. What stops it is noted in $bandcampProblem, except for a release
+     * ($depth 2) that is gone, which only means that the list is a little old.
+     */
+    protected function requestBandcampPage(string $url, int $depth = 1): bool
     {
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
+            if ($this->bandcampPause > 0) {
+                Sleep::for($this->bandcampPause)->seconds();
+            }
+
             $this->provider->setResponse(null);
             $next = $this->provider->requestWithoutRedirects($url);
 
             if ($next === null) {
-                return !empty($this->provider->getResponse());
+                if (!empty($this->provider->getResponse())) {
+                    return true;
+                }
+
+                $status = $this->provider->getStatus() ?? 0;
+
+                if ($depth === 1 || !in_array($status, [404, 410], true)) {
+                    $this->bandcampProblem = $status;
+                }
+
+                return false;
             }
 
             if (!$url = self::bandcampUrl($next)) {
-                return false;
+                break;
             }
         }
+
+        // sent off Bandcamp, or round in circles
+        $this->bandcampProblem = $this->provider->getStatus() ?? 0;
 
         return false;
     }

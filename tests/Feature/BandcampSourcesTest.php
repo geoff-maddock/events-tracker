@@ -1,0 +1,244 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\BandcampSource;
+use App\Models\Entity;
+use App\Models\Link;
+use App\Services\Embeds\OembedExtractor;
+use App\Services\Embeds\Provider;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Sleep;
+use Tests\TestCase;
+
+/**
+ * What Bandcamp links can play is kept in the database, so that playing one asks
+ * Bandcamp nothing, and a refusal never loses what was found before (#1645).
+ */
+class BandcampSourcesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected $seed = true;
+
+    private const ARTIST = 'https://artist.bandcamp.com/';
+
+    private const ALBUM = 'https://artist.bandcamp.com/album/one';
+
+    private BandcampDouble $bandcamp;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Cache::flush();
+        Sleep::fake();
+        $this->bandcamp = new BandcampDouble();
+        $this->app->instance(Provider::class, $this->bandcamp);
+    }
+
+    private function release(int $id): string
+    {
+        return '<meta property="og:title" content="Album '.$id.'"><meta property="og:video" content="https://bandcamp.com/EmbeddedPlayer/v=2/album='.$id.'/">';
+    }
+
+    private function artistPlays(int ...$ids): void
+    {
+        $this->bandcamp->pages[self::ARTIST.'music'] = implode('', array_map(fn (int $id) => '<a href="/album/'.$id.'">x</a>', $ids));
+
+        foreach ($ids as $id) {
+            $this->bandcamp->pages[self::ARTIST.'album/'.$id] = $this->release($id);
+        }
+    }
+
+    /** @return list<string> */
+    private function titles(string $url = self::ARTIST): array
+    {
+        return array_column($this->app->make(OembedExtractor::class)->getSourcesForUrl($url), 'title');
+    }
+
+    private function due(string $url = self::ARTIST): void
+    {
+        BandcampSource::where('url_hash', BandcampSource::hashFor($url))->update(['next_check_at' => now()->subMinute()]);
+    }
+
+    private function artistWith(string $url): Entity
+    {
+        $entity = Entity::factory()->create();
+        $entity->links()->save(new Link(['url' => $url, 'text' => 'Bandcamp']));
+
+        return $entity;
+    }
+
+    public function test_an_artist_page_is_read_from_its_music_page_and_never_its_bare_address(): void
+    {
+        $this->artistPlays(1, 2);
+
+        $this->assertSame(['Album 1', 'Album 2'], $this->titles());
+        $this->assertSame([self::ARTIST.'music', self::ARTIST.'album/1', self::ARTIST.'album/2'], $this->bandcamp->fetched);
+    }
+
+    public function test_a_saved_link_is_played_without_asking_bandcamp_even_after_the_cache_is_cleared(): void
+    {
+        $this->artistPlays(1);
+        $this->titles();
+        $this->bandcamp->fetched = [];
+        Cache::flush();
+
+        $this->assertSame(['Album 1'], $this->titles());
+        // the same page, written another way
+        $this->assertSame(['Album 1'], $this->titles('http://Artist.bandcamp.com'));
+        $this->assertSame([], $this->bandcamp->fetched);
+    }
+
+    public function test_opening_a_page_with_an_unsaved_link_saves_it(): void
+    {
+        $this->artistPlays(1);
+        $artist = $this->artistWith(self::ARTIST);
+
+        $this->getJson('/entities/'.$artist->slug.'/embeds')->assertOk()->assertJsonCount(1, 'data');
+
+        $this->assertSame(BandcampSource::STATUS_OK, BandcampSource::sole()->status);
+    }
+
+    public function test_a_refusal_keeps_what_was_found_before(): void
+    {
+        $this->artistPlays(1);
+        $this->titles();
+        $this->bandcamp->statuses[self::ARTIST.'music'] = 403;
+        $this->due();
+
+        $this->artisan('bandcamp:refresh')->assertSuccessful();
+
+        $row = BandcampSource::sole();
+        $this->assertSame([BandcampSource::STATUS_REFUSED, 403, 1], [$row->status, $row->http_status, $row->failures]);
+        $this->assertTrue($row->next_check_at?->isFuture());
+        $this->assertSame(['Album 1'], $this->titles());
+    }
+
+    public function test_a_lookup_cut_short_does_not_replace_a_fuller_one(): void
+    {
+        $this->artistPlays(1, 2, 3);
+        $this->titles();
+        $this->bandcamp->statuses[self::ARTIST.'album/2'] = 500;
+        $this->bandcamp->statuses[self::ARTIST.'album/3'] = 500;
+
+        $this->app->make(OembedExtractor::class)->refreshBandcamp(self::ARTIST);
+
+        $this->assertCount(3, $this->titles());
+    }
+
+    public function test_a_page_that_is_gone_is_cleared_and_a_release_that_is_gone_is_dropped(): void
+    {
+        $this->artistPlays(1, 2);
+        $this->titles();
+        $extractor = $this->app->make(OembedExtractor::class);
+
+        $this->bandcamp->statuses[self::ARTIST.'album/2'] = 404;
+        $extractor->refreshBandcamp(self::ARTIST);
+        $this->assertSame(['Album 1'], $this->titles());
+
+        $this->bandcamp->statuses[self::ARTIST.'music'] = 404;
+        $extractor->refreshBandcamp(self::ARTIST);
+        $this->assertSame([], $this->titles());
+    }
+
+    public function test_too_many_requests_stops_every_lookup_for_a_while(): void
+    {
+        $this->bandcamp->statuses[self::ALBUM] = 429;
+        $this->bandcamp->after = 1800;
+        $this->titles(self::ALBUM);
+        $this->bandcamp->fetched = [];
+        $this->artistPlays(1);
+        $this->artistWith(self::ARTIST);
+
+        $this->assertSame([], $this->titles());
+        $this->artisan('bandcamp:refresh')->assertSuccessful();
+        $this->assertSame([], $this->bandcamp->fetched);
+
+        $this->travel(31)->minutes();
+        $this->assertSame(['Album 1'], $this->titles());
+    }
+
+    public function test_the_command_looks_up_new_links_first_and_spaces_its_requests(): void
+    {
+        $this->artistPlays(1);
+        $this->titles();
+        $this->due();
+        $this->bandcamp->fetched = [];
+        $this->bandcamp->pages['https://other.bandcamp.com/album/x'] = $this->release(9);
+        $this->artistWith('https://other.bandcamp.com/album/x');
+        $this->artistWith('https://example.com/bandcamp.com');
+
+        $this->artisan('bandcamp:refresh', ['--limit' => 1, '--pause' => 3])->assertSuccessful();
+
+        $this->assertSame(['https://other.bandcamp.com/album/x'], $this->bandcamp->fetched);
+        Sleep::assertSlept(fn (\Carbon\CarbonInterval $for) => (int) $for->totalSeconds === 3, 1);
+    }
+
+    public function test_the_command_stops_after_three_refusals_in_a_row(): void
+    {
+        foreach (range(1, 5) as $i) {
+            $url = 'https://artist'.$i.'.bandcamp.com/';
+            $this->bandcamp->statuses[$url.'music'] = 403;
+            $this->artistWith($url);
+        }
+
+        $this->artisan('bandcamp:refresh')->assertSuccessful();
+
+        $this->assertCount(3, $this->bandcamp->fetched);
+        $this->assertTrue(BandcampSource::isPaused());
+    }
+
+    public function test_results_still_in_the_old_cache_are_kept(): void
+    {
+        Cache::put('audio-sources:'.sha1(self::ARTIST), [['provider' => 'bandcamp', 'url' => self::ALBUM, 'raw' => 'https://bandcamp.com/EmbeddedPlayer/v=2/album=7/', 'title' => 'Kept']], 600);
+        $this->bandcamp->statuses[self::ARTIST.'music'] = 403;
+        $this->artistWith(self::ARTIST);
+
+        $this->artisan('bandcamp:refresh')->assertSuccessful();
+
+        $this->assertSame(['Kept'], $this->titles());
+    }
+
+    public function test_an_artist_with_nothing_to_play_comes_with_the_page_to_open(): void
+    {
+        $this->bandcamp->statuses[self::ARTIST.'music'] = 403;
+        $artist = $this->artistWith(self::ARTIST);
+
+        $this->getJson('/player/entities/'.$artist->slug.'/sources')
+            ->assertOk()
+            ->assertJsonPath('sources', [])
+            ->assertJsonPath('page', ['provider' => 'bandcamp', 'url' => self::ARTIST]);
+    }
+}
+
+/** Stands in for Bandcamp: a page, or the status it answers with (404 for anything unknown). */
+class BandcampDouble extends Provider
+{
+    /** @var array<string, string> */
+    public array $pages = [];
+
+    /** @var array<string, int> */
+    public array $statuses = [];
+
+    public ?int $after = null;
+
+    /** @var list<string> */
+    public array $fetched = [];
+
+    public function request(string $url): void
+    {
+        $this->setResponse(null);
+    }
+
+    public function requestWithoutRedirects(string $url): ?string
+    {
+        $this->fetched[] = $url;
+        $this->status = $this->statuses[$url] ?? (isset($this->pages[$url]) ? 200 : 404);
+        $this->retryAfter = $this->status === 429 ? $this->after : null;
+        $this->setResponse($this->status === 200 ? $this->pages[$url] : null);
+
+        return null;
+    }
+}

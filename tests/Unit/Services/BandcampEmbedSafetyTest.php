@@ -4,6 +4,7 @@ namespace Tests\Unit\Services;
 
 use App\Services\Embeds\OembedExtractor;
 use App\Services\Embeds\Provider;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -12,6 +13,10 @@ use Tests\TestCase;
  */
 class BandcampEmbedSafetyTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected $seed = true;
+
     public function test_bandcamp_url_accepts_bandcamp_hosts(): void
     {
         $this->assertSame('https://artist.bandcamp.com/album/x', OembedExtractor::bandcampUrl('https://artist.bandcamp.com/album/x'));
@@ -64,7 +69,7 @@ class BandcampEmbedSafetyTest extends TestCase
     public function test_redirects_within_bandcamp_are_followed(): void
     {
         $provider = new RecordingProvider();
-        $provider->redirects['https://artist.bandcamp.com/'] = 'https://artist.bandcamp.com/album/x';
+        $provider->redirects['https://artist.bandcamp.com/music'] = 'https://artist.bandcamp.com/album/x';
         $provider->pages['https://artist.bandcamp.com/album/x'] = '<meta property="og:video" content="https://bandcamp.com/EmbeddedPlayer/v=2/album=1/">';
         $extractor = new OembedExtractor($provider);
 

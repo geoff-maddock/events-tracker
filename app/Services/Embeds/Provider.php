@@ -14,6 +14,12 @@ class Provider
     protected array $options;
     protected ?string $response = null;
 
+    /** The HTTP status of the last requestWithoutRedirects(), null when there was no answer. */
+    protected ?int $status = null;
+
+    /** The seconds its Retry-After header asked for, if any. */
+    protected ?int $retryAfter = null;
+
     /**
      * @param array $options
      */
@@ -36,6 +42,16 @@ class Provider
     public function getResponse(): ?string
     {
         return $this->response;
+    }
+
+    public function getStatus(): ?int
+    {
+        return $this->status;
+    }
+
+    public function getRetryAfter(): ?int
+    {
+        return $this->retryAfter;
     }
 
     /**
@@ -80,6 +96,9 @@ class Provider
      */
     public function requestWithoutRedirects(string $url): ?string
     {
+        $this->status = null;
+        $this->retryAfter = null;
+
         if (isset($this->options['response']) && is_string($this->options['response'])) {
             $this->response = $this->options['response'];
 
@@ -91,6 +110,13 @@ class Provider
             CURLOPT_CONNECTTIMEOUT => 3,
             CURLOPT_ENCODING => 'gzip',
             CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_HEADERFUNCTION => function ($ch, string $header): int {
+                if (preg_match('/^retry-after:\s*(\d+)\s*$/i', $header, $match)) {
+                    $this->retryAfter = (int) $match[1];
+                }
+
+                return strlen($header);
+            },
             CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 5,
@@ -101,6 +127,7 @@ class Provider
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $redirect = curl_getinfo($ch, CURLINFO_REDIRECT_URL);
         curl_close($ch);
+        $this->status = $status ?: null;
 
         if ($status >= 300 && $status < 400 && is_string($redirect) && $redirect !== '') {
             return $redirect;
