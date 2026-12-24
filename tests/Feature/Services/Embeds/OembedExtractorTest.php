@@ -138,19 +138,4 @@ class OembedExtractorTest extends TestCase
         $ref->setAccessible(true);
         return $ref->invoke($extractor, $src);
     }
-
-    #[Test]
-    public function extract_embeds_filters_bandcamp_urls()
-    {
-        $provider = new Provider();
-        $extractor = new OembedExtractor($provider);
-        $urls = [
-            'https://artist.bandcamp.com/track/song',
-            'https://example.com/other'
-        ];
-
-        $extractor->extractEmbedsFromUrls($urls, "medium");
-        // the result is typed array; what matters here is that it returns without throwing
-        $this->addToAssertionCount(1);
-    }
 }

@@ -124,13 +124,17 @@ class PlayerController extends Controller
     }
 
     /**
-     * Playable sources for one entity's SoundCloud/Bandcamp links, resolved and cached per link.
+     * Playable sources for one entity's SoundCloud/Bandcamp links, resolved
+     * and kept per link, or the page to open instead when there are none.
      */
     public function sources(Entity $entity, PlayerQueueBuilder $builder): JsonResponse
     {
+        $sources = $builder->sourcesFor($entity);
+
         return response()->json([
             'entity' => ['id' => $entity->id, 'slug' => $entity->slug],
-            'sources' => $builder->sourcesFor($entity),
+            'sources' => $sources,
+            'page' => $sources === [] ? $builder->pageFor($entity) : null,
         ]);
     }
 }

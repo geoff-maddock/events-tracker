@@ -31,12 +31,12 @@ export async function getPage(url, query, offset = 0) {
     return { items, next: typeof next === 'number' ? next : null };
 }
 
-/** An artist's sources: [] when nothing can be played, null when the lookup failed. */
+/** An artist's sources, and where to go instead when there are none; null when the lookup failed. */
 export async function getSources(url) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
         try {
-            const { sources } = await getJson(url);
-            return sources ?? [];
+            const { sources, page } = await getJson(url);
+            return { sources: sources ?? [], page: page ?? null };
         } catch {
             if (attempt === 0) await new Promise((done) => setTimeout(done, RETRY_DELAY));
         }

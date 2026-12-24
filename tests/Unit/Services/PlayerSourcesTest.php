@@ -4,6 +4,7 @@ namespace Tests\Unit\Services;
 
 use App\Services\Embeds\OembedExtractor;
 use App\Services\Embeds\Provider;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
@@ -12,6 +13,10 @@ use Tests\TestCase;
  */
 class PlayerSourcesTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected $seed = true;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -40,7 +45,7 @@ class PlayerSourcesTest extends TestCase
     public function test_bandcamp_artist_page_resolves_its_releases(): void
     {
         $provider = new CannedPageProvider();
-        $provider->pages['https://artist.bandcamp.com/'] = '<a href="/album/one">One</a><a href="/track/two">Two</a>';
+        $provider->pages['https://artist.bandcamp.com/music'] = '<a href="/album/one">One</a><a href="/track/two">Two</a>';
         $provider->pages['https://artist.bandcamp.com/album/one'] = '<meta property="og:video" content="https://bandcamp.com/EmbeddedPlayer/v=2/album=1/">';
         $provider->pages['https://artist.bandcamp.com/track/two'] = '<meta property="og:video" content="https://bandcamp.com/EmbeddedPlayer/v=2/track=2/">';
 
@@ -60,7 +65,7 @@ class PlayerSourcesTest extends TestCase
         $this->assertSame([], (new OembedExtractor($provider))->getSourcesForUrl('https://soundcloud.com/artist'));
     }
 
-    public function test_results_and_failures_are_cached_per_url(): void
+    public function test_results_and_failures_are_kept_per_url(): void
     {
         $provider = new CannedPageProvider();
         $extractor = new OembedExtractor($provider);

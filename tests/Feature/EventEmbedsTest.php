@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BandcampSource;
 use App\Models\Entity;
 use App\Models\Event;
 use App\Models\Link;
@@ -268,11 +269,12 @@ class EventEmbedsTest extends TestCase
         $this->getJson('/events/'.$event->slug.'/minimal-embeds')->assertOk()->assertJsonPath('data', []);
 
         $this->travel(OembedExtractor::FAILED_SOURCES_TTL_SECONDS + 60)->seconds();
-        $fake = $this->bindFakeProvider();
-        $this->app->forgetInstance(OembedExtractor::class);
-        $this->getJson('/events/'.$event->slug.'/minimal-embeds')->assertOk();
-
-        $this->assertGreaterThan(0, $fake->requestCount, 'the provider is asked again once the hour is up');
+        // the background lookup has found it since
+        BandcampSource::record('https://artist.bandcamp.com/album/gone', [[
+            'provider' => 'bandcamp', 'url' => 'https://artist.bandcamp.com/album/gone',
+            'raw' => 'https://bandcamp.com/EmbeddedPlayer/v=2/album=1/', 'title' => null, 'artist' => null, 'artwork' => null,
+        ]]);
+        $this->getJson('/events/'.$event->slug.'/minimal-embeds')->assertOk()->assertJsonCount(1, 'data');
     }
 }
 

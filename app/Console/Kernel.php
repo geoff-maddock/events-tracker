@@ -116,6 +116,11 @@ class Kernel extends ConsoleKernel
             // a slow run must not overlap the next and post the same events twice
             ->withoutOverlapping(60);
 
+        // EVERY 5 MINUTES
+        // look up what Bandcamp links can play, a few at a time, so that no page
+        // or player has to ask Bandcamp (#1645)
+        $schedule->command('bandcamp:refresh')->everyFiveMinutes()->withoutOverlapping(30);
+
         // DISCORD (issue #2058). Both no-op unless DISCORD_ENABLED is set.
         // Reminders for events starting in N days, per target.
         $schedule->command('discord:reminders')->daily()->timezone('America/New_York')->at('11:00');

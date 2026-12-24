@@ -149,8 +149,14 @@ export function createView(mode, act) {
             ${button('remove', 'bi-x', 'Remove')}`;
         const title = item.source?.title;
         node.querySelector('[data-text="name"]').textContent = title ? `${item.entity.name} · ${title}` : item.entity.name;
+        if (item.state === 'unavailable' && item.page) {
+            const open = document.createElement('a');
+            Object.assign(open, { className: 'player-chip-tw', href: item.page.url, target: '_blank', rel: 'noopener', textContent: `Open on ${PROVIDERS[item.page.provider]}` });
+            open.setAttribute('aria-label', `${open.textContent}: ${item.entity.name}`);
+            node.querySelector('.player-pick-tw').after(open);
+        }
         node.querySelector('[data-text="about"]').textContent = item.state === 'unavailable'
-            ? 'Nothing to play'
+            ? 'Can’t be played here'
             : item.event ? describeEvent(item.event) : item.providers.map((name) => PROVIDERS[name]).join(' / ');
         // named after the row they act on
         node.querySelectorAll('.player-button-tw').forEach((tool) => {
@@ -219,8 +225,12 @@ export function createView(mode, act) {
         part('duration').textContent = clock(state.duration);
 
         const provider = source?.provider ?? '';
-        link('source', provider === 'bandcamp' ? PROVIDERS.bandcamp : '', state.sound?.url ?? source?.url);
+        // nothing to play: the way to the artist's own page instead
+        const page = item?.state === 'unavailable' ? item.page : null;
+        if (page) link('source', `Open on ${PROVIDERS[page.provider]}`, page.url);
+        else link('source', provider === 'bandcamp' ? PROVIDERS.bandcamp : '', state.sound?.url ?? source?.url);
         part('source').dataset.provider = provider;
+        part('source').classList.toggle('is-instead', Boolean(page));
         part('logo').hidden = provider !== 'soundcloud';
         part('logo').href = state.sound?.url ?? source?.url ?? '';
         const buy = source?.provider === 'soundcloud' ? state.sound?.buy ?? source.buy_url : source?.buy_url;

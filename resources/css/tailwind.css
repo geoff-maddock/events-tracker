@@ -1506,6 +1506,11 @@ html[data-player] body {
   font-size: 1rem;
 }
 
+.player-panel-tw li .player-chip-tw {
+  margin-left: 8px;
+  font-size: 0.75rem;
+}
+
 .player-panel-tw li[data-state='unavailable'] .player-pick-tw {
   opacity: 0.6;
 }
@@ -1532,7 +1537,7 @@ html[data-player] body {
 
 /* no room for it on a phone, and Bandcamp's player carries its name */
 @media (max-width: 1023px) {
-  .player-source-tw[data-provider='bandcamp'] {
+  .player-source-tw[data-provider='bandcamp']:not(.is-instead) {
     display: none;
   }
 }
