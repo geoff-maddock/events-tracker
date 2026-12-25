@@ -16,6 +16,7 @@ use App\Http\Resources\EventCollection;
 use App\Models\Activity;
 use App\Models\Profile;
 use App\Models\User;
+use App\Rules\InstagramHandle;
 use App\Services\BestEffortMailer;
 use App\Services\EmailChangeVerifier;
 use App\Services\Signup\SignupRiskScorer;
@@ -230,6 +231,8 @@ class UsersController extends Controller
 
         $isAdmin = $this->user->can('grant_access');
 
+        InstagramHandle::normalizeInput($request, 'profile.instagram_username');
+
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'min:6', 'max:255', 'regex:/^[a-zA-Z0-9\s._-]+$/', ProfileRequest::linkRule($user, $this->user)],
             // users are looked up by slug, so it must stay unique and URL-safe (#2180)
@@ -246,7 +249,7 @@ class UsersController extends Controller
             'profile.default_theme' => ['sometimes', 'nullable', 'in:dark,light'],
             'profile.facebook_username' => ['sometimes', 'nullable', 'string', 'max:255'],
             'profile.twitter_username' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'profile.instagram_username' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'profile.instagram_username' => ['sometimes', 'nullable', 'string', new InstagramHandle()],
             'profile.setting_weekly_update' => ['sometimes', 'nullable', 'boolean'],
             'profile.setting_daily_update' => ['sometimes', 'nullable', 'boolean'],
             'profile.setting_instant_update' => ['sometimes', 'nullable', 'boolean'],

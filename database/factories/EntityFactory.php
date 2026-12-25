@@ -43,7 +43,7 @@ class EntityFactory extends Factory
             },
             'facebook_username' => $this->faker->name,
             'twitter_username' => $this->faker->name,
-            'instagram_username' => $this->faker->name,
+            'instagram_username' => Str::lower(Str::random(12)),
             'created_by' => 1
         ];
     }

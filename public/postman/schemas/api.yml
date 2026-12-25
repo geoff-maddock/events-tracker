@@ -432,8 +432,9 @@ components:
           example: johnsmith
         instagram_username:
           type: string
-          maxLength: 64
-          description: The entity's username on instagram
+          maxLength: 30
+          pattern: '^[A-Za-z0-9._]{1,30}$'
+          description: The entity's Instagram handle, stored bare. A profile link, a leading @ or a trailing / is taken off before validation; anything else that isn't a handle is refused with 422.
           example: boom_concepts
         tag_list:
           description: An array of Tag PK ids related to the entity. Omit to leave tags untouched; send an empty array to detach all.
@@ -2186,7 +2187,9 @@ components:
           example: cutups
         instagram_username:
           type: string
-          maxLength: 64
+          maxLength: 30
+          pattern: '^[A-Za-z0-9._]{1,30}$'
+          description: Instagram handle, stored bare. A profile link, a leading @ or a trailing / is taken off before validation.
           example: cutups
         first_name:
           type: string
@@ -2256,7 +2259,9 @@ components:
           example: cutups
         instagram_username:
           type: string
-          maxLength: 64
+          maxLength: 30
+          pattern: '^[A-Za-z0-9._]{1,30}$'
+          description: Instagram handle, stored bare. A profile link, a leading @ or a trailing / is taken off before validation.
           example: cutups
         first_name:
           type: string

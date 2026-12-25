@@ -7,6 +7,7 @@ use App\Models\Entity;
 use App\Models\Photo;
 use App\Models\User;
 use App\Models\UserStatus;
+use App\Rules\InstagramHandle;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\WithoutMiddleware;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -136,6 +137,8 @@ class EntitiesTest extends TestCase
 
         $entity = Entity::factory()->make();
         $entity->slug = 'new-entity';
+
+        $this->assertMatchesRegularExpression(InstagramHandle::PATTERN, $entity->instagram_username);
 
         $response = $this->post('/entities', $entity->toArray());
 
