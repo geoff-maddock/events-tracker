@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\BandcampSource;
+use App\Models\AudioSource;
 use App\Models\Entity;
 use App\Models\Event;
 use App\Models\Link;
@@ -45,6 +45,17 @@ class EventEmbedsTest extends TestCase
 
         $this->assertNotEmpty($response->json('data'));
         $this->assertStringContainsString('soundcloud', $response->json('data.0'));
+    }
+
+    public function test_a_link_in_the_description_and_on_an_artists_page_is_embedded_once(): void
+    {
+        $this->bindFakeProvider();
+        $event = Event::factory()->create(['description' => 'http://soundcloud.com/example']);
+        $artist = Entity::factory()->create();
+        $artist->links()->attach(Link::factory()->create(['url' => 'https://soundcloud.com/example']));
+        $event->entities()->attach($artist);
+
+        $this->getJson('/events/'.$event->slug.'/embeds')->assertOk()->assertJsonCount(1, 'data');
     }
 
     public function test_load_embeds_by_slug_returns_404_for_missing_event(): void
@@ -270,7 +281,7 @@ class EventEmbedsTest extends TestCase
 
         $this->travel(OembedExtractor::FAILED_SOURCES_TTL_SECONDS + 60)->seconds();
         // the background lookup has found it since
-        BandcampSource::record('https://artist.bandcamp.com/album/gone', [[
+        AudioSource::record('https://artist.bandcamp.com/album/gone', [[
             'provider' => 'bandcamp', 'url' => 'https://artist.bandcamp.com/album/gone',
             'raw' => 'https://bandcamp.com/EmbeddedPlayer/v=2/album=1/', 'title' => null, 'artist' => null, 'artwork' => null,
         ]]);

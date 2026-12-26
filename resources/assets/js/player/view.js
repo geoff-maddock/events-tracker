@@ -244,7 +244,7 @@ export function createView(mode, act) {
         link('big-artist', item?.entity.name ?? 'Nothing playing', item?.entity.url);
         part('big-title').textContent = state.sound?.title ?? source?.title ?? '';
         link('event', item?.event ? describeEvent(item.event) : '', item?.event?.url);
-        part('follow').hidden = !item;
+        part('follow').hidden = !item || item.entity.kind === 'link';
         part('follow').textContent = item?.entity.followed ? 'Following' : 'Follow';
         part('follow').setAttribute('aria-pressed', String(Boolean(item?.entity.followed)));
         part('volume-row').hidden = bandcamp;

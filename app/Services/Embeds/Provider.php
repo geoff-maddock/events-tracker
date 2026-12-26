@@ -14,7 +14,7 @@ class Provider
     protected array $options;
     protected ?string $response = null;
 
-    /** The HTTP status of the last requestWithoutRedirects(), null when there was no answer. */
+    /** The HTTP status of the last request, null when there was no answer. */
     protected ?int $status = null;
 
     /** The seconds its Retry-After header asked for, if any. */
@@ -59,6 +59,9 @@ class Provider
      */
     public function request(string $url): void
     {
+        $this->status = null;
+        $this->retryAfter = null;
+
         if (isset($this->options['response']) && is_string($this->options['response'])) {
             $this->response = $this->options['response'];
         } elseif (null === $this->response) {
@@ -81,6 +84,7 @@ class Provider
             $ch = curl_init();
             curl_setopt_array($ch, $options);
             $response = curl_exec($ch);
+            $this->status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE) ?: null;
             curl_close($ch);
 
             if (false !== $response) {

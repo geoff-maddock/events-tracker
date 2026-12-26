@@ -5,6 +5,7 @@ namespace App\Services\Player;
 use App\Enums\EventTimeWindow;
 use App\Filters\EntityFilters;
 use App\Filters\EventFilters;
+use App\Models\AudioSource;
 use App\Models\Entity;
 use App\Models\Event;
 use App\Models\Follow;
@@ -20,7 +21,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Builds the audio player's queue (#2366): the artists on a set of events who
- * have a SoundCloud or Bandcamp link, one item per entity, in event order.
+ * have a SoundCloud or Bandcamp link, one item per entity, in event order, and
+ * after an event's artists the links in its description that aren't theirs.
  *
  * Only entity metadata is returned here. Each item's playable sources are
  * resolved separately (and lazily) through OembedExtractor::getSourcesForUrl(),
@@ -354,7 +356,7 @@ class PlayerQueueBuilder
      *
      * @param Builder<Event> $events
      * @param list<array<string, mixed>> $items
-     * @param array<int, true> $seen
+     * @param array<int|string, true> $seen
      */
     protected function collect(Builder $events, array &$items, array &$seen, string $direction = 'asc', ?string $from = null): void
     {
@@ -375,6 +377,9 @@ class PlayerQueueBuilder
             ->take(self::MAX_EVENTS)
             ->get();
 
+        $links = $events->mapWithKeys(fn (Event $event) => [$event->id => $this->descriptionLinks($event)]);
+        $saved = AudioSource::whereIn('url_hash', $links->flatMap(fn (array $urls) => array_keys($urls))->unique()->values())->get()->keyBy('url_hash');
+
         foreach ($events as $event) {
             foreach ($event->entities as $entity) {
                 if (count($items) >= self::MAX_ITEMS) {
@@ -382,7 +387,92 @@ class PlayerQueueBuilder
                 }
                 $this->push($items, $seen, $entity, $event);
             }
+
+            foreach ($links[$event->id] as $hash => $url) {
+                if (count($items) >= self::MAX_ITEMS) {
+                    break 2;
+                }
+                $this->pushLink($items, $seen, $hash, $url, $event, $saved->get($hash));
+            }
         }
+    }
+
+    /**
+     * The music links in an event's description, by hash, without those to an act
+     * on the event that is in the queue with its own links.
+     *
+     * @return array<string, string>
+     */
+    protected function descriptionLinks(Event $event): array
+    {
+        $urls = OembedExtractor::audioUrlsIn($event->description);
+
+        if ($urls === []) {
+            return [];
+        }
+
+        $acts = $event->entities
+            ->reject(fn (Entity $entity) => $entity->isVenueOnly())
+            ->flatMap(fn (Entity $entity) => $this->audioLinks($entity))
+            ->map(fn (Link $link) => self::accountOf((string) OembedExtractor::audioUrl((string) $link->url)))
+            ->flip();
+
+        $links = [];
+
+        foreach ($urls as $url) {
+            if (!$acts->has(self::accountOf($url))) {
+                $links[AudioSource::hashFor($url)] = $url;
+            }
+        }
+
+        return $links;
+    }
+
+    /**
+     * Whose page an address is on: artist.bandcamp.com, or soundcloud.com/artist. The
+     * addresses that don't say (a Bandcamp player, a SoundCloud short link) stand for themselves.
+     */
+    private static function accountOf(string $url): string
+    {
+        $parts = parse_url($url);
+        $host = (string) preg_replace('/^(www|m)\./', '', (string) ($parts['host'] ?? ''));
+
+        if ($host === 'on.soundcloud.com') {
+            return $url;
+        }
+
+        if (($player = OembedExtractor::bandcampPlayer($url)) !== null) {
+            return $player;
+        }
+
+        return $host === 'soundcloud.com' || $host === 'bandcamp.com'
+            ? $host.'/'.strtolower(explode('/', trim($parts['path'] ?? '', '/'))[0])
+            : $host;
+    }
+
+    /** The address in an event's description with this hash. */
+    public function descriptionUrl(Event $event, string $hash): ?string
+    {
+        foreach (OembedExtractor::audioUrlsIn($event->description) as $url) {
+            if (AudioSource::hashFor($url) === $hash) {
+                return $url;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Playable sources for one address, as sourcesFor() gives them.
+     *
+     * @return list<array{provider: string, url: string, src: string, title: ?string, artist: ?string, artwork: ?string, buy_url: ?string}>
+     */
+    public function sourcesForUrl(string $url): array
+    {
+        return array_map(
+            fn (array $source) => $source + ['buy_url' => $source['provider'] === 'bandcamp' ? $source['url'] : null],
+            $this->extractor->getSourcesForUrl($url)
+        );
     }
 
     /**
@@ -402,7 +492,7 @@ class PlayerQueueBuilder
 
     /**
      * @param list<array<string, mixed>> $items
-     * @param array<int, true> $seen
+     * @param array<int|string, true> $seen
      */
     protected function push(array &$items, array &$seen, Entity $entity, ?Event $event, bool $skipVenues = true): void
     {
@@ -416,7 +506,6 @@ class PlayerQueueBuilder
         }
 
         $seen[$entity->id] = true;
-        $startAt = $event ? ($event->display_start_at ?? $event->start_at) : null;
 
         $items[] = [
             'entity' => [
@@ -426,20 +515,62 @@ class PlayerQueueBuilder
                 'url' => route('entities.show', ['entity' => $entity->slug]),
                 'followed' => false,
             ],
-            'event' => $event ? [
-                'id' => $event->id,
-                'name' => $event->name,
-                'slug' => $event->slug,
-                'start_at' => $startAt?->toIso8601String(),
-                'past' => $startAt !== null && $startAt->lt(Carbon::today()->startOfDay()),
-                // null for a viewer who can't see the venue (unlisted); the queue is cached per user
-                'venue' => $event->venue?->name,
-                'url' => route('events.show', ['event' => $event->slug]),
-            ] : null,
+            'event' => $event ? $this->describeEvent($event) : null,
             'providers' => $this->audioLinks($entity)
                 ->map(fn (Link $link) => OembedExtractor::soundcloudUrl((string) $link->url) !== null ? 'soundcloud' : 'bandcamp')
                 ->unique()->sortBy(fn (string $provider) => $provider !== 'soundcloud')->values()->all(),
             'sources_url' => route('player.sources', ['entity' => $entity->slug]),
+        ];
+    }
+
+    /**
+     * A link from a description, as an item of its own. It has no page on the site,
+     * so `entity` stands for it: `kind` is "link", its id is no entity's, and its
+     * name is who the saved result credits, or else the event.
+     *
+     * @param list<array<string, mixed>> $items
+     * @param array<int|string, true> $seen
+     */
+    protected function pushLink(array &$items, array &$seen, string $hash, string $url, Event $event, ?AudioSource $saved): void
+    {
+        // the same link on every date of a weekly night plays once, and one known to have no music not at all
+        if (isset($seen['link-'.$hash]) || in_array($saved?->status, [AudioSource::STATUS_EMPTY, AudioSource::STATUS_GONE], true)) {
+            return;
+        }
+
+        $seen['link-'.$hash] = true;
+
+        $items[] = [
+            'entity' => [
+                'id' => 'link-'.$hash,
+                'kind' => 'link',
+                'name' => $saved?->sources[0]['artist'] ?? $event->name,
+                'slug' => null,
+                'url' => route('events.show', ['event' => $event->slug]),
+                'followed' => false,
+            ],
+            'event' => $this->describeEvent($event),
+            'providers' => [AudioSource::providerOf($url)],
+            'sources_url' => route('player.link-sources', ['event' => $event->slug, 'hash' => $hash]),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function describeEvent(Event $event): array
+    {
+        $startAt = $event->display_start_at ?? $event->start_at;
+
+        return [
+            'id' => $event->id,
+            'name' => $event->name,
+            'slug' => $event->slug,
+            'start_at' => $startAt?->toIso8601String(),
+            'past' => $startAt !== null && $startAt->lt(Carbon::today()->startOfDay()),
+            // null for a viewer who can't see the venue (unlisted); the queue is cached per user
+            'venue' => $event->venue?->name,
+            'url' => route('events.show', ['event' => $event->slug]),
         ];
     }
 
@@ -460,7 +591,7 @@ class PlayerQueueBuilder
         $followed = Follow::query()
             ->where('user_id', $user->id)
             ->where('object_type', 'entity')
-            ->whereIn('object_id', array_map(fn (array $item) => $item['entity']['id'], $items))
+            ->whereIn('object_id', array_values(array_filter(array_map(fn (array $item) => $item['entity']['id'], $items), is_int(...))))
             ->pluck('object_id')
             ->flip();
 

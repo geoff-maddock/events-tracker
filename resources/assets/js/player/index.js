@@ -236,6 +236,8 @@ function skip(why) {
 function setSources(item, sources) {
     item.state = sources.length ? 'ready' : 'unavailable';
     item.source = sources[0] ?? null;
+    // a link from an event's description goes by who it credits, once that is known
+    if (item.entity.kind === 'link' && item.source?.artist) item.entity.name = item.source.artist;
     const at = state.items.indexOf(item);
     if (!item.all || at < 0) return;
     item.all = false;

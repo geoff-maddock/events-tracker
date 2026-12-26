@@ -43,7 +43,7 @@
 			<x-page-header record>
 				<x-slot:title>{{ $event->name }}</x-slot:title>
 				<x-slot:actions>
-								@if ($event->entities->contains->isPlayable())
+								@if ($event->hasMusic())
 									@include('player.launch-tw', ['query' => ['source' => 'event', 'id' => $event->id], 'mode' => 'enqueue', 'label' => 'Add to player', 'variant' => 'icon'])
 								@endif
 								@include('posters.partials.link-tw', ['route' => 'posters.events', 'params' => ['ids' => $event->id]])

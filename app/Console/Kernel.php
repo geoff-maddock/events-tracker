@@ -117,9 +117,9 @@ class Kernel extends ConsoleKernel
             ->withoutOverlapping(60);
 
         // EVERY 5 MINUTES
-        // look up what Bandcamp links can play, a few at a time, so that no page
-        // or player has to ask Bandcamp (#1645)
-        $schedule->command('bandcamp:refresh')->everyFiveMinutes()->withoutOverlapping(30);
+        // look up what Bandcamp and SoundCloud links can play, a few at a time, so that
+        // no page or player has to wait for them (#1645)
+        $schedule->command('audio:refresh')->everyFiveMinutes()->withoutOverlapping(30);
 
         // DISCORD (issue #2058). Both no-op unless DISCORD_ENABLED is set.
         // Reminders for events starting in N days, per target.

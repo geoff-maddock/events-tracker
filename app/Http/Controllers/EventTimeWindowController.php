@@ -40,7 +40,7 @@ class EventTimeWindowController extends Controller
             });
 
         $playable = (clone $inWindow)->reorder()
-            ->whereHas('entities', fn ($query) => $query->whereIn('entities.id', Entity::query()->playable()->select('entities.id')))
+            ->withMusic()
             ->exists();
 
         $events = $inWindow
