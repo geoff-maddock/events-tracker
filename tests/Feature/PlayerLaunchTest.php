@@ -111,21 +111,21 @@ class PlayerLaunchTest extends TestCase
             ->assertSee('href="'.$this->launchHref(['source' => 'radar']).'"', false);
     }
 
-    public function test_entity_page_offers_add_to_player_only_with_an_audio_link(): void
+    public function test_entity_page_offers_to_play_only_with_an_audio_link(): void
     {
         $artist = $this->entityWithLink('https://artist.bandcamp.com/');
         $other = $this->entityWithLink('https://example.com/');
 
         $this->get('/entities/'.$artist->slug)
             ->assertOk()
-            ->assertSee('aria-label="Add to player"', false)
-            ->assertSee('data-player-mode="enqueue"', false)
+            ->assertSee('aria-label="Play their music"', false)
+            ->assertSee('data-player-mode="play-now"', false)
             ->assertSee('href="'.$this->launchHref(['source' => 'entity', 'slug' => $artist->slug]).'"', false);
 
-        $this->get('/entities/'.$other->slug)->assertOk()->assertDontSee('aria-label="Add to player"', false);
+        $this->get('/entities/'.$other->slug)->assertOk()->assertDontSee('aria-label="Play their music"', false);
     }
 
-    public function test_event_page_offers_add_to_player_when_its_lineup_has_audio(): void
+    public function test_event_page_offers_to_play_when_its_lineup_has_audio(): void
     {
         $event = Event::factory()->create([
             'slug' => 'event-'.Str::random(8),
@@ -133,22 +133,24 @@ class PlayerLaunchTest extends TestCase
             'visibility_id' => Visibility::VISIBILITY_PUBLIC,
         ]);
 
-        $this->get('/events/'.$event->slug)->assertOk()->assertDontSee('aria-label="Add to player"', false);
+        $this->get('/events/'.$event->slug)->assertOk()->assertDontSee('aria-label="Play this event"', false);
 
         $event->entities()->attach($this->entityWithLink('https://soundcloud.com/artist'));
 
         $this->get('/events/'.$event->slug)
             ->assertOk()
+            ->assertSee('aria-label="Play this event"', false)
             ->assertSee('href="'.$this->launchHref(['source' => 'event', 'id' => $event->id]).'"', false);
     }
 
-    public function test_series_page_offers_add_to_player_when_its_entities_have_audio(): void
+    public function test_series_page_offers_to_play_when_its_entities_have_audio(): void
     {
         $series = Series::factory()->create(['slug' => 'series-'.Str::random(8), 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);
         $series->entities()->attach($this->entityWithLink('https://artist.bandcamp.com/album/x'));
 
         $this->get('/series/'.$series->slug)
             ->assertOk()
+            ->assertSee('aria-label="Play this series"', false)
             ->assertSee('href="'.$this->launchHref(['source' => 'series', 'id' => $series->id]).'"', false);
     }
 
@@ -178,17 +180,17 @@ class PlayerLaunchTest extends TestCase
         ]]])), $html);
     }
 
-    public function test_event_whose_only_audio_is_the_venue_has_no_add_button(): void
+    public function test_event_whose_only_audio_is_the_venue_has_no_play_button(): void
     {
         $event = Event::factory()->create(['slug' => 'event-'.Str::random(8), 'start_at' => now()->addDays(2), 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);
         $venue = $this->entityWithLink('https://venue.bandcamp.com/');
         $venue->roles()->attach(\App\Models\Role::where('name', 'Venue')->firstOrFail());
         $event->entities()->attach($venue);
 
-        $this->get('/events/'.$event->slug)->assertOk()->assertDontSee('aria-label="Add to player"', false);
+        $this->get('/events/'.$event->slug)->assertOk()->assertDontSee('aria-label="Play this event"', false);
     }
 
-    public function test_series_with_audio_only_on_its_upcoming_lineups_offers_add_to_player(): void
+    public function test_series_with_audio_only_on_its_upcoming_lineups_offers_to_play(): void
     {
         $series = Series::factory()->create(['slug' => 'series-'.Str::random(8), 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);
         $event = Event::factory()->create(['series_id' => $series->id, 'start_at' => now()->addDays(3), 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);

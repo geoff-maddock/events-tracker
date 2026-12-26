@@ -44,7 +44,7 @@
 				<x-slot:title>{{ $event->name }}</x-slot:title>
 				<x-slot:actions>
 								@if ($event->hasMusic())
-									@include('player.launch-tw', ['query' => ['source' => 'event', 'id' => $event->id], 'mode' => 'enqueue', 'label' => 'Add to player', 'variant' => 'icon'])
+									@include('player.launch-tw', ['query' => ['source' => 'event', 'id' => $event->id], 'mode' => 'play-now', 'label' => 'Play this event', 'variant' => 'icon'])
 								@endif
 								@include('posters.partials.link-tw', ['route' => 'posters.events', 'params' => ['ids' => $event->id]])
 								

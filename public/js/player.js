@@ -15,7 +15,7 @@
  *
  * Other windows talk to this one over BroadcastChannel('arcane-player'):
  *   {type: 'ping'}                         -> replies {type: 'pong'}
- *   {type: 'load' | 'enqueue' | 'play-now', query: 'source=entity&slug=foo'}
+ *   {type: 'load' | 'play-now', query: 'source=entity&slug=foo'}
  */
 (function () {
     'use strict';
@@ -332,36 +332,26 @@
         return from(0);
     }
 
-    function addToQueue(query, playNow) {
+    // put an event, a series or an artist at the top of the queue, moving up what
+    // is already in it, and play that now
+    function playNow(query) {
         return loadWholeQueue(query).then(function (page) {
             if (page === null) {
                 return;
             }
-            var firstIndex = null;
+            if (!page.items.length) {
+                setStatus('Nothing there has music to play.');
+                return;
+            }
+            var wanted = {};
             page.items.forEach(function (item) {
-                var existing = state.items.findIndex(function (queued) {
-                    return queued.entity.id === item.entity.id;
-                });
-                if (firstIndex === null && existing !== -1) {
-                    firstIndex = existing;
-                }
+                wanted[item.entity.id] = true;
             });
-            var before = state.items.length;
-            var added = appendItems(page.items);
-            if (firstIndex === null && added > 0) {
-                firstIndex = before;
-            }
+            state.items = page.items.concat(state.items.filter(function (item) {
+                return !wanted[item.entity.id];
+            }));
             renderQueue();
-            save();
-            if (firstIndex === null) {
-                setStatus('Nothing playable to add.');
-            } else if (playNow || state.index < 0) {
-                playIndex(firstIndex, 1, true);
-            } else if (added === 0) {
-                setStatus('Already in the queue.');
-            } else {
-                setStatus(added === 1 ? 'Added to the queue.' : 'Added ' + added + ' artists to the queue.');
-            }
+            playIndex(0, 1, true);
         });
     }
 
@@ -473,7 +463,7 @@
             }
 
             ensureSources(item, target).then(function (sources) {
-                if (state.index !== target) {
+                if (state.index !== target || state.items[target] !== item) {
                     return; // the user moved on while this was loading
                 }
                 if (sources === null || !sources.length) {
@@ -796,10 +786,8 @@
             } else if (message.type === 'load') {
                 replaceQueue(query, true);
                 window.focus();
-            } else if (message.type === 'enqueue') {
-                addToQueue(query, false);
             } else if (message.type === 'play-now') {
-                addToQueue(query, true);
+                playNow(query);
                 window.focus();
             }
         });

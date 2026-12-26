@@ -1,14 +1,14 @@
 {{--
     A link that opens the pop-out audio player (#2366); public/js/player-launcher.js
-    turns the click into a reused popup window, or an "add to queue" message when the
-    player is already open. Without JS the named target still opens one player tab.
+    turns the click into a reused popup window, or a message to the player when it
+    is already open. Without JS the named target still opens one player tab.
 
     $query   array  queue parameters, e.g. ['source' => 'event', 'id' => 12]
-    $mode    string 'load' (replace the queue) or 'enqueue' (add to an open player)
+    $mode    string 'load' (replace the playlist) or 'play-now' (play it from the top of the playlist, keeping the rest)
     $label   string visible text / accessible name
     $variant string 'nav' | 'button' | 'icon' | 'chip' (matches a page's section buttons)
     $hint    string says what it plays where the label doesn't ("Listen"): the tooltip, and read
-                    out after the label, which stays the element that flashes "Added to queue"
+                    out after the label, which stays the element that flashes "Playing in the player"
 --}}
 @php
     $query = http_build_query($query ?? []);
