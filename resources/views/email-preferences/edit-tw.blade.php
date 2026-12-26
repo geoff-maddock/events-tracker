@@ -5,6 +5,7 @@
 @section('content')
 <div class="max-w-2xl mx-auto">
     <x-page-header title="Email preferences">Choose which emails {{ config('app.app_name') }} sends to {{ $recipient->email }}.</x-page-header>
+    <x-help-video key="your-account" class="mb-4" />
 
     @if ($resumeUrl)
         <div class="card-tw p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
