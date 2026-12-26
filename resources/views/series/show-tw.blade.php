@@ -37,7 +37,7 @@
 				<x-slot:title>{{ $series->name }}</x-slot:title>
 				<x-slot:actions>
 					@if ($playerAvailable ?? false)
-						@include('player.launch-tw', ['query' => ['source' => 'series', 'id' => $series->id], 'mode' => 'enqueue', 'label' => 'Add to player', 'variant' => 'icon'])
+						@include('player.launch-tw', ['query' => ['source' => 'series', 'id' => $series->id], 'mode' => 'play-now', 'label' => 'Play this series', 'variant' => 'icon'])
 					@endif
 					@include('posters.partials.link-tw', ['route' => 'posters.series', 'params' => $series])
 

@@ -3,8 +3,8 @@
  *
  * The player lives in one named window ("arcane-player") so it keeps playing
  * while the site navigates. If that window already shows the player, the link
- * is sent to it over BroadcastChannel ('load' replaces the queue, 'enqueue'
- * adds to it) instead of reloading it; otherwise the window is pointed at the
+ * is sent to it over BroadcastChannel ('load' replaces the queue, 'play-now'
+ * puts it at the top and plays it) instead of reloading it; otherwise the window is pointed at the
  * link's URL. If popups are blocked, the player opens in this tab.
  * With the docked player on (PLAYER_BAR_ENABLED), the link goes to that instead.
  */
@@ -60,7 +60,7 @@
 
         var url = link.href;
         var query = link.dataset.playerQuery || '';
-        var mode = link.dataset.playerMode === 'enqueue' ? 'enqueue' : 'load';
+        var mode = link.dataset.playerMode === 'play-now' ? 'play-now' : 'load';
         var playerPath = new URL(url, window.location.href).pathname;
 
         // an empty URL returns the existing named window untouched, or opens a blank one
@@ -79,8 +79,8 @@
 
         if (isOpen && channel) {
             channel.postMessage({ type: mode, query: query });
-            if (mode === 'enqueue') {
-                flash(link, 'Added to player');
+            if (mode === 'play-now') {
+                flash(link, 'Playing in the player');
             }
         } else {
             player.location.href = url;

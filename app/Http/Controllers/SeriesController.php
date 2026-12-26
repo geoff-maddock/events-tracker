@@ -546,7 +546,7 @@ class SeriesController extends Controller
         // Embeds are deferred to an AJAX call via the playlist-tw placeholder.
         $embeds = [];
 
-        // "Add to player" (#2366) when the series queue would have someone in it:
+        // "Play this series" (#2366) when the series queue would have someone in it:
         // the series' own entities, or the lineups of its upcoming events
         $playerAvailable = $series->entities->contains->isPlayable()
             || $upcomingEvents->contains(fn (Event $event) => OembedExtractor::audioUrlsIn($event->description) !== [])

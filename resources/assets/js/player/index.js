@@ -349,6 +349,7 @@ function keepForUndo() {
     state.canUndo = true;
 }
 
+// only the last list asked for is played
 let request = 0;
 async function replace(query, { play = true, rebuild = false } = {}) {
     request += 1;
@@ -402,9 +403,16 @@ function loadMore() {
     return loadingMore;
 }
 
-async function add(query) {
+/**
+ * Play an event, a series or an artist now: all of it goes to the top of the
+ * playlist, and what was there follows. What is already in the playlist moves up.
+ */
+async function playNow(query) {
+    request += 1;
+    const mine = request;
     const all = new URLSearchParams(query).get('source') === 'entity';
     const found = [];
+    say('Finding music…', true);
     try {
         for (let offset = 0; offset !== null;) {
             const page = await getPage(config().queueUrl, query, offset);
@@ -413,35 +421,36 @@ async function add(query) {
         }
     } catch (error) {
         if (!found.length) {
-            say(explain(error));
+            if (mine === request) say(explain(error));
             return;
         }
     }
-    const known = new Set(state.items.map((item) => item.entity.id));
-    const fresh = found.filter((item) => !known.has(item.entity.id));
-    const at = state.items.length;
-    state.items.push(...fresh.map((item) => entry(item, { added: true, all })));
-    if (!state.name) state.name = 'Playlist';
-    save();
-
-    if (!found.length) say('Nothing there has music to play.');
-    else if (!fresh.length) say('Already in the playlist.');
-    else {
-        say(fresh.length === 1 ? `Added ${fresh[0].entity.name}.` : `Added ${fresh.length} artists.`);
-        if (!state.mounted && !state.starting) goTo(at);
+    // something else was asked for meanwhile
+    if (mine !== request) return;
+    if (!found.length) {
+        say('Nothing there has music to play.');
+        return;
     }
+    const wanted = new Set(found.map((item) => item.entity.id));
+    state.items = [
+        ...found.map((item) => entry(item, { added: true, all })),
+        ...state.items.filter((item) => !wanted.has(item.entity.id)),
+    ];
+    if (!state.name) state.name = 'Playlist';
+    say('');
+    goTo(0);
 }
 
 function launch({ mode: how, query }) {
     if (state.away) {
         tell('launch', { how, query });
-        say(how === 'enqueue' ? 'Sent to the player’s window.' : 'Playing in the player’s window.');
+        say('Playing in the player’s window.');
         return;
     }
     resuming = false;
     skips = 0;
     state.open = true;
-    if (how === 'enqueue') add(query);
+    if (how === 'play-now') playNow(query);
     else replace(query);
 }
 

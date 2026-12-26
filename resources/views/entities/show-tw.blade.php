@@ -40,7 +40,7 @@
 				<x-slot:title>{{ $entity->name }}</x-slot:title>
 				<x-slot:actions>
 					@if ($entity->hasAudioLinks())
-						@include('player.launch-tw', ['query' => ['source' => 'entity', 'slug' => $entity->slug], 'mode' => 'enqueue', 'label' => 'Add to player', 'variant' => 'icon'])
+						@include('player.launch-tw', ['query' => ['source' => 'entity', 'slug' => $entity->slug], 'mode' => 'play-now', 'label' => 'Play their music', 'variant' => 'icon'])
 					@endif
 					@include('posters.partials.link-tw', ['route' => 'posters.entity', 'params' => $entity])
 					

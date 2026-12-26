@@ -446,7 +446,7 @@ class PlayerQueueTest extends TestCase
         $this->getJson($response->json('items.1.sources_url'))->assertOk()
             ->assertJsonPath('sources.0.title', 'X')
             ->assertJsonPath('sources.0.buy_url', 'https://jon.bandcamp.com/album/x');
-        $this->get('/events/'.$event->slug)->assertOk()->assertSee('Add to player');
+        $this->get('/events/'.$event->slug)->assertOk()->assertSee('Play this event');
     }
 
     public function test_addresses_that_do_not_name_an_artist_are_not_taken_for_one_already_queued(): void
