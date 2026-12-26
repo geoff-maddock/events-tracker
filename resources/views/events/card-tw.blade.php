@@ -182,14 +182,14 @@
         @endunless
     </div>
 
-    <!-- Embeds (lazy-loaded) -->
-    <div class="card-minimal-playlist card-grid-only-tw">
-        @include('embeds.minimal-playlist', ['event' => $event, 'entity' => null, 'series' => null])
-    </div>
-
     <!-- Card Footer Actions -->
     <div class="card-grid-only-tw px-4 py-3 border-t border-border flex items-center justify-between">
         <div class="flex items-center gap-2">
+            <!-- Play: its music goes to the site's player, which starts it (#2616) -->
+            @if ($event->hasMusic())
+            @include('player.launch-tw', ['query' => ['source' => 'event', 'id' => $event->id], 'mode' => 'play-now', 'label' => 'Play', 'hint' => $event->name, 'variant' => 'card'])
+            @endif
+
             <!-- Edit Button -->
             @if ($signedIn && $user->can('update', $event))
             <a href="{{ route('events.edit', ['event' => $event->slug]) }}"

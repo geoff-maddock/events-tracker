@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AudioSource;
 use App\Models\Entity;
+use App\Models\EntityStatus;
 use App\Models\Event;
 use App\Models\Link;
 use App\Models\User;
@@ -153,43 +154,23 @@ class EventEmbedsTest extends TestCase
     }
 
     /**
-     * A list card leaves its player placeholder out, and so makes no request, when
-     * nothing on the event could become a player (#2389).
+     * An artist's list card leaves its player placeholder out, and so makes no
+     * request, when none of their links could become a player (#2389). Event cards
+     * have a play button instead (PlayerLaunchTest).
      */
-    public function test_card_has_no_placeholder_when_the_event_has_nothing_to_play(): void
+    public function test_artist_card_has_a_versioned_placeholder_only_with_an_audio_link(): void
     {
-        $event = $this->listedEvent('Nothing to play here: https://example.com/tickets');
-        $entity = Entity::factory()->create();
+        $entity = Entity::factory()->create(['entity_status_id' => EntityStatus::ACTIVE]);
         $entity->links()->attach(Link::factory()->create(['url' => 'https://example.com/artist'])->id);
-        $event->entities()->attach($entity->id);
+        $placeholder = 'id="playlist-entities-'.$entity->id.'"';
 
-        $this->get('/events')->assertOk()
-            ->assertSee($event->name)
-            ->assertDontSee('id="playlist-events-'.$event->id.'"', false);
-    }
-
-    public function test_card_has_a_versioned_placeholder_when_the_description_has_an_audio_link(): void
-    {
-        $event = $this->listedEvent('Stream: https://soundcloud.com/example/track-one');
-
-        $this->get('/events')->assertOk()
-            ->assertSee('id="playlist-events-'.$event->id.'"', false)
-            ->assertSee('data-version="'.OembedExtractor::versionFor($event->fresh()).'"', false);
-    }
-
-    /** Embeds are often added later, as a link on one of the event's entities. */
-    public function test_the_placeholder_appears_once_a_related_entity_gets_an_audio_link(): void
-    {
-        $event = $this->listedEvent('Nothing to play here.');
-        $entity = Entity::factory()->create();
-        $event->entities()->attach($entity->id);
-        $placeholder = 'id="playlist-events-'.$event->id.'"';
-
-        $this->get('/events')->assertOk()->assertDontSee($placeholder, false);
+        $this->get('/entities')->assertOk()->assertSee($entity->name)->assertDontSee($placeholder, false);
 
         $entity->links()->attach(Link::factory()->create(['url' => 'https://artist.bandcamp.com/album/one'])->id);
 
-        $this->get('/events')->assertOk()->assertSee($placeholder, false);
+        $this->get('/entities')->assertOk()
+            ->assertSee($placeholder, false)
+            ->assertSee('data-version="'.OembedExtractor::versionFor($entity->fresh()).'"', false);
     }
 
     public function test_may_have_embeds_is_maybe_when_links_are_not_loaded(): void
