@@ -574,11 +574,10 @@ class OembedExtractor
      */
     protected function resolveBandcampEmbed(string $url): ?array
     {
-        if (!preg_match('#^https://bandcamp\.com/EmbeddedPlayer/(?:.*/)?((album|track)=\d+)#', $url, $release)) {
+        if (($src = self::bandcampPlayer($url)) === null) {
             return null;
         }
 
-        $src = 'https://bandcamp.com/EmbeddedPlayer/v=2/'.$release[1].'/';
         // it plays without them; the problem is kept, so that they are asked for again tomorrow
         $json = $this->requestBandcampPage($src) ? $this->provider->query('//@data-player-data') : null;
         $this->provider->setResponse(null);
@@ -597,6 +596,17 @@ class OembedExtractor
             'artist' => $text($data['artist'] ?? null),
             'artwork' => is_int($artwork) ? 'https://f4.bcbits.com/img/a'.$artwork.'_5.jpg' : null,
         ];
+    }
+
+    /**
+     * The address of Bandcamp's own player for one release, without the colours and
+     * sizes its embed code adds, or null when $url (from audioUrl()) isn't one.
+     */
+    public static function bandcampPlayer(string $url): ?string
+    {
+        return preg_match('#^https://bandcamp\.com/EmbeddedPlayer/(?:.*/)?((?:album|track)=\d+)#', $url, $release)
+            ? 'https://bandcamp.com/EmbeddedPlayer/v=2/'.$release[1].'/'
+            : null;
     }
 
     /**

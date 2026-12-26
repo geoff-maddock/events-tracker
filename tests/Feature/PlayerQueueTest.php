@@ -452,7 +452,7 @@ class PlayerQueueTest extends TestCase
     public function test_addresses_that_do_not_name_an_artist_are_not_taken_for_one_already_queued(): void
     {
         $artist = $this->artist('https://bandcamp.com/EmbeddedPlayer/album=1/');
-        $event = $this->eventWith([$artist], ['description' => 'https://bandcamp.com/EmbeddedPlayer/album=1/ https://bandcamp.com/EmbeddedPlayer/album=2/']);
+        $event = $this->eventWith([$artist], ['description' => 'https://bandcamp.com/EmbeddedPlayer/album=1/size=small/ https://bandcamp.com/EmbeddedPlayer/album=2/']);
 
         $this->getJson('/player/queue?source=event&id='.$event->id)->assertOk()->assertJsonCount(2, 'items');
     }

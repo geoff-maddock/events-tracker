@@ -267,6 +267,7 @@ class AudioSourcesTest extends TestCase
         AudioSource::pause('bandcamp', 3600);
 
         $this->artisan('audio:refresh', ['--limit' => 1])->expectsOutputToContain('Looked up 1 of 1.')->assertSuccessful();
+        $this->artisan('audio:refresh', ['--dry-run' => true])->expectsOutputToContain('Bandcamp is refusing requests')->assertSuccessful();
 
         $this->assertSame(['T'], $this->titles('https://soundcloud.com/act'));
         $this->assertSame([], $this->bandcamp->fetched);

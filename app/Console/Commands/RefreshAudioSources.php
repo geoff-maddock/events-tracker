@@ -91,12 +91,6 @@ class RefreshAudioSources extends Command
             }
         }
 
-        foreach (self::PROVIDERS as $provider => $name) {
-            if (AudioSource::isPaused($provider)) {
-                $this->warn("{$name} is refusing requests, so its lookups are stopped for a while.");
-            }
-        }
-
         $this->info($urls === [] ? 'No links needed looking up.' : sprintf('Looked up %d of %d.', $lookedUp, count($urls)));
         $this->summarise();
 
@@ -106,6 +100,12 @@ class RefreshAudioSources extends Command
     /** What is saved for all the links, whether or not this run looked any up. */
     private function summarise(): void
     {
+        foreach (self::PROVIDERS as $provider => $name) {
+            if (AudioSource::isPaused($provider)) {
+                $this->warn("{$name} is refusing requests, so its lookups are stopped for a while.");
+            }
+        }
+
         foreach (self::PROVIDERS as $provider => $name) {
             $links = fn () => AudioSource::where('provider', $provider);
             $total = $links()->count();

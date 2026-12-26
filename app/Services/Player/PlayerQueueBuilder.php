@@ -437,8 +437,12 @@ class PlayerQueueBuilder
         $parts = parse_url($url);
         $host = (string) preg_replace('/^(www|m)\./', '', (string) ($parts['host'] ?? ''));
 
-        if ($host === 'on.soundcloud.com' || str_starts_with($url, 'https://bandcamp.com/EmbeddedPlayer/')) {
+        if ($host === 'on.soundcloud.com') {
             return $url;
+        }
+
+        if (($player = OembedExtractor::bandcampPlayer($url)) !== null) {
+            return $player;
         }
 
         return $host === 'soundcloud.com' || $host === 'bandcamp.com'
