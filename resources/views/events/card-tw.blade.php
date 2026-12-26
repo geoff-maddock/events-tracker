@@ -57,6 +57,12 @@
                     <i class="bi bi-star text-muted-foreground hover:text-primary text-lg" aria-hidden="true"></i>
                 </a>
             @endif
+            <!-- Play, in the compact rows; the grid has it in the footer (#2616) -->
+            @if ($event->hasMusic())
+            <div class="card-list-only-tw justify-center">
+                @include('player.launch-tw', ['query' => ['source' => 'event', 'id' => $event->id], 'mode' => 'play-now', 'label' => 'Play: '.$event->name, 'variant' => 'icon'])
+            </div>
+            @endif
     </div>
 
     <!-- Card Content -->

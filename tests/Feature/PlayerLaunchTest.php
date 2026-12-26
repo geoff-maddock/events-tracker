@@ -166,6 +166,8 @@ class PlayerLaunchTest extends TestCase
         $this->get('/events')->assertOk()
             ->assertSee($button, false)
             ->assertSee('title="Play: Warehouse Night"', false)
+            // the compact rows have an icon, named for the event
+            ->assertSee('aria-label="Play: Warehouse Night"', false)
             ->assertDontSee('id="playlist-events-'.$event->id.'"', false);
     }
 
