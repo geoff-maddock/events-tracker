@@ -130,6 +130,20 @@ class PagesControllerTest extends TestCase
         $this->get('/privacy')->assertOk();
     }
 
+    public function test_privacy_page_lists_the_outside_services(): void
+    {
+        $response = $this->get('/privacy')->assertOk();
+
+        foreach ([
+            'Google Analytics', 'Google Tag Manager', 'Google reCAPTCHA', 'Google Fonts', 'YouTube',
+            'SoundCloud', 'Bandcamp', 'jsDelivr', 'Cloudflare', 'DigitalOcean', 'Mailgun', 'Sentry', 'Anthropic',
+        ] as $service) {
+            $response->assertSee($service);
+        }
+
+        $response->assertDontSee('share your data with any 3rd parties');
+    }
+
     public function test_tos_page_loads(): void
     {
         $this->get('/tos')->assertOk();
