@@ -7,7 +7,7 @@
     (unlike a file input) survives a validation bounce via old().
 
     Required:  $context  one of event|entity|series
-    Optional:  $title, $help, $formSelector
+    Optional:  $title, $help, $formSelector, $helpVideo (a config/help_videos.php key, linked under the help line)
 --}}
 @php
     $panelContext = $context ?? 'event';
@@ -76,6 +76,9 @@
         </div>
 
         <p class="text-sm text-muted-foreground mb-4">{{ $panelHelp }}</p>
+        @isset($helpVideo)
+        <x-help-video :key="$helpVideo" class="mb-4" />
+        @endisset
 
         <div id="image-status" class="img-analyze-status hidden"></div>
 

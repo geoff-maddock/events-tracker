@@ -39,6 +39,9 @@
 			<p class="text-base md:text-lg text-muted-foreground max-w-3xl">
 				{{ config('app.app_name') }} is your calendar and guide to the vibrant Pittsburgh scene — events, weekly series, venues, artists, promoters, and everything in between.
 			</p>
+			@guest
+			<x-help-video key="overview" />
+			@endguest
 			<!-- Features Grid -->
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-4">
 				<div class="flex items-start gap-3 p-3 md:p-4 rounded-lg bg-card/50 border border-border/50">

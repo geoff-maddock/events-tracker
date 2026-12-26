@@ -13,6 +13,7 @@
     <x-page-header title="Add a New Event Series" />
 
     @include('partials.image-analyze-panel', [
+        'helpVideo' => 'series',
         'context' => 'series',
         'title' => 'Series Image',
         'help' => 'Upload a primary image here and optionally use the "Analyze Image" button to pre-fill the form, including the recurring schedule. The image is attached when you save either way.',

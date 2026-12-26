@@ -3,6 +3,10 @@
 @section('title', 'Help')
 
 @section('content')
+@php
+	// the uploaded how-to videos (config/help_videos.php); one without an id isn't up yet
+	$helpVideos = array_filter(config('help_videos', []), fn ($video) => ! empty($video['id']));
+@endphp
 
 <div class="max-w-7xl mx-auto">
 	<!-- Page Header -->
@@ -10,7 +14,7 @@
 			Everything you need to use {{ config('app.app_name') }} — browse, follow what you love, and contribute your own events. <br>
 			New here? Start with the 60-second tour, then dig in!
 		
-		<p class="text-xs text-muted-foreground mt-2">Last updated: May 2026</p>
+		<p class="text-xs text-muted-foreground mt-2">Last updated: December 2026</p>
 	</x-page-header>
 
 	<div class="grid grid-cols-1 lg:grid-cols-[16rem_1fr] gap-6">
@@ -33,7 +37,9 @@
 					<li><a href="#tags" class="text-muted-foreground hover:text-primary">Tags</a></li>
 					<li><a href="#forum" class="text-muted-foreground hover:text-primary">Forum &amp; threads</a></li>
 					<li><a href="#syndication" class="text-muted-foreground hover:text-primary">Social syndication</a></li>
+					@if ($helpVideos !== [])
 					<li><a href="#videos" class="text-muted-foreground hover:text-primary">Video tutorials</a></li>
+					@endif
 					<li><a href="#faq" class="text-muted-foreground hover:text-primary">FAQ</a></li>
 					<li><a href="#developers" class="text-muted-foreground hover:text-primary">For developers</a></li>
 					<li><a href="#quick-links" class="text-muted-foreground hover:text-primary">Quick links</a></li>
@@ -59,6 +65,7 @@
 						<li><strong class="text-foreground">Follow your first thing.</strong> Find a venue, artist, or genre you care about and hit <em>Follow</em>. You'll start getting digest emails about upcoming related events.</li>
 					</ol>
 					<p class="text-sm text-muted-foreground italic">That's the basics. Everything below is the long version.</p>
+					<x-help-video key="overview" embed />
 				</div>
 			</section>
 
@@ -167,9 +174,8 @@
 						<li>View everything you've followed or marked as attending</li>
 					</ul>
 					<p class="text-muted-foreground text-sm">Forgot your password? Use the <em>Forgot password</em> link on the login page.</p>
-					<div class="relative w-full" style="padding-bottom: 56.25%;">
-						<iframe class="absolute top-0 left-0 w-full h-full rounded-lg" src="https://www.youtube.com/embed/RJB2VogM5tg" title="Registration and Login Tutorial" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-					</div>
+					<x-help-video key="follow" embed />
+					<x-help-video key="your-account" />
 				</div>
 			</section>
 
@@ -197,6 +203,7 @@
 						<li><em>Export TXT</em> dumps a plain-text version, great for newsletters.</li>
 						<li>URLs like <code class="px-1 py-0.5 rounded bg-muted text-xs">/events/by-date/2026/06/15</code> and <code class="px-1 py-0.5 rounded bg-muted text-xs">/events/upcoming/20260615</code> are stable and shareable — link to a specific date.</li>
 					</ul>
+					<x-help-video key="find-shows" embed />
 				</div>
 			</section>
 
@@ -209,18 +216,16 @@
 						</div>
 						Follow &amp; get updates
 					</h2>
-					<p class="text-muted-foreground">Once you're logged in:</p>
+					<p class="text-muted-foreground">Not signed in yet? The buttons still work: you sign in or sign up, and come back to the page with it done.</p>
 					<ul class="list-disc list-inside space-y-1 text-muted-foreground">
-						<li>Click the <i class="bi bi-star"></i> star next to any event to mark yourself attending. You'll get reminder emails as the date approaches.</li>
+						<li>Click <em>I'm going</em> on any event to keep it in your list of shows. Your shows are listed first on <em>Your Radar</em> and in your digest emails.</li>
 						<li>Click <em>Follow</em> on any artist, venue, tag, or series to subscribe. New events related to anything you follow show up in your digest emails.</li>
 					</ul>
 					<p class="text-muted-foreground">
 						<strong class="text-foreground">Tag follows are underrated.</strong> If you only care about, say, drum-and-bass or noise rock, follow the tag and you'll get every event that gets it — no matter who posts it or where.
 					</p>
 					<p class="text-muted-foreground text-sm">Manage everything you follow from your <a href="{{ route('users.profile') }}" class="text-primary hover:underline">profile</a>. Mute or unfollow anytime.</p>
-					<div class="relative w-full" style="padding-bottom: 56.25%;">
-						<iframe class="absolute top-0 left-0 w-full h-full rounded-lg" src="https://www.youtube.com/embed/EMVDXGbwxvA" title="Following and Getting Updates Tutorial" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-					</div>
+					<x-help-video key="follow" embed />
 				</div>
 			</section>
 
@@ -250,9 +255,7 @@
 					<p class="text-muted-foreground">
 						<strong class="text-foreground">Hidden trick: Refresh Embeds.</strong> Artist, venue and event pages auto-embed content from links you've added (Bandcamp player, Instagram posts, YouTube, SoundCloud). If embeds look stale after you update a link, hit <em>Refresh Embeds</em> from the actions menu.
 					</p>
-					<div class="relative w-full" style="padding-bottom: 56.25%;">
-						<iframe class="absolute top-0 left-0 w-full h-full rounded-lg" src="https://www.youtube.com/embed/Qj4f2k2x3ho" title="Artists and venues tutorial" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-					</div>
+					<x-help-video key="your-page" embed />
 				</div>
 			</section>
 
@@ -283,14 +286,12 @@
 						<strong class="text-foreground">Event types</strong> define what kind of show it is — Concert, Club Night, House Show, Rave, Renegade, Festival, Benefit, Activism, Pop-up, Comedy, Workshop, Open Mic, Karaoke, Film Screening, Art Opening, Live Stream, Radio Show. Pick the one that matches; it affects how the event is filtered and how it gets cross-posted.
 					</p>
 					<p class="text-muted-foreground">
-						<strong class="text-foreground">Promoting an instance of a series.</strong> If your event is this week's recurring night, open the series page first and create a new event from there — venue, tags, and related artists and venues get pre-filled.
+						<strong class="text-foreground">Promoting an instance of a series.</strong> If your event is this week's recurring night, open the series page and choose <em>Add Occurrence</em> from its actions menu — venue, tags, and related artists and venues get pre-filled.
 					</p>
 					<p class="text-muted-foreground">
-						<strong class="text-foreground">Editing or canceling.</strong> You can edit anything you created from the event page. To cancel, edit and mark it <em>canceled</em> rather than deleting — that way people who marked themselves attending get a notification.
+						<strong class="text-foreground">Editing or canceling.</strong> You can edit anything you created from the event page. To cancel, edit it and set <em>Cancelled At</em> rather than deleting it, so it shows as cancelled to everyone who saved it.
 					</p>
-					<div class="relative w-full" style="padding-bottom: 56.25%;">
-						<iframe class="absolute top-0 left-0 w-full h-full rounded-lg" src="https://www.youtube.com/embed/dtqjrb1SiYw" title="Events Tutorial" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-					</div>
+					<x-help-video key="add-event" embed />
 				</div>
 			</section>
 
@@ -304,11 +305,12 @@
 						Create an event from a flyer
 					</h2>
 					<p class="text-muted-foreground">
-						Have an event flyer image? Use the <strong class="text-foreground">Create from Flyer</strong> option on the event create page. We extract the date, venue, lineup, and ticket info and pre-fill the form — you just review and save.
+						Have an event flyer image? Drop it into the <strong class="text-foreground">Event Image</strong> box at the top of the <a href="{{ route('events.create') }}" class="text-primary hover:underline">event create page</a> and press <strong class="text-foreground">Analyze Image</strong>. We extract the date, venue, lineup, and ticket info and pre-fill the form — you just review and save.
 					</p>
 					<p class="text-muted-foreground text-sm">
 						Always double-check the parsed fields. The algorithm is decent but not perfect, especially with stylized fonts and overlapping text.
 					</p>
+					<x-help-video key="add-event" />
 				</div>
 			</section>
 
@@ -322,15 +324,16 @@
 						Add a series
 					</h2>
 					<p class="text-muted-foreground">
-						<a href="{{ route('series.create') }}" class="text-primary hover:underline">Use a series</a> for anything recurring — weekly residencies, monthly parties, biweekly jams. Set the recurrence (e.g. "Every Tuesday at 10 PM") and {{ config('app.app_name') }} automatically projects future instances onto the calendar in light blue as <em>Next Edition</em>.
+						<a href="{{ route('series.create') }}" class="text-primary hover:underline">Use a series</a> for anything recurring — weekly residencies, monthly parties, biweekly jams. Set the recurrence (e.g. "Every Tuesday at 10 PM") and {{ config('app.app_name') }} automatically shows its next date on the calendar, marked with a ring, and on the home page that day.
 					</p>
 					<p class="text-muted-foreground">
-						When the specifics are locked in (lineup, cover, etc.), create the concrete event from the series page. The new event inherits the series' venue, tags, and related artists and venues.
+						When the specifics are locked in (lineup, cover, etc.), choose <em>Add Occurrence</em> from the series page's actions menu. The new event inherits the series' venue, tags, and related artists and venues.
 					</p>
 					<p class="text-muted-foreground text-sm">
 						<strong class="text-foreground">Good fits for a series:</strong> weekly DJ nights, monthly metal shows, biweekly jams, recurring open mics.
 						<strong class="text-foreground">Bad fits:</strong> a one-off festival, a tour stop.
 					</p>
+					<x-help-video key="series" embed />
 				</div>
 			</section>
 
@@ -352,6 +355,10 @@
 					<p class="text-muted-foreground">
 						<strong class="text-foreground">Embedded media.</strong> Paste a YouTube, SoundCloud, Spotify, Bandcamp, Mixcloud, Vimeo, or Instagram link into an event, artist, venue or series description (or as an external link on an artist or venue page) and we render the rich embed automatically. No special syntax required.
 					</p>
+					<p class="text-muted-foreground">
+						<strong class="text-foreground">Listen.</strong> <em>Listen</em> in the menu opens a player in its own window that plays the artists on upcoming shows, from their Bandcamp and SoundCloud links. <em>Play this list</em> and <em>Play this tag</em> play just what a list or tag shows.
+					</p>
+					<x-help-video key="listen" />
 				</div>
 			</section>
 
@@ -415,6 +422,7 @@
 			</section>
 
 			<!-- ========== Video tutorials ========== -->
+			@if ($helpVideos !== [])
 			<section id="videos" class="card-tw">
 				<div class="p-6 space-y-4">
 					<h2 class="text-2xl font-semibold text-foreground flex items-center gap-3">
@@ -423,13 +431,15 @@
 						</div>
 						Video tutorials
 					</h2>
-					<h3 class="text-lg font-semibold text-foreground">Breakdown of the Homepage</h3>
-					<div class="relative w-full" style="padding-bottom: 56.25%;">
-						<iframe class="absolute top-0 left-0 w-full h-full rounded-lg" src="https://www.youtube.com/embed/TtV17-d1GNU" title="Homepage Breakdown Tutorial" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-					</div>
-					<p class="text-xs text-muted-foreground italic">Older walkthroughs are embedded in the sections above. Some predate the latest UI refresh — refer to the prose for the current behavior if anything looks off.</p>
+					<p class="text-muted-foreground">Short how-tos, each on one part of the site.</p>
+					<ul class="space-y-2">
+						@foreach (array_keys($helpVideos) as $videoKey)
+						<li><x-help-video :key="$videoKey" /></li>
+						@endforeach
+					</ul>
 				</div>
 			</section>
+			@endif
 
 			<!-- ========== FAQ ========== -->
 			<section id="faq" class="card-tw" x-data="{ open: null }">
@@ -446,7 +456,7 @@
 								['How do I claim an existing page?', 'Log in, open the page, and choose "Claim this page" from its actions menu. Tell us how you\'re connected; once an admin approves, you become the owner and can edit it.'],
 								['Why was my event edited?', 'Moderators occasionally fix typos, add missing venues, or clean up tags. If you disagree with an edit, post in the forum or email.'],
 								['Can the same event have multiple venues?', 'No — pick the primary venue and add the others as related venues.'],
-								['A series instance isn\'t showing up on the calendar — why?', 'Series occurrences appear in light blue until someone creates a concrete event for that date. If a date is missing entirely, edit the series and check the recurrence rule.'],
+								['A series instance isn\'t showing up on the calendar — why?', 'A series\' next date shows on the calendar as a ring until someone adds the event for that date. If a date is missing entirely, edit the series and check the recurrence rule.'],
 								['How do I delete an event?', 'Edit it and mark it canceled. True deletes require contacting a moderator.'],
 								['How do I report a duplicate event?', 'Open the duplicate, scroll to the bottom, and reply in the attached thread (or start one). A moderator will merge.'],
 								['Do I need an account to browse?', 'No — browsing events, artists, venues, series, and the calendar is fully public. You only need to register to post content, follow things, or mark yourself attending.'],
@@ -485,6 +495,7 @@
 							<strong class="text-foreground">Using the API:</strong>
 							<a href="{{ route('pages.apiGuide') }}" class="text-primary hover:underline">a plain-language guide</a>
 							— your site account is your API account. Covers authentication, filtering, paging, and creating records.
+							<x-help-video key="api" class="ml-1" />
 						</li>
 						<li>
 							<strong class="text-foreground">REST API reference:</strong>
@@ -494,7 +505,7 @@
 						<li>
 							<strong class="text-foreground">Source:</strong>
 							<a href="https://github.com/geoff-maddock/events-tracker" class="text-primary hover:underline" target="_blank" rel="noopener">github.com/geoff-maddock/events-tracker</a>
-							— Laravel + PHP + MySQL + Vue. PRs welcome.
+							— Laravel, PHP, MySQL and Blade. PRs welcome.
 						</li>
 					</ul>
 				</div>

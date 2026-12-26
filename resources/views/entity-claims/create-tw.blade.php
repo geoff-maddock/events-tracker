@@ -10,6 +10,7 @@
 			Run this page? Ask to take it over. Once an admin approves your claim, you become its owner:
 			you can edit its details, links, locations, contacts and photos, and anyone who managed it before loses access.
 	</x-page-header>
+	<x-help-video key="your-page" class="mb-4" />
 
 	@if ($pendingClaim)
 	<div class="card-tw">

@@ -112,6 +112,7 @@
                     Follow Tags
                 </x-ui.button>
             </div>
+            <x-help-video key="follow" class="mt-6" />
         </section>
     @endif
 

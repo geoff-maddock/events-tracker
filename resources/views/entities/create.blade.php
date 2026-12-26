@@ -13,6 +13,7 @@
     <x-page-header title="Add an Artist or Venue" />
 
     @include('partials.image-analyze-panel', [
+        'helpVideo' => 'your-page',
         'context' => 'entity',
         'title' => 'Picture',
         'help' => 'Upload a primary image here — a logo, band photo or venue shot. Optionally use the "Analyze Image" button to identify the subject and pre-fill the form. The image is attached when you save either way.',
