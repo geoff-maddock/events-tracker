@@ -87,6 +87,15 @@ class AudioSource extends Model
         $saved = $row->sources ?? [];
         $failures = 0;
 
+        // details missing from this answer are kept from the last one
+        $known = array_column($saved, null, 'raw');
+        $sources = array_map(fn (array $source) => [
+            ...$source,
+            'title' => $source['title'] ?? $known[$source['raw']]['title'] ?? null,
+            'artist' => $source['artist'] ?? $known[$source['raw']]['artist'] ?? null,
+            'artwork' => $source['artwork'] ?? $known[$source['raw']]['artwork'] ?? null,
+        ], $sources);
+
         if ($sources !== [] && ($problem === null || count($sources) >= count($saved))) {
             $saved = $sources;
             $status = self::STATUS_OK;

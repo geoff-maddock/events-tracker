@@ -246,6 +246,32 @@ class AudioSourcesTest extends TestCase
         $this->assertCount(1, $this->app->make(OembedExtractor::class)->getSourcesForUrl('https://bandcamp.com/EmbeddedPlayer/track=43/size=small/'));
     }
 
+    public function test_a_player_that_does_not_answer_keeps_the_details_saved_before(): void
+    {
+        $url = 'https://bandcamp.com/EmbeddedPlayer/v=2/album=42/';
+        $this->bandcamp->pages[$url] = '<script data-player-data="'.e((string) json_encode(['album_title' => 'Static', 'artist' => 'Own Domain'])).'"></script>';
+        $this->assertSame(['Static'], $this->titles($url));
+
+        $this->bandcamp->statuses[$url] = 503;
+        $row = $this->app->make(OembedExtractor::class)->refresh($url);
+
+        $this->assertSame(['Static'], $this->titles($url));
+        $this->assertSame(AudioSource::STATUS_OK, $row->status);
+        $this->assertTrue($row->next_check_at?->lt(now()->addDays(2)));
+    }
+
+    public function test_a_paused_provider_does_not_hold_up_the_other(): void
+    {
+        $this->bandcamp->oembed = ['html' => '<iframe src="https://w.soundcloud.com/player/?url=x"></iframe>', 'title' => 'T'];
+        AudioSource::expect(['https://soundcloud.com/act', self::ALBUM, self::ARTIST]);
+        AudioSource::pause('bandcamp', 3600);
+
+        $this->artisan('audio:refresh', ['--limit' => 1])->expectsOutputToContain('Looked up 1 of 1.')->assertSuccessful();
+
+        $this->assertSame(['T'], $this->titles('https://soundcloud.com/act'));
+        $this->assertSame([], $this->bandcamp->fetched);
+    }
+
     public function test_saving_an_event_notes_its_music_links_without_asking_anyone(): void
     {
         $event = Event::factory()->create(['description' => 'Hear '.self::ALBUM.' and http://soundcloud.com/act/track, tickets https://example.com']);

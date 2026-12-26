@@ -449,6 +449,14 @@ class PlayerQueueTest extends TestCase
         $this->get('/events/'.$event->slug)->assertOk()->assertSee('Add to player');
     }
 
+    public function test_addresses_that_do_not_name_an_artist_are_not_taken_for_one_already_queued(): void
+    {
+        $artist = $this->artist('https://bandcamp.com/EmbeddedPlayer/album=1/');
+        $event = $this->eventWith([$artist], ['description' => 'https://bandcamp.com/EmbeddedPlayer/album=1/ https://bandcamp.com/EmbeddedPlayer/album=2/']);
+
+        $this->getJson('/player/queue?source=event&id='.$event->id)->assertOk()->assertJsonCount(2, 'items');
+    }
+
     public function test_description_links_are_only_served_for_an_event_the_viewer_can_see_and_that_has_them(): void
     {
         $url = 'https://jon.bandcamp.com/album/x';

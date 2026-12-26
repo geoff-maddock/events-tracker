@@ -47,6 +47,17 @@ class EventEmbedsTest extends TestCase
         $this->assertStringContainsString('soundcloud', $response->json('data.0'));
     }
 
+    public function test_a_link_in_the_description_and_on_an_artists_page_is_embedded_once(): void
+    {
+        $this->bindFakeProvider();
+        $event = Event::factory()->create(['description' => 'http://soundcloud.com/example']);
+        $artist = Entity::factory()->create();
+        $artist->links()->attach(Link::factory()->create(['url' => 'https://soundcloud.com/example']));
+        $event->entities()->attach($artist);
+
+        $this->getJson('/events/'.$event->slug.'/embeds')->assertOk()->assertJsonCount(1, 'data');
+    }
+
     public function test_load_embeds_by_slug_returns_404_for_missing_event(): void
     {
         $response = $this->getJson('/events/this-event-does-not-exist/embeds');

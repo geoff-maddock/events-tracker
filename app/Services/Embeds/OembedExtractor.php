@@ -256,7 +256,8 @@ class OembedExtractor
             }
         }
 
-        return $embeds;
+        // a description and an artist's page can link to the same music
+        return array_values(array_unique($embeds));
     }
 
     /**
@@ -578,10 +579,8 @@ class OembedExtractor
         }
 
         $src = 'https://bandcamp.com/EmbeddedPlayer/v=2/'.$release[1].'/';
-        $problem = $this->problem;
+        // it plays without them; the problem is kept, so that they are asked for again tomorrow
         $json = $this->requestBandcampPage($src) ? $this->provider->query('//@data-player-data') : null;
-        // it plays without them
-        $this->problem = $this->problem === 429 ? 429 : $problem;
         $this->provider->setResponse(null);
 
         $data = json_decode((string) $json, true);

@@ -428,11 +428,18 @@ class PlayerQueueBuilder
         return $links;
     }
 
-    /** Whose page an address is on: artist.bandcamp.com, or soundcloud.com/artist. */
+    /**
+     * Whose page an address is on: artist.bandcamp.com, or soundcloud.com/artist. The
+     * addresses that don't say (a Bandcamp player, a SoundCloud short link) stand for themselves.
+     */
     private static function accountOf(string $url): string
     {
         $parts = parse_url($url);
         $host = (string) preg_replace('/^(www|m)\./', '', (string) ($parts['host'] ?? ''));
+
+        if ($host === 'on.soundcloud.com' || str_starts_with($url, 'https://bandcamp.com/EmbeddedPlayer/')) {
+            return $url;
+        }
 
         return $host === 'soundcloud.com' || $host === 'bandcamp.com'
             ? $host.'/'.strtolower(explode('/', trim($parts['path'] ?? '', '/'))[0])

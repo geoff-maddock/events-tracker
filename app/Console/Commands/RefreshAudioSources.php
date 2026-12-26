@@ -170,12 +170,14 @@ class RefreshAudioSources extends Command
 
         $pending = AudioSource::where('status', AudioSource::STATUS_PENDING)->orderByDesc('id')->pluck('url');
         $known = AudioSource::where('status', '<>', AudioSource::STATUS_PENDING)->pluck('url_hash')->flip();
+        // a provider that is refusing requests must not use up the run's places
+        $paused = array_values(array_filter(array_keys(self::PROVIDERS), AudioSource::isPaused(...)));
         $new = [];
 
         foreach ($pending->concat($described)->concat($links) as $link) {
             $url = OembedExtractor::audioUrl((string) $link);
 
-            if ($url === null || $known->has($hash = AudioSource::hashFor($url)) || isset($new[$hash])) {
+            if ($url === null || in_array(AudioSource::providerOf($url), $paused, true) || $known->has($hash = AudioSource::hashFor($url)) || isset($new[$hash])) {
                 continue;
             }
 
@@ -187,6 +189,7 @@ class RefreshAudioSources extends Command
 
         $due = AudioSource::where('next_check_at', '<=', now())
             ->where('status', '<>', AudioSource::STATUS_PENDING)
+            ->whereNotIn('provider', $paused)
             ->orderBy('next_check_at')->limit($limit)->pluck('url')->all();
 
         return array_slice([...array_values($new), ...$due], 0, max(0, $limit));
