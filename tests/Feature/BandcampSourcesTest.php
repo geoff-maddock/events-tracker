@@ -176,6 +176,40 @@ class BandcampSourcesTest extends TestCase
         Sleep::assertSlept(fn (\Carbon\CarbonInterval $for) => (int) $for->totalSeconds === 3, 1);
     }
 
+    public function test_the_command_says_what_is_saved_when_nothing_needs_looking_up(): void
+    {
+        $this->artisan('bandcamp:refresh')
+            ->expectsOutput('No Bandcamp links needed looking up.')
+            ->expectsOutput('Saved: 0 Bandcamp links, 0 with music to play, 0 without.')
+            ->assertSuccessful();
+
+        $this->artistPlays(1);
+        $this->bandcamp->statuses[self::ALBUM] = 500;
+        $this->titles();
+        $this->titles(self::ALBUM);
+        $this->bandcamp->fetched = [];
+
+        $this->artisan('bandcamp:refresh')
+            ->expectsOutput('No Bandcamp links needed looking up.')
+            ->expectsOutput('Saved: 2 Bandcamp links, 1 with music to play, 1 without.')
+            ->expectsOutput('Bandcamp refused or did not answer for 1 of them last time. They are tried again later.')
+            ->expectsOutputToContain('Next check due ')
+            ->assertSuccessful();
+        $this->assertSame([], $this->bandcamp->fetched);
+    }
+
+    public function test_the_command_says_how_many_it_looked_up(): void
+    {
+        $this->artistPlays(1);
+        $this->artistWith(self::ARTIST);
+
+        $this->artisan('bandcamp:refresh')
+            ->expectsOutput(self::ARTIST.': ok, 1 to play')
+            ->expectsOutput('Looked up 1 of 1.')
+            ->expectsOutput('Saved: 1 Bandcamp link, 1 with music to play, 0 without.')
+            ->assertSuccessful();
+    }
+
     public function test_the_command_stops_after_three_refusals_in_a_row(): void
     {
         foreach (range(1, 5) as $i) {

@@ -40,21 +40,28 @@ class RefreshBandcampSources extends Command
                 $this->line($url);
             }
 
+            $this->info($urls === [] ? 'No Bandcamp links need looking up.' : count($urls).' to look up.');
+            $this->summarise();
+
             return self::SUCCESS;
         }
 
         if (BandcampSource::isPaused()) {
-            $this->info('Bandcamp asked for a break. Nothing looked up.');
+            $this->warn('Lookups are stopped for a while, because Bandcamp was refusing them. Nothing looked up.');
+            $this->summarise();
 
             return self::SUCCESS;
         }
 
         $extractor->pauseBetweenRequests((int) $this->option('pause'));
         $refusals = 0;
+        $lookedUp = 0;
 
         foreach ($urls as $url) {
             $row = $extractor->refreshBandcamp($url);
             $this->line(sprintf('%s: %s, %d to play', $url, $row->status, count($row->sources ?? [])));
+
+            $lookedUp++;
 
             $refusals = $row->status === BandcampSource::STATUS_REFUSED ? $refusals + 1 : 0;
 
@@ -68,7 +75,32 @@ class RefreshBandcampSources extends Command
             }
         }
 
+        $this->info($urls === [] ? 'No Bandcamp links needed looking up.' : sprintf('Looked up %d of %d.', $lookedUp, count($urls)));
+        $this->summarise();
+
         return self::SUCCESS;
+    }
+
+    /** What is saved for all the links, whether or not this run looked any up. */
+    private function summarise(): void
+    {
+        $total = BandcampSource::count();
+        $playable = BandcampSource::whereNotNull('sources')->count();
+
+        $this->line(sprintf('Saved: %d Bandcamp %s, %d with music to play, %d without.', $total, $total === 1 ? 'link' : 'links', $playable, $total - $playable));
+
+        // refused or unanswered last time, whatever was saved before
+        $problems = BandcampSource::whereIn('status', [BandcampSource::STATUS_REFUSED, BandcampSource::STATUS_FAILED])->count();
+
+        if ($problems > 0) {
+            $this->line(sprintf('Bandcamp refused or did not answer for %d of them last time. They are tried again later.', $problems));
+        }
+
+        $next = BandcampSource::where('next_check_at', '>', now())->orderBy('next_check_at')->first()?->next_check_at;
+
+        if ($next !== null) {
+            $this->line('Next check due '.$next->format('M j, Y g:i A').'.');
+        }
     }
 
     /**
