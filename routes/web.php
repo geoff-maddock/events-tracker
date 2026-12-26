@@ -79,10 +79,11 @@ Route::get('tos', [\App\Http\Controllers\PagesController::class, 'tos']);
 Route::get('radar', [\App\Http\Controllers\PagesController::class, 'radar'])->middleware('auth')->name('radar');
 Route::get('popular', [\App\Http\Controllers\PagesController::class, 'popular'])->name('pages.popular');
 
-// Site-wide audio player (#2366): the queue is metadata only; sources resolve per entity and fetch from Bandcamp/SoundCloud, so they're throttled
+// Site-wide audio player (#2366): the queue is metadata only; sources resolve per entity (or per link in an event's description) and fetch from Bandcamp/SoundCloud, so they're throttled
 Route::get('player', [\App\Http\Controllers\PlayerController::class, 'show'])->name('player.show');
 Route::get('player/queue', [\App\Http\Controllers\PlayerController::class, 'queue'])->name('player.queue')->middleware('throttle:30,1');
 Route::get('player/entities/{entity}/sources', [\App\Http\Controllers\PlayerController::class, 'sources'])->name('player.sources')->middleware('throttle:120,1');
+Route::get('player/events/{event}/links/{hash}', [\App\Http\Controllers\PlayerController::class, 'linkSources'])->name('player.link-sources')->where('hash', '[0-9a-f]{40}')->middleware('throttle:120,1');
 
 // Trial of a player that survives page changes (#2607); a 404 unless PLAYER_TRIAL_ENABLED is set
 Route::get('player-trial/{page?}', [\App\Http\Controllers\PlayerTrialController::class, 'show'])->name('player.trial')->whereNumber('page');

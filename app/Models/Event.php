@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\RecommendedByFollows;
 use App\Models\Concerns\RefersToEntities;
+use App\Services\Embeds\OembedExtractor;
 use App\Services\EventDateRange;
 use App\Services\PriceLabel;
 use App\Contracts\HasPhotos;
@@ -160,6 +161,13 @@ class Event extends Model implements HasPhotos
 
     protected static function booted(): void
     {
+        // its music links are looked up by the next audio:refresh, so saving waits on nobody (#1645)
+        static::saved(function (Event $event) {
+            if ($event->wasRecentlyCreated || $event->wasChanged('description')) {
+                AudioSource::expect(OembedExtractor::audioUrlsIn($event->description));
+            }
+        });
+
         // the dated listings 404 outside the cached range of start dates
         static::saved(function (Event $event) {
             if ($event->wasRecentlyCreated || $event->wasChanged('start_at')) {
@@ -176,6 +184,25 @@ class Event extends Model implements HasPhotos
                 $event->last_start_at = $event->lastShowingStart();
             }
         });
+    }
+
+    /** Whether the player has anything for this event: an act with music linked, or a link in the description. */
+    public function hasMusic(): bool
+    {
+        return $this->entities->contains->isPlayable() || OembedExtractor::audioUrlsIn($this->description) !== [];
+    }
+
+    /**
+     * Events the player has something for: the query form of hasMusic().
+     *
+     * @param Builder<Event> $query
+     */
+    public function scopeWithMusic(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->whereHas('entities', fn (Builder $e) => $e->whereIn('entities.id', Entity::query()->playable()->select('entities.id')))
+            ->orWhere('events.description', 'like', '%bandcamp.com%')
+            ->orWhere('events.description', 'like', '%soundcloud.com%'));
     }
 
     public function getRouteKeyName(): string

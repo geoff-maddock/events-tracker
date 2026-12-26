@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Enums\EventTimeWindow;
 use App\Filters\EntityFilters;
 use App\Filters\EventFilters;
+use App\Models\AudioSource;
 use App\Models\Entity;
+use App\Models\Event;
 use App\Services\Player\PlayerPageSchema;
 use App\Services\Player\PlayerQueueBuilder;
 use Carbon\Carbon;
@@ -65,7 +67,7 @@ class PlayerController extends Controller
         // for every page and offsets stay stable between pages. Keyed by viewer
         // (visibility differs per user) and day (upcoming/past flips at midnight).
         $window = $source === 'window' ? EventTimeWindow::from($validated['window']) : null;
-        $key = 'player-queue:v2:'.sha1((string) json_encode([
+        $key = 'player-queue:v3:'.sha1((string) json_encode([
             $source,
             $validated['id'] ?? null,
             $validated['slug'] ?? null,
@@ -135,6 +137,22 @@ class PlayerController extends Controller
             'entity' => ['id' => $entity->id, 'slug' => $entity->slug],
             'sources' => $sources,
             'page' => $sources === [] ? $builder->pageFor($entity) : null,
+        ]);
+    }
+
+    /**
+     * Playable sources for one link in an event's description, by AudioSource::hashFor().
+     */
+    public function linkSources(Request $request, Event $event, string $hash, PlayerQueueBuilder $builder): JsonResponse
+    {
+        abort_unless($event->isVisibleTo($request->user()), 404);
+
+        $url = $builder->descriptionUrl($event, $hash) ?? abort(404);
+        $sources = $builder->sourcesForUrl($url);
+
+        return response()->json([
+            'sources' => $sources,
+            'page' => $sources === [] ? ['provider' => AudioSource::providerOf($url), 'url' => $url] : null,
         ]);
     }
 }

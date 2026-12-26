@@ -647,6 +647,8 @@
     // ---- follow (star) -------------------------------------------------
 
     function updateStar(item) {
+        // a link from an event's description is nobody's page, so there is nothing to follow
+        el.star.hidden = !!(item && item.entity.kind === 'link');
         var followed = !!(item && item.entity.followed);
         el.star.setAttribute('aria-pressed', followed ? 'true' : 'false');
         el.star.querySelector('i').className = followed ? 'bi bi-star-fill' : 'bi bi-star';

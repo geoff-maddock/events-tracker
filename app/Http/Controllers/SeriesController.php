@@ -549,6 +549,7 @@ class SeriesController extends Controller
         // "Add to player" (#2366) when the series queue would have someone in it:
         // the series' own entities, or the lineups of its upcoming events
         $playerAvailable = $series->entities->contains->isPlayable()
+            || $upcomingEvents->contains(fn (Event $event) => OembedExtractor::audioUrlsIn($event->description) !== [])
             || Entity::query()
                 ->whereHas('events', fn ($q) => $q->whereIn('events.id', $upcomingEvents->pluck('id')))
                 ->whereHas('links', fn ($q) => $q->where(fn ($w) => $w->where('url', 'like', '%soundcloud.com%')->orWhere('url', 'like', '%bandcamp.com%')))

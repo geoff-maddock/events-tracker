@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AudioSource;
 use App\Models\Entity;
 use App\Models\EntityStatus;
 use App\Models\Event;
@@ -421,6 +422,46 @@ class PlayerQueueTest extends TestCase
         $this->assertSame([], $this->queueEntityIds($query));
         $this->assertSame([], $this->queueEntityIds($query, User::factory()->create()));
         $this->assertSame([$artist->id], $this->queueEntityIds($query, $admin));
+    }
+
+    public function test_links_in_an_events_description_are_queued_after_its_artists(): void
+    {
+        $artist = $this->artist('https://known.bandcamp.com/');
+        $event = $this->eventWith([$artist], ['description' => 'https://known.bandcamp.com/album/new https://jon.bandcamp.com/album/x https://soundcloud.com/nick https://silent.bandcamp.com/']);
+        // the same link on the next date of the night
+        $this->eventWith([], ['start_at' => $event->start_at->copy()->addWeek(), 'description' => 'https://jon.bandcamp.com/album/x']);
+        $source = ['provider' => 'bandcamp', 'url' => 'https://jon.bandcamp.com/album/x', 'raw' => 'https://bandcamp.com/EmbeddedPlayer/v=2/album=5/', 'title' => 'X', 'artist' => 'Jon', 'artwork' => null];
+        AudioSource::record('https://jon.bandcamp.com/album/x', [$source]);
+        AudioSource::record('https://silent.bandcamp.com/', []);
+
+        $response = $this->actingAs(User::factory()->create())->getJson('/player/queue?source=event&id='.$event->id)->assertOk()->assertJsonCount(3, 'items')
+            ->assertJsonPath('items.0.entity.id', $artist->id)
+            ->assertJsonPath('items.1.entity.name', 'Jon')
+            ->assertJsonPath('items.1.entity.kind', 'link')
+            ->assertJsonPath('items.1.providers', ['bandcamp'])
+            ->assertJsonPath('items.2.entity.name', $event->name)
+            ->assertJsonPath('items.2.providers', ['soundcloud']);
+        $this->getJson('/player/queue')->assertOk()->assertJsonCount(3, 'items');
+
+        $this->getJson($response->json('items.1.sources_url'))->assertOk()
+            ->assertJsonPath('sources.0.title', 'X')
+            ->assertJsonPath('sources.0.buy_url', 'https://jon.bandcamp.com/album/x');
+        $this->get('/events/'.$event->slug)->assertOk()->assertSee('Add to player');
+    }
+
+    public function test_description_links_are_only_served_for_an_event_the_viewer_can_see_and_that_has_them(): void
+    {
+        $url = 'https://jon.bandcamp.com/album/x';
+        AudioSource::record($url, []);
+        $hash = AudioSource::hashFor($url);
+        $event = $this->eventWith([], ['description' => $url]);
+        $private = $this->eventWith([], ['description' => $url, 'visibility_id' => Visibility::VISIBILITY_PRIVATE]);
+
+        $this->getJson("/player/events/{$event->slug}/links/{$hash}")->assertOk()
+            ->assertJsonPath('sources', [])
+            ->assertJsonPath('page', ['provider' => 'bandcamp', 'url' => $url]);
+        $this->getJson("/player/events/{$event->slug}/links/".sha1('other'))->assertNotFound();
+        $this->getJson("/player/events/{$private->slug}/links/{$hash}")->assertNotFound();
     }
 
     public function test_window_source_plays_the_shows_of_its_page(): void

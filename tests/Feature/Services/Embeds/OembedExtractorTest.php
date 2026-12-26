@@ -84,21 +84,6 @@ class OembedExtractorTest extends TestCase
     }
 
     #[Test]
-    public function extract_embeds_filters_soundcloud_urls()
-    {
-        $provider = new Provider();
-        $extractor = new OembedExtractor($provider);
-        $urls = [
-            'https://soundcloud.com/user/track',
-            'https://example.com/other'
-        ];
-
-        $extractor->extractEmbedsFromUrls($urls, "medium");
-        // the result is typed array; what matters here is that it returns without throwing
-        $this->addToAssertionCount(1);
-    }
-
-    #[Test]
     public function soundcloud_small_size_rewrites_visual_param_to_mini_player()
     {
         $provider = new Provider();

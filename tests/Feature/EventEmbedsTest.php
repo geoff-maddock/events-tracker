@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\BandcampSource;
+use App\Models\AudioSource;
 use App\Models\Entity;
 use App\Models\Event;
 use App\Models\Link;
@@ -270,7 +270,7 @@ class EventEmbedsTest extends TestCase
 
         $this->travel(OembedExtractor::FAILED_SOURCES_TTL_SECONDS + 60)->seconds();
         // the background lookup has found it since
-        BandcampSource::record('https://artist.bandcamp.com/album/gone', [[
+        AudioSource::record('https://artist.bandcamp.com/album/gone', [[
             'provider' => 'bandcamp', 'url' => 'https://artist.bandcamp.com/album/gone',
             'raw' => 'https://bandcamp.com/EmbeddedPlayer/v=2/album=1/', 'title' => null, 'artist' => null, 'artwork' => null,
         ]]);
