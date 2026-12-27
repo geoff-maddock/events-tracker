@@ -443,14 +443,14 @@ class SeriesController extends Controller
 
     /**
      * Relations events/card-tw reads per card (venue, type, visibility, tags,
-     * photos, entities, threads, and the viewer's response for the attend
+     * photos, entities and their links, threads, and the viewer's response for the attend
      * button), so a grid of cards is a fixed number of queries, not N per event.
      *
      * @return array<int|string, mixed>
      */
     private function eventCardEagerLoad(): array
     {
-        $eager = ['venue.photos', 'venue.locations', 'eventType', 'visibility', 'tags', 'photos', 'entities.roles', 'series.photos', 'threads', 'showings'];
+        $eager = ['venue.photos', 'venue.locations', 'eventType', 'visibility', 'tags', 'photos', 'entities.roles', 'entities.links', 'series.photos', 'threads', 'showings'];
         if ($this->user) {
             $eager['eventResponses'] = function ($query) {
                 $query->where('user_id', $this->user->id)->with('responseType');

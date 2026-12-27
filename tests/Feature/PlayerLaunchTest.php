@@ -13,7 +13,9 @@ use App\Models\User;
 use App\Models\UserStatus;
 use App\Models\Visibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -141,6 +143,76 @@ class PlayerLaunchTest extends TestCase
             ->assertOk()
             ->assertSee('aria-label="Play this event"', false)
             ->assertSee('href="'.$this->launchHref(['source' => 'event', 'id' => $event->id]).'"', false);
+    }
+
+    public function test_event_card_has_a_play_button_and_no_player_of_its_own(): void
+    {
+        $event = Event::factory()->create([
+            'name' => 'Warehouse Night',
+            'description' => 'Tickets: https://example.com/tickets',
+            'start_at' => now()->addDays(2),
+            'visibility_id' => Visibility::VISIBILITY_PUBLIC,
+        ]);
+        $venue = $this->entityWithLink('https://venue.bandcamp.com/');
+        $venue->roles()->attach(\App\Models\Role::where('name', 'Venue')->firstOrFail());
+        $event->entities()->attach($venue);
+        $button = 'data-player-query="'.e(http_build_query(['source' => 'event', 'id' => $event->id])).'"';
+
+        // a venue's own music isn't the show's
+        $this->get('/events')->assertOk()->assertSee('Warehouse Night')->assertDontSee($button, false);
+
+        $event->entities()->attach($this->entityWithLink('https://soundcloud.com/artist'));
+
+        $this->get('/events')->assertOk()
+            ->assertSee($button, false)
+            ->assertSee('title="Play: Warehouse Night"', false)
+            // the compact rows have an icon, named for the event
+            ->assertSee('aria-label="Play: Warehouse Night"', false)
+            ->assertDontSee('id="playlist-events-'.$event->id.'"', false);
+    }
+
+    public function test_event_card_plays_a_link_in_the_description(): void
+    {
+        $event = Event::factory()->create([
+            'description' => 'Stream: https://soundcloud.com/example/track-one',
+            'start_at' => now()->addDays(2),
+            'visibility_id' => Visibility::VISIBILITY_PUBLIC,
+        ]);
+
+        $this->get('/events')->assertOk()
+            ->assertSee('data-player-query="'.e(http_build_query(['source' => 'event', 'id' => $event->id])).'"', false);
+    }
+
+    /** The button reads the lineup's links and roles: pages of cards must load them together. */
+    #[DataProvider('cardPages')]
+    public function test_play_buttons_on_cards_add_no_queries_per_event(string $page): void
+    {
+        $series = Series::factory()->create(['slug' => 'weekly', 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);
+        $add = function () use ($series): void {
+            $event = Event::factory()->create(['series_id' => $series->id, 'start_at' => now()->addDay(), 'visibility_id' => Visibility::VISIBILITY_PUBLIC]);
+            $event->entities()->attach($this->entityWithLink('https://soundcloud.com/'.Str::random(8)));
+        };
+        $lookups = function () use ($page): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->get($page)->assertOk()->assertSee('source=event&amp;id=', false);
+
+            return collect(DB::getQueryLog())->filter(fn (array $query) => preg_match('/^select `(links|roles)`\.\*(?!.*`is_primary` = )/', $query['query']) === 1)->count();
+        };
+
+        $add();
+        $lookups(); // fills the caches
+        $one = $lookups();
+        $add();
+        $add();
+
+        $this->assertSame($one, $lookups());
+    }
+
+    /** @return array<string, array{string}> */
+    public static function cardPages(): array
+    {
+        return ['list' => ['/events'], 'home' => ['/'], 'series' => ['/series/weekly']];
     }
 
     public function test_series_page_offers_to_play_when_its_entities_have_audio(): void
