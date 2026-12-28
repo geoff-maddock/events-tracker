@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\Entity;
 use App\Models\Event;
 use App\Models\Follow;
+use App\Models\ResponseType;
 use App\Models\Tag;
 use App\Models\User;
+use App\Models\Visibility;
 use App\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -124,6 +126,47 @@ class OnboardingTest extends TestCase
             ->where('object_type', 'entity')
             ->where('object_id', $entity->id)
             ->count());
+    }
+
+    #[Test]
+    public function a_picked_event_is_saved_as_going_and_shows_on_your_radar(): void
+    {
+        $user = User::factory()->create(['user_status_id' => 1]);
+        $event = Event::factory()->create([
+            'name' => 'Zq Picked Show',
+            'start_at' => now()->addWeek(),
+            'visibility_id' => Visibility::VISIBILITY_PUBLIC,
+        ]);
+
+        // saving twice adds one response
+        foreach ([1, 0] as $added) {
+            $this->actingAs($user)->postJson(route('onboarding.store'), ['events' => [$event->id]])
+                ->assertOk()->assertJson(['success' => true, 'followed' => 0, 'attending' => $added]);
+        }
+
+        $this->assertSame(1, $event->eventResponses()
+            ->where('user_id', $user->id)
+            ->where('response_type_id', ResponseType::ATTENDING)
+            ->count());
+        $this->assertSame(0, Follow::where('user_id', $user->id)->count());
+        $this->assertTrue($user->fresh()->getAttendingFuture()->contains('id', $event->id));
+        $this->actingAs($user->fresh())->get(route('radar'))->assertOk()->assertSee('Zq Picked Show');
+    }
+
+    #[Test]
+    public function an_event_the_member_cannot_see_is_not_saved(): void
+    {
+        $user = User::factory()->create(['user_status_id' => 1]);
+        $event = Event::factory()->create([
+            'start_at' => now()->addWeek(),
+            'visibility_id' => Visibility::VISIBILITY_PRIVATE,
+            'created_by' => User::factory()->create()->id,
+        ]);
+
+        $this->actingAs($user)->postJson(route('onboarding.store'), ['events' => [$event->id]])
+            ->assertOk()->assertJson(['attending' => 0]);
+
+        $this->assertSame(0, $event->eventResponses()->count());
     }
 
     #[Test]

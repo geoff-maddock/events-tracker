@@ -4,8 +4,9 @@
     Shown to verified users who follow nothing yet. Lets them pick popular
     entities, tags, and events to follow. Each section pages client-side
     (up to 10 pages of options from the data endpoint) and selections are
-    kept across pages. Selecting "Follow selected" creates the follows and
-    marks onboarding complete. "Skip for now" dismisses it; a member who still
+    kept across pages. "Save picks" follows the artists, venues and tags, marks
+    the member as going to the events (#2631) and marks onboarding complete; if
+    that fails, the popup stays open with the picks still ticked. "Skip for now" dismisses it; a member who still
     follows nothing two weeks later is offered it once more, and that "No thanks"
     is final (#2602).
 --}}
@@ -33,7 +34,7 @@
                 @if ($lastOffer)
                 Pick a few artists, venues or genres, and their new events will show up on Your Radar and in your weekly email.
                 @else
-                Follow a few artists, venues, genres, or events below and we'll tailor your radar and recommendations to what you care about. Or skip for now and you can always browse the site to discover and follow more later.
+                Follow a few artists, venues or genres, or tick events you're going to, and we'll tailor your radar and recommendations to what you care about. Or skip for now and you can always browse the site to discover and follow more later.
                 @endif
             </p>
 
@@ -111,7 +112,7 @@
                     <!-- Events -->
                     <section x-show="events.length">
                         <div class="flex items-center justify-between mb-2">
-                            <h3 class="text-sm font-semibold text-foreground">Upcoming events</h3>
+                            <h3 class="text-sm font-semibold text-foreground">Going to any of these?</h3>
                             <div class="flex items-center gap-1" x-show="pageCount('events') > 1">
                                 <button type="button" @click="prevPage('events')" :disabled="page.events === 0"
                                         aria-label="Previous events"
@@ -155,7 +156,7 @@
             </button>
             <button type="button" @click="save()" :disabled="saving || totalSelected === 0"
                     class="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
-                <span x-show="!saving" x-text="totalSelected ? 'Follow ' + totalSelected + ' selected' : 'Follow selected'"></span>
+                <span x-show="!saving" x-text="totalSelected ? 'Save ' + totalSelected + (totalSelected === 1 ? ' pick' : ' picks') : 'Save picks'"></span>
                 <span x-show="saving">Saving…</span>
             </button>
         </div>
@@ -221,11 +222,27 @@
                     body: JSON.stringify(this.selected),
                 })
                     .then((response) => {
+                        // fetch only rejects when offline: an expired session or a server error lands here
+                        if (!response.ok) {
+                            this.saveFailed([401, 419].includes(response.status));
+                            return;
+                        }
                         this.open = false;
                         const funnelEvents = response.headers.get('X-Funnel-Events');
                         if (funnelEvents) window.sendFunnelEvents(JSON.parse(funnelEvents));
                     })
-                    .catch(() => { this.saving = false; });
+                    .catch(() => this.saveFailed());
+            },
+            // the popup stays open with everything still ticked, so nothing picked is lost silently
+            saveFailed(signedOut = false) {
+                this.saving = false;
+                window.notify({
+                    title: "Your picks weren't saved",
+                    message: signedOut
+                        ? 'Your session has expired. Reload the page, sign in and pick again.'
+                        : 'Something went wrong. Check your connection and try again.',
+                    level: 'error',
+                });
             },
             dismiss() {
                 if (this.saving) return;
