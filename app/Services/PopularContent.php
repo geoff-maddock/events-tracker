@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\DB;
  */
 class PopularContent
 {
+    /** an artist or venue with no event for this long has gone quiet and isn't suggested */
+    private const QUIET_AFTER_MONTHS = 12;
+
     /**
      * Upcoming, uncancelled events the viewer can see, most attendees first.
      *
@@ -45,7 +48,9 @@ class PopularContent
     }
 
     /**
-     * Active entities by follows plus events.
+     * Active entities by follows plus events, of those with a public event in the
+     * last year or coming up. The ranking counts every event ever, so without
+     * that a closed venue still marked Active stayed near the top (#2631).
      *
      * @return Collection<int, Entity>
      */
@@ -53,6 +58,10 @@ class PopularContent
     {
         return Entity::query()
             ->active()
+            ->whereHas('events', fn ($q) => $q
+                ->where(Event::visibleTo(null))
+                ->whereNull('events.cancelled_at')
+                ->where('events.last_start_at', '>=', Carbon::now()->subMonths(self::QUIET_AFTER_MONTHS)))
             ->withCount(['follows', 'events'])
             ->with(['photos', 'entityType'])
             ->orderByDesc(DB::raw('follows_count + events_count'))

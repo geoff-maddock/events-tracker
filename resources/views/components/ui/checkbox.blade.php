@@ -9,7 +9,8 @@
 ])
 
 @php
-$classes = 'h-4 w-4 rounded border border-input bg-transparent text-primary shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50';
+// the tick is a white picture: on the light theme it needs the dark fill behind it to show
+$classes = 'h-4 w-4 rounded border border-input bg-transparent checked:bg-primary checked:border-primary dark:checked:bg-transparent text-primary shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50';
 if ($hasError) {
     $classes .= ' border-destructive focus-visible:ring-destructive';
 }

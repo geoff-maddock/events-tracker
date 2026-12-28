@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Entity;
+use App\Models\EntityStatus;
 use App\Models\Event;
 use App\Models\Follow;
 use App\Models\ResponseType;
@@ -240,14 +241,14 @@ class OnboardingTest extends TestCase
         $user = User::factory()->create(['user_status_id' => 1]);
 
         $activeStatusId = \App\Models\EntityStatus::where('name', 'Active')->first()->id;
-        Entity::factory()->count(20)->create(['entity_status_id' => $activeStatusId]);
+        $entities = Entity::factory()->count(20)->create(['entity_status_id' => $activeStatusId]);
         Tag::factory()->count(20)->create();
         // The factory randomizes visibility_id; pin it to public so all ten
         // events pass the endpoint's visible() scope for this user.
         Event::factory()->count(10)->create([
             'start_at' => now()->addWeek(),
             'visibility_id' => \App\Models\Visibility::VISIBILITY_PUBLIC,
-        ]);
+        ])->first()->entities()->syncWithoutDetaching($entities->pluck('id'));
 
         $response = $this->actingAs($user)->getJson(route('onboarding.data'));
         $response->assertOk();
@@ -262,6 +263,32 @@ class OnboardingTest extends TestCase
         $this->assertLessThanOrEqual(80, count($data['entities']));
         $this->assertLessThanOrEqual(120, count($data['tags']));
         $this->assertLessThanOrEqual(60, count($data['events']));
+    }
+
+    #[Test]
+    public function inactive_and_quiet_artists_and_venues_are_not_offered(): void
+    {
+        $user = User::factory()->create(['user_status_id' => 1]);
+        $entity = function (string $name, int $status, ?\DateTimeInterface $eventAt, int $visibility = Visibility::VISIBILITY_PUBLIC): void {
+            $entity = Entity::factory()->create(['name' => $name, 'entity_status_id' => $status]);
+
+            if ($eventAt !== null) {
+                Event::factory()->create(['start_at' => $eventAt, 'visibility_id' => $visibility])
+                    ->entities()->syncWithoutDetaching([$entity->id]);
+            }
+        };
+
+        $entity('Zq Upcoming', EntityStatus::ACTIVE, now()->addWeek());
+        $entity('Zq Recent', EntityStatus::ACTIVE, now()->subMonths(11));
+        $entity('Zq Quiet', EntityStatus::ACTIVE, now()->subMonths(13));
+        $entity('Zq No Events', EntityStatus::ACTIVE, null);
+        $entity('Zq Only Private', EntityStatus::ACTIVE, now()->addWeek(), Visibility::VISIBILITY_PRIVATE);
+        $entity('Zq Inactive', EntityStatus::INACTIVE, now()->addWeek());
+
+        $offered = collect($this->actingAs($user)->getJson(route('onboarding.data'))->assertOk()->json('entities'))
+            ->pluck('name')->filter(fn (string $name) => str_starts_with($name, 'Zq '))->sort()->values()->all();
+
+        $this->assertSame(['Zq Recent', 'Zq Upcoming'], $offered);
     }
 
     #[Test]
