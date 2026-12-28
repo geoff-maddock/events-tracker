@@ -4,6 +4,7 @@ Good morning!
 
 This is your weekly update on upcoming events related to artists, venues, promoters, and keywords you follow on {{ $url }}.
 
+@include('emails.wrapped-line-markdown')
 @if (count($events) > 0)
 ### Summary of events:
 @foreach ($events as $event)

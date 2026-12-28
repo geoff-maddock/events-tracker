@@ -6,6 +6,7 @@ use App\Mail\Concerns\HasUnsubscribeLink;
 use App\Mail\Concerns\TracksEmailClicks;
 use App\Models\User;
 use App\Services\EmailPreferences;
+use App\Services\UserWrappedService;
 use App\Services\Utm;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
@@ -64,6 +65,7 @@ class WeeklyUpdate extends Mailable
         return $this->markdown('emails.weekly-update-markdown')
             ->from($this->reply_email, $this->site)
             ->subject($this->site.': Weekly Update - '.$dt->format('l F jS Y'))
+            ->with('wrapped', app(UserWrappedService::class)->emailLineFor($this->user))
             ->withUnsubscribeLink();
     }
 

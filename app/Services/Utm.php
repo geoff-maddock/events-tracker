@@ -23,6 +23,9 @@ class Utm
     /** to the contacts of an artist's or venue's page */
     public const PAGE = 'page';
 
+    /** the push of a year's Wrapped; the year follows it, as in wrapped2026 */
+    public const WRAPPED = 'wrapped';
+
     public static function email(string $url, string $campaign): string
     {
         return self::tag($url, ['utm_source' => 'email', 'utm_medium' => 'email', 'utm_campaign' => $campaign]);

@@ -46,6 +46,7 @@ The links the site sends out carry campaign tags (`App\Services\Utm`):
 | | `reminder` | the daily reminder |
 | | `alert` | new event, thread and post alerts |
 | | `page` | emails to an artist's or venue's contacts |
+| | `wrapped2026` (the year changes) | the Wrapped line in the first weekly email of January |
 | `discord` / `social` | `autopost`, `reminder`, `digest` | Discord posts |
 | `discord` / (not set) | (not set) | a weekly Discord roundup too long for all the tags |
 | `instagram` / `social` | `autopost` | Instagram stories posted by the site |

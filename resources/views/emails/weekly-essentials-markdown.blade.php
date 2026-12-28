@@ -4,6 +4,7 @@ Good morning!
 
 Nothing you follow on {{ $site }} has events this week, so here are the week's most popular events.
 
+@include('emails.wrapped-line-markdown')
 ### Essential events this week:
 @foreach ($essentials->events as $event)
 1. [{{ $event->name }}]({{ $url }}events/{{ $event->slug }})
