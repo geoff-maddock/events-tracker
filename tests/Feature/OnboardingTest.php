@@ -146,6 +146,7 @@ class OnboardingTest extends TestCase
             'user_id' => $user->id,
             'onboarding_completed_at' => now(),
             'onboarding_dismissed_at' => now(),
+            'follow_offer_closed_at' => now(),
         ]);
 
         $this->assertFalse($user->fresh()->shouldSeeOnboarding());
@@ -159,6 +160,7 @@ class OnboardingTest extends TestCase
         $profile = $user->fresh()->profile;
         $this->assertNull($profile->onboarding_completed_at);
         $this->assertNull($profile->onboarding_dismissed_at);
+        $this->assertNull($profile->follow_offer_closed_at);
     }
 
     #[Test]
@@ -226,5 +228,177 @@ class OnboardingTest extends TestCase
 
         $this->getJson(route('onboarding.data'))->assertUnauthorized();
         $this->postJson(route('onboarding.dismiss'))->assertUnauthorized();
+    }
+
+    private function dismisser(int $daysAgo): User
+    {
+        $user = User::factory()->create(['user_status_id' => 1]);
+        $user->profile()->create(['user_id' => $user->id, 'onboarding_dismissed_at' => now()->subDays($daysAgo)]);
+
+        return $user->fresh();
+    }
+
+    /** an event this user has just added, with one venue and one tag */
+    private function newEvent(User $user, array $attrs = []): Event
+    {
+        $active = \App\Models\EntityStatus::where('name', 'Active')->first()->id;
+        $venue = Entity::factory()->create(['entity_status_id' => $active, 'name' => 'Offer Venue']);
+        $event = Event::factory()->create([
+            'created_by' => $user->id,
+            'visibility_id' => \App\Models\Visibility::VISIBILITY_PUBLIC,
+            'venue_id' => $venue->id,
+            'promoter_id' => null,
+            'start_at' => now()->addWeek(),
+            ...$attrs,
+        ]);
+        $event->entities()->sync([$venue->id]);
+        $event->tags()->sync([Tag::factory()->create(['name' => 'Offer Tag'])->id]);
+
+        return $event->fresh();
+    }
+
+    #[Test]
+    public function a_dismisser_who_follows_nothing_is_offered_the_picker_once_more(): void
+    {
+        $this->assertFalse($this->dismisser(13)->shouldSeeOnboarding());
+
+        $user = $this->dismisser(15);
+        $this->assertTrue($user->shouldSeeOnboarding());
+        $this->actingAs($user)->get('/')->assertOk()->assertSee('id="onboarding-title"', false)->assertSee('No thanks');
+
+        $this->actingAs($user)->postJson(route('onboarding.dismiss'))->assertOk();
+        $this->assertNotNull($user->fresh()->profile->follow_offer_closed_at);
+
+        $this->travel(60)->days();
+        $this->assertFalse($user->fresh()->shouldSeeOnboarding());
+    }
+
+    #[Test]
+    public function a_dismisser_who_follows_something_is_not_offered_the_picker_again(): void
+    {
+        $user = $this->dismisser(15);
+        Follow::create(['user_id' => $user->id, 'object_type' => 'tag', 'object_id' => Tag::factory()->create()->id]);
+
+        $this->assertFalse($user->fresh()->shouldSeeOnboarding());
+    }
+
+    #[Test]
+    public function dismissing_again_early_keeps_the_first_date_and_the_second_offer(): void
+    {
+        $user = $this->dismisser(5);
+        $first = $user->profile->onboarding_dismissed_at;
+
+        $this->actingAs($user)->postJson(route('onboarding.dismiss'))->assertOk();
+
+        $profile = $user->fresh()->profile;
+        $this->assertTrue($first->equalTo($profile->onboarding_dismissed_at));
+        $this->assertNull($profile->follow_offer_closed_at);
+    }
+
+    #[Test]
+    public function a_new_event_offers_its_venue_and_tags_and_following_them_ends_the_offer(): void
+    {
+        $user = $this->dismisser(1);
+        $event = $this->newEvent($user);
+
+        $this->actingAs($user)->get(route('events.show', $event))
+            ->assertOk()->assertSee('data-follow-offer', false)->assertSee('Offer Venue')->assertSee('Offer Tag');
+
+        $this->actingAs($user)->post(route('onboarding.event.follow', ['event' => $event->id]), [
+            'entities' => [$event->venue_id],
+            'tags' => $event->tags->pluck('id')->all(),
+        ])->assertRedirect(route('events.show', $event));
+
+        $this->assertSame(2, Follow::where('user_id', $user->id)->count());
+        // picking here isn't finishing the sign-up step
+        $this->assertNull($user->fresh()->profile->onboarding_completed_at);
+        $this->actingAs($user->fresh())->get(route('events.show', $event))->assertDontSee('data-follow-offer', false);
+    }
+
+    #[Test]
+    public function the_event_offer_is_not_covered_by_the_picker(): void
+    {
+        $user = $this->dismisser(15);
+        $event = $this->newEvent($user);
+
+        $this->actingAs($user)->get(route('events.show', $event))
+            ->assertSee('data-follow-offer', false)->assertDontSee('id="onboarding-title"', false);
+    }
+
+    #[Test]
+    public function no_thanks_on_an_event_is_the_last_offer(): void
+    {
+        $user = $this->dismisser(1);
+        $event = $this->newEvent($user);
+
+        $this->actingAs($user)->post(route('onboarding.event.close', ['event' => $event->id]))
+            ->assertRedirect(route('events.show', $event));
+
+        $this->assertSame(0, Follow::where('user_id', $user->id)->count());
+        $this->actingAs($user->fresh())->get(route('events.show', $event))->assertDontSee('data-follow-offer', false);
+        $this->travel(60)->days();
+        $this->assertFalse($user->fresh()->shouldSeeOnboarding());
+    }
+
+    #[Test]
+    public function ticking_nothing_keeps_the_event_offer(): void
+    {
+        $user = $this->dismisser(1);
+        $event = $this->newEvent($user);
+
+        $this->actingAs($user)->post(route('onboarding.event.follow', ['event' => $event->id]))->assertRedirect();
+
+        $this->assertNull($user->fresh()->profile->follow_offer_closed_at);
+    }
+
+    #[Test]
+    public function the_event_offer_is_only_for_its_creator_and_only_while_new(): void
+    {
+        $user = $this->dismisser(1);
+        $other = $this->dismisser(1);
+        $event = $this->newEvent($user);
+
+        $this->actingAs($other)->get(route('events.show', $event))->assertOk()->assertDontSee('data-follow-offer', false);
+        $this->withExceptionHandling();
+        $this->actingAs($other)->post(route('onboarding.event.follow', ['event' => $event->id]), ['entities' => [$event->venue_id]])->assertNotFound();
+        $this->actingAs($other)->post(route('onboarding.event.close', ['event' => $event->id]))->assertNotFound();
+
+        $this->travel(2)->days();
+        $this->actingAs($user)->get(route('events.show', $event))->assertDontSee('data-follow-offer', false);
+    }
+
+    #[Test]
+    public function a_member_who_follows_things_gets_the_offer_on_their_first_event_only(): void
+    {
+        $user = User::factory()->create(['user_status_id' => 1]);
+        Follow::create(['user_id' => $user->id, 'object_type' => 'tag', 'object_id' => Tag::factory()->create()->id]);
+
+        $first = $this->newEvent($user);
+        $offer = app(\App\Services\FollowOffer::class);
+        $this->assertNotNull($offer->forEvent($first, $user));
+
+        // what they already follow isn't offered
+        Follow::create(['user_id' => $user->id, 'object_type' => 'entity', 'object_id' => $first->venue_id]);
+        $this->assertCount(0, $offer->forEvent($first, $user)['entities']);
+
+        $second = Event::factory()->create(['created_by' => $user->id, 'venue_id' => $first->venue_id]);
+        $second->tags()->sync([Tag::factory()->create()->id]);
+        $this->assertNull($offer->forEvent($second->fresh(), $user));
+    }
+
+    #[Test]
+    public function empty_following_lists_link_to_the_picker_for_their_owner_only(): void
+    {
+        $user = $this->dismisser(1);
+        $other = $this->dismisser(1);
+
+        foreach (['tags', 'entities', 'series'] as $tab) {
+            $url = '/users/'.$user->id.'?tabs[events]=created&tabs[following]='.$tab;
+            $this->actingAs($user)->get($url)->assertOk()->assertSee('Pick what to follow');
+            $this->actingAs($other)->get($url)->assertOk()->assertDontSee('Pick what to follow');
+        }
+
+        $this->actingAs($user)->get(route('entities.following'))->assertOk()->assertSee('Pick what to follow');
+        $this->actingAs($user)->get(route('series.following'))->assertOk()->assertSee('Pick what to follow');
     }
 }

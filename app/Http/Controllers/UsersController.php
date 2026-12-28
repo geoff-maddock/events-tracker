@@ -767,6 +767,7 @@ class UsersController extends Controller
 
         $profile->onboarding_completed_at = null;
         $profile->onboarding_dismissed_at = null;
+        $profile->follow_offer_closed_at = null;
         $profile->save();
 
         flash()->success('Success', 'Onboarding has been re-enabled.');

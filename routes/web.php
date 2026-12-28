@@ -95,6 +95,9 @@ Route::middleware('auth')->group(function () {
     Route::get('onboarding/data', [\App\Http\Controllers\OnboardingController::class, 'data'])->name('onboarding.data');
     Route::post('onboarding/follow', [\App\Http\Controllers\OnboardingController::class, 'store'])->name('onboarding.store');
     Route::post('onboarding/dismiss', [\App\Http\Controllers\OnboardingController::class, 'dismiss'])->name('onboarding.dismiss');
+    // the follow card on an event its creator has just added (#2602)
+    Route::post('onboarding/events/{event}/follow', [\App\Http\Controllers\OnboardingController::class, 'followFromEvent'])->name('onboarding.event.follow');
+    Route::post('onboarding/events/{event}/close', [\App\Http\Controllers\OnboardingController::class, 'closeEventOffer'])->name('onboarding.event.close');
     // "Pick what to follow" in the Essential Events email (#2102): open the picker, even if dismissed before
     Route::get('onboarding', fn () => redirect('/')->with('show_onboarding', true))->name('onboarding.open');
 });

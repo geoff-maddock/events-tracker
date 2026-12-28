@@ -478,10 +478,20 @@
                 <div class="p-6">
                     @switch($tabs['following'])
                         @case('tags')
-                            @include('tags.list-tw', ['tags' => $user->getTagsFollowing()])
+                            @php $followed = $user->getTagsFollowing(); @endphp
+                            @if (count($followed) === 0 && Auth::id() === $user->id)
+                                @include('partials.following-empty-tw', ['what' => 'tags'])
+                            @else
+                                @include('tags.list-tw', ['tags' => $followed])
+                            @endif
                             @break
                         @case('entities')
-                            @include('entities.list-tw', ['entities' => $user->getEntitiesFollowing()->take(20)])
+                            @php $followed = $user->getEntitiesFollowing()->take(20); @endphp
+                            @if (count($followed) === 0 && Auth::id() === $user->id)
+                                @include('partials.following-empty-tw', ['what' => 'artists or venues'])
+                            @else
+                                @include('entities.list-tw', ['entities' => $followed])
+                            @endif
                             <div class="mt-4 pt-4 border-t border-border">
                                 <a href="{{ route('entities.following') }}" class="text-primary hover:underline text-sm">
                                     View all followed &rarr;
@@ -489,7 +499,12 @@
                             </div>
                             @break
                         @case('series')
-                            @include('series.list-tw', ['series' => $user->getSeriesFollowing()->take(20)])
+                            @php $followed = $user->getSeriesFollowing()->take(20); @endphp
+                            @if (count($followed) === 0 && Auth::id() === $user->id)
+                                @include('partials.following-empty-tw', ['what' => 'series'])
+                            @else
+                                @include('series.list-tw', ['series' => $followed])
+                            @endif
                             <div class="mt-4 pt-4 border-t border-border">
                                 <a href="{{ route('series.following') }}" class="text-primary hover:underline text-sm">
                                     View all series followed &rarr;

@@ -33,6 +33,10 @@
 	</a>
 </div>
 
+@if (!empty($followOffer))
+@include('events.follow-offer-tw')
+@endif
+
 <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
 	
 	<!-- Main Content -->

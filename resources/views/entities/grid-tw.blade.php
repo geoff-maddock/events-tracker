@@ -5,5 +5,9 @@
 	@endforeach
 </div>
 @else
+@if (($type ?? '') === 'Following' && empty($hasFilter))
+@include('partials.following-empty-tw', ['what' => 'artists or venues'])
+@else
 <x-empty-state icon="bi-building" compact>No artists or venues found.</x-empty-state>
+@endif
 @endif

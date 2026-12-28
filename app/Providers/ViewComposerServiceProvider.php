@@ -3,13 +3,16 @@
 namespace App\Providers;
 
 use App\Models\Entity;
+use App\Models\Event;
 use App\Models\Series;
 use App\Services\FeedbackPromptService;
+use App\Services\FollowOffer;
 use App\Services\Outreach\OutreachQueue;
 use App\Services\SubjectWrappedService;
 use App\Services\UserWrappedService;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 class ViewComposerServiceProvider extends ServiceProvider
 {
@@ -23,6 +26,22 @@ class ViewComposerServiceProvider extends ServiceProvider
         $this->composeFeedbackPrompt();
         $this->composeSubjectWrapped();
         $this->composeOutreachTabs();
+        $this->composeFollowOffer();
+    }
+
+    /**
+     * The follow card on an event its creator has just added (#2602). No query
+     * for anyone else. Route::has: a route cache from before the deploy.
+     */
+    private function composeFollowOffer(): void
+    {
+        view()->composer('events.show-tw', function ($view) {
+            $event = $view->getData()['event'] ?? null;
+
+            $view->with('followOffer', $event instanceof Event && Route::has('onboarding.event.follow')
+                ? app(FollowOffer::class)->forEvent($event, Auth::user())
+                : null);
+        });
     }
 
     /**

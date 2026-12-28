@@ -137,6 +137,8 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST images/stash',
             'POST job-status/notifications/read',
             'POST onboarding/dismiss',
+            'POST onboarding/events/{event}/close',
+            'POST onboarding/events/{event}/follow',
             'POST onboarding/follow',
             'POST posts',
             'POST posts/{id}/like',
