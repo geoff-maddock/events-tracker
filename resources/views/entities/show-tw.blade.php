@@ -421,15 +421,19 @@
 		@endif
 
 		<!-- Contacts -->
-		@if ($canEditEntity || !$entity->contacts->isEmpty())
+		@php $contacts = $entity->contactsVisibleTo($user ?: null); @endphp
+		@if ($canEditEntity || !$contacts->isEmpty())
 		<x-show-card title="Contacts" icon="bi-person">
-			@if ($entity->contacts->isEmpty())
+			@if ($contacts->isEmpty())
 				<p class="text-sm text-muted-foreground">No contacts yet.</p>
 			@else
 				<div class="space-y-3">
-					@foreach ($entity->contacts as $contact)
+					@foreach ($contacts as $contact)
 					<div class="text-sm">
 						<div class="font-medium text-muted-foreground">{{ $contact->name }}</div>
+						@if ($canEditEntity && !$contact->isVisibleTo(null, $entity))
+						<div class="text-xs text-muted-foreground"><i class="bi bi-lock mr-1"></i>{{ $contact->visibility->name ?? 'No visibility set' }}</div>
+						@endif
 						@if ($contact->email)
 						<a href="mailto:{{ $contact->email }}" class="text-primary hover:text-primary/90">
 							{{ $contact->email }}

@@ -633,7 +633,7 @@ class EntitiesController extends Controller
         }
 
         // eager-load relations consumed by the page + JSON-LD (App\Services\EntitySchema)
-        $entity->loadMissing(['roles', 'aliases', 'photos', 'tags', 'locations.visibility', 'links', 'entityType']);
+        $entity->loadMissing(['roles', 'aliases', 'photos', 'tags', 'locations.visibility', 'contacts.visibility', 'links', 'entityType']);
 
         // get the threads for the entity
         $threads = $entity->threads()->visible($this->user)->paginate($this->limit);

@@ -135,9 +135,10 @@ class ICalBuilder
         // set up the venue location
         $location = $event->venueLabel() ? new Location($this->venueLine($event)) : null;
 
-        // the promoter's first contact with an email address is the organizer
+        // the promoter's first public contact with an email address is the organizer:
+        // the file is handed on and fetched anonymously, whoever asked for it
         $organizer = null;
-        foreach ($event->promoter->contacts ?? [] as $contact) {
+        foreach ($event->promoter?->contactsVisibleTo(null) ?? [] as $contact) {
             if ($contact->email) {
                 $organizer = new Organizer(
                     new EmailAddress($contact->email),

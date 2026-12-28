@@ -479,6 +479,18 @@ class Entity extends Eloquent implements HasPhotos
     }
 
     /**
+     * The contacts $user may see: use this, not `contacts`, wherever they are shown.
+     *
+     * @return Collection<int, Contact>
+     */
+    public function contactsVisibleTo(?User $user): Collection
+    {
+        return $this->contacts
+            ->filter(fn (Contact $contact) => $contact->isVisibleTo($user, $this))
+            ->values();
+    }
+
+    /**
      * The contacts that belong to the entity.
      */
     public function series(): BelongsToMany
