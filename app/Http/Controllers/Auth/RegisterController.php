@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Rules\NotDisposableEmail;
 use App\Rules\UntrustedLinks;
 use App\Rules\SignupFormSubmission;
+use App\Services\FunnelEvents;
 use App\Services\Outreach\OutreachClaims;
 use App\Services\PendingActions;
 use App\Services\Signup\SignupFormToken;
@@ -129,6 +130,8 @@ class RegisterController extends Controller
         // score before logging, so the IP burst counts only earlier signups (#2312)
         app(SignupRiskScorer::class)->assessRegistration($user, $request->ip());
         Activity::log($user, null, 1, sprintf('New user registered: %s', $user->email));
+
+        app(FunnelEvents::class)->signUp($request);
 
         if (! $user->hasVerifiedEmail()) {
             $request->session()->flash('show_verification_notice', $user->email);

@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\Tag;
 use App\Models\EventShare;
 use App\Services\ImageHandler;
+use App\Services\Utm;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\File as HttpFile;
@@ -132,7 +133,7 @@ class InstagramEventPoster extends InstagramPoster
 
         $imageUrl = $this->storyPhotoUrl($event->getPrimaryPhoto());
         $caption = urlEncode(InstagramCaption::forEvent($event));
-        $result = $this->publishStoryPhoto($imageUrl, $caption, route('events.show', $event->id));
+        $result = $this->publishStoryPhoto($imageUrl, $caption, Utm::instagram(route('events.show', $event->id)));
 
         $this->recordShare($event, $result, $userId);
 

@@ -19,6 +19,7 @@ use App\Models\Series;
 use App\Models\Tag;
 use App\Models\User;
 use App\Models\Visibility;
+use App\Services\FunnelEvents;
 use App\Services\SeriesWriter;
 use App\Services\Embeds\OembedExtractor;
 use App\Services\ImageHandler;
@@ -753,6 +754,7 @@ class SeriesController extends Controller
 
             // add to activity log
             Activity::log($series, $this->user, 6);
+            app(FunnelEvents::class)->follow($request, 'series');
         }
 
         if ($request->ajax()) {

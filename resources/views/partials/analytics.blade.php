@@ -10,6 +10,11 @@
   gtag('js', new Date());
   gtag('config', '{{ config('app.analytics') }}');
 
+  // what a visitor did, as recorded by App\Services\FunnelEvents (#2579)
+  window.sendFunnelEvents = function (events) {
+    events.forEach(function (event) { gtag('event', event.name, Object.assign({}, event.params)); });
+  };
+
   (function () {
     var loaded = false;
     // Input events only, never 'scroll': page scripts scroll elements themselves

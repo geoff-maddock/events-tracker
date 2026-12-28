@@ -10,6 +10,7 @@ use App\Models\DiscordTarget;
 use App\Models\Event;
 use App\Models\EventShare;
 use App\Models\User;
+use App\Services\Utm;
 use Carbon\CarbonInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
@@ -56,7 +57,7 @@ class DiscordEventPoster
             (int) $event->getKey(),
             $reason,
             $reasonKey,
-            fn (): array => $this->builder->forEvent($event, $target),
+            fn (): array => $this->builder->forEvent($event, $target, $reason === DiscordPost::REASON_REMINDER ? Utm::REMINDER : Utm::AUTOPOST),
             $userId,
             $event,
         );

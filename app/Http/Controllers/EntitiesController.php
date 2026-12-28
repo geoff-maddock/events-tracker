@@ -20,6 +20,7 @@ use App\Models\Role;
 use App\Models\Tag;
 use App\Models\User;
 use App\Services\Embeds\OembedExtractor;
+use App\Services\FunnelEvents;
 use App\Services\ImageHandler;
 use App\Services\SessionStore\ListParameterSessionStore;
 use App\Services\Integrations\InstagramEntityPoster;
@@ -837,6 +838,10 @@ class EntitiesController extends Controller
 
         // add to activity log
         Activity::log($entity, $this->user, Action::FOLLOW);
+
+        if ($follow->wasRecentlyCreated) {
+            app(FunnelEvents::class)->follow($request, 'entity');
+        }
 
         // handle the request if ajax
         if ($request->ajax()) {

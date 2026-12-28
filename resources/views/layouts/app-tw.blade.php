@@ -100,6 +100,8 @@
 	<!-- End Google Tag Manager (noscript) -->
 	@endif
 
+	@includeWhen(\App\Services\FunnelEvents::enabled(), 'partials.funnel-events')
+
 	@include('partials.toasts')
 
 	<div class="layout-shell-tw flex min-h-screen lg:h-screen bg-background">

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use App\Rules\NotDisposableEmail;
 use App\Rules\SignupFormSubmission;
+use App\Services\FunnelEvents;
 use App\Services\Outreach\OutreachClaims;
 use App\Services\PendingActions;
 use App\Services\SignIn\CodeAccounts;
@@ -117,6 +118,8 @@ class LoginCodeController extends Controller
 
         $user = $this->accounts->existing($email);
         $isNew = null === $user;
+        // the code also proves the address of a new account, or of one that never opened its link
+        $verifies = !$user?->hasVerifiedEmail();
 
         if (null !== $user) {
             // CheckBanned only sees who is signed in on the next request
@@ -135,6 +138,12 @@ class LoginCodeController extends Controller
 
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+
+        $funnel = app(FunnelEvents::class);
+        $isNew ? $funnel->signUp($request, 'code') : $funnel->login($request, 'code');
+        if ($verifies) {
+            $funnel->verify($request);
+        }
 
         $response = app(PendingActions::class)->complete($request, $user)
             ?? app(OutreachClaims::class)->redirectAfterAuth($request)

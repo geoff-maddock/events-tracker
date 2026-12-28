@@ -486,12 +486,12 @@ class DigestEngagementTest extends TestCase
         $event = $user->getAttendingFuture()->first();
 
         // the event's own link, not the first tracked one (the header logo goes to /)
-        $pattern = '#href="([^"]*/email/click/[^"]*to=%2Fevents%2F'.preg_quote(rawurlencode($event->slug), '#').'&[^"]*)"#';
+        $pattern = '#href="([^"]*/email/click/[^"]*to=%2Fevents%2F'.preg_quote(rawurlencode($event->slug), '#').'%3F[^"]*)"#';
         preg_match($pattern, (string) $this->sentWeekly($user)->getHtmlBody(), $m);
         $this->assertNotEmpty($m, 'expected a tracked link to the event in the digest');
         $link = html_entity_decode($m[1]);
 
-        $this->get($link)->assertRedirect(url('/events/'.$event->slug));
+        $this->get($link)->assertRedirect(url('/events/'.$event->slug.'?utm_source=email&utm_medium=email&utm_campaign=digest'));
 
         $this->assertNotNull($user->profile->fresh()->email_clicked_at);
     }

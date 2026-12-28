@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -403,5 +404,40 @@ class LoginCodeTest extends TestCase
         $mail->assertHasSubject('012345 is your '.config('app.app_name').' code');
         $mail->assertSeeInHtml('012345');
         $mail->assertSeeInText('10 minutes');
+    }
+
+    /**
+     * What Google Analytics is told (#2579).
+     *
+     * @param array<string, mixed>|null $member null for an address with no account
+     * @param list<string>              $events
+     */
+    #[Test]
+    #[DataProvider('counted')]
+    public function a_code_is_counted_as_a_sign_up_or_a_sign_in(?array $member, array $events): void
+    {
+        config(['app.analytics' => 'G-TEST123']);
+        if (null !== $member) {
+            $this->member($member);
+        }
+
+        $this->ask();
+        $this->type($this->wrong());
+        $this->assertFalse(session()->has('funnel_events'));
+
+        $this->type($this->code())->assertRedirect('/');
+        $recorded = session('funnel_events');
+
+        $this->assertSame($events, array_column($recorded, 'name'));
+        $this->assertSame(['method' => 'code'], $recorded[0]['params']);
+    }
+
+    public static function counted(): array
+    {
+        return [
+            'a new account' => [null, ['sign_up', 'verify']],
+            'a member' => [[], ['login']],
+            'a member who never opened the verification link' => [['email_verified_at' => null], ['login', 'verify']],
+        ];
     }
 }

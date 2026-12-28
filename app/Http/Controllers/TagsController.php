@@ -13,6 +13,7 @@ use App\Models\Series;
 use App\Models\Tag;
 use App\Models\TagType;
 use App\Models\Visibility;
+use App\Services\FunnelEvents;
 use App\Services\SubjectWrappedService;
 use App\Services\StringHelper;
 use Illuminate\Http\RedirectResponse;
@@ -324,6 +325,7 @@ class TagsController extends Controller
 
             // add to activity log
             Activity::log($tag, $this->user, 6);
+            app(FunnelEvents::class)->follow($request, 'tag');
         }
 
         // handle the request if ajax

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
+use App\Services\FunnelEvents;
 use App\Services\Outreach\OutreachClaims;
 use App\Services\PendingActions;
 use Illuminate\Foundation\Auth\VerifiesEmails;
@@ -108,6 +109,11 @@ class VerificationController extends Controller
 
         if ($emailChange && Auth::id() !== $user->id) {
             return redirect()->route('login')->with('status', 'Your new email address is verified. Please log in.');
+        }
+
+        // a changed address isn't a new member
+        if (!$emailChange) {
+            app(FunnelEvents::class)->verify($request);
         }
 
         // Optional: auto-login after verification
