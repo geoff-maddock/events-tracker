@@ -106,9 +106,12 @@ return [
     | rid of old sessions from storage. Here are the chances that it will
     | happen on a given request. By default, the odds are 2 out of 100.
     |
+    | Off here: scanning the session files takes over 2 seconds in production.
+    | The scheduler runs session:prune-expired every hour instead.
+    |
     */
 
-    'lottery' => [2, 100],
+    'lottery' => [0, 100],
 
     /*
     |--------------------------------------------------------------------------
