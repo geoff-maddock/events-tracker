@@ -81,6 +81,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('images:prune-temp')->daily()->timezone('America/New_York')->at('03:30');
 
         // housekeeping (#2392): nothing else ever deletes these
+        // the session lottery is off, so this is what deletes expired sessions
+        $schedule->command('session:prune-expired')->hourlyAt(20);
         $schedule->command('cache:prune-expired')->daily()->timezone('America/New_York')->at('04:15');
         $schedule->command('clicks:prune')->daily()->timezone('America/New_York')->at('04:30');
         // failed jobs are kept 30 days for debugging
