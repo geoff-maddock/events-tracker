@@ -188,11 +188,11 @@
 
 	@auth
 		{{-- Never stack two modals: the just-registered activation prompt wins,
-		     then onboarding, then the seasonal Wrapped prompt (#2507), then the
+		     then onboarding (not over an event's own follow card, #2602), then the seasonal Wrapped prompt (#2507), then the
 		     feedback prompt. --}}
 		@if(session('show_verification_notice'))
 			@include('partials.verify-email-modal', ['email' => session('show_verification_notice'), 'emailChanged' => session('verification_notice_reason') === 'email-changed'])
-		@elseif(auth()->user()->shouldSeeOnboarding() || session('show_onboarding'))
+		@elseif(session('show_onboarding') || (empty($followOffer) && auth()->user()->shouldSeeOnboarding()))
 			@include('partials.onboarding-modal')
 		@elseif(!empty($wrappedPrompt))
 			@include('wrapped.prompt-tw', ['prompt' => $wrappedPrompt])

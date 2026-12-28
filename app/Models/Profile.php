@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property int|null                                                    $setting_feedback_requests
  * @property \Illuminate\Support\Carbon|null                             $onboarding_completed_at
  * @property \Illuminate\Support\Carbon|null                             $onboarding_dismissed_at
+ * @property \Illuminate\Support\Carbon|null                             $follow_offer_closed_at
  * @property \Illuminate\Support\Carbon|null                             $digests_paused_at
  * @property \Illuminate\Support\Carbon|null                             $digests_confirmed_at
  * @property \Illuminate\Support\Carbon|null                             $email_clicked_at
@@ -71,7 +72,7 @@ class Profile extends Eloquent
     }
 
     protected $fillable = [
-        'first_name', 'last_name', 'bio', 'alias', 'location', 'facebook_username', 'twitter_username', 'instagram_username','default_theme', 'setting_weekly_update', 'setting_daily_update', 'setting_instant_update', 'setting_forum_update', 'setting_notify_threads_by_follow', 'setting_public_profile', 'setting_feedback_requests', 'onboarding_completed_at', 'onboarding_dismissed_at'
+        'first_name', 'last_name', 'bio', 'alias', 'location', 'facebook_username', 'twitter_username', 'instagram_username','default_theme', 'setting_weekly_update', 'setting_daily_update', 'setting_instant_update', 'setting_forum_update', 'setting_notify_threads_by_follow', 'setting_public_profile', 'setting_feedback_requests', 'onboarding_completed_at', 'onboarding_dismissed_at', 'follow_offer_closed_at'
     ];
 
     protected $attributes = [
@@ -84,6 +85,7 @@ class Profile extends Eloquent
         'updated_at' => 'datetime',
         'onboarding_completed_at' => 'datetime',
         'onboarding_dismissed_at' => 'datetime',
+        'follow_offer_closed_at' => 'datetime',
         'digests_paused_at' => 'datetime',
         'digests_confirmed_at' => 'datetime',
         'email_clicked_at' => 'datetime',

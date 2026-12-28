@@ -95,6 +95,9 @@ class User extends Authenticatable implements AuthorizableContract, CanResetPass
     use HasFactory;
     use HasApiTokens;
 
+    /** how long after dismissing onboarding it is offered once more, in days */
+    private const SECOND_FOLLOW_OFFER_DAYS = 14;
+
     /**
      * The database table used by the model.
      *
@@ -402,8 +405,8 @@ class User extends Authenticatable implements AuthorizableContract, CanResetPass
      * shown to this user (issue #901).
      *
      * It surfaces for verified users who are not following anything yet and who
-     * have neither completed nor dismissed it. Once completed or dismissed it
-     * never auto-shows again.
+     * have neither completed nor dismissed it. Someone who dismissed it and
+     * still follows nothing is offered it once more (#2602).
      */
     public function shouldSeeOnboarding(): bool
     {
@@ -413,11 +416,25 @@ class User extends Authenticatable implements AuthorizableContract, CanResetPass
 
         $profile = $this->profile;
 
-        if ($profile && ($profile->onboarding_completed_at || $profile->onboarding_dismissed_at)) {
+        if ($profile && ($profile->onboarding_completed_at
+            || ($profile->onboarding_dismissed_at && ! $this->isDueSecondFollowOffer()))) {
             return false;
         }
 
         return $this->follows()->count() === 0;
+    }
+
+    /**
+     * Whether onboarding was dismissed long enough ago to offer it once more
+     * (#2602), and the last offer hasn't been answered yet.
+     */
+    public function isDueSecondFollowOffer(): bool
+    {
+        $profile = $this->profile;
+
+        return $profile?->onboarding_dismissed_at !== null
+            && $profile->follow_offer_closed_at === null
+            && $profile->onboarding_dismissed_at->lte(now()->subDays(self::SECOND_FOLLOW_OFFER_DAYS));
     }
 
     /**
