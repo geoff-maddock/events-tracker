@@ -140,6 +140,8 @@
             loading: false,
             controller: null,
             results: { events: [], entities: [], series: [], tags: [], modules: [] },
+            // the closest spelling, when the results are for that instead of the query
+            spelling: null,
             activeKey: null,
             activeIdx: -1,
             _savedBodyOverflow: '',
@@ -200,6 +202,7 @@
             async fetch() {
                 const q = this.query.trim();
                 if (q.length < 3) {
+                    this.spelling = null;
                     this.results = { events: [], entities: [], series: [], tags: [], modules: [] };
                     if (!this.overlay) this.open = false;
                     return;
@@ -220,6 +223,7 @@
                         { events: [], entities: [], series: [], tags: [], modules: [] },
                         data.results || {}
                     );
+                    this.spelling = data.spelling || null;
                     this.activeKey = null;
                     this.activeIdx = -1;
                 } catch (err) {
@@ -265,7 +269,7 @@
             },
 
             highlight(text) {
-                const q = this.query.trim();
+                const q = (this.spelling || this.query).trim();
                 if (!q) return this.escape(text);
                 const escaped = this.escape(text);
                 const pattern = q.split(/\s+/).filter(Boolean).map(this.escapeRegex).join('|');

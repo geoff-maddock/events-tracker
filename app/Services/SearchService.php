@@ -28,8 +28,10 @@ class SearchService
      */
     private const FULLTEXT_MIN_LENGTH = 3;
 
-    public function __construct(private readonly ModuleRegistry $moduleRegistry = new ModuleRegistry)
-    {
+    public function __construct(
+        private readonly ModuleRegistry $moduleRegistry = new ModuleRegistry,
+        private readonly SpellingFinder $spellingFinder = new SpellingFinder,
+    ) {
     }
 
     /**
@@ -50,22 +52,30 @@ class SearchService
      *   threadsCount: int,
      *   modules: \Illuminate\Support\Collection<int, array{name:string, url:string, icon:string, description:string}>,
      *   modulesCount: int,
+     *   spelling: ?string,
      * }
+     *
+     * `spelling` is set when nothing was called what was typed, and the results
+     * are those of the closest spelling instead.
      */
     public function all(string $keyword, ?User $user, int $perPage = 20): array
     {
         $keyword = trim(preg_replace('/\s+/', ' ', $keyword) ?? '');
-        $slug = Str::slug($keyword, '-');
 
-        $events   = $this->events($keyword, $slug, $user, $perPage);
-        $series   = $this->series($keyword, $slug, $user, $perPage);
-        $entities = $this->entities($keyword, $perPage);
-        $tags     = $this->tags($keyword, $perPage);
+        $sections = $this->mainSections($keyword, $user, $perPage);
+        $spelling = null;
+        if (0 === $this->mainSectionsTotal($sections)) {
+            $spelling = $this->spellingFinder->closest($keyword, $user);
+            if ($spelling !== null) {
+                $sections = $this->mainSections($spelling, $user, $perPage);
+            }
+        }
+        ['events' => $events, 'series' => $series, 'entities' => $entities, 'tags' => $tags, 'tagsCount' => $tagsCount] = $sections;
+
         $users    = $this->users($keyword, $perPage);
         $threads  = $this->threads($keyword, $user, $perPage);
         $modules  = collect($this->moduleRegistry->search($keyword, $user));
 
-        $tagsCount    = $this->countLike(Tag::query(), ['name'], $keyword);
         $usersCount   = $this->countLike(User::query(), ['name'], $keyword);
 
         $this->logSearch($keyword, $user, 'web', $events->total() + $series->total() + $entities->total() + $tagsCount + $usersCount + $threads->total() + $modules->count());
@@ -85,20 +95,51 @@ class SearchService
             'threadsCount'  => $threads->total(),
             'modules'       => $modules,
             'modulesCount'  => $modules->count(),
+            'spelling'      => $spelling,
         ];
+    }
+
+    /**
+     * The sections that a misspelled keyword is searched again for.
+     *
+     * @return array{events: LengthAwarePaginator, series: LengthAwarePaginator, entities: LengthAwarePaginator, tags: Paginator, tagsCount: int}
+     */
+    private function mainSections(string $keyword, ?User $user, int $perPage): array
+    {
+        $slug = Str::slug($keyword, '-');
+
+        return [
+            'events'    => $this->events($keyword, $slug, $user, $perPage),
+            'series'    => $this->series($keyword, $slug, $user, $perPage),
+            'entities'  => $this->entities($keyword, $perPage),
+            'tags'      => $this->tags($keyword, $perPage),
+            'tagsCount' => $this->countLike(Tag::query(), ['name'], $keyword),
+        ];
+    }
+
+    /**
+     * @param  array{events: LengthAwarePaginator, series: LengthAwarePaginator, entities: LengthAwarePaginator, tags: Paginator, tagsCount: int}  $sections
+     */
+    private function mainSectionsTotal(array $sections): int
+    {
+        return $sections['events']->total() + $sections['series']->total() + $sections['entities']->total() + $sections['tagsCount'];
     }
 
     private function events(string $keyword, string $slug, ?User $user, int $perPage): LengthAwarePaginator
     {
         $useFulltext = $this->useFulltext($keyword);
         $lower = mb_strtolower($keyword);
+        $name = new SearchName($keyword);
+        // the venue or promoter with that name
+        $namedIds = $name->whereEquals(DB::table('entities'), 'entities.name')->pluck('id')->all();
 
         $query = Event::query()
             // what events/card-tw reads per card (#2173)
             ->with(EventsController::cardEventEagerLoad($user))
             ->whereIntegerInRaw('events.id', $this->idsMatchingAny([
                 // Text match on event's own columns.
-                $this->textMatchIds('events', ['name', 'short', 'description'], $keyword, $useFulltext),
+                $this->textMatchIds('events', $keyword, $useFulltext),
+                $this->nameMatchIds('events', $name),
                 // Related-entity / tag / series matches (case-insensitive).
                 // through the model, so an unlisted entity only leads an admin to its events
                 DB::table('entity_event')
@@ -109,15 +150,16 @@ class SearchService
                     ->whereRaw('LOWER(tags.name) = ?', [$lower])
                     ->select('event_tag.event_id as id'),
                 DB::table('events')->select('id')
-                    ->whereIn('series_id', DB::table('series')->whereRaw('LOWER(name) = ?', [$lower])->select('id')),
-                DB::table('events')->select('id')
-                    ->whereIn('venue_id', DB::table('entities')->whereRaw('LOWER(name) = ?', [$lower])->select('id')),
-                DB::table('events')->select('id')
-                    ->whereIn('promoter_id', DB::table('entities')->whereRaw('LOWER(name) = ?', [$lower])->select('id')),
+                    ->whereIn('series_id', $name->whereEquals(DB::table('series'), 'series.name')->select('id')),
+                DB::table('events')->select('id')->whereIntegerInRaw('venue_id', $namedIds),
+                DB::table('events')->select('id')->whereIntegerInRaw('promoter_id', $namedIds),
             ]))
             ->visible($user);
 
-        $this->applyRecencyOrder($query, 'events');
+        // upcoming events stay first, whatever they are called
+        $this->applyRecencyBucketOrder($query, 'events');
+        $name->orderByMatch($query, 'events');
+        $this->applyDateOrder($query, 'events');
         if ($useFulltext) {
             $query->orderByRaw(
                 'MATCH(events.name, events.short, events.description) AGAINST (?) DESC',
@@ -132,25 +174,23 @@ class SearchService
     private function series(string $keyword, string $slug, ?User $user, int $perPage): LengthAwarePaginator
     {
         $useFulltext = $this->useFulltext($keyword);
+        $name = new SearchName($keyword);
 
         $query = Series::query()
             ->with(Series::CARD_EAGER_LOAD)
-            ->where(function (Builder $q) use ($keyword, $slug, $useFulltext) {
-                if ($useFulltext) {
-                    $q->whereRaw(
-                        'MATCH(series.name, series.short, series.description) AGAINST (? IN BOOLEAN MODE)',
-                        [$this->booleanQuery($keyword)]
-                    );
-                } else {
-                    $q->where('series.name', 'like', '%' . $keyword . '%');
-                }
-
-                $q->orWhereHas('entities', fn ($r) => $r->where('slug', strtolower($slug)))
-                    ->orWhereHas('tags', $this->ciNameMatch($keyword));
-            })
+            ->whereIntegerInRaw('series.id', $this->idsMatchingAny([
+                $this->textMatchIds('series', $keyword, $useFulltext),
+                $this->nameMatchIds('series', $name),
+                Series::query()->whereHas('entities', fn ($r) => $r->where('slug', strtolower($slug)))
+                    ->select('series.id')->toBase(),
+                Series::query()->whereHas('tags', $this->ciNameMatch($keyword))
+                    ->select('series.id')->toBase(),
+            ]))
             ->visible($user);
 
-        $this->applyRecencyOrder($query, 'series');
+        $name->orderByMatch($query, 'series');
+        $this->applyRecencyBucketOrder($query, 'series');
+        $this->applyDateOrder($query, 'series');
         if ($useFulltext) {
             $query->orderByRaw(
                 'MATCH(series.name, series.short, series.description) AGAINST (?) DESC',
@@ -166,21 +206,22 @@ class SearchService
     {
         $useFulltext = $this->useFulltext($keyword);
         $lower = mb_strtolower($keyword);
+        $name = new SearchName($keyword);
+        $aliasIds = $this->aliasedEntityIds($name);
 
         $query = Entity::query()
             ->with(Entity::CARD_EAGER_LOAD)
             ->whereIntegerInRaw('entities.id', $this->idsMatchingAny([
-                $this->textMatchIds('entities', ['name', 'short', 'description'], $keyword, $useFulltext),
+                $this->textMatchIds('entities', $keyword, $useFulltext),
+                $this->nameMatchIds('entities', $name),
                 DB::table('entity_tag')
                     ->join('tags', 'tags.id', '=', 'entity_tag.tag_id')
                     ->whereRaw('LOWER(tags.name) = ?', [$lower])
                     ->select('entity_tag.entity_id as id'),
-                DB::table('alias_entity')
-                    ->join('aliases', 'aliases.id', '=', 'alias_entity.alias_id')
-                    ->whereRaw('LOWER(aliases.name) = ?', [$lower])
-                    ->select('alias_entity.entity_id as id'),
+                DB::table('entities')->select('id')->whereIntegerInRaw('id', $aliasIds),
             ]));
 
+        $name->orderByMatch($query, 'entities', $aliasIds);
         if ($useFulltext) {
             $query->orderByRaw(
                 'MATCH(entities.name, entities.short, entities.description) AGAINST (?) DESC',
@@ -248,6 +289,7 @@ class SearchService
      * @param  array<int, string>|null  $types  Subset of ['events','entities','series','tags','modules']. Null = all.
      * @return array{
      *   query: string,
+     *   spelling: ?string,
      *   results: array<string, list<array{id:int,name:string,slug:?string,subtitle:?string,url:string}>>,
      * }
      */
@@ -255,17 +297,58 @@ class SearchService
     {
         $keyword = trim(preg_replace('/\s+/', ' ', $keyword) ?? '');
         $types = $types ?: ['events', 'entities', 'series', 'tags', 'modules'];
-        $results = [];
 
         if ($keyword === '') {
-            return ['query' => '', 'results' => array_fill_keys($types, [])];
+            return ['query' => '', 'spelling' => null, 'results' => array_fill_keys($types, [])];
         }
 
+        $results = $this->liteMainSections($keyword, $user, $limit, $types);
+        $spelling = null;
+        if ([] === array_filter($results)) {
+            $spelling = $this->spellingFinder->closest($keyword, $user);
+            if ($spelling !== null) {
+                $results = $this->liteMainSections($spelling, $user, $limit, $types);
+                // the closest name can be of a type that wasn't asked for
+                $spelling = [] === array_filter($results) ? null : $spelling;
+            }
+        }
+
+        if (in_array('modules', $types, true)) {
+            $modules = array_slice($this->moduleRegistry->search($keyword, $user), 0, $limit);
+            $results['modules'] = array_map(fn ($module, $index) => [
+                'id'       => $index,
+                'name'     => $module['name'],
+                'slug'     => null,
+                'subtitle' => $module['description'],
+                'url'      => url($module['url']),
+            ], $modules, array_keys($modules));
+        }
+
+        $totalCount = array_sum(array_map('count', $results));
+        $this->logSearch($keyword, $user, 'api', $totalCount);
+
+        return ['query' => $keyword, 'spelling' => $spelling, 'results' => $results];
+    }
+
+    /**
+     * The typeahead sections that a misspelled keyword is searched again for.
+     *
+     * @param  array<int, string>  $types
+     * @return array<string, list<array{id:int,name:string,slug:?string,subtitle:?string,url:string}>>
+     */
+    private function liteMainSections(string $keyword, ?User $user, int $limit, array $types): array
+    {
+        $results = [];
         $useFulltext = $this->useFulltext($keyword);
+        $name = new SearchName($keyword);
 
         if (in_array('events', $types, true)) {
             $q = Event::query()->select('id', 'name', 'slug', 'short', 'start_at')->visible($user);
-            $this->applyTextMatch($q, 'events', ['name', 'short', 'description'], $keyword, $useFulltext);
+            $q->whereIntegerInRaw('events.id', $this->idsMatchingAny([
+                $this->textMatchIds('events', $keyword, $useFulltext),
+                $this->nameMatchIds('events', $name),
+            ]));
+            $name->orderByMatch($q, 'events');
             if ($useFulltext) {
                 $q->orderByRaw('MATCH(events.name, events.short, events.description) AGAINST (?) DESC', [$keyword]);
             }
@@ -280,8 +363,14 @@ class SearchService
         }
 
         if (in_array('entities', $types, true)) {
+            $aliasIds = $this->aliasedEntityIds($name);
             $q = Entity::query()->select('id', 'name', 'slug', 'short');
-            $this->applyTextMatch($q, 'entities', ['name', 'short', 'description'], $keyword, $useFulltext);
+            $q->whereIntegerInRaw('entities.id', $this->idsMatchingAny([
+                $this->textMatchIds('entities', $keyword, $useFulltext),
+                $this->nameMatchIds('entities', $name),
+                DB::table('entities')->select('id')->whereIntegerInRaw('id', $aliasIds),
+            ]));
+            $name->orderByMatch($q, 'entities', $aliasIds);
             if ($useFulltext) {
                 $q->orderByRaw('MATCH(entities.name, entities.short, entities.description) AGAINST (?) DESC', [$keyword]);
             }
@@ -297,7 +386,11 @@ class SearchService
 
         if (in_array('series', $types, true)) {
             $q = Series::query()->select('id', 'name', 'slug', 'short')->visible($user);
-            $this->applyTextMatch($q, 'series', ['name', 'short', 'description'], $keyword, $useFulltext);
+            $q->whereIntegerInRaw('series.id', $this->idsMatchingAny([
+                $this->textMatchIds('series', $keyword, $useFulltext),
+                $this->nameMatchIds('series', $name),
+            ]));
+            $name->orderByMatch($q, 'series');
             if ($useFulltext) {
                 $q->orderByRaw('MATCH(series.name, series.short, series.description) AGAINST (?) DESC', [$keyword]);
             }
@@ -328,21 +421,7 @@ class SearchService
             ])->all();
         }
 
-        if (in_array('modules', $types, true)) {
-            $modules = array_slice($this->moduleRegistry->search($keyword, $user), 0, $limit);
-            $results['modules'] = array_map(fn ($module, $index) => [
-                'id'       => $index,
-                'name'     => $module['name'],
-                'slug'     => null,
-                'subtitle' => $module['description'],
-                'url'      => url($module['url']),
-            ], $modules, array_keys($modules));
-        }
-
-        $totalCount = array_sum(array_map('count', $results));
-        $this->logSearch($keyword, $user, 'api', $totalCount);
-
-        return ['query' => $keyword, 'results' => $results];
+        return $results;
     }
 
     /**
@@ -397,46 +476,54 @@ class SearchService
     }
 
     /**
-     * The ids of the rows whose own text matches the keyword.
-     *
-     * @param  array<int, string>  $columns
+     * The ids of the rows whose own text (name, short, description) matches the keyword.
      */
-    private function textMatchIds(string $table, array $columns, string $keyword, bool $useFulltext): QueryBuilder
+    private function textMatchIds(string $table, string $keyword, bool $useFulltext): QueryBuilder
     {
         $query = DB::table($table)->select("$table.id");
-        $this->applyTextMatch($query, $table, $columns, $keyword, $useFulltext);
 
-        return $query;
+        return $useFulltext
+            ? $query->whereRaw(
+                "MATCH($table.name,$table.short,$table.description) AGAINST (? IN BOOLEAN MODE)",
+                [$this->booleanQuery($keyword)]
+            )
+            : $query->where("$table.name", 'like', '%' . $keyword . '%');
     }
 
     /**
-     * @param  Builder<*>|QueryBuilder  $query
-     * @param  array<int, string>  $columns
+     * The ids of the rows with the keyword in their name, whatever the
+     * punctuation and spacing. A route of its own beside the FULLTEXT one,
+     * which only knows whole words.
      */
-    private function applyTextMatch(Builder|QueryBuilder $query, string $table, array $columns, string $keyword, bool $useFulltext): void
+    private function nameMatchIds(string $table, SearchName $name): QueryBuilder
     {
-        if ($useFulltext) {
-            $cols = implode(',', array_map(fn ($c) => "$table.$c", $columns));
-            $query->whereRaw(
-                "MATCH($cols) AGAINST (? IN BOOLEAN MODE)",
-                [$this->booleanQuery($keyword)]
-            );
-        } else {
-            $query->where("$table.name", 'like', '%' . $keyword . '%');
-        }
+        return $name->whereContains(DB::table($table)->select("$table.id"), "$table.name");
+    }
+
+    /**
+     * The ids of the entities that have the keyword as an alias.
+     *
+     * @return list<int>
+     */
+    private function aliasedEntityIds(SearchName $name): array
+    {
+        $query = DB::table('alias_entity')->join('aliases', 'aliases.id', '=', 'alias_entity.alias_id');
+
+        return $name->whereEquals($query, 'aliases.name')
+            ->distinct()
+            ->pluck('alias_entity.entity_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
     }
 
     /**
      * Order results into three time buckets so upcoming events always come
      * before recent-past, which come before older — keeping discovery of
-     * upcoming events as the primary use case for the site. Within the
-     * upcoming bucket rows are ascending (soonest first); within the past
-     * buckets, descending (most recent first). Date order outranks fulltext
-     * relevance, which callers may append as a tiebreaker.
+     * upcoming events as the primary use case for the site.
      *
      * @param  Builder<*>  $query
      */
-    private function applyRecencyOrder(Builder $query, string $table): void
+    private function applyRecencyBucketOrder(Builder $query, string $table): void
     {
         // start_at NULL is treated as "older" so undated rows don't outrank
         // real upcoming events, and sorted after dated rows in that bucket.
@@ -448,6 +535,17 @@ class SearchService
                 ELSE                                                     2
             END ASC"
         );
+    }
+
+    /**
+     * Order by date within a time bucket: upcoming rows ascending (soonest
+     * first), past ones descending (most recent first). Date order outranks
+     * fulltext relevance, which callers may append as a tiebreaker.
+     *
+     * @param  Builder<*>  $query
+     */
+    private function applyDateOrder(Builder $query, string $table): void
+    {
         $query->orderByRaw("{$table}.start_at IS NULL ASC");
         $query->orderByRaw("ABS(TIMESTAMPDIFF(SECOND, NOW(), {$table}.start_at)) ASC");
     }
@@ -471,20 +569,19 @@ class SearchService
 
     /**
      * Build a BOOLEAN MODE query string. Each safe token becomes `+token*` so all
-     * terms are required and prefix-expanded. Operators in the user input are stripped.
+     * terms are required and prefix-expanded. The input is split at punctuation,
+     * as the index is, which also strips the operators.
      */
     private function booleanQuery(string $keyword): string
     {
-        $cleaned = preg_replace('/[+\-><()~*"@]+/', ' ', $keyword) ?? '';
-        $tokens = preg_split('/\s+/', trim($cleaned)) ?: [];
+        $tokens = preg_split('/[^\p{L}\p{N}_]+/u', $keyword, -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $parts = [];
         foreach ($tokens as $token) {
-            if ($token === '' || mb_strlen($token) < self::FULLTEXT_MIN_LENGTH) {
-                continue;
+            if (mb_strlen($token) >= self::FULLTEXT_MIN_LENGTH) {
+                $parts[] = '+' . $token . '*';
             }
-            $parts[] = '+' . $token . '*';
         }
-        return $parts === [] ? $keyword : implode(' ', $parts);
+        return implode(' ', $parts === [] ? $tokens : $parts);
     }
 
     /**

@@ -7447,6 +7447,10 @@ paths:
         auth is not read.
         Events, entities and series match on name, short description and description; tags on
         name. A keyword shorter than three characters matches on name only.
+        Events, entities and series with the keyword as their name come first, then entities with
+        it as an alias, then names that start with it, names that contain it, and the rest. Names
+        are compared without punctuation and spacing. When no event, entity, series or tag matches,
+        the results are those of the closest spelling, which is returned as `spelling`.
       operationId: search
       security:
         - {}
@@ -7485,6 +7489,11 @@ paths:
                   query:
                     type: string
                     example: techno
+                  spelling:
+                    type: string
+                    nullable: true
+                    description: The name whose results these are, when nothing matched the keyword and a close spelling did; otherwise null
+                    example: null
                   results:
                     type: object
                     description: One list per requested type

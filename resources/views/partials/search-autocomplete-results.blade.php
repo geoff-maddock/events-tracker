@@ -13,6 +13,9 @@
 <template x-if="!loading && totalCount === 0 && query.length > 0">
     <div class="px-3 py-2 text-muted-foreground">No matches for &ldquo;<span x-text="query"></span>&rdquo;.</div>
 </template>
+<template x-if="!loading && spelling && totalCount > 0">
+    <div class="px-3 py-2 text-muted-foreground">Showing results for &ldquo;<span class="font-medium text-foreground" x-text="spelling"></span>&rdquo;.</div>
+</template>
 @if($inOverlay)
 <template x-if="!loading && query.length === 0 && overlay">
     <div class="px-3 py-3 text-muted-foreground">Start typing to search events, venues, artists, series, and tags.</div>
