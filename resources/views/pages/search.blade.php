@@ -15,6 +15,13 @@
 	@endif
 </x-page-header>
 
+@if (! empty($spelling))
+<p class="mb-6 text-foreground" role="status">
+	Nothing found for &ldquo;{{ $search }}&rdquo;. Showing results for
+	<a href="{{ route('pages.search', ['keyword' => $spelling]) }}" class="font-semibold underline">{{ $spelling }}</a>.
+</p>
+@endif
+
 <!-- Jump Links -->
 <div class="mb-6 flex flex-wrap gap-2">
 	@if (isset($events) && count($events) > 0)
