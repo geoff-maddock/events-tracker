@@ -207,6 +207,36 @@ class UserWrappedService
         ];
     }
 
+    /**
+     * The Wrapped line of the weekly emails (#2583), or null for no line. Only
+     * from January 1 to the last day of the season, so it is in one weekly
+     * send a year, once the year it is about is complete.
+     *
+     * Points at the member's own Wrapped while the site would still offer it
+     * to them, otherwise at the whole site's, which anyone can open.
+     *
+     * @return array{year: int, own: bool, url: string}|null
+     */
+    public function emailLineFor(?User $user): ?array
+    {
+        $year = $this->seasonYear();
+        if (!$user || null === $year || $year === $this->now()->year) {
+            return null;
+        }
+
+        $offer = $this->promptFor($user);
+        // looked up here, as SubjectWrappedService is built with this service
+        if (!$offer && app(SubjectWrappedService::class)->offeredYear(null) !== $year) {
+            return null;
+        }
+
+        return [
+            'year' => $year,
+            'own' => null !== $offer,
+            'url' => Utm::email($offer['watch_url'] ?? route('wrapped.site', ['year' => $year]), Utm::WRAPPED.$year),
+        ];
+    }
+
     public function markViewed(UserWrapped $wrapped): void
     {
         if (null === $wrapped->viewed_at) {

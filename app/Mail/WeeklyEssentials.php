@@ -7,6 +7,7 @@ use App\Mail\Concerns\TracksEmailClicks;
 use App\Models\User;
 use App\Services\EmailPreferences;
 use App\Services\Essentials;
+use App\Services\UserWrappedService;
 use App\Services\Utm;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
@@ -52,6 +53,7 @@ class WeeklyEssentials extends Mailable
         return $this->markdown('emails.weekly-essentials-markdown')
             ->from($this->reply_email, $this->site)
             ->subject($this->site.': Essential events this week - '.Carbon::now()->format('l F jS Y'))
+            ->with('wrapped', app(UserWrappedService::class)->emailLineFor($this->user))
             ->withUnsubscribeLink();
     }
 
