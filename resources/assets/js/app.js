@@ -1,6 +1,6 @@
 /**
  * The site's JavaScript entry point (built by Vite). bootstrap.js sets up
- * axios, SweetAlert and the confirm modal; filter-panel.js is the list pages'
+ * SweetAlert and the confirm modal; filter-panel.js is the list pages'
  * "Show Filters" toggle; dialog-focus.js keeps keyboard focus inside an open modal;
  * form-errors.js takes focus to the error summary of a failed form; toast.js is
  * window.notify(), the corner messages that flash() and failed requests use;
