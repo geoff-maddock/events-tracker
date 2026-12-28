@@ -44,6 +44,10 @@ class PendingActions
         'attend' => ['event'],
     ];
 
+    public function __construct(private readonly FunnelEvents $funnel)
+    {
+    }
+
     /**
      * Remember what a guest asked to do. Returns false when the action makes no
      * sense or the page isn't one they can see.
@@ -122,7 +126,7 @@ class PendingActions
             return redirect()->to($return);
         }
 
-        $this->perform($pending['action'], $pending['type'], $subject, $user);
+        $this->perform($request, $pending['action'], $pending['type'], $subject, $user);
         $this->forget($request, $user);
 
         flash()->success('Done', $this->doneMessage($pending['action'], $pending['type'], $subject));
@@ -133,7 +137,7 @@ class PendingActions
     /**
      * The same writes as the follow and attend actions of the controllers.
      */
-    private function perform(string $action, string $type, Model $subject, User $user): void
+    private function perform(Request $request, string $action, string $type, Model $subject, User $user): void
     {
         if ('attend' === $action) {
             $response = EventResponse::firstOrCreate([
@@ -144,6 +148,7 @@ class PendingActions
 
             if ($response->wasRecentlyCreated) {
                 Activity::log($subject, $user, Action::FOLLOW);
+                $this->funnel->attend($request);
             }
 
             return;
@@ -153,6 +158,7 @@ class PendingActions
 
         if ($follow->wasRecentlyCreated) {
             Activity::log($subject, $user, Action::FOLLOW);
+            $this->funnel->follow($request, $type);
         }
     }
 

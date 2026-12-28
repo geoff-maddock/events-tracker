@@ -18,6 +18,7 @@ use App\Models\TagType;
 use App\Models\Thread;
 use App\Models\ThreadCategory;
 use App\Models\User;
+use App\Services\FunnelEvents;
 use App\Services\SessionStore\ListParameterSessionStore;
 use App\Services\OptionLists;
 use Carbon\Carbon;
@@ -551,6 +552,7 @@ class ThreadsController extends Controller
 
         if ($follow->wasRecentlyCreated) {
             Log::info('User '.$id.' is following '.$thread->name);
+            app(FunnelEvents::class)->follow($request, 'thread');
         }
 
         flash()->success('Success', 'You are now following the thread - '.$thread->name);

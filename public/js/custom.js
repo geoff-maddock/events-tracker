@@ -269,6 +269,16 @@ var App = (function () {
 
     };
 
+    // ask for the analytics events of a request, where this page has analytics to send them
+    // with (partials/analytics); not asked for, they are sent by the next page
+    var funnelHeader = function () {
+        return window.sendFunnelEvents ? { 'X-Funnel-Events': '1' } : {};
+    };
+
+    var passFunnelEvents = function (header) {
+        if (header) window.sendFunnelEvents(JSON.parse(header));
+    };
+
     // ajax submit follow
     var setupAjaxAction = function (init) {
         $(init).on('click', 'a.ajax-action', function (e) {
@@ -278,8 +288,9 @@ var App = (function () {
                 url: $(this).attr('href'),
                 // follow/attend change state, so they are POST routes with a CSRF token (#2166)
                 type: 'POST',
-                headers: { 'X-CSRF-TOKEN': csrfToken() },
-            }).done(function (data) {
+                headers: Object.assign({ 'X-CSRF-TOKEN': csrfToken() }, funnelHeader()),
+            }).done(function (data, status, xhr) {
+                passFunnelEvents(xhr.getResponseHeader('X-Funnel-Events'));
                 // a signed-out or expired session answers with the login page, not JSON
                 if (!data || typeof data !== 'object' || data.Success === undefined) {
                     showRequestFailure(null, "That didn't work. You may need to sign in again.");

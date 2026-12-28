@@ -7,6 +7,7 @@ use App\Mail\Concerns\TracksEmailClicks;
 use App\Models\User;
 use App\Services\EmailPreferences;
 use App\Services\Essentials;
+use App\Services\Utm;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -63,5 +64,10 @@ class WeeklyEssentials extends Mailable
     protected function clickTrackedUser(): ?User
     {
         return $this->user;
+    }
+
+    protected function linkCampaign(): string
+    {
+        return Utm::DIGEST;
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\EventShowing;
 use App\Models\Tag;
 use App\Services\EventTime;
+use App\Services\Utm;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -53,13 +54,14 @@ class DiscordEmbedBuilder
     private const DIGEST_DATES_LISTED = 3;
 
     /**
-     * A single-event announcement, reminder, or manual post.
+     * A single-event announcement, reminder, or manual post. $campaign names it in
+     * the links, for Google Analytics (#2579).
      *
      * @return array<string, mixed>
      */
-    public function forEvent(Event $event, DiscordTarget $target): array
+    public function forEvent(Event $event, DiscordTarget $target, string $campaign = Utm::AUTOPOST): array
     {
-        return $this->wrap($target, [$this->eventEmbed($event, $target)]);
+        return $this->wrap($target, [$this->eventEmbed($event, $target, $campaign)]);
     }
 
     /**
@@ -111,13 +113,13 @@ class DiscordEmbedBuilder
     /**
      * @return array<string, mixed>
      */
-    private function eventEmbed(Event $event, DiscordTarget $target): array
+    private function eventEmbed(Event $event, DiscordTarget $target, string $campaign): array
     {
         $embed = [
             'title' => $this->clamp($event->name, 'title'),
-            'url' => route('events.show', $event),
+            'url' => Utm::discord(route('events.show', $event), $campaign),
             'color' => $this->color($target),
-            'fields' => $this->fields($event),
+            'fields' => $this->fields($event, $campaign),
         ];
 
         // route() takes the model, not ->id: Event::getRouteKeyName() is 'slug',
@@ -152,7 +154,7 @@ class DiscordEmbedBuilder
      *
      * @return array<int, array<string, mixed>>
      */
-    private function fields(Event $event): array
+    private function fields(Event $event, string $campaign): array
     {
         $fields = [];
         // a short run's next date; its other dates follow under Showings (#2375)
@@ -176,7 +178,7 @@ class DiscordEmbedBuilder
 
         // a public channel: an unlisted venue is named but never linked, whoever queued the post
         if (null !== ($venue = $event->publicVenue())) {
-            $fields[] = $this->field('Where', '['.$venue->name.']('.route('entities.show', $venue).')', inline: true);
+            $fields[] = $this->field('Where', '['.$venue->name.']('.Utm::discord(route('entities.show', $venue), $campaign).')', inline: true);
         } elseif (null !== $event->venueLabel()) {
             $fields[] = $this->field('Where', $this->escapeMarkdown($event->venueLabel()), inline: true);
         }
@@ -305,15 +307,24 @@ class DiscordEmbedBuilder
             [0, 0, self::HEADLINE_MINIMAL],
         ];
 
+        // the campaign tags readers never see give way before anything they do (#2579)
+        $links = [
+            fn (string $url): string => Utm::discord($url, Utm::DIGEST),
+            Utm::discordSource(...),
+            fn (string $url): string => $url,
+        ];
+
         foreach ($levels as [$summaryLength, $tagLimit, $headline]) {
-            $entries = $events->map(
-                fn (Event $event): string => $this->digestEntry($event, $summaryLength, $tagLimit, $headline, $from, $to)
-            )->all();
+            foreach ($links as $link) {
+                $entries = $events->map(
+                    fn (Event $event): string => $this->digestEntry($event, $link, $summaryLength, $tagLimit, $headline, $from, $to)
+                )->all();
 
-            $joined = implode("\n\n", $entries);
+                $joined = implode("\n\n", $entries);
 
-            if (mb_strlen($joined) <= $limit) {
-                return $joined;
+                if (mb_strlen($joined) <= $limit) {
+                    return $joined;
+                }
             }
         }
 
@@ -329,9 +340,12 @@ class DiscordEmbedBuilder
      * The second line is Discord subtext ('-# '), which renders small and grey.
      * That keeps a 25-event roundup scannable: the headlines still read as a
      * list, with the detail underneath rather than competing with them.
+     *
+     * @param  \Closure(string): string  $link  adds the campaign tags to a link
      */
     private function digestEntry(
         Event $event,
+        \Closure $link,
         int $summaryLength,
         int $tagLimit,
         int $headline = self::HEADLINE_FULL,
@@ -339,9 +353,9 @@ class DiscordEmbedBuilder
         ?CarbonInterface $to = null,
     ): string {
         $line = $headline === self::HEADLINE_FULL
-            ? '**['.$this->escapeMarkdown($event->name).']('.route('events.show', $event).')**'
+            ? '**['.$this->escapeMarkdown($event->name).']('.$link(route('events.show', $event)).')**'
             // shorter link text, and the id URL (/events/123) instead of the name-length slug
-            : '**['.$this->escapeMarkdown(Str::limit((string) $event->name, $headline === self::HEADLINE_COMPACT ? 60 : 40, '…')).']('.route('events.show', $event->id).')**';
+            : '**['.$this->escapeMarkdown(Str::limit((string) $event->name, $headline === self::HEADLINE_COMPACT ? 60 : 40, '…')).']('.$link(route('events.show', $event->id)).')**';
 
         if (null !== ($dates = $this->digestDates($event, $from, $to))) {
             $line .= ' — '.$dates;
@@ -357,7 +371,7 @@ class DiscordEmbedBuilder
 
         $detail = array_merge(
             array_filter([$this->digestSummary($event, $summaryLength)]),
-            $this->digestTags($event, $tagLimit),
+            $this->digestTags($event, $tagLimit, $link),
         );
 
         if ([] !== $detail) {
@@ -428,9 +442,10 @@ class DiscordEmbedBuilder
      * Tags as links to their own pages, capped — a busy event can carry a
      * dozen, which would swamp the summary it sits beside.
      *
+     * @param  \Closure(string): string  $link
      * @return array<int, string>
      */
-    private function digestTags(Event $event, int $limit): array
+    private function digestTags(Event $event, int $limit, \Closure $link): array
     {
         if ($limit <= 0) {
             return [];
@@ -439,7 +454,7 @@ class DiscordEmbedBuilder
         return $event->tags
             ->filter(fn (Tag $tag): bool => '' !== trim((string) $tag->name))
             ->take($limit)
-            ->map(fn (Tag $tag): string => '['.$this->escapeMarkdown($tag->name).']('.route('tags.show', $tag).')')
+            ->map(fn (Tag $tag): string => '['.$this->escapeMarkdown($tag->name).']('.$link(route('tags.show', $tag)).')')
             ->values()
             ->all();
     }

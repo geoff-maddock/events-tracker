@@ -20,6 +20,7 @@ use App\Models\Series;
 use App\Models\Tag;
 use App\Models\Thread;
 use App\Models\User;
+use App\Services\FunnelEvents;
 use App\Services\Posters\PosterBuilder;
 use App\Services\Posters\PosterPage;
 use App\Services\Calendar\CalendarRange;
@@ -1139,6 +1140,8 @@ class EventsController extends Controller
             }
         );
 
+        app(FunnelEvents::class)->eventCreate($request);
+
         flash()->success('Success', 'Your event has been created');
 
         return redirect()->route('events.show', compact('event'));
@@ -1227,6 +1230,7 @@ class EventsController extends Controller
         // add to activity log
         if ($response->wasRecentlyCreated) {
             Activity::log($event, $this->user, 6);
+            app(FunnelEvents::class)->attend($request);
         }
 
         // handle the request if ajax

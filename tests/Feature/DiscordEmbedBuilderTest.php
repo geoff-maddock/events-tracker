@@ -300,7 +300,7 @@ class DiscordEmbedBuilderTest extends TestCase
         $description = $this->digestDescription($event->fresh());
 
         $this->assertStringContainsString('-# Goth and industrial DJs until 2am. · [techno](', $description);
-        $this->assertStringContainsString('/tags/techno)', $description);
+        $this->assertStringContainsString('/tags/techno?', $description);
     }
 
     public function test_a_digest_entry_lists_at_most_four_tags(): void
@@ -313,8 +313,8 @@ class DiscordEmbedBuilderTest extends TestCase
 
         $description = $this->digestDescription($event->fresh());
 
-        $this->assertStringContainsString('/tags/four)', $description);
-        $this->assertStringNotContainsString('/tags/five)', $description);
+        $this->assertStringContainsString('/tags/four?', $description);
+        $this->assertStringNotContainsString('/tags/five', $description);
     }
 
     public function test_a_digest_summary_is_flattened_to_one_line_and_truncated(): void
@@ -332,8 +332,9 @@ class DiscordEmbedBuilderTest extends TestCase
         $subtext = $this->digestSubtext($event);
 
         $this->assertStringContainsString('Two rooms of techno', $subtext);
-        $this->assertStringContainsString('/tags/techno)', $subtext);
-        $this->assertLessThanOrEqual(200, mb_strlen($subtext));
+        $this->assertStringContainsString('/tags/techno?', $subtext);
+        // the summary's 140, a tag and its link's campaign tags
+        $this->assertLessThanOrEqual(260, mb_strlen($subtext));
     }
 
     public function test_a_digest_entry_with_nothing_to_add_stays_a_single_line(): void
@@ -384,7 +385,7 @@ class DiscordEmbedBuilderTest extends TestCase
 
         $this->assertLessThanOrEqual(4096, mb_strlen($description));
         foreach ($events as $event) {
-            $this->assertStringContainsString('/events/'.$event->slug.')', $description);
+            $this->assertStringContainsString('/events/'.$event->slug.'?utm_source=discord)', $description);
         }
     }
 
@@ -399,7 +400,7 @@ class DiscordEmbedBuilderTest extends TestCase
 
         $this->assertLessThanOrEqual(4096, mb_strlen($description));
         foreach ($events as $event) {
-            $this->assertStringContainsString(route('events.show', $event->id).')', $description);
+            $this->assertStringContainsString(route('events.show', $event->id).'?utm_source=discord)', $description);
         }
         $this->assertStringContainsString('…', $description);
     }

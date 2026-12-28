@@ -3,7 +3,10 @@
 namespace App\Mail;
 
 use App\Mail\Concerns\HasUnsubscribeLink;
+use App\Mail\Concerns\TracksEmailClicks;
 use App\Models\Entity;
+use App\Models\User;
+use App\Services\Utm;
 use Illuminate\Bus\Queueable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Mail\Mailable;
@@ -14,6 +17,7 @@ class EntityReminder extends Mailable
     use HasUnsubscribeLink;
     use Queueable;
     use SerializesModels;
+    use TracksEmailClicks;
 
     public string $url;
 
@@ -74,5 +78,16 @@ class EntityReminder extends Mailable
     protected function unsubscribeUrls(): ?array
     {
         return $this->contactUnsubscribeUrls();
+    }
+
+    /** a page's contact, not a member */
+    protected function clickTrackedUser(): ?User
+    {
+        return null;
+    }
+
+    protected function linkCampaign(): string
+    {
+        return Utm::PAGE;
     }
 }

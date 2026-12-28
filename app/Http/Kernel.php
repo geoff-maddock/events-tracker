@@ -54,6 +54,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\AnswerPageVisits::class,
+            \App\Http\Middleware\SendFunnelEvents::class,
             \App\Http\Middleware\TrackPreviousUrl::class,
             \App\Http\Middleware\CheckBanned::class,
         ],

@@ -207,10 +207,15 @@
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': this.csrf(),
+                        ...(window.sendFunnelEvents && { 'X-Funnel-Events': '1' }),
                     },
                     body: JSON.stringify(this.selected),
                 })
-                    .then(() => { this.open = false; })
+                    .then((response) => {
+                        this.open = false;
+                        const funnelEvents = response.headers.get('X-Funnel-Events');
+                        if (funnelEvents) window.sendFunnelEvents(JSON.parse(funnelEvents));
+                    })
                     .catch(() => { this.saving = false; });
             },
             dismiss() {

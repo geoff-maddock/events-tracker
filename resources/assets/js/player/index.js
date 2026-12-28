@@ -708,8 +708,12 @@ const actions = {
                     Accept: 'application/json',
                     'X-Requested-With': 'XMLHttpRequest',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    // the player's own window has no analytics: the site's next page sends the follow
+                    ...(window.sendFunnelEvents && { 'X-Funnel-Events': '1' }),
                 },
             });
+            const funnelEvents = response.headers.get('X-Funnel-Events');
+            if (funnelEvents) window.sendFunnelEvents(JSON.parse(funnelEvents));
             const { following } = await response.json();
             if (!response.ok || typeof following !== 'boolean') throw new Error(`HTTP ${response.status}`);
             state.items.filter((other) => other.entity.id === item.entity.id).forEach((other) => { other.entity.followed = following; });

@@ -68,7 +68,7 @@
             <ul class="space-y-4 text-muted-foreground ml-10">
                 <li>
                     <strong class="text-foreground">Google Analytics and Google Tag Manager.</strong>
-                    We use Google Analytics to see how many people visit and which pages they use. It sets cookies and sends Google details of the pages you view. Google Tag Manager loads instead if your browser has JavaScript turned off. This data is collected to help us improve the site.
+                    We use Google Analytics to see how many people visit and which pages they use. It sets cookies and sends Google details of the pages you view. It also tells Google when someone signs up, verifies their email, signs in, follows something, says they're going to an event or adds an event, without saying who. Google Tag Manager loads instead if your browser has JavaScript turned off. This data is collected to help us improve the site.
                 </li>
                 <li>
                     <strong class="text-foreground">Google reCAPTCHA.</strong>

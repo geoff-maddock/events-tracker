@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
+use App\Services\FunnelEvents;
 use App\Services\PendingActions;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\JsonResponse;
@@ -47,6 +48,10 @@ class LoginController extends Controller
      */
     protected function authenticated(Request $request, $user): ?RedirectResponse
     {
+        if (!$user->isSuspendedOrBanned()) {
+            app(FunnelEvents::class)->login($request);
+        }
+
         return app(PendingActions::class)->complete($request, $user);
     }
 

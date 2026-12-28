@@ -5,6 +5,7 @@ namespace App\Services\Integrations;
 use App\Models\Entity;
 use App\Models\Event;
 use App\Models\Tag;
+use App\Services\Utm;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -25,8 +26,10 @@ class InstagramCaption
 
     /**
      * $showingsListed caps how many of a short run's dates are written out.
+     * $tagLink off keeps the campaign tags off the link, for a caption several
+     * events share, where nine sets of them would push the last events out.
      */
-    public static function forEvent(Event $event, int $showingsListed = 20): string
+    public static function forEvent(Event $event, int $showingsListed = 20, bool $tagLink = true): string
     {
         // a short run leads with its next date (#2375)
         $start = $event->display_start_at ?? $event->start_at;
@@ -64,7 +67,8 @@ class InstagramCaption
 
         $caption .= self::hashtags($event->tags)."\n";
 
-        $caption .= ' '.rtrim(config('app.url'), '/').'/events/'.$event->slug;
+        $link = rtrim(config('app.url'), '/').'/events/'.$event->slug;
+        $caption .= ' '.($tagLink ? Utm::instagram($link) : $link);
 
         // the ticket link and the description go in only when they fit
         if ($event->primary_link && strlen($caption) + strlen($event->primary_link) < self::EVENT_MAX_LENGTH) {
@@ -107,10 +111,13 @@ class InstagramCaption
 
         $caption .= self::hashtags($entity->tags)."\n";
 
-        $caption .= ' '.rtrim(config('app.url'), '/').'/entities/'.$entity->slug."\n";
+        $link = rtrim(config('app.url'), '/').'/entities/'.$entity->slug;
+        // the campaign tags don't count towards the limit for the entity's own link
+        $length = strlen($caption.' '.$link."\n");
+        $caption .= ' '.Utm::instagram($link)."\n";
 
         $primaryLink = $entity->primaryLink();
-        if ($primaryLink && strlen($caption) < self::ENTITY_LINK_BELOW_LENGTH) {
+        if ($primaryLink && $length < self::ENTITY_LINK_BELOW_LENGTH) {
             $caption .= ' '.$primaryLink->url;
         }
 

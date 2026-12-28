@@ -10,6 +10,7 @@ use App\Models\Follow;
 use App\Models\Profile;
 use App\Models\Tag;
 use App\Models\User;
+use App\Services\FunnelEvents;
 use App\Services\PopularContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -135,6 +136,8 @@ class OnboardingController extends Controller
 
             $count++;
         }
+
+        app(FunnelEvents::class)->follow(request(), $type, $count);
 
         return $count;
     }
