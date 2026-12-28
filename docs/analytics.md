@@ -7,9 +7,9 @@ site sends to Google Analytics 4 when `GOOGLE_ANALYTICS` is set.
 
 | Event | When | Parameters |
 |---|---|---|
-| `sign_up` | an account was created | `method` |
-| `verify` | a new member opened the link in their verification email | |
-| `login` | someone signed in with the form | `method` |
+| `sign_up` | an account was created | `method` (`password`, `code`) |
+| `verify` | a new member proved their email: opened the link, or typed the emailed code | |
+| `login` | a member signed in | `method` (`password`, `code`) |
 | `follow` | something new was followed | `object_type` (`entity`, `series`, `tag`, `thread`, `event`), `count` |
 | `attend` | "I'm going" on an event | |
 | `event_create` | an event was added with the form | |
@@ -20,6 +20,7 @@ site sends to Google Analytics 4 when `GOOGLE_ANALYTICS` is set.
 - `follow` is sent once for each kind of thing followed together, as in "Pick what to follow", with
   how many in `count`. For the number of follows, add up `count`; the event count is how many times
   people followed.
+- Signing up with an emailed code sends `sign_up` and `verify` together.
 - Being signed in by the verification link or by "remember me" is not a `login`.
 - What is done through the API isn't counted. Google Analytics counts browsers, so a visitor who
   blocks it isn't either; for exact totals use the activity log.
