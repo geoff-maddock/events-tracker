@@ -70,6 +70,33 @@ class PendingActions
     }
 
     /**
+     * Remember several artists and venues picked on one page, followed together
+     * as a single action (#2580). $return is the path they go back to. Returns
+     * false when none of them is a page they can see.
+     *
+     * @param array<int, int> $ids
+     */
+    public function rememberFollows(Request $request, array $ids, string $return): bool
+    {
+        $visible = Entity::whereKey($ids)->orderBy('name')->pluck('id')->all();
+
+        if ([] === $visible) {
+            return false;
+        }
+
+        $request->session()->put(self::SESSION_KEY, [
+            'action' => 'follow',
+            'type' => 'entity',
+            'id' => array_shift($visible),
+            'more' => $visible,
+            'return' => $return,
+            'at' => now()->getTimestamp(),
+        ]);
+
+        return true;
+    }
+
+    /**
      * The line for the sign in or sign up page: "Sign in to follow Spirit".
      */
     public function prompt(Request $request, string $verb): ?string
@@ -80,7 +107,7 @@ class PendingActions
             return null;
         }
 
-        return sprintf('%s to %s', $verb, $this->describe($pending['action'], $pending['type'], $subject));
+        return sprintf('%s to %s', $verb, $this->describe($pending['action'], $subject, count($this->more($pending))));
     }
 
     /**
@@ -113,7 +140,7 @@ class PendingActions
         }
 
         $return = url($pending['return']);
-        $what = $this->describe($pending['action'], $pending['type'], $subject);
+        $what = $this->describe($pending['action'], $subject, count($this->more($pending)));
 
         if (!$user->hasVerifiedEmail()) {
             Cache::put($this->parkedKey($user), $pending, self::PARKED_TTL);
@@ -122,10 +149,13 @@ class PendingActions
             return redirect()->to($return);
         }
 
-        $this->perform($pending['action'], $pending['type'], $subject, $user);
+        $more = $this->more($pending);
+        foreach ([$subject, ...$more] as $each) {
+            $this->perform($pending['action'], $pending['type'], $each, $user);
+        }
         $this->forget($request, $user);
 
-        flash()->success('Done', $this->doneMessage($pending['action'], $pending['type'], $subject));
+        flash()->success('Done', $this->doneMessage($pending['action'], $subject, count($more)));
 
         return redirect()->to($return);
     }
@@ -171,16 +201,34 @@ class PendingActions
         };
     }
 
-    private function describe(string $action, string $type, Model $subject): string
+    /**
+     * The other artists and venues picked with the first (#2580), as far as
+     * they still exist.
+     *
+     * @param array{more?: array<int, int>} $pending
+     *
+     * @return array<int, Entity>
+     */
+    private function more(array $pending): array
     {
-        $name = (string) $subject->getAttribute('name');
+        $ids = $pending['more'] ?? [];
+
+        return [] === $ids ? [] : Entity::whereKey($ids)->get()->all();
+    }
+
+    /**
+     * $more is how many other pages the action is for besides $subject.
+     */
+    private function describe(string $action, Model $subject, int $more = 0): string
+    {
+        $name = $subject->getAttribute('name').($more > 0 ? ' and '.$more.' more' : '');
 
         return 'attend' === $action ? sprintf('save %s to your list', $name) : sprintf('follow %s', $name);
     }
 
-    private function doneMessage(string $action, string $type, Model $subject): string
+    private function doneMessage(string $action, Model $subject, int $more = 0): string
     {
-        $name = (string) $subject->getAttribute('name');
+        $name = $subject->getAttribute('name').($more > 0 ? ' and '.$more.' more' : '');
 
         return 'attend' === $action ? sprintf("You're going to %s", $name) : sprintf("You're following %s", $name);
     }
@@ -228,7 +276,7 @@ class PendingActions
     }
 
     /**
-     * @return array{action: string, type: string, id: int, return: string, at: int}|null
+     * @return array{action: string, type: string, id: int, more?: array<int, int>, return: string, at: int}|null
      */
     private function fromSession(Request $request): ?array
     {
@@ -246,7 +294,7 @@ class PendingActions
     }
 
     /**
-     * @return array{action: string, type: string, id: int, return: string, at: int}|null
+     * @return array{action: string, type: string, id: int, more?: array<int, int>, return: string, at: int}|null
      */
     private function parked(User $user): ?array
     {
@@ -256,7 +304,7 @@ class PendingActions
     }
 
     /**
-     * @phpstan-assert-if-true array{action: string, type: string, id: int, return: string, at: int} $pending
+     * @phpstan-assert-if-true array{action: string, type: string, id: int, more?: array<int, int>, return: string, at: int} $pending
      */
     private function valid(mixed $pending): bool
     {
@@ -265,6 +313,7 @@ class PendingActions
             && is_string($pending['type'] ?? null)
             && in_array($pending['type'], self::ACTIONS[$pending['action']] ?? [], true)
             && is_int($pending['id'] ?? null)
+            && is_array($pending['more'] ?? [])
             && is_string($pending['return'] ?? null)
             && str_starts_with($pending['return'], '/')
             && !str_starts_with($pending['return'], '//')

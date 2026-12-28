@@ -73,6 +73,12 @@ Route::view('/api/docs', 'docs.swagger');
 Route::get('/', [\App\Http\Controllers\PagesController::class, 'home'])->name('home');
 Route::get('/home', [\App\Http\Controllers\PagesController::class, 'home'])->name('pages.home');
 
+// The page the Instagram bio link opens (#2580): what to follow, today and this weekend
+Route::get('ig', [\App\Http\Controllers\InstagramLandingController::class, 'show'])->name('instagram.landing');
+Route::post('ig/follow', [\App\Http\Controllers\InstagramLandingController::class, 'follow'])
+    ->middleware('throttle:30,1')
+    ->name('instagram.landing.follow');
+
 Route::get('about', [\App\Http\Controllers\PagesController::class, 'about']);
 Route::get('privacy', [\App\Http\Controllers\PagesController::class, 'privacy']);
 Route::get('tos', [\App\Http\Controllers\PagesController::class, 'tos']);
