@@ -24,4 +24,17 @@
     </div>
 @endif
 
+{{-- just signed up with an emailed code (#2581): the account has a made-up name --}}
+@if (session('new_code_account') && auth()->check())
+    <div class="mb-6 p-4 bg-success/10 border border-success/20 rounded-lg" role="status">
+        <div class="flex items-center gap-3">
+            <i class="bi bi-check-circle text-success" aria-hidden="true"></i>
+            <span class="text-foreground">
+                Your account is ready. You're {{ auth()->user()->name }} for now:
+                <a href="{{ route('users.edit', auth()->user()) }}" class="text-primary hover:underline font-medium">choose your name</a>.
+            </span>
+        </div>
+    </div>
+@endif
+
 @include('partials.form-errors')

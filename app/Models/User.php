@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 use App\Services\OptionLists;
+use App\Services\SignIn\CodeAccounts;
 
 /**
  * App\Models\User.
@@ -137,6 +138,16 @@ class User extends Authenticatable implements AuthorizableContract, CanResetPass
         static::creating(function (self $user): void {
             if (empty($user->slug)) {
                 $user->slug = self::generateUniqueSlug($user->name ?? 'user');
+            }
+        });
+
+        // An account made with an emailed code starts as "Member 48213" (#2581); its
+        // address follows the first name its owner picks.
+        static::updating(function (self $user): void {
+            if ($user->isDirty('name') && !$user->isDirty('slug')
+                && CodeAccounts::hasPlaceholderName($user->getOriginal('name'))
+                && $user->slug === Str::slug($user->getOriginal('name'))) {
+                $user->slug = self::generateUniqueSlug($user->name);
             }
         });
 

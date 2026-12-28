@@ -17,6 +17,7 @@ class FormControlsTest extends TestCase
      */
     private const RAW = [
         'auth/register-tw.blade.php'              => [1, 'the honeypot, which nobody should see'],
+        'auth/login-code-tw.blade.php'            => [1, 'the honeypot, which nobody should see'],
         'events/form.blade.php'                   => [1, 'a file picker, styled through its button'],
         'partials/image-analyze-panel.blade.php'  => [1, 'a hidden file picker opened by a button'],
         'partials/feedback-modal.blade.php'       => [2, 'the radio and checkbox behind the answer chips'],

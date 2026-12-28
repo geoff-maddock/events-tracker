@@ -17,7 +17,7 @@
                         <i class="bi bi-star text-primary mt-0.5" aria-hidden="true"></i>
                         <div class="space-y-1">
                             <p class="font-medium text-foreground">{{ $pendingPrompt }}</p>
-                            <p class="text-sm text-muted-foreground">We'll do it as soon as you verify your email, and bring you back to the page.</p>
+                            <p class="text-sm text-muted-foreground">We'll do it as soon as your email is confirmed, and bring you back to the page.</p>
                         </div>
                     </div>
                 </div>
@@ -31,6 +31,19 @@
             </ul>
 
             @include('partials.session-messages')
+
+            {{-- the quick way (#2581): no password, no link to click in another app --}}
+            <x-ui.button :href="route('login.code')" class="w-full">
+                <i class="bi bi-envelope" aria-hidden="true"></i>
+                Sign up with a code by email
+            </x-ui.button>
+            <p class="mt-2 mb-6 text-center text-sm text-muted-foreground">Just your email address, no password.</p>
+
+            <div class="mb-6 flex items-center gap-3 text-sm text-muted-foreground">
+                <span class="h-px flex-1 bg-border"></span>
+                or choose a password
+                <span class="h-px flex-1 bg-border"></span>
+            </div>
 
             <form method="POST" action="{{ url('/register') }}" class="space-y-6">
                 @csrf
@@ -51,7 +64,6 @@
                         placeholder="Enter your name"
                         :hasError="$errors->has('name')"
                         autocomplete="name"
-                        autofocus
                         required />
                 </x-ui.form-group>
 

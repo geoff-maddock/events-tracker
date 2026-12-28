@@ -111,7 +111,7 @@
 
                         <a href="{{ url('/password/reset') }}" class="flex items-center px-4 py-2 text-sm text-foreground hover:bg-accent transition-colors">
                             <i class="bi bi-key mr-3 w-4 text-center"></i>
-                            Reset Password
+                            Set or Reset Password
                         </a>
 
                         @can('grant_access')
