@@ -157,7 +157,7 @@
 						Register &amp; log in
 					</h2>
 					<p class="text-muted-foreground">
-						To follow, attend, post events, or use the forum, you need an account. <a href="{{ route('register') }}" class="text-primary hover:underline">Register here</a> — it takes about 20 seconds. Confirm the verification email and you're in.
+						To follow, attend, post events, or use the forum, you need an account. <a href="{{ route('register') }}" class="text-primary hover:underline">Register here</a> — it takes about 20 seconds. You can <a href="{{ route('login.code') }}" class="text-primary hover:underline">sign up with just your email address</a>: type the 6-digit code we send you and you're in. If you choose a password instead, click the link in the verification email.
 					</p>
 					<p class="text-muted-foreground">Once you're logged in, visit your <a href="{{ route('users.profile') }}" class="text-primary hover:underline">profile</a> to:</p>
 					<ul class="list-disc list-inside space-y-1 text-muted-foreground">
@@ -166,7 +166,7 @@
 						<li>Choose your email digest frequency</li>
 						<li>View everything you've followed or marked as attending</li>
 					</ul>
-					<p class="text-muted-foreground text-sm">Forgot your password? Use the <em>Forgot password</em> link on the login page.</p>
+					<p class="text-muted-foreground text-sm">Forgot your password? Use the <em>Forgot password</em> link on the login page, or have a code emailed to you instead.</p>
 					<div class="relative w-full" style="padding-bottom: 56.25%;">
 						<iframe class="absolute top-0 left-0 w-full h-full rounded-lg" src="https://www.youtube.com/embed/RJB2VogM5tg" title="Registration and Login Tutorial" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
 					</div>

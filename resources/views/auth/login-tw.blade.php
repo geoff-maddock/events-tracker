@@ -20,7 +20,7 @@
                         <div class="space-y-1">
                             <p class="font-medium text-foreground">{{ $pendingPrompt }}</p>
                             <p class="text-sm text-muted-foreground">
-                                New here? <a href="{{ route('register') }}" class="text-primary hover:underline font-medium">Create a free account</a> and it's done once you verify your email.
+                                New here? <a href="{{ route('login.code') }}" class="text-primary hover:underline font-medium">Get a code by email</a> and it's done as soon as you type it in. No password needed.
                             </p>
                         </div>
                     </div>
@@ -73,6 +73,11 @@
 
                 <x-ui.button type="submit" variant="default" class="w-full">
                     Sign In
+                </x-ui.button>
+
+                <x-ui.button :href="route('login.code')" variant="outline" class="w-full">
+                    <i class="bi bi-envelope" aria-hidden="true"></i>
+                    Email me a code instead
                 </x-ui.button>
 
                 <p class="text-center text-sm text-muted-foreground">

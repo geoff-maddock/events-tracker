@@ -40,6 +40,18 @@ use Illuminate\Support\Facades\Route;
 // apply it, leaving accounts open to verification via crafted URLs.
 Auth::routes();
 
+// Sign in or sign up with a code sent by email (#2581). LoginCodes limits how many are sent
+// and how often one may be tried; the throttle is only a backstop.
+Route::controller(\App\Http\Controllers\Auth\LoginCodeController::class)->prefix('login/code')->name('login.code')->group(function () {
+    Route::get('/', 'show');
+    Route::middleware('throttle:30,1')->group(function () {
+        Route::post('/', 'send')->name('.send');
+        Route::post('resend', 'resend')->name('.resend');
+        Route::post('restart', 'restart')->name('.restart');
+        Route::post('verify', 'verify')->name('.verify');
+    });
+});
+
 // Returns a token bound to the caller's (possibly brand-new) session so a
 // stale page can refresh its CSRF token without a full reload (issue #2089).
 Route::get('csrf-token', function () {
