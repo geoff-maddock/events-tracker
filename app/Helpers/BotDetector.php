@@ -2,6 +2,8 @@
 
 namespace App\Helpers;
 
+use Illuminate\Http\Request;
+
 class BotDetector
 {
     /**
@@ -40,6 +42,22 @@ class BotDetector
     public static function isHuman(?string $userAgent): bool
     {
         return !empty($userAgent) && !self::isBot($userAgent);
+    }
+
+    /**
+     * Whether a request was sent by a script on one of our own pages, in a browser
+     * (resources/assets/js/count.js). Most crawlers send an ordinary browser's user
+     * agent but only fetch addresses, so what is counted depends on this and on the
+     * session's CSRF token, not on the user agent alone (#2584).
+     */
+    public static function isPageAction(Request $request): bool
+    {
+        if (!$request->isMethod('POST') || !self::isHuman($request->userAgent())) {
+            return false;
+        }
+
+        return $request->header('Sec-Fetch-Site') === 'same-origin'
+            || $request->header('Origin') === $request->getSchemeAndHttpHost();
     }
 
     /**

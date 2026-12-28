@@ -6,6 +6,7 @@ use App\Models\ClickTrack;
 use App\Models\Entity;
 use App\Services\EntityStats;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -17,7 +18,7 @@ class EntityStatsController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth');
+        $this->middleware('auth')->except('countView');
 
         parent::__construct();
     }
@@ -39,6 +40,18 @@ class EntityStatsController extends Controller
             'periods' => self::PERIODS,
             'stats' => $stats->dashboard($entity, self::PERIODS),
         ]);
+    }
+
+    /**
+     * Count a view of the entity's page, sent by the page itself (#2584).
+     */
+    public function countView(Entity $entity, Request $request, EntityStats $stats): Response
+    {
+        abort_unless($entity->isVisibleTo($request->user()), 404);
+
+        $stats->recordView($entity, $request, $request->user());
+
+        return response()->noContent();
     }
 
     /**

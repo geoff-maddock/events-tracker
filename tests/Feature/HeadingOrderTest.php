@@ -34,6 +34,7 @@ class HeadingOrderTest extends TestCase
     {
         return [
             'home' => ['/'],
+            'instagram landing' => ['/ig'],
             'events' => ['/events'],
             'events by tag' => ['/events/tag/zz-heading-tag'],
             'week' => ['/events/week'],

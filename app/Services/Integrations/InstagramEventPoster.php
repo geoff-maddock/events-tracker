@@ -162,7 +162,7 @@ class InstagramEventPoster extends InstagramPoster
             ->get();
 
         // find the events with a usable photo before generating and uploading anything
-        $caption = "Events for the upcoming week...\n";
+        $caption = "Events for the upcoming week... Link in bio for all of them.\n";
         $included = [];
         $imageUrls = [];
 
@@ -175,7 +175,7 @@ class InstagramEventPoster extends InstagramPoster
             }
 
             // a short run's first few dates, so it can't crowd the other events out of the caption
-            $caption .= InstagramCaption::forEvent($event, self::WEEK_SHOWINGS_LISTED)."\n\n";
+            $caption .= InstagramCaption::forEvent($event, self::WEEK_SHOWINGS_LISTED, callToAction: false)."\n\n";
             $included[] = $event;
         }
 

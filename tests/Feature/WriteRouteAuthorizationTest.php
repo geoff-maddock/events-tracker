@@ -50,6 +50,8 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST email/unsubscribe/contact',
             'POST email/unsubscribe/{id}/{list}',
             'POST entities/filter',
+            // page views and ticket clicks (#2584): sent by a guest's page, and only add to a count
+            'POST entities/{entity}/view',
             'POST entity-types/all',
             'POST entity-types/filter',
             'POST events/filter',
@@ -57,6 +59,8 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST events/today',
             'POST forums/all',
             'POST forums/filter',
+            'POST go/evt-{id}',
+            'POST go/ser-{id}',
             'POST groups/all',
             'POST groups/filter',
             'POST login',
@@ -69,6 +73,8 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST permissions/all',
             'POST permissions/filter',
             'POST photos/filter',
+            // the Instagram page's picks (#2580): a guest's are kept in their session until they sign in
+            'POST ig/follow',
             // trial pages (#2607): saves nothing, redirects, and a 404 unless switched on
             'POST player-trial/{page}',
             'POST posts/all',
@@ -137,6 +143,8 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST images/stash',
             'POST job-status/notifications/read',
             'POST onboarding/dismiss',
+            'POST onboarding/events/{event}/close',
+            'POST onboarding/events/{event}/follow',
             'POST onboarding/follow',
             'POST posts',
             'POST posts/{id}/like',

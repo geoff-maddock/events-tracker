@@ -139,6 +139,7 @@ class SeoGuardsTest extends TestCase
         foreach ([
             'Disallow: /search',
             'Disallow: /go/',
+            'Disallow: /entities/*/claim',
             'Disallow: /users/',
             'Disallow: /events/add/',
             'Disallow: /events/grid',

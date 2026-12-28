@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\FunnelEvents;
 use App\Services\PopularContent;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
@@ -89,13 +90,64 @@ class OnboardingController extends Controller
     }
 
     /**
-     * Permanently dismiss the onboarding prompt for this user.
+     * Dismiss the onboarding prompt. The first time it is offered once more
+     * later on; dismissing that second offer is final (#2602).
      */
     public function dismiss(Request $request): JsonResponse
     {
-        $this->markOnboarding($request->user(), 'onboarding_dismissed_at');
+        $user = $request->user();
+
+        if ($user->isDueSecondFollowOffer()) {
+            $this->markOnboarding($user, 'follow_offer_closed_at');
+        } elseif (! $user->profile?->onboarding_dismissed_at) {
+            // the first date stands: a second tab or a reopened picker doesn't move the next offer
+            $this->markOnboarding($user, 'onboarding_dismissed_at');
+        }
 
         return response()->json(['success' => true]);
+    }
+
+    /**
+     * Follow what was ticked on the card of an event the member just added (#2602).
+     */
+    public function followFromEvent(Request $request, Event $event): RedirectResponse
+    {
+        abort_unless((int) $event->created_by === $request->user()->id, 404);
+
+        $validated = $request->validate([
+            'entities' => ['array'],
+            'entities.*' => ['integer'],
+            'tags' => ['array'],
+            'tags.*' => ['integer'],
+        ]);
+
+        if (empty($validated['entities']) && empty($validated['tags'])) {
+            flash()->error('Nothing ticked', 'Tick at least one thing to follow.');
+
+            return redirect()->route('events.show', compact('event'));
+        }
+
+        $user = $request->user();
+        $followed = $this->followSelected($user, 'entity', Entity::class, $validated['entities'] ?? [])
+            + $this->followSelected($user, 'tag', Tag::class, $validated['tags'] ?? []);
+
+        $this->markOnboarding($user, 'follow_offer_closed_at');
+
+        flash()->success('Following', sprintf("You're following %d new %s.", $followed, $followed === 1 ? 'page' : 'pages'));
+
+        return redirect()->route('events.show', compact('event'));
+    }
+
+    /**
+     * "No thanks" on that card: the last offer, so neither it nor the picker comes back.
+     */
+    public function closeEventOffer(Request $request, Event $event): RedirectResponse
+    {
+        abort_unless((int) $event->created_by === $request->user()->id, 404);
+
+        $this->markOnboarding($request->user(), 'follow_offer_closed_at');
+
+        return redirect()->route('events.show', compact('event'));
     }
 
     /**

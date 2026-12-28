@@ -144,7 +144,11 @@
 <x-list-toolbar :paginator="$series ?? null" :limit="$limit ?? 10" :sort="$sort ?? 'series.name'" :direction="$direction ?? 'asc'"
 	:limit-options="$limitOptions" :sort-options="$sortOptions" />
 @else
+@if (($type ?? '') === 'Following' && !$hasFilter)
+@include('partials.following-empty-tw', ['what' => 'series'])
+@else
 <x-empty-state icon="bi-collection-fill">No series found.</x-empty-state>
+@endif
 @endif
 
 @stop

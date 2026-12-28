@@ -17,7 +17,7 @@
 	};
 
 	$cards = [
-		['label' => 'Page views', 'icon' => 'bi-eye', 'pair' => $current['views'], 'hint' => 'Visits to this page, not counting bots, owners or admins.'],
+		['label' => 'Page views', 'icon' => 'bi-eye', 'pair' => $current['views'], 'hint' => 'Visits to this page in a browser, not counting bots, owners or admins.'],
 		['label' => 'New followers', 'icon' => 'bi-star', 'pair' => $current['follows'], 'hint' => $stats['followers'].' '.Str::plural('follower', $stats['followers']).' in total.'],
 		['label' => 'Ticket link clicks', 'icon' => 'bi-ticket-perforated', 'pair' => $current['clicks'], 'hint' => 'Clicks on ticket links for events you are part of, before each event ended. Bots are not counted. Updated nightly.'],
 		['label' => 'RSVPs', 'icon' => 'bi-person-check', 'pair' => $current['responses'], 'hint' => 'Attending or interested responses on your events. Updated nightly.'],

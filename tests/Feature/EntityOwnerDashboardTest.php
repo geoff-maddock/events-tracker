@@ -101,6 +101,8 @@ class EntityOwnerDashboardTest extends TestCase
         EntityStatDaily::create(['entity_id' => $entity->id, 'date' => Carbon::today()->toDateString(), 'views' => 5, 'clicks' => 1]);
         EntityStatDaily::create(['entity_id' => $entity->id, 'date' => Carbon::today()->subDays(10)->toDateString(), 'views' => 7, 'clicks' => 2]);
         EntityStatDaily::create(['entity_id' => $entity->id, 'date' => Carbon::today()->subDays(40)->toDateString(), 'views' => 4]);
+        // views have been counted for the whole of both periods
+        EntityStatDaily::create(['entity_id' => $entity->id, 'date' => Carbon::today()->subDays(70)->toDateString(), 'views' => 1]);
 
         $this->follow($entity, Carbon::now()->subDays(2));
         $this->follow($entity, Carbon::now()->subDays(50));
@@ -127,6 +129,22 @@ class EntityOwnerDashboardTest extends TestCase
             ->assertOk()
             ->assertSee('entityStatsChart', false)
             ->assertSee('+200%');
+    }
+
+    public function test_views_are_not_compared_with_a_period_they_were_partly_counted_in(): void
+    {
+        $owner = $this->makeUser();
+        $entity = Entity::factory()->create(['created_by' => $owner->id]);
+        $row = fn (int $daysAgo, array $counts) => EntityStatDaily::create(['entity_id' => $entity->id, 'date' => Carbon::today()->subDays($daysAgo)->toDateString()] + $counts);
+
+        $row(80, ['clicks' => 2]); // before views were counted
+        $row(32, ['views' => 1]);
+        $row(5, ['views' => 50]);
+
+        $stats = app(EntityStats::class)->dashboard($entity, [30]);
+
+        $this->assertSame(['current' => 50, 'previous' => 0], $stats['periods'][30]['views']);
+        $this->assertSame(Carbon::today()->subDays(32)->toDateString(), $stats['trackingSince']?->toDateString());
     }
 
     public function test_stats_are_reached_from_the_entity_page_not_the_profile(): void

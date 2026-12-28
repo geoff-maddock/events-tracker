@@ -73,6 +73,12 @@ Route::view('/api/docs', 'docs.swagger');
 Route::get('/', [\App\Http\Controllers\PagesController::class, 'home'])->name('home');
 Route::get('/home', [\App\Http\Controllers\PagesController::class, 'home'])->name('pages.home');
 
+// The page the Instagram bio link opens (#2580): what to follow, today and this weekend
+Route::get('ig', [\App\Http\Controllers\InstagramLandingController::class, 'show'])->name('instagram.landing');
+Route::post('ig/follow', [\App\Http\Controllers\InstagramLandingController::class, 'follow'])
+    ->middleware('throttle:30,1')
+    ->name('instagram.landing.follow');
+
 Route::get('about', [\App\Http\Controllers\PagesController::class, 'about']);
 Route::get('privacy', [\App\Http\Controllers\PagesController::class, 'privacy']);
 Route::get('tos', [\App\Http\Controllers\PagesController::class, 'tos']);
@@ -95,6 +101,9 @@ Route::middleware('auth')->group(function () {
     Route::get('onboarding/data', [\App\Http\Controllers\OnboardingController::class, 'data'])->name('onboarding.data');
     Route::post('onboarding/follow', [\App\Http\Controllers\OnboardingController::class, 'store'])->name('onboarding.store');
     Route::post('onboarding/dismiss', [\App\Http\Controllers\OnboardingController::class, 'dismiss'])->name('onboarding.dismiss');
+    // the follow card on an event its creator has just added (#2602)
+    Route::post('onboarding/events/{event}/follow', [\App\Http\Controllers\OnboardingController::class, 'followFromEvent'])->name('onboarding.event.follow');
+    Route::post('onboarding/events/{event}/close', [\App\Http\Controllers\OnboardingController::class, 'closeEventOffer'])->name('onboarding.event.close');
     // "Pick what to follow" in the Essential Events email (#2102): open the picker, even if dismissed before
     Route::get('onboarding', fn () => redirect('/')->with('show_onboarding', true))->name('onboarding.open');
 });
@@ -717,6 +726,10 @@ Route::post('entities/{id}/unfollow', [
 Route::get('entities/{entity}/stats', [\App\Http\Controllers\EntityStatsController::class, 'show'])->name('entities.stats');
 Route::get('entities/{entity}/stats/clicks', [\App\Http\Controllers\EntityStatsController::class, 'clicks'])->name('entities.stats.clicks')->middleware('can:show_admin');
 
+// A view of an entity's page, sent by the page (#2584). The throttles of this and the ticket
+// clicks have a counter of their own ("count"), so views don't use up another route's allowance.
+Route::post('entities/{entity}/view', [\App\Http\Controllers\EntityStatsController::class, 'countView'])->name('entities.view')->middleware('throttle:60,1,count');
+
 // ENTITY CLAIMS (#2148). Auth, verified and grant_entity_ownership are applied in the controller.
 Route::get('entities/{entity}/claim', [\App\Http\Controllers\EntityClaimsController::class, 'create'])->name('entities.claim.create');
 Route::post('entities/{entity}/claim', [\App\Http\Controllers\EntityClaimsController::class, 'store'])->name('entities.claim.store')->middleware('throttle:10,60');
@@ -868,9 +881,11 @@ Route::get('shop/{slug}', [\App\Http\Controllers\EntitiesController::class, 'sho
 Route::get('band/{slug}', [\App\Http\Controllers\EntitiesController::class, 'showByRoleAndSlug'])->defaults('role', 'band')->name('band.show');
 Route::get('visualist/{slug}', [\App\Http\Controllers\EntitiesController::class, 'showByRoleAndSlug'])->defaults('role', 'visualist')->name('visualist.show');
 
-// Click tracking for event and series ticket links
+// Ticket links of events and series: GET redirects, POST counts a click made on a page (#2584)
 Route::get('go/evt-{id}', [\App\Http\Controllers\ClickTrackController::class, 'redirectEvent'])->name('clicktrack.event')->where('id', '[0-9]+');
 Route::get('go/ser-{id}', [\App\Http\Controllers\ClickTrackController::class, 'redirectSeries'])->name('clicktrack.series')->where('id', '[0-9]+');
+Route::post('go/evt-{id}', [\App\Http\Controllers\ClickTrackController::class, 'countEvent'])->name('clicktrack.event.count')->where('id', '[0-9]+')->middleware('throttle:60,1,count');
+Route::post('go/ser-{id}', [\App\Http\Controllers\ClickTrackController::class, 'countSeries'])->name('clicktrack.series.count')->where('id', '[0-9]+')->middleware('throttle:60,1,count');
 
 // CSP violation reports from browsers (report-only policy, #2166); no session or CSRF token
 Route::post('csp-report', \App\Http\Controllers\CspReportController::class)->name('csp.report')->middleware('throttle:60,1');

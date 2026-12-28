@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Services\Integrations\InstagramCaption;
 use App\Models\Event;
 use App\Models\Entity;
+use App\Models\EntityStatus;
 use App\Models\EventType;
 use App\Models\User;
 use App\Models\Visibility;
@@ -190,5 +191,47 @@ class InstagramFormatTest extends TestCase
         $this->assertStringContainsString('@pgh.events', $format);
         $this->assertStringContainsString('#pittsburghrocks', $format);
         $this->assertStringContainsString('#events', $format);
+    }
+
+    public function test_an_event_caption_points_to_the_bio_link_instead_of_its_own_address(): void
+    {
+        $venue = Entity::factory()->create(['name' => 'Zq Caption Hall']);
+        $event = Event::factory()->create(['venue_id' => $venue->id]);
+
+        // the lines take turns by id; every one of them says where to go
+        $captions = [];
+        foreach (range(4, 7) as $id) {
+            $event->id = $id;
+            $captions[] = $caption = InstagramCaption::forEvent($event);
+            $this->assertStringContainsStringIgnoringCase('link in bio', $caption);
+            $this->assertStringNotContainsString('/events/'.$event->slug, $caption);
+            $this->assertSame($caption, InstagramCaption::forEvent($event));
+        }
+
+        $this->assertCount(4, array_unique($captions));
+        $this->assertStringContainsString('Follow Zq Caption Hall on ', implode('', $captions));
+        $this->assertStringNotContainsStringIgnoringCase('link in bio', InstagramCaption::forEvent($event, callToAction: false));
+    }
+
+    public function test_a_caption_never_offers_to_follow_an_unlisted_venue(): void
+    {
+        $venue = Entity::factory()->create(['name' => 'Zq Hidden Hall', 'entity_status_id' => EntityStatus::UNLISTED]);
+        $event = Event::factory()->create(['venue_id' => $venue->id]);
+
+        foreach (range(4, 7) as $id) {
+            $event->id = $id;
+            $this->assertStringNotContainsString('Follow Zq Hidden Hall', InstagramCaption::forEvent($event));
+        }
+    }
+
+    public function test_an_entity_caption_offers_to_follow_it(): void
+    {
+        $entity = Entity::factory()->create(['name' => 'Zq Caption Band']);
+
+        $caption = InstagramCaption::forEntity($entity);
+
+        $this->assertStringContainsString('Follow Zq Caption Band on ', $caption);
+        $this->assertStringContainsString('link in bio', $caption);
+        $this->assertStringNotContainsString('/entities/'.$entity->slug, $caption);
     }
 }
