@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * App\Models\ClickTrack
@@ -68,7 +69,8 @@ class ClickTrack extends Model
     /**
      * Why a stored click is left out of entity stats, or null when it counts
      * (#2293). Bots are mostly not recorded at all, but older rows predate the
-     * current bot list, so it's applied again here. Keep in step with
+     * current bot list and the rule that a click is sent by the page it was made
+     * on (#2584), so both are applied again here. Keep in step with
      * applyCountable(), which is the same rules in SQL.
      */
     public function exclusionReason(): ?string
@@ -81,11 +83,28 @@ class ClickTrack extends Model
             return 'Bot or AI agent';
         }
 
+        if (!in_array(strtolower(explode('/', (string) $this->referrer)[2] ?? ''), self::ownHosts(), true)) {
+            return 'Not from a page here';
+        }
+
         if ($this->event && $this->clicked_at && $this->clicked_at->gte(self::countableUntil($this->event))) {
             return 'Event was over';
         }
 
         return null;
+    }
+
+    /**
+     * The hosts a click's referrer can have when it was made on this site.
+     *
+     * @return array<int, string>
+     */
+    private static function ownHosts(): array
+    {
+        $host = strtolower(explode('/', (string) config('app.url'))[2] ?? '');
+        $bare = (string) preg_replace('/^www\./', '', $host);
+
+        return [$bare, 'www.'.$bare];
     }
 
     /**
@@ -102,7 +121,8 @@ class ClickTrack extends Model
 
     /**
      * Limit a click_tracks query (aliased $alias) to the clicks that count in
-     * entity stats: a user agent that isn't a bot, and not after the event ended.
+     * entity stats: a user agent that isn't a bot, made on a page of this site, and
+     * not after the event ended.
      */
     public static function applyCountable(Builder $query, string $alias = 'click_tracks'): Builder
     {
@@ -116,6 +136,8 @@ class ClickTrack extends Model
                     $query->whereRaw("{$userAgent} NOT LIKE ?", ['%'.$pattern.'%']);
                 }
             })
+            // the host of the referrer: what stands between the second and third slash
+            ->whereIn(DB::raw("LOWER(SUBSTRING_INDEX(SUBSTRING_INDEX({$alias}.referrer, '/', 3), '/', -1))"), self::ownHosts())
             ->whereNotExists(function (Builder $query) use ($alias) {
                 $query->selectRaw('1')
                     ->from('events as past_event')

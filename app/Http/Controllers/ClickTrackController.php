@@ -9,12 +9,14 @@ use App\Models\Series;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class ClickTrackController extends Controller
 {
     /**
-     * Track click and redirect to event ticket link
+     * Redirect to an event's ticket link. Following the link counts nothing, since
+     * crawlers do that too: a click is counted by countEvent() (#2584).
      *
      * @param Request $request
      * @param int $id
@@ -36,34 +38,11 @@ class ClickTrackController extends Controller
             abort(404);
         }
 
-        // Bots, AI agents and scripts with no user agent aren't tracked (#2293)
-        if (!BotDetector::isHuman($request->userAgent())) {
-            // Redirect without tracking if it's a bot
-            return redirect()->away($this->attachReferralParams($event->ticket_link));
-        }
-
-        // Collect tracking data
-        $tags = $event->tags->pluck('name')->implode(',');
-        
-        // Create click tracking record
-        ClickTrack::create([
-            'event_id' => $event->id,
-            'user_id' => Auth::id(), // Will be null for anonymous users
-            'venue_id' => $event->venue_id,
-            'promoter_id' => $event->promoter_id,
-            'tags' => $tags,
-            'user_agent' => $request->userAgent(),
-            'referrer' => $request->header('referer'),
-            'ip_address' => $request->ip(),
-            'clicked_at' => Carbon::now(),
-        ]);
-
-        // Redirect with referral params
         return redirect()->away($this->attachReferralParams($event->ticket_link));
     }
 
     /**
-     * Track click and redirect to series ticket link
+     * Redirect to a series' ticket link; a click is counted by countSeries().
      *
      * @param Request $request
      * @param int $id
@@ -84,30 +63,54 @@ class ClickTrackController extends Controller
             abort(404);
         }
 
-        // Bots, AI agents and scripts with no user agent aren't tracked (#2293)
-        if (!BotDetector::isHuman($request->userAgent())) {
-            // Redirect without tracking if it's a bot
-            return redirect()->away($this->attachReferralParams($series->ticket_link));
+        return redirect()->away($this->attachReferralParams($series->ticket_link));
+    }
+
+    /**
+     * Count a click on an event's ticket link, sent by the page it was clicked on
+     * (resources/assets/js/count.js).
+     */
+    public function countEvent(Request $request, int $id): Response
+    {
+        $event = Event::findOrFail($id);
+        abort_unless($event->ticket_link && $event->isVisibleTo(Auth::user()), 404);
+
+        $this->recordClick($request, $event);
+
+        return response()->noContent();
+    }
+
+    /**
+     * Count a click on a series' ticket link.
+     */
+    public function countSeries(Request $request, int $id): Response
+    {
+        $series = Series::findOrFail($id);
+        abort_unless($series->ticket_link && $series->isVisibleTo(Auth::user()), 404);
+
+        $this->recordClick($request, $series);
+
+        return response()->noContent();
+    }
+
+    private function recordClick(Request $request, Event|Series $clicked): void
+    {
+        if (!BotDetector::isPageAction($request)) {
+            return;
         }
 
-        // Collect tracking data
-        $tags = $series->tags->pluck('name')->implode(',');
-        
-        // Create click tracking record
         ClickTrack::create([
-            'event_id' => null,
-            'user_id' => Auth::id(), // Will be null for anonymous users
-            'venue_id' => $series->venue_id,
-            'promoter_id' => $series->promoter_id,
-            'tags' => $tags,
+            'event_id' => $clicked instanceof Event ? $clicked->id : null,
+            'user_id' => Auth::id(), // null for a guest
+            'venue_id' => $clicked->venue_id,
+            'promoter_id' => $clicked->promoter_id,
+            'tags' => $clicked->tags->pluck('name')->implode(','),
             'user_agent' => $request->userAgent(),
-            'referrer' => $request->header('referer'),
+            // a browser set to send no referrer still clicked on one of our pages
+            'referrer' => $request->header('referer') ?: $request->getSchemeAndHttpHost(),
             'ip_address' => $request->ip(),
             'clicked_at' => Carbon::now(),
         ]);
-
-        // Redirect with referral params
-        return redirect()->away($this->attachReferralParams($series->ticket_link));
     }
 
     /**

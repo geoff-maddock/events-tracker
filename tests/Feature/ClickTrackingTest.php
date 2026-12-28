@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use App\Http\Middleware\VerifyCsrfToken;
+use App\Models\Entity;
 use App\Models\Event;
 use App\Models\Series;
 use App\Models\ClickTrack;
@@ -19,19 +22,29 @@ class ClickTrackingTest extends TestCase
 
     protected $seed = true;
 
+    /** What the page sends when a ticket link on it is clicked (resources/assets/js/count.js). */
+    private function clickFromPage(string $url, array $headers = []): TestResponse
+    {
+        return $this->post($url, [], $headers + [
+            'User-Agent' => 'TestBrowser/1.0',
+            'Accept' => 'application/json',
+            'Origin' => 'http://localhost',
+            'Referer' => 'http://localhost/events',
+        ]);
+    }
+
     #[Test]
-    public function event_with_ticket_link_redirects_and_tracks_click()
+    public function event_with_ticket_link_tracks_a_click_made_on_a_page()
     {
         // Create an event with a ticket link
         $event = Event::factory()->create([
             'ticket_link' => 'https://example.com/tickets',
         ]);
 
-        // Visit the tracking URL
-        $response = $this->get('/go/evt-' . $event->id);
+        // Click the ticket link
+        $response = $this->clickFromPage('/go/evt-'.$event->id);
 
-        // Assert redirect
-        $response->assertRedirect();
+        $response->assertNoContent();
 
         // Assert click was tracked
         $this->assertDatabaseHas('click_tracks', [
@@ -75,18 +88,17 @@ class ClickTrackingTest extends TestCase
     }
 
     #[Test]
-    public function series_with_ticket_link_redirects_and_tracks_click()
+    public function series_with_ticket_link_tracks_a_click_made_on_a_page()
     {
         // Create a series with a ticket link
         $series = Series::factory()->create([
             'ticket_link' => 'https://example.com/tickets',
         ]);
 
-        // Visit the tracking URL
-        $response = $this->get('/go/ser-' . $series->id);
+        // Click the ticket link
+        $response = $this->clickFromPage('/go/ser-' . $series->id);
 
-        // Assert redirect
-        $response->assertRedirect();
+        $response->assertNoContent();
 
         // Assert click was tracked
         $this->assertDatabaseHas('click_tracks', [
@@ -102,17 +114,14 @@ class ClickTrackingTest extends TestCase
             'ticket_link' => 'https://example.com/tickets',
         ]);
 
-        // Visit the tracking URL with custom headers
-        $response = $this->withHeaders([
-            'User-Agent' => 'TestBrowser/1.0',
-            'Referer' => 'https://example.com/events',
-        ])->get('/go/evt-' . $event->id);
+        // Click the ticket link
+        $response = $this->clickFromPage('/go/evt-'.$event->id);
 
         // Assert click was tracked with proper data
         $this->assertDatabaseHas('click_tracks', [
             'event_id' => $event->id,
             'user_agent' => 'TestBrowser/1.0',
-            'referrer' => 'https://example.com/events',
+            'referrer' => 'http://localhost/events',
         ]);
     }
 
@@ -193,11 +202,10 @@ class ClickTrackingTest extends TestCase
             'ticket_link' => 'https://example.com/tickets',
         ]);
 
-        // Visit the tracking URL
-        $response = $this->get('/go/evt-' . $event->id);
+        // Click the ticket link
+        $response = $this->clickFromPage('/go/evt-'.$event->id);
 
-        // Assert redirect
-        $response->assertRedirect();
+        $response->assertNoContent();
 
         // Assert click was tracked with user_id
         $this->assertDatabaseHas('click_tracks', [
@@ -214,11 +222,10 @@ class ClickTrackingTest extends TestCase
             'ticket_link' => 'https://example.com/tickets',
         ]);
 
-        // Visit the tracking URL without authentication
-        $response = $this->get('/go/evt-' . $event->id);
+        // Click the ticket link signed out
+        $response = $this->clickFromPage('/go/evt-'.$event->id);
 
-        // Assert redirect
-        $response->assertRedirect();
+        $response->assertNoContent();
 
         // Assert click was tracked with null user_id
         $this->assertDatabaseHas('click_tracks', [
@@ -235,13 +242,12 @@ class ClickTrackingTest extends TestCase
             'ticket_link' => 'https://example.com/tickets',
         ]);
 
-        // Visit the tracking URL with a bot user agent
-        $response = $this->withHeaders([
+        // Click the ticket link with a bot user agent
+        $response = $this->clickFromPage('/go/evt-' . $event->id, [
             'User-Agent' => 'Googlebot/2.1 (+http://www.google.com/bot.html)',
-        ])->get('/go/evt-' . $event->id);
+        ]);
 
-        // Assert redirect (still redirects the bot)
-        $response->assertRedirect();
+        $response->assertNoContent();
 
         // Assert no click was tracked
         $this->assertEquals(0, ClickTrack::count());
@@ -255,13 +261,12 @@ class ClickTrackingTest extends TestCase
             'ticket_link' => 'https://example.com/tickets',
         ]);
 
-        // Visit the tracking URL with a crawler user agent
-        $response = $this->withHeaders([
+        // Click the ticket link with a crawler user agent
+        $response = $this->clickFromPage('/go/evt-' . $event->id, [
             'User-Agent' => 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
-        ])->get('/go/evt-' . $event->id);
+        ]);
 
-        // Assert redirect (still redirects the crawler)
-        $response->assertRedirect();
+        $response->assertNoContent();
 
         // Assert no click was tracked
         $this->assertEquals(0, ClickTrack::count());
@@ -281,11 +286,10 @@ class ClickTrackingTest extends TestCase
             'ticket_link' => 'https://example.com/tickets',
         ]);
 
-        // Visit the tracking URL
-        $response = $this->get('/go/ser-' . $series->id);
+        // Click the ticket link
+        $response = $this->clickFromPage('/go/ser-' . $series->id);
 
-        // Assert redirect
-        $response->assertRedirect();
+        $response->assertNoContent();
 
         // Assert click was tracked with user_id
         $this->assertDatabaseHas('click_tracks', [
@@ -301,13 +305,12 @@ class ClickTrackingTest extends TestCase
             'ticket_link' => 'https://example.com/tickets',
         ]);
 
-        // Visit the tracking URL with a bot user agent
-        $response = $this->withHeaders([
+        // Click the ticket link with a bot user agent
+        $response = $this->clickFromPage('/go/ser-' . $series->id, [
             'User-Agent' => 'facebookexternalhit/1.1',
-        ])->get('/go/ser-' . $series->id);
+        ]);
 
-        // Assert redirect (still redirects the bot)
-        $response->assertRedirect();
+        $response->assertNoContent();
 
         // Assert no click was tracked
         $this->assertEquals(0, ClickTrack::count());
@@ -322,7 +325,7 @@ class ClickTrackingTest extends TestCase
             'ticket_link' => 'example.com/tickets?utm=x',
         ]);
 
-        $response = $this->get('/go/evt-' . $event->id);
+        $response = $this->get('/go/evt-'.$event->id);
 
         $response->assertRedirect();
         $redirectUrl = $response->headers->get('Location');
@@ -330,10 +333,6 @@ class ClickTrackingTest extends TestCase
         $this->assertStringStartsWith('https://example.com/tickets', $redirectUrl);
         $this->assertStringContainsString('utm=x', $redirectUrl);
         $this->assertStringContainsString('ref=', $redirectUrl);
-
-        $this->assertDatabaseHas('click_tracks', [
-            'event_id' => $event->id,
-        ]);
     }
 
     #[Test]
@@ -350,5 +349,68 @@ class ClickTrackingTest extends TestCase
             'https://tickets.example.com/buy',
             $response->headers->get('Location')
         );
+    }
+
+    #[Test]
+    public function following_a_ticket_link_is_not_a_click()
+    {
+        $event = Event::factory()->create(['ticket_link' => 'https://example.com/tickets']);
+        $series = Series::factory()->create(['ticket_link' => 'https://example.com/tickets']);
+
+        // a crawler that looks like a browser: a plain GET, with no cookie or referrer
+        foreach (['/go/evt-'.$event->id, '/go/ser-'.$series->id] as $url) {
+            $location = $this->withHeaders(['User-Agent' => 'TestBrowser/1.0'])->get($url)
+                ->assertRedirect()->headers->get('Location');
+            $this->assertStringStartsWith('https://example.com/tickets', $location);
+        }
+        // one that sends a referrer too
+        $this->get('/go/evt-'.$event->id, ['Referer' => 'http://localhost/events'])->assertRedirect();
+
+        $this->assertSame(0, ClickTrack::count());
+    }
+
+    #[Test]
+    public function a_click_sent_from_elsewhere_is_not_tracked()
+    {
+        $event = Event::factory()->create(['ticket_link' => 'https://example.com/tickets']);
+
+        $this->post('/go/evt-'.$event->id, [], ['User-Agent' => 'TestBrowser/1.0'])->assertNoContent();
+        $this->clickFromPage('/go/evt-'.$event->id, ['Origin' => 'https://elsewhere.example', 'Sec-Fetch-Site' => 'cross-site']);
+        $this->assertSame(0, ClickTrack::count());
+
+        // a browser that hides the page's address still says the request is from the same site
+        $this->clickFromPage('/go/evt-'.$event->id, ['Origin' => 'null', 'Referer' => '', 'Sec-Fetch-Site' => 'same-origin']);
+        $this->assertSame('http://localhost', ClickTrack::sole()->referrer);
+        $this->assertNull(ClickTrack::sole()->exclusionReason());
+    }
+
+    #[Test]
+    public function a_click_without_the_session_token_is_refused()
+    {
+        // PHPUnit bypasses the CSRF check, so run it as it is outside the tests
+        $this->app->bind(VerifyCsrfToken::class, fn ($app) => new class($app, $app['encrypter']) extends VerifyCsrfToken {
+            protected function runningUnitTests()
+            {
+                return false;
+            }
+        });
+        $this->withExceptionHandling();
+        $event = Event::factory()->create(['ticket_link' => 'https://example.com/tickets']);
+        $entity = Entity::factory()->create();
+
+        $this->clickFromPage('/go/evt-'.$event->id)->assertStatus(419);
+        $this->clickFromPage(route('entities.view', $entity))->assertStatus(419);
+
+        $this->assertSame(0, ClickTrack::count());
+    }
+
+    #[Test]
+    public function there_is_nothing_to_click_without_a_ticket_link()
+    {
+        $this->withExceptionHandling();
+
+        $this->clickFromPage('/go/evt-'.Event::factory()->create(['ticket_link' => null])->id)->assertNotFound();
+        $this->clickFromPage('/go/ser-'.Series::factory()->create(['ticket_link' => null])->id)->assertNotFound();
+        $this->clickFromPage('/go/evt-99999')->assertNotFound();
     }
 }

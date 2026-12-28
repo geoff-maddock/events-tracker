@@ -11,11 +11,13 @@ use App\Models\EventResponse;
 use App\Models\Follow;
 use App\Models\Profile;
 use App\Models\ResponseType;
+use App\Models\Role;
 use App\Models\User;
 use App\Models\UserStatus;
 use App\Services\EntityStats;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -61,25 +63,53 @@ class EntityStatsTest extends TestCase
 
     // Page views
 
-    public function test_a_browser_view_is_counted_and_repeat_views_increment(): void
+    /** What the page sends once it is on screen (resources/assets/js/count.js). */
+    private function sendView(Entity $entity, array $headers = []): void
+    {
+        $this->post(route('entities.view', $entity), [], $headers + ['User-Agent' => self::BROWSER, 'Accept' => 'application/json', 'Origin' => 'http://localhost'])
+            ->assertNoContent();
+    }
+
+    public function test_a_view_sent_by_the_page_is_counted_and_repeat_views_increment(): void
     {
         $entity = Entity::factory()->create(['created_by' => $this->makeUser()->id]);
 
-        $this->withHeader('User-Agent', self::BROWSER)->get(route('entities.show', $entity))->assertOk();
-        $this->withHeader('User-Agent', self::BROWSER)->get(route('entities.show', $entity))->assertOk();
+        $this->sendView($entity);
+        $this->sendView($entity);
 
         $this->assertSame(2, $this->viewsToday($entity));
     }
 
-    public function test_bots_scripts_and_prefetches_are_not_counted(): void
+    public function test_the_page_says_where_to_send_its_view(): void
+    {
+        $venue = Entity::factory()->venue()->create();
+        $venue->roles()->attach(Role::where('slug', 'venue')->sole());
+        $sender = 'data-count-view="'.route('entities.view', $venue).'"';
+
+        $this->get(route('entities.show', $venue))->assertOk()->assertSee($sender, false);
+        $this->get(route('venue.show', $venue->slug))->assertOk()->assertSee($sender, false);
+    }
+
+    public function test_asking_for_the_page_is_not_a_view(): void
+    {
+        $venue = Entity::factory()->venue()->create();
+        $venue->roles()->attach(Role::where('slug', 'venue')->sole());
+
+        // a crawler that looks like a browser: a plain GET, with no cookie or referrer
+        $this->withHeader('User-Agent', self::BROWSER)->get(route('entities.show', $venue))->assertOk();
+        $this->withHeader('User-Agent', self::BROWSER)->get(route('venue.show', $venue->slug))->assertOk();
+
+        $this->assertSame(0, $this->viewsToday($venue));
+    }
+
+    public function test_views_from_bots_scripts_and_other_sites_are_not_counted(): void
     {
         $entity = Entity::factory()->create(['created_by' => $this->makeUser()->id]);
 
-        $this->withHeader('User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')
-            ->get(route('entities.show', $entity))->assertOk();
-        $this->withHeader('User-Agent', '')->get(route('entities.show', $entity))->assertOk();
-        $this->withHeaders(['User-Agent' => self::BROWSER, 'Sec-Purpose' => 'prefetch'])
-            ->get(route('entities.show', $entity))->assertOk();
+        $this->sendView($entity, ['User-Agent' => 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)']);
+        $this->sendView($entity, ['User-Agent' => '']);
+        $this->sendView($entity, ['Origin' => '']);
+        $this->sendView($entity, ['Origin' => 'https://elsewhere.example']);
 
         $this->assertSame(0, $this->viewsToday($entity));
     }
@@ -89,17 +119,31 @@ class EntityStatsTest extends TestCase
         $owner = $this->makeUser();
         $entity = Entity::factory()->create(['created_by' => $owner->id]);
 
-        $this->actingAs($owner)->withHeader('User-Agent', self::BROWSER)
-            ->get(route('entities.show', $entity))->assertOk();
-        $this->actingAs($this->makeUser('admin'))->withHeader('User-Agent', self::BROWSER)
-            ->get(route('entities.show', $entity))->assertOk();
-
+        $this->actingAs($owner)->sendView($entity);
+        $this->actingAs($this->makeUser('admin'))->sendView($entity);
         $this->assertSame(0, $this->viewsToday($entity));
 
-        $this->actingAs($this->makeUser())->withHeader('User-Agent', self::BROWSER)
-            ->get(route('entities.show', $entity))->assertOk();
-
+        $this->actingAs($this->makeUser())->sendView($entity);
         $this->assertSame(1, $this->viewsToday($entity));
+    }
+
+    public function test_views_counted_before_are_set_aside_and_can_be_put_back(): void
+    {
+        $entity = Entity::factory()->create();
+        EntityStatDaily::create(['entity_id' => $entity->id, 'date' => Carbon::today()->toDateString(), 'views' => 40, 'clicks' => 3]);
+        $row = fn () => DB::table('entity_stats_daily')->where('entity_id', $entity->id)->sole();
+
+        $migration = require database_path('migrations/2026_12_28_000000_set_aside_unverified_views_in_entity_stats_daily_table.php');
+        $migration->down();
+        $this->assertSame(40, $row()->views);
+
+        $migration->up();
+        $this->assertSame([0, 40, 3], [$row()->views, $row()->unverified_views, $row()->clicks]);
+
+        $this->sendView($entity);
+        $migration->down();
+        $this->assertSame(41, $row()->views);
+        $migration->up();
     }
 
     // Rollup
@@ -118,8 +162,8 @@ class EntityStatsTest extends TestCase
         $this->follow($this->makeUser(), $artist, $day);
         $this->follow($this->makeUser(), $artist, Carbon::today()->setTime(9, 0)); // outside the day
 
-        ClickTrack::create(['event_id' => $event->id, 'venue_id' => $venue->id, 'user_agent' => self::BROWSER, 'clicked_at' => $day]);
-        ClickTrack::create(['event_id' => $event->id, 'venue_id' => $venue->id, 'user_agent' => self::BROWSER, 'clicked_at' => $day]);
+        ClickTrack::create(['event_id' => $event->id, 'venue_id' => $venue->id, 'user_agent' => self::BROWSER, 'referrer' => 'http://localhost/events', 'clicked_at' => $day]);
+        ClickTrack::create(['event_id' => $event->id, 'venue_id' => $venue->id, 'user_agent' => self::BROWSER, 'referrer' => 'http://localhost/events', 'clicked_at' => $day]);
 
         $response = new EventResponse();
         $response->forceFill([
