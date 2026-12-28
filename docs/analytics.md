@@ -47,14 +47,12 @@ The links the site sends out carry campaign tags (`App\Services\Utm`):
 | | `page` | emails to an artist's or venue's contacts |
 | `discord` / `social` | `autopost`, `reminder`, `digest` | Discord posts |
 | `discord` / (not set) | (not set) | a weekly Discord roundup too long for all the tags |
-| `instagram` / `social` | `autopost` | Instagram captions and stories |
+| `instagram` / `social` | `autopost` | Instagram stories posted by the site |
 | `ig` | | the link in the Instagram profile, tagged by Instagram |
 
 - Left without tags on purpose: account emails (verification, password, claims), so opening one
-  doesn't replace where a new member first came from; signed links such as unsubscribe; the weekly
-  Instagram carousel, whose caption is shared by up to nine events; and a Discord roundup with no
-  room even for the source.
-- Instagram doesn't make a link in a caption tappable, so expect few visits from those.
+  doesn't replace where a new member first came from; signed links such as unsubscribe; Instagram
+  captions, where a link can't be tapped; and a Discord roundup with no room even for the source.
 
 ## The funnel
 

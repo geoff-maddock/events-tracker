@@ -175,7 +175,7 @@ class InstagramEventPoster extends InstagramPoster
             }
 
             // a short run's first few dates, so it can't crowd the other events out of the caption
-            $caption .= InstagramCaption::forEvent($event, self::WEEK_SHOWINGS_LISTED, tagLink: false)."\n\n";
+            $caption .= InstagramCaption::forEvent($event, self::WEEK_SHOWINGS_LISTED)."\n\n";
             $included[] = $event;
         }
 
@@ -412,7 +412,7 @@ class InstagramEventPoster extends InstagramPoster
     private function tagCaption(Tag $tag, array $events): string
     {
         $caption = 'Upcoming '.$tag->name." events\n";
-        $footer = "\n\nMore at ".Utm::instagram(route('tags.show', $tag->slug));
+        $footer = "\n\nMore at ".route('tags.show', $tag->slug);
 
         foreach ($events as $event) {
             // a short run by its next date, and that it has more (#2375)

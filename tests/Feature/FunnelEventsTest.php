@@ -14,7 +14,6 @@ use App\Models\UserStatus;
 use App\Models\Visibility;
 use App\Services\FunnelEvents;
 use App\Services\Integrations\Discord\DiscordEmbedBuilder;
-use App\Services\Integrations\InstagramCaption;
 use App\Services\Signup\SignupFormToken;
 use App\Services\Utm;
 use Illuminate\Database\Eloquent\Collection;
@@ -216,13 +215,10 @@ class FunnelEventsTest extends TestCase
         $this->assertStringNotContainsString('/email/click/', $html);
     }
 
-    public function test_social_posts_name_their_channel(): void
+    public function test_discord_posts_name_their_channel(): void
     {
         $event = Event::factory()->create();
         $link = '/events/'.$event->slug;
-
-        $this->assertStringContainsString($link.'?utm_source=instagram&', InstagramCaption::forEvent($event));
-        $this->assertStringNotContainsString('utm_', InstagramCaption::forEvent($event, tagLink: false));
 
         $discord = new DiscordEmbedBuilder();
         $target = DiscordTarget::factory()->create();
