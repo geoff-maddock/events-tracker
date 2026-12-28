@@ -58,7 +58,7 @@ class ViewComposerServiceProvider extends ServiceProvider
                 : null);
         });
 
-        view()->composer('pages.home-tw', function ($view) {
+        view()->composer(['pages.home-tw', 'pages.instagram-tw'], function ($view) {
             $view->with('siteWrappedYear', app(SubjectWrappedService::class)->offeredYear(null));
         });
     }

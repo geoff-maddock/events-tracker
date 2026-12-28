@@ -10,7 +10,9 @@ use Illuminate\Support\Str;
 
 /**
  * The caption text of an Instagram post about an event or an entity: the
- * details, then @handles and hashtags, then links.
+ * details, then @handles and hashtags, then a line pointing to the bio link
+ * (#2580). Instagram doesn't make an address in a caption clickable, so the
+ * post's own page on the site isn't written out.
  */
 class InstagramCaption
 {
@@ -24,9 +26,20 @@ class InstagramCaption
     private const ENTITY_UPCOMING_EVENTS = 9;
 
     /**
-     * $showingsListed caps how many of a short run's dates are written out.
+     * The line that sends a reader to the bio link, for any event. One more,
+     * naming the venue, joins them when the venue has a public page.
      */
-    public static function forEvent(Event $event, int $showingsListed = 20): string
+    private const EVENT_CALLS_TO_ACTION = [
+        "Link in bio for this week's shows.",
+        'See everything on this weekend: link in bio.',
+        'Get a weekly email of shows from the venues and artists you follow: link in bio.',
+    ];
+
+    /**
+     * $showingsListed caps how many of a short run's dates are written out.
+     * $callToAction is off for a post that lists several events and has one line for them all.
+     */
+    public static function forEvent(Event $event, int $showingsListed = 20, bool $callToAction = true): string
     {
         // a short run leads with its next date (#2375)
         $start = $event->display_start_at ?? $event->start_at;
@@ -64,7 +77,9 @@ class InstagramCaption
 
         $caption .= self::hashtags($event->tags)."\n";
 
-        $caption .= ' '.rtrim(config('app.url'), '/').'/events/'.$event->slug;
+        if ($callToAction) {
+            $caption .= "\n".self::eventCallToAction($event)."\n";
+        }
 
         // the ticket link and the description go in only when they fit
         if ($event->primary_link && strlen($caption) + strlen($event->primary_link) < self::EVENT_MAX_LENGTH) {
@@ -107,7 +122,7 @@ class InstagramCaption
 
         $caption .= self::hashtags($entity->tags)."\n";
 
-        $caption .= ' '.rtrim(config('app.url'), '/').'/entities/'.$entity->slug."\n";
+        $caption .= "\n".self::followCallToAction($entity)."\n";
 
         $primaryLink = $entity->primaryLink();
         if ($primaryLink && strlen($caption) < self::ENTITY_LINK_BELOW_LENGTH) {
@@ -123,6 +138,26 @@ class InstagramCaption
         }
 
         return $caption;
+    }
+
+    /**
+     * Picked by the event's id, so posts take turns and one event's caption is
+     * the same each time it is built.
+     */
+    private static function eventCallToAction(Event $event): string
+    {
+        $lines = self::EVENT_CALLS_TO_ACTION;
+
+        if ($venue = $event->publicVenue()) {
+            $lines[] = self::followCallToAction($venue);
+        }
+
+        return $lines[$event->id % count($lines)];
+    }
+
+    private static function followCallToAction(Entity $entity): string
+    {
+        return sprintf('Follow %s on %s: link in bio.', $entity->name, parse_url((string) config('app.url'), PHP_URL_HOST) ?: config('app.app_name'));
     }
 
     /**

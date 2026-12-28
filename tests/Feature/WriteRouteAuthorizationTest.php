@@ -69,6 +69,8 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST permissions/all',
             'POST permissions/filter',
             'POST photos/filter',
+            // the Instagram page's picks (#2580): a guest's are kept in their session until they sign in
+            'POST ig/follow',
             // trial pages (#2607): saves nothing, redirects, and a 404 unless switched on
             'POST player-trial/{page}',
             'POST posts/all',
