@@ -383,7 +383,7 @@ class Series extends Eloquent implements HasPhotos
      */
     public function threads(): BelongsToMany
     {
-        return $this->belongsToMany(Thread::class)->orderBy('created_at', 'DESC')->withTimestamps();
+        return $this->belongsToMany(Thread::class)->orderBy('created_at', 'desc')->withTimestamps();
     }
 
     /**
@@ -391,7 +391,7 @@ class Series extends Eloquent implements HasPhotos
      */
     public function events(): HasMany
     {
-        return $this->hasMany(Event::class)->orderBy('start_at', 'DESC');
+        return $this->hasMany(Event::class)->orderBy('start_at', 'desc');
     }
 
     /**

@@ -741,7 +741,7 @@ class User extends Authenticatable implements AuthorizableContract, CanResetPass
      */
     public function events(): HasMany
     {
-        return $this->hasMany(Event::class, 'created_by')->orderBy('start_at', 'DESC');
+        return $this->hasMany(Event::class, 'created_by')->orderBy('start_at', 'desc');
     }
 
     public function hasGroup(string $group): bool

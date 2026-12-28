@@ -400,6 +400,8 @@ class ClickTrackingTest extends TestCase
 
         $this->clickFromPage('/go/evt-'.$event->id)->assertStatus(419);
         $this->clickFromPage(route('entities.view', $entity))->assertStatus(419);
+        // nor does the browser's word that it is the same origin stand in for the token
+        $this->clickFromPage('/go/evt-'.$event->id, ['Sec-Fetch-Site' => 'same-origin'])->assertStatus(419);
 
         $this->assertSame(0, ClickTrack::count());
     }

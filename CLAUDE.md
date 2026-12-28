@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Events Tracker — Laravel 12 CMS for tracking events, series, venues, artists, promoters, and related entities for music/arts communities. PHP 8.2+ (sandbox and CI run PHP 8.4), MySQL 8. The frontend is Blade views built with Vite and Tailwind 4, plus jQuery and plain JS. Legacy app skeleton (Kernels/Handler/providers) retained by choice.
+Events Tracker — Laravel 13 CMS for tracking events, series, venues, artists, promoters, and related entities for music/arts communities. PHP 8.4+, MySQL 8. The frontend is Blade views built with Vite and Tailwind 4, plus jQuery and plain JS. Legacy app skeleton (Kernels/Handler/providers) retained by choice.
 
 Default branch for PRs is `main` 
 

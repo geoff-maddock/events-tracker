@@ -166,7 +166,7 @@ class SearchService
                 [$keyword]
             );
         }
-        $query->orderBy('events.name', 'ASC');
+        $query->orderBy('events.name', 'asc');
 
         return $query->paginate($perPage);
     }
@@ -197,7 +197,7 @@ class SearchService
                 [$keyword]
             );
         }
-        $query->orderBy('series.name', 'ASC');
+        $query->orderBy('series.name', 'asc');
 
         return $query->paginate($perPage);
     }
@@ -228,7 +228,7 @@ class SearchService
                 [$keyword]
             );
         }
-        $query->orderBy('entity_type_id', 'ASC')->orderBy('name', 'ASC');
+        $query->orderBy('entity_type_id', 'asc')->orderBy('name', 'asc');
 
         return $query->paginate($perPage);
     }
@@ -238,7 +238,7 @@ class SearchService
         return Tag::query()
             ->withGridThumbnail()
             ->where('name', 'like', '%' . $keyword . '%')
-            ->orderBy('name', 'ASC')
+            ->orderBy('name', 'asc')
             ->simplePaginate($perPage);
     }
 
@@ -246,7 +246,7 @@ class SearchService
     {
         return User::query()
             ->where('name', 'like', '%' . $keyword . '%')
-            ->orderBy('name', 'ASC')
+            ->orderBy('name', 'asc')
             ->simplePaginate($perPage);
     }
 
@@ -278,7 +278,7 @@ class SearchService
                 [$keyword]
             );
         }
-        $query->orderBy('name', 'ASC');
+        $query->orderBy('name', 'asc');
 
         return $query->paginate($perPage);
     }
@@ -352,7 +352,7 @@ class SearchService
             if ($useFulltext) {
                 $q->orderByRaw('MATCH(events.name, events.short, events.description) AGAINST (?) DESC', [$keyword]);
             }
-            $q->orderBy('start_at', 'DESC');
+            $q->orderBy('start_at', 'desc');
             $results['events'] = $q->limit($limit)->get()->map(fn ($e) => [
                 'id'       => $e->id,
                 'name'     => $e->name,
@@ -374,7 +374,7 @@ class SearchService
             if ($useFulltext) {
                 $q->orderByRaw('MATCH(entities.name, entities.short, entities.description) AGAINST (?) DESC', [$keyword]);
             }
-            $q->orderBy('name', 'ASC');
+            $q->orderBy('name', 'asc');
             $results['entities'] = $q->limit($limit)->get()->map(fn ($e) => [
                 'id'       => $e->id,
                 'name'     => $e->name,
@@ -394,7 +394,7 @@ class SearchService
             if ($useFulltext) {
                 $q->orderByRaw('MATCH(series.name, series.short, series.description) AGAINST (?) DESC', [$keyword]);
             }
-            $q->orderBy('name', 'ASC');
+            $q->orderBy('name', 'asc');
             $results['series'] = $q->limit($limit)->get()->map(fn ($s) => [
                 'id'       => $s->id,
                 'name'     => $s->name,
@@ -409,7 +409,7 @@ class SearchService
                 ->select('id', 'name', 'slug')
                 ->where('name', 'like', '%' . $keyword . '%')
                 ->orderByRaw('CASE WHEN LOWER(name) = ? THEN 0 ELSE 1 END', [mb_strtolower($keyword)])
-                ->orderBy('name', 'ASC')
+                ->orderBy('name', 'asc')
                 ->limit($limit)
                 ->get();
             $results['tags'] = $tagResults->map(fn ($t) => [

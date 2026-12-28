@@ -56,7 +56,7 @@ class EntityStatus extends Eloquent
      */
     public static function formOptionsFor(?User $user): array
     {
-        return self::orderBy('name', 'ASC')
+        return self::orderBy('name', 'asc')
             ->when(!$user?->isAdmin(), fn ($query) => $query->whereKeyNot(self::UNLISTED))
             ->pluck('name', 'id')
             ->all();

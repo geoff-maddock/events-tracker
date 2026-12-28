@@ -178,9 +178,9 @@ class SeriesController extends Controller
             ->leftJoin('event_types', 'series.event_type_id', '=', 'event_types.id')
             ->leftJoin('visibilities', 'series.visibility_id', '=', 'visibilities.id')
             ->leftJoin('occurrence_types', 'series.occurrence_type_id', '=', 'occurrence_types.id')
-            ->orderBy('occurrence_type_id', 'ASC')
-            ->orderBy('occurrence_week_id', 'ASC')
-            ->orderBy('occurrence_day_id', 'ASC')
+            ->orderBy('occurrence_type_id', 'asc')
+            ->orderBy('occurrence_week_id', 'asc')
+            ->orderBy('occurrence_day_id', 'asc')
             // only series the viewer may see; the default "public" filter can be overridden
             ->visibleOrCancelled($this->user)
             ->select('series.*');
@@ -313,9 +313,9 @@ class SeriesController extends Controller
             'venueOptions' => ['' => ''] + OptionLists::venues('name'),
             'relatedOptions' => ['' => ''] + OptionLists::entities('name'),
             'eventTypeOptions' => ['' => ''] + OptionLists::eventTypes('name'),
-            'occurrenceTypeOptions' => ['' => ''] + OccurrenceType::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
-            'occurrenceWeekOptions' => ['' => ''] + OccurrenceWeek::orderBy('id', 'ASC')->pluck('name', 'name')->all(),
-            'occurrenceDayOptions' => ['' => ''] + OccurrenceDay::orderBy('id', 'ASC')->pluck('name', 'name')->all(),
+            'occurrenceTypeOptions' => ['' => ''] + OccurrenceType::orderBy('name', 'asc')->pluck('name', 'name')->all(),
+            'occurrenceWeekOptions' => ['' => ''] + OccurrenceWeek::orderBy('id', 'asc')->pluck('name', 'name')->all(),
+            'occurrenceDayOptions' => ['' => ''] + OccurrenceDay::orderBy('id', 'asc')->pluck('name', 'name')->all(),
             'visibilityOptions' => [SeriesFilters::SHOW_ALL => 'All'] + OptionLists::visibilities(),
         ];
     }
@@ -512,7 +512,7 @@ class SeriesController extends Controller
             ->with($eventEager)
             ->visible($this->user)
             ->where('events.last_start_at', '<', now())
-            ->orderBy('start_at', 'DESC')
+            ->orderBy('start_at', 'desc')
             ->paginate($this->childLimit);
 
         // Upcoming events for the Schedule section: same eager loads as the
@@ -619,7 +619,7 @@ class SeriesController extends Controller
         $series = Series::find($request->id);
         abort_unless($series && $series->isVisibleTo($this->user), 404);
 
-        $seriesOptions = ['' => ''] + Series::visible($this->user)->orderBy('name', 'ASC')->pluck('name', 'id')->all();
+        $seriesOptions = ['' => ''] + Series::visible($this->user)->orderBy('name', 'asc')->pluck('name', 'id')->all();
         $userOptions = ['' => ''] + OptionLists::users();
 
         // calculate the next occurrence date based on template settings

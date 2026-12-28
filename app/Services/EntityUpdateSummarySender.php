@@ -59,7 +59,7 @@ class EntityUpdateSummarySender
             ->visible(null)
             ->with(['venue'])
             ->where('events.last_start_at', '<', Carbon::now())
-            ->orderBy('start_at', 'DESC')
+            ->orderBy('start_at', 'desc')
             ->limit(10)
             ->get();
 

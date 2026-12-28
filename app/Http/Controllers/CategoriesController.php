@@ -247,7 +247,7 @@ class CategoriesController extends Controller
     protected function getFilterOptions(): array
     {
         return  [
-            'forumOptions' => ['' => '&nbsp;'] + Forum::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
+            'forumOptions' => ['' => '&nbsp;'] + Forum::orderBy('name', 'asc')->pluck('name', 'name')->all(),
         ];
     }
 
@@ -255,7 +255,7 @@ class CategoriesController extends Controller
     {
         return [
             'visibilityOptions' => ['' => ''] + Visibility::pluck('name', 'id')->all(),
-            'forumOptions' => Forum::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
+            'forumOptions' => Forum::orderBy('name', 'asc')->pluck('name', 'id')->all(),
         ];
     }
 }

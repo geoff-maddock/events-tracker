@@ -17,7 +17,7 @@ Follow these steps to configure and deploy the application
 		4 vCPUs
 		8 GB RAM / 80 GB Disk (shared with a stage and a dev copy of the site)
   ```
-* PHP 8.4 (the code needs 8.2 or newer)
+* PHP 8.4 (the lowest version the code runs on)
 	```
 	gmaddock@Wrecked:/var/www/events-tracker$ php -v
   PHP 8.4.17 (cli) (built: Jan 18 2026 14:18:33) (NTS)

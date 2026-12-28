@@ -29,8 +29,8 @@ Run an instance to create your own community where events, event series, entitie
 Changes are listed in the [feature notes](docs/feature_notes.md); changes since the last entry there are in [docs/unreleased](docs/unreleased).
 
 ### Built On
-* PHP 8.2 or newer (CI and production run 8.4)
-* Laravel 12
+* PHP 8.4 or newer
+* Laravel 13
 * MySQL 8
 * Blade views with Tailwind CSS 4, built with Vite (Node 20.19+ or 22.12+; CI and production run 24)
 * Optional integrations: Instagram, Discord, S3 file storage, Sentry

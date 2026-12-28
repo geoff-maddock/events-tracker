@@ -165,7 +165,7 @@ class Entity extends Eloquent implements HasPhotos
         // get a list of venues
         $venues = self::whereHas('roles', function ($q) {
             $q->where('name', '=', 'Venue');
-        })->orderBy('name', 'ASC');
+        })->orderBy('name', 'asc');
 
         return $venues;
     }
@@ -179,7 +179,7 @@ class Entity extends Eloquent implements HasPhotos
         // get a list of entities that have the passed tag
         $entities = self::whereHas('tags', function ($q) use ($tag) {
             $q->where('slug', '=', $tag);
-        })->orderBy('name', 'ASC');
+        })->orderBy('name', 'asc');
 
         return $entities;
     }
@@ -194,7 +194,7 @@ class Entity extends Eloquent implements HasPhotos
         // get a list of entities that have the passed alias
         $entities = self::whereHas('aliases', static function ($q) use ($alias) {
             $q->where('name', '=', ucfirst($alias));
-        })->orderBy('name', 'ASC');
+        })->orderBy('name', 'asc');
 
         return $entities;
     }
@@ -223,7 +223,7 @@ class Entity extends Eloquent implements HasPhotos
      */
     public function comments(): MorphMany
     {
-        return $this->morphMany(Comment::class, 'commentable')->orderBy('created_at', 'DESC');
+        return $this->morphMany(Comment::class, 'commentable')->orderBy('created_at', 'desc');
     }
 
     /**
@@ -467,7 +467,7 @@ class Entity extends Eloquent implements HasPhotos
 
     public static function allOrdered(): Collection
     {
-        return static::orderBy('name', 'ASC')->get();
+        return static::orderBy('name', 'asc')->get();
     }
 
     /**
@@ -589,7 +589,7 @@ class Entity extends Eloquent implements HasPhotos
         return $this->events()->distinct()
             ->visible($viewer)
             ->where('events.last_start_at', '<', Carbon::now())
-            ->orderBy('start_at', 'DESC')
+            ->orderBy('start_at', 'desc')
             ->paginate($rpp);
     }
 
@@ -621,7 +621,7 @@ class Entity extends Eloquent implements HasPhotos
         if ($this->relationLoaded('links')) {
             return $this->links->sortBy('created_at')->firstWhere('is_primary', 1);
         }
-        return $this->links()->where('is_primary', '=', 1)->orderBy('created_at', 'ASC')->first();
+        return $this->links()->where('is_primary', '=', 1)->orderBy('created_at', 'asc')->first();
     }
 
     /**
@@ -635,7 +635,7 @@ class Entity extends Eloquent implements HasPhotos
             return $this->links->filter(fn (Link $link) => false !== stripos((string) $link->url, 'bandcamp'))->sortBy('created_at')->first();
         }
         
-        return $this->links()->where('url', 'LIKE', '%bandcamp%')->orderBy('created_at', 'ASC')->first();
+        return $this->links()->where('url', 'LIKE', '%bandcamp%')->orderBy('created_at', 'asc')->first();
     }
 
     /**
@@ -674,7 +674,7 @@ class Entity extends Eloquent implements HasPhotos
             return $this->links->filter(fn (Link $link) => false !== stripos((string) $link->url, 'soundcloud'))->sortBy('created_at')->first();
         }
         
-        return $this->links()->where('url', 'LIKE', '%soundcloud%')->orderBy('created_at', 'ASC')->first();
+        return $this->links()->where('url', 'LIKE', '%soundcloud%')->orderBy('created_at', 'asc')->first();
     }
 
 

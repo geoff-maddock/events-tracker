@@ -664,7 +664,7 @@ class UsersController extends Controller
     protected function getFilterOptions(): array
     {
         return [
-            'userStatusOptions' => ['' => ''] + UserStatus::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
+            'userStatusOptions' => ['' => ''] + UserStatus::orderBy('name', 'asc')->pluck('name', 'name')->all(),
         ];
     }
 
@@ -693,8 +693,8 @@ class UsersController extends Controller
     protected function getFormOptions(): array
     {
         return [
-            'visibilityOptions' => ['' => ''] + Visibility::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
-            'userStatusOptions' => ['' => ''] + UserStatus::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
+            'visibilityOptions' => ['' => ''] + Visibility::orderBy('name', 'asc')->pluck('name', 'id')->all(),
+            'userStatusOptions' => ['' => ''] + UserStatus::orderBy('name', 'asc')->pluck('name', 'id')->all(),
             'groupOptions' => Group::orderBy('name')->pluck('name', 'id')->all(),
         ];
     }

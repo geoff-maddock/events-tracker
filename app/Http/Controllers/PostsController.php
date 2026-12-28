@@ -206,9 +206,9 @@ class PostsController extends Controller
     protected function getFormOptions(): array
     {
         return [
-            'visibilityOptions' => ['' => ''] + Visibility::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
-            'tagOptions' => Tag::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
-            'entityOptions' => Entity::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
+            'visibilityOptions' => ['' => ''] + Visibility::orderBy('name', 'asc')->pluck('name', 'id')->all(),
+            'tagOptions' => Tag::orderBy('name', 'asc')->pluck('name', 'id')->all(),
+            'entityOptions' => Entity::orderBy('name', 'asc')->pluck('name', 'id')->all(),
         ];
     }
 
@@ -389,8 +389,8 @@ class PostsController extends Controller
     protected function getFilterOptions(): array
     {
         return [
-            'userOptions' => ['' => '&nbsp;'] + User::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
-            'tagOptions' => ['' => '&nbsp;'] + Tag::orderBy('name', 'ASC')->pluck('name', 'slug')->all(),
+            'userOptions' => ['' => '&nbsp;'] + User::orderBy('name', 'asc')->pluck('name', 'name')->all(),
+            'tagOptions' => ['' => '&nbsp;'] + Tag::orderBy('name', 'asc')->pluck('name', 'slug')->all(),
         ];
     }
 

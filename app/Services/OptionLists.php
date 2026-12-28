@@ -120,19 +120,19 @@ class OptionLists
     /** @return array<int, string> */
     public static function visibilities(): array
     {
-        return Cache::remember('form-opts-visibilities', self::DAY, fn () => Visibility::orderBy('name', 'ASC')->pluck('name', 'id')->all());
+        return Cache::remember('form-opts-visibilities', self::DAY, fn () => Visibility::orderBy('name', 'asc')->pluck('name', 'id')->all());
     }
 
     /** @return array<int, string> */
     public static function menus(): array
     {
-        return Cache::remember('form-opts-menus', self::HOUR, fn () => Menu::orderBy('name', 'ASC')->pluck('name', 'id')->all());
+        return Cache::remember('form-opts-menus', self::HOUR, fn () => Menu::orderBy('name', 'asc')->pluck('name', 'id')->all());
     }
 
     /** @return array<int, string> */
     public static function contentTypes(): array
     {
-        return Cache::remember('form-opts-content-types', self::DAY, fn () => ContentType::orderBy('name', 'ASC')->pluck('name', 'id')->all());
+        return Cache::remember('form-opts-content-types', self::DAY, fn () => ContentType::orderBy('name', 'asc')->pluck('name', 'id')->all());
     }
 
     /** @return array<int, string> */
@@ -200,7 +200,7 @@ class OptionLists
      */
     private static function list(string $list, string $by, Closure $query): array
     {
-        return Cache::remember(self::key($list, $by), self::HOUR, fn () => $query()->reorder('name', 'ASC')->pluck('name', $by)->all());
+        return Cache::remember(self::key($list, $by), self::HOUR, fn () => $query()->reorder('name', 'asc')->pluck('name', $by)->all());
     }
 
     private static function forget(string $list): void

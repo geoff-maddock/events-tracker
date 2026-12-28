@@ -59,7 +59,7 @@ class AddContentEntryPointTest extends TestCase
     }
 
     #[DataProvider('createRoutes')]
-    public function test_signing_in_returns_the_guest_to_the_form(string $route): void
+    public function test_signing_in_returns_the_guest_to_the_form(string $route, string $message): void
     {
         $user = User::factory()->create(['user_status_id' => UserStatus::ACTIVE, 'password' => bcrypt('secret-password')]);
 

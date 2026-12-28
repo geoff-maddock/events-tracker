@@ -203,8 +203,8 @@ class MenusController extends Controller
      */
     public function edit(Menu $menu): View
     {
-        $visibilities = ['' => ''] + Visibility::orderBy('name', 'ASC')->pluck('name', 'id')->all();
-        $parents = ['' => ''] + Menu::orderBy('name', 'ASC')->pluck('name', 'id')->all();
+        $visibilities = ['' => ''] + Visibility::orderBy('name', 'asc')->pluck('name', 'id')->all();
+        $parents = ['' => ''] + Menu::orderBy('name', 'asc')->pluck('name', 'id')->all();
 
         return view('menus.edit-tw', compact('menu'))->with($this->getFormOptions());
     }
@@ -245,7 +245,7 @@ class MenusController extends Controller
     protected function getFilterOptions(): array
     {
         return [
-            'visibilityOptions' => ['' => '&nbsp;'] + Visibility::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
+            'visibilityOptions' => ['' => '&nbsp;'] + Visibility::orderBy('name', 'asc')->pluck('name', 'name')->all(),
         ];
     }
 
@@ -254,7 +254,7 @@ class MenusController extends Controller
         return [
             'sortOrderOptions' => ['' => '', 'asc' => 'asc', 'desc' => 'desc'],
             'visibilityOptions' => ['' => ''] + Visibility::pluck('name', 'id')->all(),
-            'menuOptions' => ['' => ''] + Menu::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
+            'menuOptions' => ['' => ''] + Menu::orderBy('name', 'asc')->pluck('name', 'id')->all(),
         ];
     }
 }

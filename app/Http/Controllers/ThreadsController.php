@@ -340,11 +340,11 @@ class ThreadsController extends Controller
     protected function getFormOptions(): array
     {
         return [
-            'threadCategoryOptions' => ['' => ''] + ThreadCategory::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
+            'threadCategoryOptions' => ['' => ''] + ThreadCategory::orderBy('name', 'asc')->pluck('name', 'id')->all(),
             'visibilityOptions' => ['' => ''] + OptionLists::visibilities(),
             'tagOptions' => OptionLists::tags(),
             'entityOptions' => OptionLists::entities(),
-            'forumOptions' => ['' => ''] + Forum::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
+            'forumOptions' => ['' => ''] + Forum::orderBy('name', 'asc')->pluck('name', 'id')->all(),
         ];
     }
 
@@ -638,7 +638,7 @@ class ThreadsController extends Controller
         return [
             'userOptions' => ['' => '&nbsp;'] + OptionLists::users('name'),
             'tagOptions' => ['' => '&nbsp;'] + OptionLists::tags('slug'),
-            'seriesOptions' => ['' => ''] + Series::visible($this->user)->orderBy('name', 'ASC')->pluck('name', 'slug')->all(),
+            'seriesOptions' => ['' => ''] + Series::visible($this->user)->orderBy('name', 'asc')->pluck('name', 'slug')->all(),
         ];
     }
 

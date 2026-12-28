@@ -344,7 +344,7 @@ class ActivityController extends Controller
     protected function getGraphOptions(): array
     {
         return [
-            'actionOptions' => ['' => 'All actions'] + Action::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
+            'actionOptions' => ['' => 'All actions'] + Action::orderBy('name', 'asc')->pluck('name', 'id')->all(),
             'tableOptions' => ['' => 'All tables'] + Activity::query()
                 ->whereNotNull('object_table')
                 ->where('object_table', '!=', '')
@@ -352,7 +352,7 @@ class ActivityController extends Controller
                 ->distinct()
                 ->pluck('object_table', 'object_table')
                 ->all(),
-            'userOptions' => ['' => 'All users'] + User::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
+            'userOptions' => ['' => 'All users'] + User::orderBy('name', 'asc')->pluck('name', 'id')->all(),
             'daysOptions' => [7 => 'Last 7 days', 14 => 'Last 14 days', 30 => 'Last 30 days', 90 => 'Last 90 days'],
             'lineLimitOptions' => [5 => 'Top 5', 10 => 'Top 10', 20 => 'Top 20', 50 => 'Top 50'],
             'groupByOptions' => array_combine(self::ALLOWED_GROUP_BY, array_map('ucfirst', self::ALLOWED_GROUP_BY)),
@@ -371,8 +371,8 @@ class ActivityController extends Controller
     protected function getFilterOptions(): array
     {
         return  [
-            'actionOptions' => ['' => '&nbsp;'] + Action::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
-            'userOptions' => ['' => ''] + User::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
+            'actionOptions' => ['' => '&nbsp;'] + Action::orderBy('name', 'asc')->pluck('name', 'name')->all(),
+            'userOptions' => ['' => ''] + User::orderBy('name', 'asc')->pluck('name', 'name')->all(),
         ];
     }
 }

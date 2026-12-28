@@ -55,7 +55,7 @@ class EventReviewsController extends Controller
     protected function getFormOptions(): array
     {
         return [
-            'reviewTypeOptions' => ['' => ''] + ReviewType::orderBy('name', 'ASC')->pluck('name', 'id')->all()
+            'reviewTypeOptions' => ['' => ''] + ReviewType::orderBy('name', 'asc')->pluck('name', 'id')->all()
         ];
     }
 
@@ -117,7 +117,7 @@ class EventReviewsController extends Controller
     {
         $this->authorizeReviewChange($review);
 
-        $reviewTypeOptions = ['' => ''] + ReviewType::orderBy('name', 'ASC')->pluck('name', 'id')->all();
+        $reviewTypeOptions = ['' => ''] + ReviewType::orderBy('name', 'asc')->pluck('name', 'id')->all();
 
         return view('reviews.edit-tw', compact('event', 'review', 'reviewTypeOptions'));
     }

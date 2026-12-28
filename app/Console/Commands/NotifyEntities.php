@@ -200,7 +200,7 @@ class NotifyEntities extends Command
             })
             // a page that declined outreach is not suggested for a DM either
             ->whereDoesntHave('outreach', fn ($q) => $q->whereNotNull('do_not_contact_at'))
-            ->orderBy('name', 'ASC')
+            ->orderBy('name', 'asc')
             ->get();
 
         $this->info("Found {$instagramEntities->count()} Instagram-only entities for admin outreach.");
