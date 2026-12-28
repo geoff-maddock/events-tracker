@@ -22,9 +22,6 @@
                 if (meta) {
                     meta.setAttribute('content', data.token);
                 }
-                if (window.axios) {
-                    window.axios.defaults.headers.common['X-CSRF-TOKEN'] = data.token;
-                }
             })
             .catch(function () {
                 // Ignore network errors — the exception handler's 419 redirect

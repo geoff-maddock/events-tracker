@@ -32,6 +32,7 @@
 /coverage
 /storage/coverage
 /storage/coverage-summary.txt
+/storage/*.sqlite
 phpunit.xml.bak
 _ide_helper.php
 .claude/settings.local.json
