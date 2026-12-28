@@ -6,8 +6,10 @@ use App\Models\Action;
 use App\Models\Activity;
 use App\Models\Entity;
 use App\Models\Event;
+use App\Models\EventResponse;
 use App\Models\Follow;
 use App\Models\Profile;
+use App\Models\ResponseType;
 use App\Models\Tag;
 use App\Models\User;
 use App\Services\FunnelEvents;
@@ -20,14 +22,15 @@ use Illuminate\Http\Request;
  * Post-signup "Getting To Know You" onboarding (issue #901).
  *
  * Presents popular entities, tags, and events to a freshly-verified user who is
- * not yet following anything, and turns their selections into follows.
+ * not yet following anything, and turns their selections into follows. A picked
+ * event is saved as "I'm going" (#2631).
  */
 class OnboardingController extends Controller
 {
     /**
      * Object types this onboarding flow can create follows for.
      */
-    private const FOLLOWABLE_TYPES = ['entity', 'tag', 'event'];
+    private const FOLLOWABLE_TYPES = ['entity', 'tag'];
 
     /**
      * The modal pages through each list client-side, up to this many pages.
@@ -61,7 +64,8 @@ class OnboardingController extends Controller
     }
 
     /**
-     * Create follows for the selected objects and mark onboarding complete.
+     * Follow the selected artists, venues and tags, mark the member as going to
+     * the selected events, and mark onboarding complete.
      */
     public function store(Request $request): JsonResponse
     {
@@ -79,13 +83,14 @@ class OnboardingController extends Controller
         $followed = 0;
         $followed += $this->followSelected($user, 'entity', Entity::class, $validated['entities'] ?? []);
         $followed += $this->followSelected($user, 'tag', Tag::class, $validated['tags'] ?? []);
-        $followed += $this->followSelected($user, 'event', Event::class, $validated['events'] ?? []);
+        $attending = $this->attendSelected($user, $validated['events'] ?? []);
 
         $this->markOnboarding($user, 'onboarding_completed_at');
 
         return response()->json([
             'success' => true,
             'followed' => $followed,
+            'attending' => $attending,
         ]);
     }
 
@@ -190,6 +195,38 @@ class OnboardingController extends Controller
         }
 
         app(FunnelEvents::class)->follow(request(), $type, $count);
+
+        return $count;
+    }
+
+    /**
+     * Mark the member as going to the selected events, the same writes as the
+     * "I'm going" button: an event follow is read by nothing, so a pick saved
+     * as one never showed up anywhere (#2631).
+     *
+     * @param array<int, int> $ids
+     */
+    private function attendSelected(User $user, array $ids): int
+    {
+        if (empty($ids)) {
+            return 0;
+        }
+
+        $count = 0;
+
+        foreach (Event::query()->visible($user)->whereKey($ids)->get() as $event) {
+            $response = EventResponse::firstOrCreate([
+                'event_id' => $event->id,
+                'user_id' => $user->id,
+                'response_type_id' => ResponseType::ATTENDING,
+            ]);
+
+            if ($response->wasRecentlyCreated) {
+                Activity::log($event, $user, Action::FOLLOW);
+                app(FunnelEvents::class)->attend(request());
+                $count++;
+            }
+        }
 
         return $count;
     }
