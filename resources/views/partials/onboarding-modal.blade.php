@@ -17,7 +17,7 @@
 <div x-data="onboarding()" x-init="init()" x-show="open" x-cloak
      class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
      role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
-    <div class="bg-card rounded-lg shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-border ring-1 ring-black/5"
+    <div class="raised-panel-tw bg-card rounded-lg shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-border ring-1 ring-black/5"
          @click.stop>
         <!-- Header -->
         <div class="flex items-center justify-between p-4 border-b border-border">

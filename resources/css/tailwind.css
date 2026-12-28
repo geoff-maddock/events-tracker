@@ -59,6 +59,16 @@
     --input: 240 3.7% 15.9%;
     --ring: 240 4.9% 83.9%;
   }
+
+  /* A popup over the page. The dark theme's card is as black as the page, so in
+     here the card is the lighter grey, with outlines and hovers that show on it.
+     On the light theme the white card already stands out. */
+  .dark .raised-panel-tw {
+    --card: 240 3.7% 15.9%;
+    --border: 240 4% 34%;
+    --input: 240 4% 34%;
+    --accent: 240 4% 24%;
+  }
 }
 
 @layer base {

@@ -53,6 +53,15 @@ class InstagramLandingPageTest extends TestCase
         ]);
     }
 
+    /** an entity with a recent event, so it is among the picks (#2631) */
+    private function pick(string $name): Entity
+    {
+        $entity = $this->entity($name);
+        $this->eventOn(now()->subMonth()->format('Y-m-d H:i:s'), $name.' Past Show')->entities()->syncWithoutDetaching([$entity->id]);
+
+        return $entity;
+    }
+
     private function member(bool $verified = true): User
     {
         return User::factory()->create([
@@ -87,7 +96,7 @@ class InstagramLandingPageTest extends TestCase
     public function it_shows_the_picks_then_today_then_the_weekend(): void
     {
         $this->travelTo(Carbon::parse('2027-01-13 12:00', 'America/New_York')); // a Wednesday
-        $this->entity('Zq Pick Hall');
+        $this->pick('Zq Pick Hall');
         $this->eventOn('2027-01-13 20:00:00', 'Zq Today Show');
         $this->eventOn('2027-01-14 20:00:00', 'Zq Thursday Show');
         $this->eventOn('2027-01-15 20:00:00', 'Zq Friday Show');
@@ -188,8 +197,8 @@ class InstagramLandingPageTest extends TestCase
     #[Test]
     public function a_members_picks_are_followed_at_once_and_no_longer_offered(): void
     {
-        $picked = $this->entity('Zq Alpha');
-        $other = $this->entity('Zq Beta');
+        $picked = $this->pick('Zq Alpha');
+        $other = $this->pick('Zq Beta');
         $this->login($user = $this->member());
 
         $this->follow([$picked])->assertRedirect(url('/ig'));
