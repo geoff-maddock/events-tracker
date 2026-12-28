@@ -40,12 +40,13 @@ class TicketClickRefinementTest extends TestCase
         return $user;
     }
 
-    private function click(Event $event, Carbon $at, ?string $userAgent = self::BROWSER): ClickTrack
+    private function click(Event $event, Carbon $at, ?string $userAgent = self::BROWSER, ?string $referrer = 'http://localhost/events'): ClickTrack
     {
         return ClickTrack::create([
             'event_id' => $event->id,
             'venue_id' => $event->venue_id,
             'user_agent' => $userAgent,
+            'referrer' => $referrer,
             'clicked_at' => $at,
         ]);
     }
@@ -62,11 +63,12 @@ class TicketClickRefinementTest extends TestCase
         $event = Event::factory()->create(['ticket_link' => 'https://example.com/tickets']);
 
         $chatGpt = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot';
-        $this->withHeaders(['User-Agent' => $chatGpt])->get('/go/evt-'.$event->id)->assertRedirect();
-        $this->withHeaders(['User-Agent' => ''])->get('/go/evt-'.$event->id)->assertRedirect();
+        $this->withHeader('Origin', 'http://localhost');
+        $this->withHeader('User-Agent', $chatGpt)->post('/go/evt-'.$event->id)->assertNoContent();
+        $this->withHeader('User-Agent', '')->post('/go/evt-'.$event->id)->assertNoContent();
         $this->assertDatabaseMissing('click_tracks', ['event_id' => $event->id]);
 
-        $this->withHeaders(['User-Agent' => self::BROWSER])->get('/go/evt-'.$event->id)->assertRedirect();
+        $this->withHeader('User-Agent', self::BROWSER)->post('/go/evt-'.$event->id)->assertNoContent();
         $this->assertDatabaseHas('click_tracks', ['event_id' => $event->id, 'user_agent' => self::BROWSER]);
     }
 
@@ -147,6 +149,25 @@ class TicketClickRefinementTest extends TestCase
         $this->click($event, $day->copy()->setTime(13, 0), '');
 
         $this->assertSame(1, $this->clicksOn($venue, $day));
+    }
+
+    public function test_older_rows_that_did_not_come_from_a_page_here_are_left_out(): void
+    {
+        $day = Carbon::yesterday()->setTime(10, 0);
+        $venue = Entity::factory()->venue()->create();
+        $event = Event::factory()->create(['venue_id' => $venue->id, 'start_at' => Carbon::now()->addWeek(), 'end_at' => null]);
+
+        $here = ['http://localhost', 'http://localhost/', 'https://www.localhost/venue/x?a=/b'];
+        $elsewhere = [null, '', 'garbage', 'https://elsewhere.example/', 'https://elsewhere.example/?from=http://localhost/', 'http://localhost.example/'];
+
+        foreach ($here as $referrer) {
+            $this->assertNull($this->click($event, $day, self::BROWSER, $referrer)->exclusionReason(), $referrer);
+        }
+        foreach ($elsewhere as $referrer) {
+            $this->assertSame('Not from a page here', $this->click($event, $day, self::BROWSER, $referrer)->exclusionReason(), (string) $referrer);
+        }
+
+        $this->assertSame(count($here), $this->clicksOn($venue, $day));
     }
 
     public function test_admins_see_each_click_and_why_it_does_or_does_not_count(): void

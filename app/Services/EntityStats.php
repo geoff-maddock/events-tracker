@@ -20,8 +20,9 @@ use Illuminate\Support\Facades\DB;
 class EntityStats
 {
     /**
-     * Count one page view of an entity, unless it came from a bot, a browser
-     * prefetch, or someone who manages the entity.
+     * Count one page view of an entity, sent by the page once it is
+     * on screen (resources/assets/js/count.js), unless it came from a bot or from
+     * someone who manages the entity.
      */
     public function recordView(Entity $entity, Request $request, ?User $user): void
     {
@@ -42,19 +43,7 @@ class EntityStats
 
     public function isCountableView(Entity $entity, Request $request, ?User $user): bool
     {
-        if (!$request->isMethod('GET')) {
-            return false;
-        }
-
-        // real browsers always send a user agent; an empty one is a script
-        $userAgent = $request->userAgent();
-        if (empty($userAgent) || BotDetector::isBot($userAgent)) {
-            return false;
-        }
-
-        // speculative prefetches are not views
-        $purpose = strtolower((string) ($request->header('Sec-Purpose') ?? $request->header('Purpose')));
-        if (str_contains($purpose, 'prefetch') || str_contains($purpose, 'prerender')) {
+        if (!BotDetector::isPageAction($request)) {
             return false;
         }
 
@@ -108,10 +97,12 @@ class EntityStats
         $today = Carbon::today();
         $eventIds = $this->entityEventIds($entity);
 
-        $firstTracked = EntityStatDaily::min('date');
+        // the first day with a view: other counters can be rolled up for earlier days
+        $firstTracked = EntityStatDaily::where('views', '>', 0)->min('date');
+        $trackingSince = $firstTracked ? Carbon::parse($firstTracked) : null;
 
         $summary = [
-            'trackingSince' => $firstTracked ? Carbon::parse($firstTracked) : null,
+            'trackingSince' => $trackingSince,
             'followers' => DB::table('follows')->where('object_type', 'entity')->where('object_id', $entity->id)->count(),
             'upcomingEvents' => DB::table('events')->whereIn('id', $eventIds)->where('last_start_at', '>=', $today)->count(),
             'upcomingResponses' => DB::table('event_responses')
@@ -126,8 +117,13 @@ class EntityStats
             $start = $today->copy()->subDays($days - 1);
             $previousStart = $start->copy()->subDays($days);
 
+            // a period that views were only counted for part of is nothing to compare with
+            $previousViews = $trackingSince?->lte($previousStart)
+                ? $this->dailySum($entity, 'views', $previousStart, $start->copy()->subDay())
+                : 0;
+
             $summary['periods'][$days] = [
-                'views' => $this->compare($this->dailySum($entity, 'views', $start, $today), $this->dailySum($entity, 'views', $previousStart, $start->copy()->subDay())),
+                'views' => $this->compare($this->dailySum($entity, 'views', $start, $today), $previousViews),
                 'clicks' => $this->compare($this->dailySum($entity, 'clicks', $start, $today), $this->dailySum($entity, 'clicks', $previousStart, $start->copy()->subDay())),
                 'responses' => $this->compare($this->dailySum($entity, 'responses', $start, $today), $this->dailySum($entity, 'responses', $previousStart, $start->copy()->subDay())),
                 // new follows are read live rather than from the rollup, so they are never a day behind
@@ -312,7 +308,8 @@ class EntityStats
     /**
      * (click id, entity id) pairs: each ticket-link click credited to every
      * entity on the event (venue, promoter and billed entities). With
-     * $countableOnly, bot clicks and clicks after the event ended are left
+     * $countableOnly, bot clicks, clicks that didn't come from one of our
+     * pages (#2584) and clicks after the event ended are left
      * out (#2293).
      */
     public function creditedClicks(CarbonInterface $start, CarbonInterface $end, bool $countableOnly, ?int $entityId = null): \Illuminate\Database\Query\Builder

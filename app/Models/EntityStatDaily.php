@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $entity_id
  * @property \Illuminate\Support\Carbon $date
  * @property int $views
+ * @property int $unverified_views counted per request until #2584, crawlers included; not shown
  * @property int $follows
  * @property int $clicks
  * @property int $responses

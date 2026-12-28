@@ -50,6 +50,8 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST email/unsubscribe/contact',
             'POST email/unsubscribe/{id}/{list}',
             'POST entities/filter',
+            // page views and ticket clicks (#2584): sent by a guest's page, and only add to a count
+            'POST entities/{entity}/view',
             'POST entity-types/all',
             'POST entity-types/filter',
             'POST events/filter',
@@ -57,6 +59,8 @@ class WriteRouteAuthorizationTest extends TestCase
             'POST events/today',
             'POST forums/all',
             'POST forums/filter',
+            'POST go/evt-{id}',
+            'POST go/ser-{id}',
             'POST groups/all',
             'POST groups/filter',
             'POST login',

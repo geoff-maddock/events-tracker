@@ -21,6 +21,9 @@
 
 @section('content')
 
+{{-- the page counts its own view (resources/assets/js/count.js) --}}
+<div data-count-view="{{ route('entities.view', $entity) }}" hidden></div>
+
 <!-- Back Button -->
 <div class="mb-6">
 	<a href="{{ session('previous_url', URL::previous()) }}" class="inline-flex items-center gap-2 px-3 py-2 text-sm border rounded-lg hover:bg-accent transition-colors">
@@ -98,7 +101,7 @@
                                     <i class="bi bi-list mr-2"></i>Return to list
                                 </a>
                                 @if (!$user || !$user->can('update', $entity))
-                                <a href="{{ route('entities.claim.create', $entity) }}" class="block px-4 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground transition-colors" role="menuitem">
+                                <a href="{{ route('entities.claim.create', $entity) }}" rel="nofollow" class="block px-4 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground transition-colors" role="menuitem">
                                     <i class="bi bi-patch-check mr-2"></i>Claim this page
                                 </a>
                                 @endif
