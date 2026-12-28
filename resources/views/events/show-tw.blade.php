@@ -137,6 +137,16 @@
 						</div>
 						@endif
 
+						@if ($event->do_not_repost)
+						<div class="mb-4 flex items-start gap-3 p-4 bg-warning/10 border border-warning/50 rounded-lg" role="note" data-do-not-repost>
+							<i class="bi bi-megaphone mt-0.5 text-warning" aria-hidden="true"></i>
+							<div>
+								<p class="font-semibold">Do not repost on socials</p>
+								<p class="text-sm text-muted-foreground">Please don't post this event on social media.</p>
+							</div>
+						</div>
+						@endif
+
 						@if ($event->short)
 						<p class="text-xl text-muted-foreground">{{ $event->short }}</p>
 						@endif
