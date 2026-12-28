@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Contact extends Model
@@ -61,6 +62,31 @@ class Contact extends Model
     public function receivesAutoMail(): bool
     {
         return trim((string) $this->email) !== '' && !$this->auto_mail_hold;
+    }
+
+    /**
+     * Whether $user may see this contact on $entity: public for everyone,
+     * guarded for anyone signed in, and anything else (private, or no
+     * visibility set) only for people who can edit the entity. This is for
+     * showing it; mail the site sends to a contact doesn't depend on it.
+     */
+    public function isVisibleTo(?User $user, Entity $entity): bool
+    {
+        return match ((int) $this->visibility_id) {
+            Visibility::VISIBILITY_PUBLIC => true,
+            Visibility::VISIBILITY_GUARDED => $user !== null,
+            default => false,
+        } || ($user !== null && $user->can('update', $entity));
+    }
+
+    /**
+     * Get the visibility of the contact.
+     *
+     * @return BelongsTo<Visibility, $this>
+     */
+    public function visibility(): BelongsTo
+    {
+        return $this->belongsTo(Visibility::class);
     }
 
     /**

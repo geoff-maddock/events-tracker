@@ -65,6 +65,10 @@ class ContactsController extends Controller
      */
     public function show(Entity $entity, Contact $contact): View
     {
+        $this->ensureBelongsToEntity($entity, $contact);
+        // 404 rather than 403, so the address doesn't tell that there is one
+        abort_unless($contact->isVisibleTo($this->user, $entity), 404);
+
         return view('contacts.show-tw', compact('entity', 'contact'));
     }
 
@@ -116,7 +120,7 @@ class ContactsController extends Controller
     }
 
     /**
-     * A contact reached through another entity's URL must not be editable by that entity's owner.
+     * A contact reached through another entity's URL must not be shown there, or be editable by that entity's owner.
      */
     protected function ensureBelongsToEntity(Entity $entity, Contact $contact): void
     {

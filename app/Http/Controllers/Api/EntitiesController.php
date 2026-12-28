@@ -988,9 +988,7 @@ class EntitiesController extends Controller
             abort(404);
         }
 
-        $contacts = $entity->contacts()->get();
-
-        return response()->json($contacts);
+        return response()->json($entity->contactsVisibleTo($this->user));
     }
 
     public function photos(?Entity $entity): JsonResponse

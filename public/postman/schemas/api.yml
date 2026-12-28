@@ -4364,7 +4364,7 @@ paths:
       tags:
         - entities
       summary: Get Entity Contacts
-      description: Returns contacts associated with the entity.
+      description: Returns the contacts of the entity that the signed-in user may see. A private contact is returned only to someone who can edit the entity.
       operationId: getEntityContactsBySlug
       responses:
         "200":

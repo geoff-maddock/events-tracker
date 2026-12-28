@@ -126,7 +126,8 @@ class AutoMailHoldTest extends TestCase
     public function the_api_contact_payload_has_no_hold(): void
     {
         $entity = Entity::factory()->create(['entity_status_id' => \App\Models\EntityStatus::ACTIVE]);
-        $this->contact($entity, 'held@api.test', true);
+        // public, so a member who can't edit the entity is given it
+        $this->contact($entity, 'held@api.test', true)->update(['visibility_id' => Visibility::VISIBILITY_PUBLIC]);
         $token = User::factory()->create(['user_status_id' => UserStatus::ACTIVE])->createToken('test')->plainTextToken;
 
         $response = $this->withToken($token)->getJson('/api/entities/'.$entity->slug.'/contacts')->assertOk();
