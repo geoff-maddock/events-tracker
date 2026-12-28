@@ -72,7 +72,7 @@
                 </li>
                 <li>
                     <strong class="text-foreground">Google reCAPTCHA.</strong>
-                    The sign-up page uses reCAPTCHA to check that new accounts are created by people. Google receives information about your browser and how you use that page. This data is used to prevent spam accounts.
+                    The sign-up page and the page that emails you a sign-in code use reCAPTCHA to check that they are used by people. Google receives information about your browser and how you use that page. This data is used to prevent spam accounts.
                 </li>
                 <li>
                     <strong class="text-foreground">Google Fonts.</strong>

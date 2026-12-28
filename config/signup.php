@@ -25,6 +25,18 @@ return [
     // Registrations allowed per IP per hour, web and API combined.
     'registrations_per_hour' => 10,
 
+    /*
+    | Codes sent by email to sign in or sign up (#2581). The address limits
+    | count every browser asking for that address, so they also cap guessing.
+    */
+    'codes' => [
+        'minutes' => 10,
+        'max_attempts' => 5,
+        'per_address_per_hour' => 5,
+        'per_address_per_day' => 10,
+        'per_ip_per_hour' => 20,
+    ],
+
     // Domains to refuse beyond resources/data/disposable_email_domains.txt.
     'extra_blocked_domains' => [],
 

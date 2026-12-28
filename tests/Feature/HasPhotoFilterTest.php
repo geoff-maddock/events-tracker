@@ -31,18 +31,19 @@ class HasPhotoFilterTest extends TestCase
         parent::setUp();
         $this->withExceptionHandling();
 
-        $event = $this->publicEvent('ZZ Pictured Event');
+        // a prefix no generated name contains: "ZZ" also found "Lizzie"
+        $event = $this->publicEvent('Zqx Pictured Event');
         $event->photos()->attach(Photo::factory()->create(['is_primary' => 1])->id);
-        $this->publicEvent('ZZ Bare Event');
+        $this->publicEvent('Zqx Bare Event');
 
-        $entity = Entity::factory()->create(['name' => 'ZZ Pictured Entity']);
+        $entity = Entity::factory()->create(['name' => 'Zqx Pictured Entity']);
         // any linked photo counts, primary or not
         $entity->photos()->attach(Photo::factory()->create(['is_primary' => 0])->id);
-        Entity::factory()->create(['name' => 'ZZ Bare Entity']);
+        Entity::factory()->create(['name' => 'Zqx Bare Entity']);
 
-        $series = $this->publicSeries('ZZ Pictured Series');
+        $series = $this->publicSeries('Zqx Pictured Series');
         $series->photos()->attach(Photo::factory()->create(['is_primary' => 1])->id);
-        $this->publicSeries('ZZ Bare Series');
+        $this->publicSeries('Zqx Bare Series');
     }
 
     private function publicEvent(string $name): Event
@@ -107,7 +108,7 @@ class HasPhotoFilterTest extends TestCase
     {
         $token = User::factory()->create(['user_status_id' => UserStatus::ACTIVE])->createToken('test')->plainTextToken;
         $response = $this->withToken($token)
-            ->getJson($url.'?'.http_build_query(['filters' => ['name' => 'ZZ', 'has_photo' => $value], 'limit' => 100]));
+            ->getJson($url.'?'.http_build_query(['filters' => ['name' => 'Zqx', 'has_photo' => $value], 'limit' => 100]));
         $response->assertOk();
 
         return collect($response->json('data'))->pluck('name')->sort()->values()->all();
@@ -116,19 +117,19 @@ class HasPhotoFilterTest extends TestCase
     #[DataProvider('apiLists')]
     public function test_api_lists_only_records_without_a_photo(string $url, string $kind): void
     {
-        $this->assertSame(["ZZ Bare {$kind}"], $this->apiNames($url, '0'));
+        $this->assertSame(["Zqx Bare {$kind}"], $this->apiNames($url, '0'));
     }
 
     #[DataProvider('apiLists')]
     public function test_api_lists_only_records_with_a_photo(string $url, string $kind): void
     {
-        $this->assertSame(["ZZ Pictured {$kind}"], $this->apiNames($url, '1'));
+        $this->assertSame(["Zqx Pictured {$kind}"], $this->apiNames($url, '1'));
     }
 
     #[DataProvider('apiLists')]
     public function test_api_ignores_a_value_it_does_not_know(string $url, string $kind): void
     {
-        $this->assertSame(["ZZ Bare {$kind}", "ZZ Pictured {$kind}"], $this->apiNames($url, 'maybe'));
+        $this->assertSame(["Zqx Bare {$kind}", "Zqx Pictured {$kind}"], $this->apiNames($url, 'maybe'));
     }
 
     /**
@@ -152,8 +153,8 @@ class HasPhotoFilterTest extends TestCase
     public function test_web_list_shows_only_records_without_a_photo(string $route, string $kind): void
     {
         $this->filterWebList($route, 'no')
-            ->assertSee("ZZ Bare {$kind}")
-            ->assertDontSee("ZZ Pictured {$kind}")
+            ->assertSee("Zqx Bare {$kind}")
+            ->assertDontSee("Zqx Pictured {$kind}")
             ->assertSee('name="filters[has_photo]"', false)
             ->assertSee('No photo</span>', false);
     }
@@ -162,8 +163,8 @@ class HasPhotoFilterTest extends TestCase
     public function test_web_list_shows_only_records_with_a_photo(string $route, string $kind): void
     {
         $this->filterWebList($route, 'yes')
-            ->assertSee("ZZ Pictured {$kind}")
-            ->assertDontSee("ZZ Bare {$kind}");
+            ->assertSee("Zqx Pictured {$kind}")
+            ->assertDontSee("Zqx Bare {$kind}");
     }
 
     public function test_calendar_feed_reads_the_filter(): void
@@ -176,7 +177,7 @@ class HasPhotoFilterTest extends TestCase
 
         $response->assertOk();
         $titles = collect($response->json())->pluck('title');
-        $this->assertTrue($titles->contains('ZZ Bare Event'));
-        $this->assertFalse($titles->contains('ZZ Pictured Event'));
+        $this->assertTrue($titles->contains('Zqx Bare Event'));
+        $this->assertFalse($titles->contains('Zqx Pictured Event'));
     }
 }
