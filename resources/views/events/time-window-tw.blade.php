@@ -30,12 +30,13 @@
 	@if ($playerQuery || auth()->user()?->can('admin'))
 	<x-slot:actions>
 		@if ($playerQuery)
-		@include('player.launch-tw', ['query' => $playerQuery, 'label' => 'Play '.strtolower($window->label())])
+		@include('player.launch-tw', ['query' => $playerQuery, 'label' => 'Play '.strtolower($window->label()), 'shortLabel' => 'Play'])
 		@endif
 		@can('admin')
-		<x-ui.button href="{{ route('posters.window', ['window' => $window->value] + ($activeTag ? ['tag' => $activeTag->slug] : [])) }}" variant="outline" size="sm" data-poster-link>
-			<i class="bi bi-image" aria-hidden="true"></i> Poster
-		</x-ui.button>
+		<a href="{{ route('posters.window', ['window' => $window->value] + ($activeTag ? ['tag' => $activeTag->slug] : [])) }}" class="inline-flex items-center px-3 sm:px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors" data-poster-link>
+			<i class="bi bi-image mr-2" aria-hidden="true"></i>
+			Poster
+		</a>
 		@endcan
 	</x-slot:actions>
 	@endif
