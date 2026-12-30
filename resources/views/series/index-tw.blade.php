@@ -23,19 +23,19 @@
 
 <!-- Action Menu -->
 <div class="mb-6 flex flex-wrap gap-2">
-	<a href="{!! URL::route('series.create') !!}" class="inline-flex items-center px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors">
+	<a href="{!! URL::route('series.create') !!}" class="inline-flex items-center px-3 sm:px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors">
 		<i class="bi bi-plus-lg mr-2"></i>
-		Add Series
+		<x-short-label short="Add">Add Series</x-short-label>
 	</a>
 	<a href="{!! URL::route('series.index') !!}" class="inline-flex items-center px-3 py-2 bg-card border border-border text-muted-foreground rounded-lg hover:bg-card transition-colors text-sm">
-		Current Series
+		<x-short-label short="Current">Current Series</x-short-label>
 	</a>
 	<a href="{!! URL::route('series.cancelled') !!}" class="inline-flex items-center px-3 py-2 bg-card border border-border text-muted-foreground rounded-lg hover:bg-card transition-colors text-sm">
-		Cancelled Series
+		<x-short-label short="Cancelled">Cancelled Series</x-short-label>
 	</a>
-	<a href="{!! URL::route('series.export') !!}" class="inline-flex items-center px-3 py-2 bg-card border border-border text-muted-foreground rounded-lg hover:bg-card transition-colors text-sm" target="_blank">
-		<i class="bi bi-download mr-2"></i>
-		Export TXT
+	<a href="{!! URL::route('series.export') !!}" class="inline-flex items-center px-3 py-2 bg-card border border-border text-muted-foreground rounded-lg hover:bg-card transition-colors text-sm" target="_blank" title="Export TXT">
+		<i class="bi bi-download sm:mr-2" aria-hidden="true"></i>
+		<span class="max-sm:sr-only">Export TXT</span>
 	</a>
 </div>
 

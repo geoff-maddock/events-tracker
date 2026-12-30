@@ -25,12 +25,12 @@
                 <span class="text-primary">/ {{ $related->name }}</span>
             @endif</x-slot:title>
     	<x-slot:actions>
-            <a href="{!! URL::route('events.create') !!}" class="inline-flex items-center px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors">
+            <a href="{!! URL::route('events.create') !!}" class="inline-flex items-center px-3 sm:px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors">
                 <i class="bi bi-plus-lg mr-2"></i>
-                Add Event
+                <x-short-label short="Add">Add Event</x-short-label>
             </a>
-            <div class="ml-auto relative" id="actions-menu-container">
-                <button id="actions-menu-btn" class="inline-flex items-center px-3 py-2 bg-card border border-border text-muted-foreground rounded-lg hover:bg-accent transition-colors text-sm" aria-haspopup="true" aria-expanded="false" aria-controls="actions-menu-dropdown" aria-label="More actions" title="More actions">
+            <div class="ml-auto self-stretch relative" id="actions-menu-container">
+                <button id="actions-menu-btn" class="h-full inline-flex items-center px-3 py-2 bg-card border border-border text-muted-foreground rounded-lg hover:bg-accent transition-colors text-sm" aria-haspopup="true" aria-expanded="false" aria-controls="actions-menu-dropdown" aria-label="More actions" title="More actions">
                     <i class="bi bi-three-dots" aria-hidden="true"></i>
                 </button>
                 <div id="actions-menu-dropdown" class="hidden absolute right-0 mt-1 w-44 bg-card border border-border rounded-lg shadow-lg z-10">

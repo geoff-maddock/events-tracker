@@ -26,12 +26,12 @@
 
 <!-- Action Menu -->
 <div class="mb-6 flex flex-wrap gap-2">
-	<a href="{!! URL::route('entities.create') !!}" class="inline-flex items-center px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors">
+	<a href="{!! URL::route('entities.create') !!}" class="inline-flex items-center px-3 sm:px-4 py-2 bg-card border border-border text-foreground rounded-lg hover:bg-accent transition-colors">
 		<i class="bi bi-plus-lg mr-2"></i>
-		{{ !empty($roleLabel) ? 'Add '.$roleLabel : 'Add Artist or Venue' }}
+		<x-short-label short="Add">{{ !empty($roleLabel) ? 'Add '.$roleLabel : 'Add Artist or Venue' }}</x-short-label>
 	</a>
 	@if (!empty($playerQuery))
-	@include('player.launch-tw', ['query' => $playerQuery, 'label' => 'Play this list'])
+	@include('player.launch-tw', ['query' => $playerQuery, 'label' => 'Play this list', 'shortLabel' => 'Play'])
 	@endif
 	<a href="{!! URL::route('entities.role', ['role' => 'artist']) !!}" class="inline-flex items-center px-3 py-2 bg-card border border-border text-muted-foreground rounded-lg hover:bg-card transition-colors text-sm">
 		Artists
