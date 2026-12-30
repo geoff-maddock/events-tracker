@@ -15,15 +15,15 @@
 <div class="flex flex-col gap-4 sm:gap-6 min-w-0">
 	{{-- the sidebar has these; shown where it is folded away into the menu button.
 	     On a phone the view switch sits here too, all on one row, so the strip keeps the full
-	     width: the dots go, the switch is narrower, and under 375px so does the word "This". --}}
-	<div class="lg:hidden flex items-center gap-x-2 text-sm text-muted-foreground whitespace-nowrap">
+	     width: evenly spaced, the dots go, the switch is narrower, and under 375px so does the word "This". --}}
+	<div class="lg:hidden flex items-center justify-between sm:justify-start gap-x-2 text-sm text-muted-foreground whitespace-nowrap">
 		@foreach (\App\Enums\EventTimeWindow::cases() as $timeWindow)
 		<a href="{{ url($timeWindow->path()) }}" class="py-1.5 hover:text-primary transition-colors">@if (str_starts_with($timeWindow->label(), 'This '))<span class="max-[374px]:sr-only">This </span>{{ substr($timeWindow->label(), 5) }}@else{{ $timeWindow->label() }}@endif</a>
 		@if (!$loop->last)
 		<span class="hidden sm:inline" aria-hidden="true">&middot;</span>
 		@endif
 		@endforeach
-		<div class="sm:hidden ml-auto"><x-card-view-switch narrow /></div>
+		<div class="sm:hidden"><x-card-view-switch narrow /></div>
 	</div>
 
 	<div class="flex items-center gap-2 min-w-0">
