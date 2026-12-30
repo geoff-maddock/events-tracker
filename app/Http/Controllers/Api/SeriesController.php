@@ -107,9 +107,9 @@ class SeriesController extends Controller
             ->leftJoin('event_types', 'series.event_type_id', '=', 'event_types.id')
             ->leftJoin('visibilities', 'series.visibility_id', '=', 'visibilities.id')
             ->leftJoin('occurrence_types', 'series.occurrence_type_id', '=', 'occurrence_types.id')
-            ->orderBy('occurrence_type_id', 'ASC')
-            ->orderBy('occurrence_week_id', 'ASC')
-            ->orderBy('occurrence_day_id', 'ASC')
+            ->orderBy('occurrence_type_id', 'asc')
+            ->orderBy('occurrence_week_id', 'asc')
+            ->orderBy('occurrence_day_id', 'asc')
             // only series the caller may see; the default "public" filter can be overridden
             ->visible($this->user)
             ->select('series.*');

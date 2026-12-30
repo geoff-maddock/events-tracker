@@ -82,7 +82,7 @@ class UserAccounts
         $users = User::where('user_status_id', '=', UserStatus::PENDING)
             ->whereNull('email_verified_at')
             ->whereNull('email_change_pending_at')
-            ->orderBy('name', 'ASC')
+            ->orderBy('name', 'asc')
             ->get();
 
         if ($users->isEmpty()) {

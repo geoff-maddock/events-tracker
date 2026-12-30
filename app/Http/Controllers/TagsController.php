@@ -192,7 +192,7 @@ class TagsController extends Controller
                 /* @phpstan-ignore-next-line */
                 $query->visible($this->user);
             })
-            ->orderBy('start_at', 'ASC')
+            ->orderBy('start_at', 'asc')
             ->limit(8)
             ->get();
 
@@ -206,13 +206,13 @@ class TagsController extends Controller
 
         $upcomingEvents = $eventsBase()
             ->future()
-            ->orderBy('name', 'ASC')
+            ->orderBy('name', 'asc')
             ->limit(16)
             ->get();
 
         $pastEvents = $eventsBase()
             ->past()
-            ->orderBy('name', 'ASC')
+            ->orderBy('name', 'asc')
             ->limit(8)
             ->get();
 
@@ -223,8 +223,8 @@ class TagsController extends Controller
                 /* @phpstan-ignore-next-line */
                 $query->active();
             })
-            ->orderBy('entity_type_id', 'ASC')
-            ->orderBy('name', 'ASC')
+            ->orderBy('entity_type_id', 'asc')
+            ->orderBy('name', 'asc')
             ->limit(8)
             ->get();
 
@@ -246,7 +246,7 @@ class TagsController extends Controller
     {
         $this->authorize('update', $tag);
 
-        $tagTypes = TagType::orderBy('name', 'ASC')->pluck('name', 'id')->all();
+        $tagTypes = TagType::orderBy('name', 'asc')->pluck('name', 'id')->all();
 
         return view('tags.edit-tw', compact('tag', 'tagTypes'));
     }
@@ -256,7 +256,7 @@ class TagsController extends Controller
      **/
     public function create(): View
     {
-        $tagTypes = TagType::orderBy('name', 'ASC')->pluck('name', 'id')->all();
+        $tagTypes = TagType::orderBy('name', 'asc')->pluck('name', 'id')->all();
 
         return view('tags.create-tw', compact('tagTypes'));
     }

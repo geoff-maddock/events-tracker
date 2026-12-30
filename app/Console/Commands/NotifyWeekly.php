@@ -55,7 +55,7 @@ class NotifyWeekly extends Command
         $users = User::with('profile')
             ->where('user_status_id', UserStatus::ACTIVE)
             ->whereNotNull('email_verified_at')
-            ->orderBy('name', 'ASC')
+            ->orderBy('name', 'asc')
             ->get();
 
         foreach ($users as $user) {

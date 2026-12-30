@@ -61,7 +61,7 @@ class ImageAnalyzePanelRenderTest extends TestCase
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('createPageProvider')]
-    public function test_the_create_page_repopulates_the_token_after_a_validation_bounce(string $url): void
+    public function test_the_create_page_repopulates_the_token_after_a_validation_bounce(string $url, string $context): void
     {
         $response = $this->actingAs($this->activeUser())
             ->withSession(['_old_input' => ['image_temp_token' => 'kept-token']])

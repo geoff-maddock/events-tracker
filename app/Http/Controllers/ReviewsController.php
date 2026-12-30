@@ -165,9 +165,9 @@ class ReviewsController extends Controller
     protected function getFilterOptions(): array
     {
         return [
-            'visibilityOptions' => ['' => '&nbsp;'] + Visibility::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
-            'reviewTypeOptions' => ['' => ''] + ReviewType::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
-            'userOptions' => ['' => '&nbsp;'] + User::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
+            'visibilityOptions' => ['' => '&nbsp;'] + Visibility::orderBy('name', 'asc')->pluck('name', 'name')->all(),
+            'reviewTypeOptions' => ['' => ''] + ReviewType::orderBy('name', 'asc')->pluck('name', 'id')->all(),
+            'userOptions' => ['' => '&nbsp;'] + User::orderBy('name', 'asc')->pluck('name', 'name')->all(),
         ];
     }
 
@@ -175,7 +175,7 @@ class ReviewsController extends Controller
     {
         return [
             'visibilityOptions' => ['' => ''] + Visibility::pluck('name', 'id')->all(),
-            'reviewTypeOptions' => ['' => ''] + ReviewType::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
+            'reviewTypeOptions' => ['' => ''] + ReviewType::orderBy('name', 'asc')->pluck('name', 'id')->all(),
         ];
     }
 }

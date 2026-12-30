@@ -318,7 +318,7 @@ class EventsController extends Controller
                 $query->visible($this->user);
             })
             ->orderByNextStart($start_at_from)
-            ->orderBy('name', 'ASC')
+            ->orderBy('name', 'asc')
             ->orderBy('events.id')
             ->with(self::cardEventEagerLoad($this->user))
             ->paginate($listResultSet->getLimit());
@@ -1409,7 +1409,7 @@ class EventsController extends Controller
                 $query->visible($this->user);
             })
             ->orderByNextStart($cdate_yesterday->copy()->startOfDay())
-            ->orderBy('events.name', 'ASC')
+            ->orderBy('events.name', 'asc')
             ->orderBy('events.id')
             ->paginate($listResultSet->getLimit());
 
@@ -1453,8 +1453,8 @@ class EventsController extends Controller
                 /* @phpstan-ignore-next-line */
                 $query->visible($this->user);
             })
-            ->orderBy('events.start_at', 'ASC')
-            ->orderBy('events.name', 'ASC')
+            ->orderBy('events.start_at', 'asc')
+            ->orderBy('events.name', 'asc')
             ->orderBy('events.id')
             ->paginate($this->limit);
 
@@ -1465,8 +1465,8 @@ class EventsController extends Controller
                 /* @phpstan-ignore-next-line */
                 $query->visible($this->user);
             })
-            ->orderBy('events.start_at', 'ASC')
-            ->orderBy('events.name', 'ASC')
+            ->orderBy('events.start_at', 'asc')
+            ->orderBy('events.name', 'asc')
             ->orderBy('events.id')
             ->paginate($this->limit);
 

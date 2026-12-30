@@ -809,7 +809,7 @@ class Event extends Model implements HasPhotos
      */
     public function comments(): MorphMany
     {
-        return $this->morphMany('App\Models\Comment', 'commentable')->orderBy('created_at', 'DESC');
+        return $this->morphMany('App\Models\Comment', 'commentable')->orderBy('created_at', 'desc');
     }
 
     /**
@@ -1110,7 +1110,7 @@ class Event extends Model implements HasPhotos
 
         return $this->entities()->whereHas('roles', function ($q) {
             $q->whereIn('slug', ['dj', 'band', 'producer']);
-        })->orderBy('name', 'ASC')->paginate($rpp);
+        })->orderBy('name', 'asc')->paginate($rpp);
     }
 
     /**

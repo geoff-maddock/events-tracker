@@ -72,8 +72,8 @@ class LocationsController extends Controller
     {
         $this->authorize('update', $entity);
 
-        $locationTypes = LocationType::orderBy('name', 'ASC')->pluck('name', 'id')->all();
-        $visibilities = ['' => ''] + Visibility::orderBy('name', 'ASC')->pluck('name', 'id')->all();
+        $locationTypes = LocationType::orderBy('name', 'asc')->pluck('name', 'id')->all();
+        $visibilities = ['' => ''] + Visibility::orderBy('name', 'asc')->pluck('name', 'id')->all();
 
         return view('locations.create-tw', compact('entity'))
             ->with($this->getFormOptions());
@@ -82,8 +82,8 @@ class LocationsController extends Controller
     protected function getFormOptions(): array
     {
         return [
-            'locationTypeOptions' => ['' => ''] + LocationType::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
-            'visibilityOptions' => ['' => ''] + Visibility::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
+            'locationTypeOptions' => ['' => ''] + LocationType::orderBy('name', 'asc')->pluck('name', 'id')->all(),
+            'visibilityOptions' => ['' => ''] + Visibility::orderBy('name', 'asc')->pluck('name', 'id')->all(),
         ];
     }
 
@@ -128,8 +128,8 @@ class LocationsController extends Controller
         $this->authorize('update', $entity);
         $this->ensureBelongsToEntity($entity, $location);
 
-        $locationTypes = ['' => ''] + LocationType::orderBy('name', 'ASC')->pluck('name', 'id')->all();
-        $visibilities = ['' => ''] + Visibility::orderBy('name', 'ASC')->pluck('name', 'id')->all();
+        $locationTypes = ['' => ''] + LocationType::orderBy('name', 'asc')->pluck('name', 'id')->all();
+        $visibilities = ['' => ''] + Visibility::orderBy('name', 'asc')->pluck('name', 'id')->all();
 
         return view('locations.edit-tw', compact('entity', 'location'))->with($this->getFormOptions());
     }

@@ -1108,20 +1108,20 @@ class EntitiesController extends Controller
     {
         return [
             'tagOptions' => ['' => '&nbsp;'] + OptionLists::tags('slug'),
-            'roleOptions' => ['' => ''] + Role::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
-            'entityTypeOptions' => ['' => ''] + EntityType::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
-            'entityStatusOptions' => ['' => ''] +  EntityStatus::orderBy('name', 'ASC')->pluck('name', 'name')->all(),
+            'roleOptions' => ['' => ''] + Role::orderBy('name', 'asc')->pluck('name', 'name')->all(),
+            'entityTypeOptions' => ['' => ''] + EntityType::orderBy('name', 'asc')->pluck('name', 'name')->all(),
+            'entityStatusOptions' => ['' => ''] +  EntityStatus::orderBy('name', 'asc')->pluck('name', 'name')->all(),
         ];
     }
 
     protected function getFormOptions(): array
     {
         return [
-            'entityTypeOptions' => ['' => ''] + EntityType::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
+            'entityTypeOptions' => ['' => ''] + EntityType::orderBy('name', 'asc')->pluck('name', 'id')->all(),
             'entityStatusOptions' => EntityStatus::formOptionsFor($this->user),
             'tagOptions' => OptionLists::tags(),
-            'aliasOptions' => Alias::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
-            'roleOptions' => Role::orderBy('name', 'ASC')->pluck('name', 'id')->all(),
+            'aliasOptions' => Alias::orderBy('name', 'asc')->pluck('name', 'id')->all(),
+            'roleOptions' => Role::orderBy('name', 'asc')->pluck('name', 'id')->all(),
             'userOptions' => ['' => ''] + OptionLists::users(),
         ];
     }

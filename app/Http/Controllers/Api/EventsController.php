@@ -408,7 +408,7 @@ class EventsController extends Controller
                 $query->visible($this->user);
             })
             ->orderByNextStart($start_at_from)
-            ->orderBy('name', 'ASC')
+            ->orderBy('name', 'asc')
             ->with(self::BY_DATE_EAGER_LOAD)
             ->with(['attendees' => function ($q) {
                 $q->where('response_type_id', 1);

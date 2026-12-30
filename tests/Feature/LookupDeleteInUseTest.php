@@ -103,7 +103,7 @@ class LookupDeleteInUseTest extends TestCase
     }
 
     #[DataProvider('apiLookups')]
-    public function test_an_api_delete_of_an_unused_record_succeeds(string $uri, callable $make): void
+    public function test_an_api_delete_of_an_unused_record_succeeds(string $uri, callable $make, callable $use): void
     {
         $record = $make($this);
 
