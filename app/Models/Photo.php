@@ -87,6 +87,8 @@ class Photo extends Eloquent
 
     /**
      * Get the event that the photo belongs to.
+     *
+     * @return BelongsToMany<Event, $this>
      */
     public function events(): BelongsToMany
     {

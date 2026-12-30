@@ -267,6 +267,8 @@ class OembedExtractor
      * 'src' => iframe src at the medium layout, 'title' => ?string, 'artist' => who
      * the page credits, 'artwork' => ?string].
      *
+     * @phpstan-impure
+     *
      * @return list<array{provider: string, url: string, src: string, title: ?string, artist: ?string, artwork: ?string}>
      */
     public function getSourcesForUrl(string $url): array

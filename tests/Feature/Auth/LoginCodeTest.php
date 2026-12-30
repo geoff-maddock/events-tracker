@@ -155,10 +155,10 @@ class LoginCodeTest extends TestCase
         $user = User::where('email', self::EMAIL)->firstOrFail();
 
         $user->update(['name' => 'Night Owl']);
-        $this->assertSame('night-owl', $user->fresh()->slug);
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'slug' => 'night-owl']);
 
         $user->update(['name' => 'Day Owl']);
-        $this->assertSame('night-owl', $user->fresh()->slug);
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'name' => 'Day Owl', 'slug' => 'night-owl']);
     }
 
     #[Test]
