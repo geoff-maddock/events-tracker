@@ -8,7 +8,7 @@ This is your weekly update on upcoming events related to artists, venues, promot
 @if (count($events) > 0)
 ### Summary of events:
 @foreach ($events as $event)
-1. [{{$event->name}}@if ($event->cancelled_at) **(CANCELLED)**@endif]({{ $url }}events/{{$event->slug }})
+1. [{{$event->name}}@if ($event->isCancelled()) **(CANCELLED)**@endif]({{ $url }}events/{{$event->slug }})
 @endforeach
 
 ***
@@ -42,7 +42,7 @@ Here are some upcoming events that you might be interested in based on the entit
 ### Summary of events:
 @foreach ($interests as $tag => $list)
 @foreach ($list as $event)
-1. [{{$event->name}}@if ($event->cancelled_at) **(CANCELLED)**@endif]({{ $url }}events/{{$event->slug }})
+1. [{{$event->name}}@if ($event->isCancelled()) **(CANCELLED)**@endif]({{ $url }}events/{{$event->slug }})
 @endforeach
 @endforeach
 

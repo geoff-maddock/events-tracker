@@ -26,6 +26,8 @@ class EmailPreferences
 
     public const FORUM = 'forum';
 
+    public const ATTENDING = 'attending';
+
     /**
      * The user mailing lists, each backed by a profile flag.
      *
@@ -51,6 +53,11 @@ class EmailPreferences
             'setting' => 'setting_forum_update',
             'label' => 'Forum updates',
             'description' => 'An email when someone posts in a thread or tag you follow.',
+        ],
+        self::ATTENDING => [
+            'setting' => 'setting_attending_update',
+            'label' => 'Changes to events you\'re going to',
+            'description' => 'An email when an event you marked yourself attending is moved or cancelled.',
         ],
     ];
 
@@ -80,7 +87,8 @@ class EmailPreferences
     /**
      * The user's profile, or an unsaved one describing what a user without a
      * profile actually receives. Both digests and forum mail skip them, but
-     * FollowerNotifier still sends new-event alerts, so that list starts on.
+     * FollowerNotifier still sends new-event alerts, and AttendeeNotifier word
+     * of a moved or cancelled event, so those lists start on.
      * The flags are set explicitly because the columns default to 1.
      */
     public static function profileFor(User $user): Profile
@@ -95,8 +103,15 @@ class EmailPreferences
         $profile->setting_daily_update = 0;
         $profile->setting_instant_update = 1;
         $profile->setting_forum_update = 0;
+        $profile->setting_attending_update = 1;
 
         return $profile;
+    }
+
+    /** Whether the user receives a list. */
+    public static function wants(User $user, string $list): bool
+    {
+        return self::isList($list) && (int) self::profileFor($user)->{self::LISTS[$list]['setting']} === 1;
     }
 
     /** Turn one list off. */

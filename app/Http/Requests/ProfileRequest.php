@@ -56,6 +56,7 @@ class ProfileRequest extends Request
             'setting_forum_update' => 'nullable',
             'setting_notify_threads_by_follow' => 'nullable',
             'setting_public_profile' => 'nullable',
+            'setting_attending_update' => 'nullable',
             'setting_feedback_requests' => 'nullable',
             // admin-only; UsersController::update drops them for everyone else
             'user_status_id' => 'nullable|integer|exists:user_statuses,id',

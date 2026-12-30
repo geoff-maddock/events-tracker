@@ -660,16 +660,13 @@ class EventsController extends Controller
         return response()->json(['message' => 'Not authorized'], 403);
     }
 
-    public function destroy(Event $event, Request $request): JsonResponse|\Symfony\Component\HttpFoundation\Response
+    public function destroy(Event $event, Request $request, EventWriter $writer): JsonResponse|\Symfony\Component\HttpFoundation\Response
     {
         if ($this->user->cannot('delete', $event)) {
             return $this->unauthorized($request);
         }
 
-        // add to activity log
-        Activity::log($event, $this->user, 3);
-
-        $event->delete();
+        $writer->delete($event, $this->user);
 
         return response()->json([], 204);
     }

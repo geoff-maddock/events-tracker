@@ -185,7 +185,7 @@ class EventSchemaTest extends TestCase
     public function test_cancelled_visibility_marks_the_event_cancelled(): void
     {
         $event = $this->event();
-        $event->setRelation('visibility', new Visibility(['name' => 'Cancelled']));
+        $event->visibility_id = Visibility::VISIBILITY_CANCELLED;
 
         $schema = EventSchema::forEvent($event);
 
