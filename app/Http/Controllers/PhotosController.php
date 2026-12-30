@@ -14,6 +14,7 @@ use App\Models\Tag;
 use App\Services\ImageHandler;
 use App\Services\SessionStore\ListParameterSessionStore;
 use App\Services\StringHelper;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -323,7 +324,10 @@ class PhotosController extends Controller
         // reads $photo->events->first()->venue per row, which otherwise fires an N+1
         // lookup on the entities table (the venue) for every photo (EVENTREPO-WD).
         $photos = $listResultSet->getList()
-            ->with(['events' => fn ($q) => $q->visible($this->user)->with('venue')])
+            ->with(['events' => function ($q) {
+                /** @var BelongsToMany<Event, Photo> $q */
+                $q->visible($this->user)->with('venue');
+            }])
             ->paginate($listResultSet->getLimit());
 
         return view('photos.index-tw')

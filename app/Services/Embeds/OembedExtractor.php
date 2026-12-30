@@ -268,6 +268,8 @@ class OembedExtractor
      * the page credits, 'artwork' => ?string].
      *
      * @return list<array{provider: string, url: string, src: string, title: ?string, artist: ?string, artwork: ?string}>
+     *
+     * @phpstan-impure
      */
     public function getSourcesForUrl(string $url): array
     {

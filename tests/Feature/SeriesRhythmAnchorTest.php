@@ -45,6 +45,7 @@ class SeriesRhythmAnchorTest extends TestCase
         return Event::factory()->create(['series_id' => $series->id, 'start_at' => $startAt]);
     }
 
+    /** @phpstan-impure */
     private function nextOn(string $now, Series $series): string
     {
         Carbon::setTestNow(Carbon::parse($now, 'America/New_York'));

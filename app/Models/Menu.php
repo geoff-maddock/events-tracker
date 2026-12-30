@@ -59,6 +59,8 @@ class Menu extends Eloquent
 
     /**
      * The blogs that belong to the menu.
+     *
+     * @return HasMany<Blog, $this>
      */
     public function blogs(): HasMany
     {

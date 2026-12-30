@@ -158,7 +158,7 @@ class LoginCodeTest extends TestCase
         $this->assertSame('night-owl', $user->fresh()->slug);
 
         $user->update(['name' => 'Day Owl']);
-        $this->assertSame('night-owl', $user->fresh()->slug);
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'name' => 'Day Owl', 'slug' => 'night-owl']);
     }
 
     #[Test]

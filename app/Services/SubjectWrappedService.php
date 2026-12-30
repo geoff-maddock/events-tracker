@@ -48,6 +48,8 @@ class SubjectWrappedService
     /**
      * The subject's Wrapped for the year, built now if it was never built or
      * has gone stale. Null when the subject has too little in that year.
+     *
+     * @phpstan-impure
      */
     public function get(Entity|Tag|Series|null $subject, int $year): ?SubjectWrapped
     {
