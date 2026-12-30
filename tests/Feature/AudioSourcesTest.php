@@ -52,7 +52,11 @@ class AudioSourcesTest extends TestCase
         }
     }
 
-    /** @return list<string> */
+    /**
+     * @phpstan-impure
+     *
+     * @return list<string>
+     */
     private function titles(string $url = self::ARTIST): array
     {
         return array_column($this->app->make(OembedExtractor::class)->getSourcesForUrl($url), 'title');

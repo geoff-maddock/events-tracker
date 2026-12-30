@@ -307,6 +307,11 @@ class PhotosController extends Controller
         array $defaultFilters = [],
         array $extra = [],
     ): string {
+        // Eager-load each photo's events and their venue; the grid card (photos/cell-tw)
+        // reads $photo->events->first()->venue per row, which otherwise fires an N+1
+        // lookup on the entities table (the venue) for every photo (EVENTREPO-WD).
+        $baseQuery->with(['events' => fn ($q) => $q->visible($this->user)->with('venue')]);
+
         $listResultSet = $this->startList(
             $listParamSessionStore,
             $listEntityResultBuilder,
@@ -319,12 +324,7 @@ class PhotosController extends Controller
             defaultFilters: $defaultFilters,
         );
 
-        // Eager-load each photo's events and their venue; the grid card (photos/cell-tw)
-        // reads $photo->events->first()->venue per row, which otherwise fires an N+1
-        // lookup on the entities table (the venue) for every photo (EVENTREPO-WD).
-        $photos = $listResultSet->getList()
-            ->with(['events' => fn ($q) => $q->visible($this->user)->with('venue')])
-            ->paginate($listResultSet->getLimit());
+        $photos = $listResultSet->getList()->paginate($listResultSet->getLimit());
 
         return view('photos.index-tw')
             ->with($this->finishList($listParamSessionStore, $listResultSet, extra: $extra))
