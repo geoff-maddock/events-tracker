@@ -11,7 +11,9 @@ use App\Models\Event;
 use App\Models\EventShare;
 use App\Services\Integrations\Discord\DiscordEventPoster;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -161,6 +163,36 @@ class DiscordEventPosterTest extends TestCase
 
         // No message went out, so nothing should claim one did.
         $this->assertDatabaseMissing('event_shares', ['event_id' => $event->id, 'platform' => 'discord']);
+    }
+
+    public function test_a_timeout_does_not_put_the_webhook_token_in_the_error(): void
+    {
+        Http::fake(fn ($request) => throw new ConnectionException(
+            'cURL error 28: Operation timed out for '.$request->url()
+        ));
+        Log::spy();
+
+        $event = Event::factory()->create();
+        $target = DiscordTarget::factory()->create([
+            'webhook_url' => 'https://discord.com/api/webhooks/123456789012345678/secret-token_abc',
+        ]);
+
+        try {
+            $this->poster()->post($event, $target, DiscordPost::REASON_CREATE);
+            $this->fail('Expected DiscordWebhookException.');
+        } catch (DiscordWebhookException $e) {
+            // the whole chain: Sentry reports previous exceptions as well
+            $this->assertStringNotContainsString('secret-token_abc', (string) $e);
+            $this->assertStringContainsString('cURL error 28', $e->getMessage());
+            $this->assertStringContainsString('/webhooks/123456789012345678/***', $e->getMessage());
+        }
+
+        $this->assertStringNotContainsString('secret-token_abc', (string) DiscordPost::firstOrFail()->error);
+        $this->assertStringNotContainsString('secret-token_abc', (string) json_encode($target->fresh()->only('last_error')));
+        Log::shouldHaveReceived('error')->withArgs(
+            fn ($message, $context) => 'Discord post failed' === $message
+                && !str_contains((string) json_encode($context), 'secret-token_abc')
+        )->once();
     }
 
     public function test_a_failed_post_can_be_retried(): void

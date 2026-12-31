@@ -140,7 +140,9 @@ class AppServiceProvider extends ServiceProvider
             'App\Services\Registrar'
         );
 
-        $this->app->singleton(ImageManager::class, fn () => new ImageManager(new GdDriver()));
+        // First frame only: every image we write is a still, and taking an
+        // animated GIF apart frame by frame can outlast the request.
+        $this->app->singleton(ImageManager::class, fn () => new ImageManager(new GdDriver(), decodeAnimation: false));
 
         if ($this->app->environment('local', 'testing')) {
         }

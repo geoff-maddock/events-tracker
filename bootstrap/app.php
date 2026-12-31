@@ -2,6 +2,20 @@
 
 /*
 |--------------------------------------------------------------------------
+| Keep Files Group-Writable
+|--------------------------------------------------------------------------
+|
+| The web server, the queue worker and the scheduler run as www-data, while
+| artisan is also run by hand as the deploying user. Both write under storage
+| and share a group. With the usual umask of 022 a cache folder made by one
+| can't be written by the other, and the page that needs it answers 500.
+|
+*/
+
+umask(0002);
+
+/*
+|--------------------------------------------------------------------------
 | Create The Application
 |--------------------------------------------------------------------------
 |

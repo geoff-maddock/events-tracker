@@ -49,10 +49,12 @@ class DiscordWebhookClient
                     ->post($this->withWaitParam($webhookUrl), $payload);
             } catch (ConnectionException $e) {
                 // Timeouts and DNS failures say nothing about the payload.
+                // cURL's message ends with the full webhook URL, which is a
+                // credential, so it is masked here and the original exception
+                // is not chained: Sentry would report its message too.
                 throw new DiscordWebhookException(
-                    'Could not reach Discord: '.$e->getMessage(),
+                    'Could not reach Discord: '.$this->withoutWebhookToken($e->getMessage()),
                     permanent: false,
-                    previous: $e,
                 );
             }
 
@@ -173,6 +175,14 @@ class DiscordWebhookClient
 
         return 'Discord rejected the request ('.$response->status().'): '.$detail
             .(null !== $code ? ' [code '.$code.']' : '');
+    }
+
+    /**
+     * Mask the token of any webhook URL in the text, keeping the webhook's id.
+     */
+    private function withoutWebhookToken(string $message): string
+    {
+        return (string) preg_replace('#(/webhooks/[^/\s]+/)[^/?\s]+#', '$1************', $message);
     }
 
     /**
