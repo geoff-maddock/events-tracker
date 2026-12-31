@@ -21,6 +21,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
+    # artisan needs it too: the app reads its permissions table as it starts
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 33306
+      DB_DATABASE: browser_tests
+      DB_USERNAME: root
+      DB_PASSWORD: db-password
+
     services:
       mysql:
         image: mysql:8.0
@@ -69,13 +78,6 @@ jobs:
           npm run build
 
       - name: Run the browser tests
-        env:
-          DB_CONNECTION: mysql
-          DB_HOST: 127.0.0.1
-          DB_PORT: 33306
-          DB_DATABASE: browser_tests
-          DB_USERNAME: root
-          DB_PASSWORD: db-password
         run: npm run test:browser
 
       # screenshots, the trace of a retried test and the app's own log
