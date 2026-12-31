@@ -5,6 +5,7 @@ namespace Tests;
 use App\Exceptions\Handler;
 use App\Models\User;
 use App\Models\UserStatus;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Http;
@@ -51,6 +52,22 @@ abstract class TestCase extends BaseTestCase
         // replaces disableExceptionHandling
         // disabled due to Token mismatch on post - not sure when this is needed
         $this->withoutExceptionHandling();
+    }
+
+    /**
+     * Signing in replaces the password hash that AuthenticateSession keeps in the
+     * session. actingAs() skips the sign-in, so a test that switches users would
+     * otherwise be signed out as if the first user's password had changed.
+     */
+    public function be(Authenticatable $user, $guard = null)
+    {
+        $session = $this->app['session'];
+
+        foreach (['web', 'sanctum'] as $name) {
+            $session->forget('password_hash_'.$name);
+        }
+
+        return parent::be($user, $guard);
     }
 
     protected function signIn($user = null)
