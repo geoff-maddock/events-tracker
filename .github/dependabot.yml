@@ -29,6 +29,12 @@ updates:
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
+      # the browser tests' copies of what the layout loads from a CDN: they change with it
+      - dependency-name: alpinejs
+      - dependency-name: bootstrap-icons
+      - dependency-name: fullcalendar
+      - dependency-name: lightbox2
+      - dependency-name: select2
 
   - package-ecosystem: github-actions
     directory: /
