@@ -457,16 +457,17 @@ Scheduled commands inherit the timezone set per-task in the Kernel (most use
 
 ### Nightly housekeeping (#2392)
 
-Four scheduled commands delete data that nothing else removes:
+Five scheduled commands delete data that nothing else removes:
 
 | Command | What it deletes |
 | --- | --- |
 | `cache:prune-expired` | Expired files in the file cache (`storage/framework/cache`). The file store only deletes an entry when it is read again, and most page-fragment keys never are. The (empty) directories are left in place. |
 | `clicks:prune` | Ticket-link clicks older than 365 days (`ClickTrack::RETENTION_DAYS`). The dashboard totals live in `entity_stats_daily` and are kept. Re-running `entities:rollup-stats` for a day older than that rebuilds follows and responses and leaves the stored click total as it is. |
+| `searches:prune` | Records of searches older than 365 days (`SearchLog::RETENTION_DAYS`). The privacy policy gives this period, so change both together. |
 | `queue:prune-failed --hours=720` | Failed jobs older than 30 days. |
 | `sanctum:prune-expired --hours=24` | API tokens more than a day past their expiry. |
 
-The first two take `--dry-run`. `cache:prune-expired` has to run as the user that owns the
+The first three take `--dry-run`. `cache:prune-expired` has to run as the user that owns the
 cache directories (`www-data`, the scheduler's user); it exits non-zero, which is reported
 to Sentry, if it finds expired files it cannot delete. To clear the backlog right after
 deploying: `sudo -u www-data php artisan cache:prune-expired`.

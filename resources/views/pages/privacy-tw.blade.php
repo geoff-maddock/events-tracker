@@ -52,7 +52,7 @@
                 </li>
                 <li>
                     <strong class="text-foreground">Activity records.</strong>
-                    We record sign-ins, changes to listings, searches and clicks on ticket links, along with your IP address. For searches and ticket clicks we also record your browser type. Ticket click records are deleted after a year. This data is used to keep the site secure and to understand which events people are interested in.
+                    We record sign-ins, changes to listings, searches and clicks on ticket links, along with your IP address. For searches and ticket clicks we also record your browser type. Search and ticket click records are deleted after a year. This data is used to keep the site secure and to understand which events people are interested in.
                 </li>
             </ul>
         </section>
