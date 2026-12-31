@@ -6,11 +6,15 @@
 #     bin/deploy              deploy the latest main
 #     bin/deploy <commit>     deploy only if main is at exactly that commit
 #
+# Once the server is set up for releases (docs/deployment_notes.md, "Releases"),
+# this hands over to bin/deploy-release, which builds beside the live code and
+# can go back. Until then it updates this checkout in place, as below.
+#
 # It is the one list of deploy steps: .github/workflows/build-prod.yml runs
 # this same script. It refuses to run anywhere but production, because the
 # caches it builds make PHPUnit ignore phpunit.xml on a dev checkout.
 #
-# There is no rollback. A step that fails stops the deploy where it is and
+# In place there is no rollback. A step that fails stops the deploy where it is and
 # says which step; fix the cause and run it again.
 
 set -euo pipefail
@@ -47,6 +51,18 @@ check_url() {
 
 main() {
     cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+    # The live release's copy of the script when there is one, since this
+    # checkout is no longer updated then.
+    local releases="${DEPLOY_RELEASES:-$(pwd -P)-releases}"
+    if [ -L .env ]; then
+        exec bash bin/deploy-release "$@"
+    elif [ -L "$releases/current" ]; then
+        exec bash "$releases/current/bin/deploy-release" "$@"
+    fi
+    case "${1:-}" in
+        setup | list | rollback) exec bash bin/deploy-release "$@" ;;
+    esac
 
     [ -f .env ] || fail "no .env in $(pwd)."
     [ "$(env_value APP_ENV)" = "production" ] || fail "APP_ENV is not production in $(pwd)/.env. This script is for the production checkout only."

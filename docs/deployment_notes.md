@@ -239,6 +239,15 @@ cd /var/www/events-tracker
 bin/deploy
 ```
 
+How it does that depends on whether the server is set up for releases:
+
+- **With releases** (see below), each deploy is built in its own folder and the site switches to
+  it in one step. A build that fails changes nothing, and `bin/deploy rollback` goes back.
+- **Without**, it updates the checkout in place. Visitors can get errors while it runs, and there
+  is no rollback.
+
+### In place
+
 `bin/deploy` runs these steps in order and stops at the first one that fails:
 
 1. Removes `bootstrap/cache/*.php`. A stale cached config can stop every artisan command.
@@ -250,7 +259,7 @@ bin/deploy
 7. `php artisan queue:restart`. The worker keeps old code in memory until restarted.
 8. Requests `/up` and the home page (from `APP_URL`, or `DEPLOY_CHECK_URL` if set) and fails unless both answer 200.
 
-There is no rollback and no maintenance mode. If a step fails, the message names it; fix the
+In place there is no rollback and no maintenance mode. If a step fails, the message names it; fix the
 cause and run `bin/deploy` again. A pull on its own is not a deploy: without steps 3 to 7 the
 site runs new code with old dependencies, old cached routes and config, and an old worker.
 
@@ -260,7 +269,84 @@ config makes PHPUnit ignore `.env.testing`; the test suite refuses to run in tha
 
 `.github/workflows/build-prod.yml` (**Actions → Build Prod → Run workflow**) runs the same
 script over SSH. It first checks that the **PHP Composer** CI run for that exact commit passed,
-and passes the commit to `bin/deploy`, which stops after the pull if `main` has moved.
+and passes the commit to `bin/deploy`, which stops if `main` has moved. It works the same way
+with releases.
+
+### Releases (#2622)
+
+The layout, for a checkout in `/var/www/events-tracker`:
+
+| Path | What it is |
+| --- | --- |
+| `/var/www/events-tracker` | `.env`, `storage/`, the files in `public/` that aren't in git (uploads, sitemaps, site verification) and the git clone. Every release links to these. The code in it is no longer updated or served. |
+| `/var/www/events-tracker-releases/<time>-<commit>` | One release: code, `vendor/`, built assets, cached config and compiled views. |
+| `/var/www/events-tracker-releases/current` | A symlink to the live release. nginx, cron and the queue worker use this path. |
+
+```bash
+cd /var/www/events-tracker
+bin/deploy                    # deploy the latest main
+bin/deploy list               # the releases on the server; * marks the live one
+bin/deploy rollback           # go back to the release before the live one
+bin/deploy rollback <name>    # go to a named release
+```
+
+A deploy (`bin/deploy-release`) unpacks `main` into a new folder, installs the PHP packages,
+builds the assets, caches config, routes and views, runs the migrations, and asks the new release
+for its home page. Only then does it change the symlink, in one step, and restart the queue
+worker. If anything fails before that, the site stays as it was and the folder is removed. After
+the switch it requests `/release.txt` (the live release's name), `/up` and the home page; if one
+of them is wrong it goes back to the previous release by itself and exits with an error.
+
+What to know:
+
+- **Migrations are never undone**, by a rollback or a failed deploy, and they run while the
+  previous release is live. Each one has to work with the code before it as well: add a column in
+  one deploy, and drop or rename one only after the code that used it is gone.
+- **Run artisan from the live release**: `cd /var/www/events-tracker-releases/current`. Where this
+  page says `cd /var/www/events-tracker` or `artisan` for production, use that path.
+- **A change to `.env`** takes effect with the next `bin/deploy`, which caches the config again.
+- **A new sitemap file** has to be created in the checkout, or the next deploy leaves it behind:
+  `php artisan sitemap:generate --path=/var/www/events-tracker/public`, then the `chgrp` and
+  `chmod` above. Files that already exist are written through their links.
+- **Disk space.** A release takes about 170 MB. The live one and the three before it are kept;
+  `DEPLOY_KEEP=<n>` changes that. A release that was rolled back is removed by the next deploy.
+- PHP-FPM doesn't need a reload: every release has paths of its own, so opcache never mixes two.
+
+#### Setting it up, once
+
+Nothing changes for visitors until step 3, and undoing steps 3 and 4 puts the site back on the
+checkout. Don't run `bin/deploy` between steps 2 and 3.
+
+1. Deploy in place once more, so that the checkout has these scripts, then create the folder:
+   ```bash
+   sudo install -d -o "$USER" -g www-data -m 2775 /var/www/events-tracker-releases
+   ```
+   The deploying user has to be in the `www-data` group (`id`).
+2. Build the first release. It prints the path when it is done:
+   ```bash
+   cd /var/www/events-tracker && bin/deploy setup
+   ```
+3. In the site's nginx configuration, change the root, and in the PHP block pass the release's
+   real path **after** the `include`. With `$document_root`, PHP can go on running the previous
+   release for up to two minutes after a switch:
+   ```nginx
+   root /var/www/events-tracker-releases/current/public;
+
+   location ~ \.php$ {
+       include snippets/fastcgi-php.conf;
+       fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+       fastcgi_param DOCUMENT_ROOT $realpath_root;
+       fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+   }
+   ```
+   ```bash
+   sudo nginx -t && sudo systemctl reload nginx
+   curl https://<site>/release.txt    # the release's name
+   ```
+4. Change the path to `/var/www/events-tracker-releases/current/artisan` in the cron entry
+   ("Scheduled tasks") and in the queue worker's supervisor file ("Background queue worker"), then
+   `sudo supervisorctl reread && sudo supervisorctl update`.
+5. Run `bin/deploy`, then `bin/deploy rollback`, then `bin/deploy` again, to see that both work.
 
 ## Database schema
 
@@ -310,6 +396,7 @@ A worker must be running for queued jobs to process. In production, supervise it
 ; /etc/supervisor/conf.d/events-worker.conf
 [program:events-queue]
 process_name=%(program_name)s_%(process_num)02d
+; with releases: /var/www/events-tracker-releases/current/artisan
 command=php /var/www/events/artisan queue:work --sleep=3 --tries=3 --timeout=700
 autostart=true
 autorestart=true
@@ -344,6 +431,8 @@ the Bandcamp and SoundCloud lookups, the sitemap and `monitor:check` — runs fr
 ```crontab
 * * * * * php /var/www/events/artisan schedule:run >> /dev/null 2>&1
 ```
+
+With releases, the path is `/var/www/events-tracker-releases/current/artisan`.
 
 Laravel's scheduler works by having cron invoke `schedule:run` every minute; the
 framework then decides which commands are actually due. Without that one line,

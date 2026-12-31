@@ -106,6 +106,9 @@ jobs:
       - name: Lint JS
         run: npm run lint
 
+      - name: Lint the deploy scripts
+        run: shellcheck bin/deploy bin/deploy-release
+
       # the Vite build used to run for the first time on the production server
       - name: Build frontend assets
         run: npm run build
