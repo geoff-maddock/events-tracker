@@ -114,7 +114,7 @@ PHPStan has a `phpstan-baseline.neon`. Don't try to fix baseline errors as part 
 
 ## Docs to consult when relevant
 
-- `docs/deployment_notes.md` — production deploy, queue worker, scheduler
+- `docs/deployment_notes.md` — production deploy, rollback, queue worker, scheduler. A migration runs while the previous code is live, so it has to work with both
 - `docs/api_notes.md` — API examples
 - `docs/feature_notes.md` — changelog/features. A new entry is its own file in `docs/unreleased/` (`<issue>-<short-name>.md`, starting with a `### Title (#issue)` heading), not an edit to `feature_notes.md`, so open PRs don't conflict
 - `docs/analytics.md` — reading Google Analytics: the events, the link tags, the nginx log

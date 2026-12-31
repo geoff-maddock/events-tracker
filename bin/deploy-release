@@ -1,0 +1,378 @@
+#!/usr/bin/env bash
+#
+# Deploys main without touching the code that is serving visitors: each release
+# is built in a folder of its own, and the site moves to it in one step, by
+# changing a symlink. bin/deploy hands over to this script once the server is
+# set up for it (docs/deployment_notes.md, "Releases"), so the command to type
+# stays bin/deploy:
+#
+#     bin/deploy                    deploy the latest main
+#     bin/deploy <commit>           deploy only if main is at exactly that commit
+#     bin/deploy list               the releases on the server; * marks the live one
+#     bin/deploy rollback           go back to the release before the live one
+#     bin/deploy rollback <name>    go to a named release
+#     bin/deploy setup              build the first release; changes nothing visitors see
+#
+# On the server, for a checkout in /var/www/events-tracker:
+#
+#     /var/www/events-tracker                    .env, storage/ and the generated files in public/,
+#                                                which every release links to, and the git clone
+#     /var/www/events-tracker-releases/<name>    one folder per release
+#     /var/www/events-tracker-releases/current   symlink to the live one; nginx, cron and the
+#                                                queue worker use this path
+#
+# A step that fails before the switch leaves the site as it was. If the site
+# doesn't answer after the switch, the script goes back by itself. Migrations are
+# never undone, and they run while the old code is live, so each has to work with
+# the release before it too.
+#
+# DEPLOY_RELEASES, DEPLOY_KEEP and DEPLOY_CHECK_URL override the releases folder,
+# how many releases to keep (4), and the address to check.
+
+set -euo pipefail
+
+# group-writable files, so www-data (web, scheduler, worker) can still write them
+umask 002
+
+step() {
+    printf '\n==> %s\n' "$1"
+}
+
+fail() {
+    printf '\nDEPLOY FAILED: %s\n' "$1" >&2
+    exit 1
+}
+
+env_value() {
+    # the value of one key in .env, without surrounding quotes; empty if it isn't there
+    { grep -E "^$1=" "$checkout/.env" || true; } | tail -n 1 | cut -d= -f2- | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"
+}
+
+# --- releases -----------------------------------------------------------------
+
+# Names start with the time, so they sort by age, and a folder is never reused:
+# PHP's opcache may keep what it read from a path. A release has the file .built
+# once it is complete, and .bad once it was rolled back.
+
+live() {
+    if [ -L "$releases/current" ]; then
+        basename "$(readlink "$releases/current")"
+    fi
+}
+
+all_releases() {
+    # newest first
+    find "$releases" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*-*' -printf '%f\n' | sort -r
+}
+
+is_built() {
+    [ -f "$releases/$1/.built" ]
+}
+
+is_bad() {
+    [ -f "$releases/$1/.bad" ]
+}
+
+discard() {
+    # its links to .env and storage are removed, not what they point to
+    rm -rf "${releases:?}/${1:?}"
+}
+
+switch_to() {
+    # a rename replaces the link in one step; ln -sfn on current itself would delete it first
+    ln -sfn "$1" "$releases/current.new"
+    mv -T "$releases/current.new" "$releases/current"
+
+    # The supervised worker keeps the old code in memory until restarted.
+    (cd "$releases/$1" && php artisan queue:restart)
+}
+
+answers() {
+    # whether the address answers 200, and with exactly the text in $2 if given
+    local answer status body
+
+    answer=$(curl -sS -w '\n%{http_code}' --max-time 20 --retry 3 --retry-delay 3 --retry-all-errors "$1" | tr -d '\0') || true
+    status="${answer##*$'\n'}"
+    body="${answer%$'\n'*}"
+
+    if [ "$status" != "200" ]; then
+        echo "$1 answered $status, expected 200" >&2
+        return 1
+    fi
+    if [ -n "${2:-}" ] && [ "${body%$'\n'}" != "$2" ]; then
+        echo "$1 did not come from this release" >&2
+        return 1
+    fi
+    echo "$1: 200"
+}
+
+site_serves() {
+    local url="${DEPLOY_CHECK_URL:-$(env_value APP_URL)}"
+    url="${url%/}"
+
+    # release.txt first: it shows that the web server follows current, without
+    # which the other two answer from some other copy of the site
+    answers "$url/release.txt?$1" "$1" && answers "$url/up" && answers "$url/"
+}
+
+renders_home_page() {
+    # The home page from the release in this folder, asked of the app itself: no
+    # visitor has seen the release yet when this fails.
+    php <<'PHP'
+<?php
+require 'vendor/autoload.php';
+$app = require 'bootstrap/app.php';
+$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+$kernel->bootstrap();
+$request = Illuminate\Http\Request::create(rtrim((string) config('app.url'), '/').'/');
+$status = $kernel->handle($request)->getStatusCode();
+fwrite(STDERR, "The new release answers its home page with $status.\n");
+exit($status === 200 ? 0 : 1);
+PHP
+}
+
+prune() {
+    # the live release and the newest others that can be gone back to stay
+    local keep="${DEPLOY_KEEP:-4}" kept=1 current name
+    current=$(live)
+
+    for name in $(all_releases); do
+        if [ "$name" = "$current" ]; then
+            continue
+        fi
+        if is_built "$name" && ! is_bad "$name" && [ "$kept" -lt "$keep" ]; then
+            kept=$((kept + 1))
+            continue
+        fi
+        echo "removing $name"
+        discard "$name"
+    done
+}
+
+# --- commands -----------------------------------------------------------------
+
+list() {
+    local current name mark note
+    current=$(live)
+
+    for name in $(all_releases); do
+        is_built "$name" || continue
+        mark=" "
+        note=""
+        [ "$name" != "$current" ] || mark="*"
+        ! is_bad "$name" || note="  (rolled back)"
+        echo "$mark $name$note"
+    done
+}
+
+rollback() {
+    local from to="${1:-}" name
+    from=$(live)
+    [ -n "$from" ] || fail "there is no live release to go back from."
+
+    if [ -z "$to" ]; then
+        for name in $(all_releases); do
+            if [[ "$name" < "$from" ]] && is_built "$name" && ! is_bad "$name"; then
+                to="$name"
+                break
+            fi
+        done
+        [ -n "$to" ] || fail "no release before $from is left on the server. See bin/deploy list."
+    fi
+
+    if ! [[ "$to" =~ ^[0-9]+-[0-9a-f]+$ ]] || ! is_built "$to"; then
+        fail "there is no release $to. See bin/deploy list."
+    fi
+    [ "$to" != "$from" ] || fail "$to is already live."
+
+    step "Going from $from to $to"
+    switch_to "$to"
+    if [[ "$to" < "$from" ]]; then
+        # so the next rollback doesn't come back here
+        touch "$releases/$from/.bad"
+    fi
+    rm -f "${releases:?}/${to:?}/.bad"
+
+    step "Checking the site"
+    site_serves "$to" || fail "$to is live, but the site doesn't answer as it should."
+
+    printf '\n%s is live. Migrations were not undone. The next bin/deploy puts main back.\n' "$to"
+}
+
+deploy() {
+    local expected="${1:-}" commit
+
+    step "Fetching main"
+    git -C "$checkout" fetch origin main
+    commit=$(git -C "$checkout" rev-parse FETCH_HEAD)
+    if [ -n "$expected" ] && [ "$commit" != "$expected" ]; then
+        fail "main is at $commit, expected $expected. Nothing was changed."
+    fi
+
+    new="$(date -u +%Y%m%d%H%M%S)-${commit:0:9}"
+    trap 'discard "$new"' EXIT
+
+    step "Unpacking $new"
+    mkdir "$releases/$new"
+    git -C "$checkout" archive "$commit" | tar -x -C "$releases/$new"
+
+    # The rest of the steps come from the commit being deployed. exec drops the
+    # trap; the new copy sets its own.
+    export DEPLOY_CHECKOUT="$checkout" DEPLOY_RELEASES="$releases"
+    exec bash "$releases/$new/bin/deploy-release" --build "$new" "$commit"
+}
+
+link_shared() {
+    # .env, storage, and what isn't in git under public/: uploads, sitemaps, site verification files
+    local path
+
+    ln -s "$checkout/.env" .env
+
+    # folders this commit adds to storage
+    (cd storage && find . -type d -print0) | (cd "$checkout/storage" && xargs -0 mkdir -p)
+    discard "$new/storage"
+    ln -s "$checkout/storage" storage
+
+    git -C "$checkout" ls-files --others --directory --no-empty-directory -z -- public | while IFS= read -r -d '' path; do
+        path="${path%/}"
+        case "$path" in
+            public/build | public/hot) continue ;;
+        esac
+        if [ ! -e "$path" ] && [ ! -L "$path" ] && [ -d "$(dirname "$path")" ]; then
+            ln -s "$checkout/$path" "$path"
+        fi
+    done
+}
+
+keep_previous_assets() {
+    # A page opened before the switch still asks for the scripts and styles it
+    # was built with, so they stay available for one more release.
+    local from="$releases/$1" file
+
+    (cd public/build && find . -type f ! -name manifest.json) > .assets
+
+    if [ -z "$1" ] || [ ! -f "$from/.assets" ]; then
+        return
+    fi
+    while IFS= read -r file; do
+        if [ ! -e "public/build/$file" ] && [ -f "$from/public/build/$file" ]; then
+            mkdir -p "$(dirname "public/build/$file")"
+            cp -p "$from/public/build/$file" "public/build/$file"
+        fi
+    done < "$from/.assets"
+}
+
+stopped_before_switch() {
+    discard "$new"
+    printf '\nDEPLOY FAILED before the switch: the site still runs %s.\n' "${previous:-the code it did}" >&2
+}
+
+build() {
+    local commit="$2" views
+    new="$1"
+    previous=$(live)
+    trap stopped_before_switch EXIT
+    cd "$releases/$new"
+
+    step "Linking the shared files"
+    link_shared
+    echo "$new" > public/release.txt
+
+    step "Installing PHP dependencies"
+    composer install --no-dev --optimize-autoloader --no-interaction
+
+    step "Building frontend assets"
+    npm ci
+    npm run build
+    # only the build needs them, and they are the largest part of a release
+    discard "$new/node_modules"
+    keep_previous_assets "$previous"
+
+    # Compiled views are kept per release. In the shared storage folder,
+    # view:cache would delete the ones the live release is using.
+    # SENTRY_RELEASE is read by config/sentry.php, so every error is tagged with
+    # the commit that was live. The cached config keeps both.
+    step "Caching config, routes and views"
+    views="$releases/$new/bootstrap/cache/views"
+    mkdir "$views"
+    chgrp "$(stat -c %G "$checkout/storage/framework/views")" "$views"
+    chmod 2775 "$views"
+    SENTRY_RELEASE="$commit" VIEW_COMPILED_PATH="$views" php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
+
+    # Last, so that a build that fails leaves the database alone too.
+    step "Running migrations"
+    php artisan migrate --force
+
+    step "Trying the new release"
+    renders_home_page
+
+    touch .built
+
+    step "Switching the site to $new"
+    trap - EXIT
+    switch_to "$new"
+
+    if [ -z "$previous" ]; then
+        printf '\nBuilt %s. The site does not use it yet: point nginx, cron and the queue worker\nat %s (docs/deployment_notes.md, "Releases").\n' "$new" "$releases/current"
+        return
+    fi
+
+    step "Checking the site"
+    if ! site_serves "$new"; then
+        touch .bad
+        step "Going back to $previous"
+        switch_to "$previous"
+        fail "the site didn't answer from $new, so $previous is live again. Its migrations have run. The folder is kept until the next deploy; see storage/logs/laravel.log."
+    fi
+
+    step "Removing old releases"
+    prune
+
+    printf '\nDeployed %s.\n' "$commit"
+}
+
+main() {
+    local shared_env
+
+    # Run from a release, the checkout is where its .env link leads.
+    checkout="${DEPLOY_CHECKOUT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)}"
+    shared_env=$(readlink -f "$checkout/.env") || shared_env=""
+    if [ -L "$checkout/.env" ] && [ -e "$(dirname "$shared_env")/.git" ]; then
+        checkout=$(dirname "$shared_env")
+    fi
+    releases="${DEPLOY_RELEASES:-$checkout-releases}"
+
+    [ -f "$checkout/.env" ] || fail "no .env in $checkout."
+    [ "$(env_value APP_ENV)" = "production" ] || fail "APP_ENV is not production in $checkout/.env. This script is for the production server only."
+    [ -n "${DEPLOY_CHECK_URL:-$(env_value APP_URL)}" ] || fail "no APP_URL in .env to check; set DEPLOY_CHECK_URL."
+    [ -d "$releases" ] || fail "$releases doesn't exist. Create it once: sudo install -d -o $(id -un) -g $(stat -c %G "$checkout/storage/framework/views") -m 2775 $releases"
+
+    if [ "${1:-}" = "list" ]; then
+        list
+        return
+    fi
+
+    # One deploy or rollback at a time. The lock is held through the exec in deploy().
+    if [ "${1:-}" != "--build" ]; then
+        exec 9> "$releases/.lock"
+        flock -n 9 || fail "another deploy is running."
+    fi
+
+    case "${1:-}" in
+        --build) build "$2" "$3" ;;
+        rollback) rollback "${2:-}" ;;
+        setup)
+            [ -z "$(live)" ] || fail "already set up; $(live) is current. Use bin/deploy."
+            deploy
+            ;;
+        "") deploy ;;
+        *)
+            [[ "$1" =~ ^[0-9a-f]{40}$ ]] || fail "unknown command $1. Give nothing, a full commit, list, rollback or setup."
+            deploy "$1"
+            ;;
+    esac
+}
+
+main "$@"
