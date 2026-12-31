@@ -1,0 +1,94 @@
+name: Browser tests
+
+# The site in a real browser (tests/browser, #2623). Separate from the tests in
+# php.yml, whose result the deploy waits for: a browser run that trips over its own
+# timing must not block a deploy.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    # artisan needs it too: the app reads its permissions table as it starts
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 33306
+      DB_DATABASE: browser_tests
+      DB_USERNAME: root
+      DB_PASSWORD: db-password
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: db-password
+          MYSQL_DATABASE: browser_tests
+        ports:
+          - 33306:3306
+        options: >-
+          --tmpfs /var/lib/mysql
+          --health-cmd="mysqladmin ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          extensions: intl
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --quiet --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install NPM dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Build the site
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          npm run build
+
+      - name: Run the browser tests
+        run: npm run test:browser
+
+      # screenshots, the trace of a retried test and the app's own log
+      - name: Keep what failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-tests
+          path: |
+            storage/browser-tests/results
+            storage/browser-tests/server.log
+            storage/browser-tests/storage/logs
+          retention-days: 7
+          if-no-files-found: ignore

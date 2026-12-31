@@ -30,6 +30,7 @@
 .phpunit.result.cache
 .phpunit.cache
 /coverage
+/storage/browser-tests
 /storage/coverage
 /storage/coverage-summary.txt
 /storage/*.sqlite

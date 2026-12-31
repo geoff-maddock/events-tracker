@@ -45,4 +45,17 @@ export default [
             'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
         },
     },
+
+    // The browser tests (#2623): Node modules, with functions in them that run in the page.
+    {
+        files: ['tests/browser/**/*.mjs', 'playwright.config.mjs'],
+        languageOptions: {
+            ecmaVersion: 'latest',
+            sourceType: 'module',
+            globals: {
+                ...globals.node,
+                ...globals.browser,
+            },
+        },
+    },
 ];
