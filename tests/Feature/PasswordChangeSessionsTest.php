@@ -185,7 +185,7 @@ class PasswordChangeSessionsTest extends TestCase
         $other->createToken('phone');
 
         $this->nextRequest()->post('/password/reset', [
-            'token' => Password::broker()->createToken($user),
+            'token' => Password::createToken($user),
             'email' => $user->email,
             'password' => self::NEW,
             'password_confirmation' => self::NEW,
@@ -204,7 +204,7 @@ class PasswordChangeSessionsTest extends TestCase
         $token = $user->createToken('phone')->plainTextToken;
 
         $this->postJson('/api/user/reset-password', [
-            'token' => Password::broker()->createToken($user),
+            'token' => Password::createToken($user),
             'email' => $user->email,
             'password' => self::NEW,
             'secret' => 'the-secret',
