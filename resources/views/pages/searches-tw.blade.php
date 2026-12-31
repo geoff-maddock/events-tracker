@@ -30,10 +30,10 @@
 		<x-list-table :columns="['Search', 'Visitors', 'Searches', 'Last']" :empty="$searches->isEmpty()" empty-text="No searches in this period.">
 			@foreach ($searches as $row)
 			<tr>
-				<x-list-table.cell label="Search" primary class="break-words">{{ $row->words }}</x-list-table.cell>
+				<x-list-table.cell label="Search" primary>{{ $row->words }}</x-list-table.cell>
 				<x-list-table.cell label="Visitors" class="tabular-nums">{{ number_format($row->visitors) }}</x-list-table.cell>
 				<x-list-table.cell label="Searches" class="tabular-nums" muted>{{ number_format($row->searches) }}</x-list-table.cell>
-				<x-list-table.cell label="Last" muted>{{ $row->last_at->format('M j, Y') }}</x-list-table.cell>
+				<x-list-table.cell label="Last" class="whitespace-nowrap" muted>{{ $row->last_at->format('M j, Y') }}</x-list-table.cell>
 			</tr>
 			@endforeach
 		</x-list-table>
