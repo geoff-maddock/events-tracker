@@ -18,6 +18,7 @@ A plain-language guide for site users lives at `/api-guide` (`resources/views/pa
 - To authenticate using a user token, include the `Authorization` header with the value `Bearer your_user_token`.
 - To acquire a user token, call `POST /api/tokens/create` with basic auth credentials.
   When requesting a token, include in the body a `token_name` key with the desired name for the token.
+- When a user's password changes, their tokens stop working and a client has to create a new one. The exception is a token used to change its own user's password, which keeps working.
 
 ### Rate Limits
 All `/api/*` routes go through the `api` rate limiter (`RouteServiceProvider::configureRateLimiting`):

@@ -7847,7 +7847,7 @@ paths:
       tags:
         - users
       summary: Update User
-      description: Updates a user and their profile; only the fields sent are changed. Allowed for the user themselves or an admin.
+      description: Updates a user and their profile; only the fields sent are changed. Allowed for the user themselves or an admin. A new password ends the user's API tokens, except the one a user changes their own with.
       operationId: updateUserById
       requestBody:
         content:
@@ -8273,7 +8273,7 @@ paths:
       tags:
         - users
       summary: Reset Password
-      description: Resets the user's password using a reset token.
+      description: Resets the user's password using a reset token. All of the user's API tokens stop working.
       operationId: resetPassword
       requestBody:
         content:

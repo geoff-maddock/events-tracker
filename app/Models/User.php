@@ -23,6 +23,8 @@ use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
+use Laravel\Sanctum\PersonalAccessToken;
+use App\Auth\RememberMeSessionGuard;
 use App\Services\OptionLists;
 use App\Services\SignIn\CodeAccounts;
 
@@ -155,6 +157,27 @@ class User extends Authenticatable implements AuthorizableContract, CanResetPass
         static::updated(function (self $user): void {
             if ($user->wasChanged('user_status_id') && $user->isSuspendedOrBanned()) {
                 $user->tokens()->delete();
+            }
+        });
+
+        // A new password ends every other way in: the API tokens here, and the other
+        // browsers on their next request (AuthenticateSession). Whoever changes their
+        // own stays signed in where they did it.
+        static::updated(function (self $user): void {
+            if (!$user->wasChanged('password')) {
+                return;
+            }
+
+            $current = Auth::user();
+            $token = $current instanceof self && $current->is($user) ? $current->currentAccessToken() : null;
+
+            $user->tokens()
+                ->when($token instanceof PersonalAccessToken, fn ($tokens) => $tokens->whereKeyNot($token->getKey()))
+                ->delete();
+
+            $guard = Auth::guard('web');
+            if ($guard instanceof RememberMeSessionGuard) {
+                $guard->continueWithNewPassword($user);
             }
         });
 
