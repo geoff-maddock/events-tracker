@@ -5,6 +5,8 @@ namespace Tests\Feature\Services;
 use App\Services\ImageHandler;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
 use Mockery;
 use Tests\TestCase;
 
@@ -41,6 +43,30 @@ class ImageHandlerTest extends TestCase
         $this->assertStringEndsWith('.webp', $photo->name);
         $this->assertSame('photos/'.$photo->name, $photo->path);
         $this->assertStringStartsWith('photos/tn-', $photo->thumbnail);
+    }
+
+    /**
+     * Decoding every frame of an animated GIF ran past PHP's 30 seconds
+     * (Sentry EVENTREPO-YS), and only the first frame was ever stored.
+     */
+    public function test_an_animated_gif_is_read_as_its_first_frame(): void
+    {
+        Storage::fake('external');
+
+        $gif = (string) (new ImageManager(new Driver()))->animate(function ($animation) {
+            foreach (['ff0000', '00ff00', '0000ff'] as $colour) {
+                $animation->add((new ImageManager(new Driver()))->create(40, 30)->fill($colour), .1);
+            }
+        })->toGif();
+
+        $this->assertCount(1, app(ImageManager::class)->read($gif)->core());
+
+        $photo = (new ImageHandler())->makePhoto(UploadedFile::fake()->createWithContent('party.gif', $gif));
+        $stored = (new ImageManager(new Driver()))->read(Storage::disk('external')->get($photo->path));
+
+        $this->assertSame([40, 30], [$stored->width(), $stored->height()]);
+        [$red, $green, $blue] = $stored->pickColor(20, 15)->toArray();
+        $this->assertTrue($red > 200 && $green < 60 && $blue < 60, 'Expected the first, red frame.');
     }
 
     public function test_make_photo_uploads_webp_and_thumbnail_variants(): void
