@@ -39,6 +39,7 @@ class ProfileFactory extends Factory
             'setting_weekly_update' => 1,
             'setting_daily_update' => 1,
             'setting_instant_update' => 1,
+            'setting_attending_update' => 1,
             'setting_feedback_requests' => 1,
         ];
     }

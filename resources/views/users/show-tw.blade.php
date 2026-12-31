@@ -248,6 +248,10 @@
                                     <span class="text-muted-foreground">Receive Forum Updates</span>
                                 </div>
                                 <div class="flex items-center gap-2">
+                                    <i class="bi {{ $user->profile->setting_attending_update ? 'bi-check-circle text-success' : 'bi-x-circle text-muted-foreground' }}"></i>
+                                    <span class="text-muted-foreground">Receive Changes to Events I'm Attending</span>
+                                </div>
+                                <div class="flex items-center gap-2">
                                     <i class="bi {{ $user->profile->setting_notify_threads_by_follow ? 'bi-check-circle text-success' : 'bi-x-circle text-muted-foreground' }}"></i>
                                     <span class="text-muted-foreground">Notify Discussions by Follow</span>
                                 </div>

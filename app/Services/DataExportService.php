@@ -173,6 +173,7 @@ class DataExportService
                 'setting_forum_update' => $user->profile->setting_forum_update,
                 'setting_notify_threads_by_follow' => $user->profile->setting_notify_threads_by_follow,
                 'setting_public_profile' => $user->profile->setting_public_profile,
+                'setting_attending_update' => $user->profile->setting_attending_update,
                 'setting_feedback_requests' => $user->profile->setting_feedback_requests,
             ] : null,
         ];

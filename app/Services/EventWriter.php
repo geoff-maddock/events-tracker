@@ -25,6 +25,10 @@ use Illuminate\Support\Str;
  */
 class EventWriter
 {
+    public function __construct(private AttendeeNotifier $attendees)
+    {
+    }
+
     /**
      * @param array<string, mixed>             $input
      * @param array<int, int|string>           $tags
@@ -99,6 +103,8 @@ class EventWriter
         $input = array_intersect_key(EventTime::localInput($input), array_flip($event->getFillable()));
         $showings = $showings === null ? null : array_map(EventTime::localInput(...), $showings);
 
+        $before = $this->attendees->snapshot($event);
+
         if ($input !== []) {
             $event->fill($event->keepHiddenEntityRefs($input));
             $event->updated_by = $user->id;
@@ -123,8 +129,19 @@ class EventWriter
 
         Activity::log($event, $user, Action::UPDATE);
         EventUpdated::dispatch($event);
+        // whoever said they're going hears that it was moved or cancelled
+        $this->attendees->changed($event, $before, $user);
 
         return $event;
+    }
+
+    /** Delete the event, and tell whoever was going. */
+    public function delete(Event $event, User $user): void
+    {
+        Activity::log($event, $user, Action::DELETE);
+        $this->attendees->removing($event, $user);
+
+        $event->delete();
     }
 
     /**

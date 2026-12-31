@@ -257,6 +257,7 @@ class UsersController extends Controller
             'profile.setting_public_profile' => ['sometimes', 'nullable', 'boolean'],
             // NOT NULL columns
             'profile.setting_notify_threads_by_follow' => ['sometimes', 'boolean'],
+            'profile.setting_attending_update' => ['sometimes', 'boolean'],
             'profile.setting_feedback_requests' => ['sometimes', 'boolean'],
             'group_list' => ['sometimes', 'array'],
             'group_list.*' => ['integer', 'exists:groups,id'],

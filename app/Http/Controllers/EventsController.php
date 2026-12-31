@@ -1186,14 +1186,11 @@ class EventsController extends Controller
         return redirect('/');
     }
 
-    public function destroy(Event $event): RedirectResponse
+    public function destroy(Event $event, EventWriter $writer): RedirectResponse
     {
         $this->authorize('delete', $event);
 
-        // add to activity log
-        Activity::log($event, $this->user, 3);
-
-        $event->delete();
+        $writer->delete($event, $this->user);
 
         flash()->success('Success', 'Your event has been deleted!');
 

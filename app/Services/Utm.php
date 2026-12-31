@@ -17,7 +17,7 @@ class Utm
 
     public const REMINDER = 'reminder';
 
-    /** a new event, thread or post from something the member follows */
+    /** a new event, thread or post from something the member follows, or a change to an event they're going to */
     public const ALERT = 'alert';
 
     /** to the contacts of an artist's or venue's page */

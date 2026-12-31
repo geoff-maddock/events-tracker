@@ -161,15 +161,12 @@ class EventSchema
     }
 
     /**
-     * Cancellation is recorded two ways and either one counts. There is no
-     * postponed concept in the schema, so everything else is scheduled.
+     * There is no postponed concept in the schema, so everything that isn't
+     * cancelled is scheduled.
      */
     protected static function eventStatus(Event $event): string
     {
-        $cancelled = null !== $event->cancelled_at
-            || 'Cancelled' === $event->visibility?->name;
-
-        return self::CONTEXT.($cancelled ? '/EventCancelled' : '/EventScheduled');
+        return self::CONTEXT.($event->isCancelled() ? '/EventCancelled' : '/EventScheduled');
     }
 
     /**

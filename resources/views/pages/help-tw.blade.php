@@ -286,7 +286,7 @@
 						<strong class="text-foreground">Promoting an instance of a series.</strong> If your event is this week's recurring night, open the series page first and create a new event from there — venue, tags, and related artists and venues get pre-filled.
 					</p>
 					<p class="text-muted-foreground">
-						<strong class="text-foreground">Editing or canceling.</strong> You can edit anything you created from the event page. To cancel, edit and mark it <em>canceled</em> rather than deleting — that way people who marked themselves attending get a notification.
+						<strong class="text-foreground">Editing or canceling.</strong> You can edit anything you created from the event page. To cancel, edit it and set <em>Cancelled At</em> rather than deleting it, so it shows as cancelled. People who marked themselves attending are emailed when an upcoming event is cancelled or its date or venue changes.
 					</p>
 					<div class="relative w-full" style="padding-bottom: 56.25%;">
 						<iframe class="absolute top-0 left-0 w-full h-full rounded-lg" src="https://www.youtube.com/embed/dtqjrb1SiYw" title="Events Tutorial" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>

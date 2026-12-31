@@ -7,7 +7,7 @@ Here are the events you are attending today.
 
 ### Summary of events:
 @foreach ($events as $event)
-1. [{{$event->name}}@if ($event->cancelled_at) **(CANCELLED)**@endif]({{ $url }}events/{{$event->slug }})
+1. [{{$event->name}}@if ($event->isCancelled()) **(CANCELLED)**@endif]({{ $url }}events/{{$event->slug }})
 @endforeach
 
 ***

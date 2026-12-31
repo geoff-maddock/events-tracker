@@ -186,6 +186,12 @@ class Event extends Model implements HasPhotos
         });
     }
 
+    /** Cancellation is recorded two ways, and either one counts (#963). */
+    public function isCancelled(): bool
+    {
+        return null !== $this->cancelled_at || Visibility::VISIBILITY_CANCELLED === (int) $this->visibility_id;
+    }
+
     /** Whether the player has anything for this event: an act with music linked, or a link in the description. */
     public function hasMusic(): bool
     {

@@ -5,7 +5,7 @@
     // "Call to a member function format() on null" (EVENTREPO-ZR).
     $displayStart = $event->display_start_at;
 @endphp
-@if ($event->cancelled_at)
+@if ($event->isCancelled())
 # {!! $displayStart?->format('l F jS Y') ?? 'Date to be announced' !!}
 ## ~~{{ $event->name }}~~ **CANCELLED**
 @if ($displayStart)
@@ -13,7 +13,7 @@
 @endif
 [Link]({{ $url }}events/{{$event->id }})
 
-*This event was cancelled on {{ $event->cancelled_at->format('F jS Y') }}.*
+*This event was cancelled{{ $event->cancelled_at ? ' on '.$event->cancelled_at->format('F jS Y') : '' }}.*
 
 ***
 @else

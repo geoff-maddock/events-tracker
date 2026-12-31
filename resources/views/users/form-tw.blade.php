@@ -256,6 +256,21 @@
 
         <div class="flex items-start gap-3">
             <x-ui.checkbox
+                name="setting_attending_update"
+                id="setting_attending_update"
+                value="1"
+                :checked="old('setting_attending_update', isset($user->profile) ? $user->profile->setting_attending_update : false)"
+                :hasError="$errors->has('setting_attending_update')" />
+            <div class="flex-1">
+                <x-ui.label for="setting_attending_update">Email me when an event I'm attending is moved or cancelled</x-ui.label>
+                @if($errors->has('setting_attending_update'))
+                    <span class="text-xs text-destructive">{{ $errors->first('setting_attending_update') }}</span>
+                @endif
+            </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+            <x-ui.checkbox
                 name="setting_notify_threads_by_follow"
                 id="setting_notify_threads_by_follow"
                 value="1"

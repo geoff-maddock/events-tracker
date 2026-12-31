@@ -2215,6 +2215,10 @@ components:
         setting_forum_update:
           type: integer
           example: 1
+        setting_attending_update:
+          type: integer
+          description: Email about an event the user is attending that is moved or cancelled
+          example: 1
         setting_public_profile:
           type: integer
           example: 1
@@ -2286,6 +2290,10 @@ components:
           example: 1
         setting_forum_update:
           type: integer
+          example: 1
+        setting_attending_update:
+          type: integer
+          description: Email about an event the user is attending that is moved or cancelled
           example: 1
         setting_public_profile:
           type: integer

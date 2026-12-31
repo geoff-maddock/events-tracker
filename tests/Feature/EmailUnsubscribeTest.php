@@ -306,12 +306,12 @@ class EmailUnsubscribeTest extends TestCase
 
         $this->post(EmailPreferences::unsubscribeUrl($user, EmailPreferences::INSTANT))->assertNoContent();
 
-        // a profile now exists, with every list off; the columns default to 1, so this
-        // must not have subscribed them to the digests along the way
+        // a profile now exists, with only what they already received still on; this must
+        // not have subscribed them to the digests along the way
         $profile = $user->fresh('profile')->profile;
         $this->assertNotNull($profile);
-        foreach (EmailPreferences::LISTS as $definition) {
-            $this->assertSame(0, (int) $profile->{$definition['setting']});
+        foreach (EmailPreferences::LISTS as $list => $definition) {
+            $this->assertSame($list === EmailPreferences::ATTENDING ? 1 : 0, (int) $profile->{$definition['setting']});
         }
     }
 
