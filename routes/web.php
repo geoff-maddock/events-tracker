@@ -319,6 +319,9 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
     Route::get('posters/photo/{event:id}', [\App\Http\Controllers\PosterController::class, 'photo'])
         ->name('posters.photo')->whereNumber('event')->middleware('throttle:300,1,poster-photo');
 });
+// what people search for and don't find (#2624)
+Route::get('admin/searches', [\App\Http\Controllers\SearchReportController::class, 'index'])
+    ->name('searches.index')->middleware(['auth', 'can:admin']);
 Route::get('admin/wrapped', [\App\Http\Controllers\WrappedAdminController::class, 'index'])
     ->name('wrapped.admin.index')->middleware(['auth', 'can:admin']);
 Route::post('admin/wrapped/{user}/{year}/regenerate', [\App\Http\Controllers\WrappedAdminController::class, 'regenerate'])

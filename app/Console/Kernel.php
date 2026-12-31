@@ -85,6 +85,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('session:prune-expired')->hourlyAt(20);
         $schedule->command('cache:prune-expired')->daily()->timezone('America/New_York')->at('04:15');
         $schedule->command('clicks:prune')->daily()->timezone('America/New_York')->at('04:30');
+        $schedule->command('searches:prune')->daily()->timezone('America/New_York')->at('04:35');
         // failed jobs are kept 30 days for debugging
         $schedule->command('queue:prune-failed --hours=720')->daily()->timezone('America/New_York')->at('04:40');
         // API tokens a day past their expiry
